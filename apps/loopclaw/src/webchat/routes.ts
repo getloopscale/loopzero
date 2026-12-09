@@ -2,6 +2,9 @@ import { createHostedChat, hashedSessionScope } from 'loopzero/server/http'
 
 import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
 import type { BrowserAccess } from 'loopzero-host/browser-access'
+import { withApprovals } from './approval-routes.js'
+import { asWebchatOwner } from './chat-id.js'
+import type { WebApprovals } from './web-approvals.js'
 import type { TalkRoutes } from 'loopzero-host/talk'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'
@@ -57,6 +60,11 @@ export interface WebchatRoutesOptions {
    * post. Only the capture worklet, static script the browser loads without headers, is let through.
    */
   readonly talk?: { readonly routes: TalkRoutes; readonly path: string }
+  /**
+   * The shell commands of the owner's WebChat chats waiting for an answer (#54), served on
+   * `/webchat/approvals` to an owner's browser session or the control token. Default: 404.
+   */
+  readonly approvals?: { readonly queue: WebApprovals; readonly controlToken: string | undefined }
 }
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -111,9 +119,30 @@ export function createWebchatRoutes(
   const { overview, access, talk, rewind } = options
   const viewed = overview === undefined ? chat : withOverview(chat, auth, overview)
   const served = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
-  const routes = talk === undefined ? served : withTalk(served, auth, talk)
+  const spoken = talk === undefined ? served : withTalk(served, auth, talk)
+  // A browser holding an owner's session chats as the owner (#52); a proxy-authenticated visitor never does.
+  const ownerSession = (request: Request): boolean =>
+    access !== undefined &&
+    !(
+      options.trustedProxy === true && (request.headers.get(TRUSTED_IDENTITY_HEADER) ?? '') !== ''
+    ) &&
+    access.sessionOf(request) !== undefined
+  const approvals = options.approvals
+  const control =
+    approvals?.controlToken === undefined ? undefined : bearerCheck(approvals.controlToken)
+  const routes =
+    approvals === undefined
+      ? spoken
+      : withApprovals(
+          spoken,
+          (request) =>
+            ownerSession(request) ||
+            control?.(request.headers.get('authorization') ?? undefined) === true,
+          approvals.queue,
+        )
   if (access === undefined) return routes
-  return async (request) => (await access.handle(request)) ?? routes(request)
+  return async (request) =>
+    (await access.handle(request)) ?? asWebchatOwner(ownerSession(request), () => routes(request))
 }
 
 /** What a page may name as a chat id: the ids it draws itself (`randomId`), and nothing that reaches a path. */
@@ -133,13 +162,27 @@ function withRewind(
     if (new URL(request.url).pathname !== WEBCHAT_REWIND_PATH) return next(request)
     const allowed = auth(request)
     if (allowed instanceof Response) return allowed
-    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST', ...NO_STORE } })
-    const body = (await request.json().catch(() => undefined)) as { sessionId?: unknown; beforeUserTurn?: unknown } | undefined
+    if (request.method !== 'POST')
+      return new Response(null, { status: 405, headers: { allow: 'POST', ...NO_STORE } })
+    const body = (await request.json().catch(() => undefined)) as
+      | { sessionId?: unknown; beforeUserTurn?: unknown }
+      | undefined
     const { sessionId, beforeUserTurn } = body ?? {}
-    if (typeof sessionId !== 'string' || !CHAT_ID.test(sessionId) || !Number.isInteger(beforeUserTurn) || (beforeUserTurn as number) < 1) {
-      return Response.json({ error: 'expected { sessionId, beforeUserTurn } with beforeUserTurn counted from 1' }, { status: 400, headers: NO_STORE })
+    if (
+      typeof sessionId !== 'string' ||
+      !CHAT_ID.test(sessionId) ||
+      !Number.isInteger(beforeUserTurn) ||
+      (beforeUserTurn as number) < 1
+    ) {
+      return Response.json(
+        { error: 'expected { sessionId, beforeUserTurn } with beforeUserTurn counted from 1' },
+        { status: 400, headers: NO_STORE },
+      )
     }
-    const scope = allowed.identity === undefined || allowed.identity === '' ? '' : await hashedSessionScope(allowed.identity)
+    const scope =
+      allowed.identity === undefined || allowed.identity === ''
+        ? ''
+        : await hashedSessionScope(allowed.identity)
     try {
       await rewind(`${scope}${sessionId}`, beforeUserTurn as number)
     } catch (error) {

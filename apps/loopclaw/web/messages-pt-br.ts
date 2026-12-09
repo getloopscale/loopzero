@@ -45,17 +45,25 @@ export const PT_BR: Messages = {
   'talk.stop': 'Parar de falar',
   'talk.ignored': 'Não era comigo: ',
   'talk.failed': 'O modo de voz encontrou um problema.',
-  'talk.listening': 'Ouvindo a frase de ativação neste aparelho; nada é enviado até ela ser ouvida.',
+  'talk.listening':
+    'Ouvindo a frase de ativação neste aparelho; nada é enviado até ela ser ouvida.',
   'activity.one': 'Usou 1 ferramenta',
   'activity.many': 'Usou {count} ferramentas',
   'live.working': 'Trabalhando nisso',
-  'gate.linkSpent': 'Este link de acesso já foi usado ou expirou. Rode loopclaw open para gerar outro.',
+  'gate.linkSpent':
+    'Este link de acesso já foi usado ou expirou. Rode loopclaw open para gerar outro.',
+  'approvals.waiting': 'Comandos aguardando sua resposta',
+  'approvals.run': 'Executar este comando?',
+  'approvals.once': 'Permitir uma vez',
+  'approvals.always': 'Permitir sempre',
+  'approvals.deny': 'Negar',
   'actions.copy': 'Copiar',
   'actions.copied': 'Copiado.',
   'actions.copyFailed': 'O navegador não deixou a página copiar.',
   'actions.retry': 'Tentar de novo',
   'actions.edit': 'Editar',
-  'actions.rewindFailed': 'Não foi possível voltar a conversa para essa mensagem. Nada mudou; os detalhes estão no log do LoopClaw.',
+  'actions.rewindFailed':
+    'Não foi possível voltar a conversa para essa mensagem. Nada mudou; os detalhes estão no log do LoopClaw.',
   'usage.tokens': '{count} tokens',
   'usage.seconds': '{seconds} s',
   'usage.chatTokens': 'Esta conversa: {count} tokens',
@@ -69,7 +77,8 @@ export const PT_BR: Messages = {
     'O provedor do modelo está limitando os pedidos agora. Espere um pouco e envie a mensagem de novo.',
   'error.hint.model':
     'O provedor do modelo não consegue atender este modelo agora. Tente mais tarde ou defina LOOPCLAW_MODEL_FALLBACK com um segundo modelo.',
-  'error.hint.context': 'Esta conversa passou do tamanho que o modelo aceita. Comece uma conversa nova.',
+  'error.hint.context':
+    'Esta conversa passou do tamanho que o modelo aceita. Comece uma conversa nova.',
   'error.hint.log': 'Os detalhes estão no log do LoopClaw, onde o loopclaw start está rodando.',
   'channels.title': 'Canais',
   'channels.lede':
@@ -123,7 +132,8 @@ export const PT_BR: Messages = {
   'operator.notifications.enable': 'Ativar notificações',
   'operator.notifications.disable': 'Desligar',
   'operator.notifications.test': 'Enviar um teste',
-  'operator.notifications.tested': 'Teste enviado: {delivered} entregue(s), {failed} não entregue(s).',
+  'operator.notifications.tested':
+    'Teste enviado: {delivered} entregue(s), {failed} não entregue(s).',
   'operator.notifications.categories': 'O que chega a este navegador',
   'operator.notifications.category.approvals': 'Um comando espera aprovação',
   'operator.notifications.category.pairing': 'Um aparelho pede para parear',
@@ -138,7 +148,8 @@ export const PT_BR: Messages = {
   'operator.gate.note':
     'O token é o valor de LOOPCLAW_CONTROL_TOKEN. Ele fica nesta aba e só vai no cabeçalho Authorization.',
   'operator.loading': 'Lendo a instância…',
-  'operator.off': 'As páginas de operador estão desligadas. Defina LOOPCLAW_ADMIN_RPC=on (o loopclaw onboard pergunta) e reinicie o LoopClaw.',
+  'operator.off':
+    'As páginas de operador estão desligadas. Defina LOOPCLAW_ADMIN_RPC=on (o loopclaw onboard pergunta) e reinicie o LoopClaw.',
   'operator.overview.title': 'Visão geral',
   'operator.overview.lede': 'A instância como está rodando agora, lida a cada poucos segundos.',
   'operator.overview.health': 'Saúde',
@@ -162,7 +173,8 @@ export const PT_BR: Messages = {
   'operator.channels.state.failed': 'falhou',
   'operator.channels.state.starting': 'iniciando',
   'operator.agents.title': 'Agentes',
-  'operator.agents.lede': 'O agente principal e cada agente de LOOPCLAW_CLAWS, com o modelo em que rodam.',
+  'operator.agents.lede':
+    'O agente principal e cada agente de LOOPCLAW_CLAWS, com o modelo em que rodam.',
   'operator.agents.list': 'Agentes',
   'operator.agents.default': 'agente padrão',
   'operator.agents.claw': 'claw',
@@ -207,13 +219,15 @@ export const PT_BR: Messages = {
     'Aparelhos pedindo para parear com um código de configuração, os aparelhos pareados e os navegadores com sessão aberta.',
   'operator.devices.pending': 'Pedidos de pareamento',
   'operator.devices.none': 'Nenhum aparelho está esperando.',
-  'operator.devices.off': 'O pareamento de aparelhos precisa de LOOPCLAW_STATE_DIR e do token de controle.',
+  'operator.devices.off':
+    'O pareamento de aparelhos precisa de LOOPCLAW_STATE_DIR e do token de controle.',
   'operator.devices.approve': 'Aprovar',
   'operator.devices.reject': 'Recusar',
   'operator.devices.approved': 'O aparelho foi aprovado.',
   'operator.devices.rejected': 'O pedido foi recusado.',
   'operator.browsers.title': 'Navegadores',
-  'operator.browsers.off': 'O pareamento de navegadores está desligado. Defina LOOPCLAW_BROWSER_PAIRING=on para parear navegadores.',
+  'operator.browsers.off':
+    'O pareamento de navegadores está desligado. Defina LOOPCLAW_BROWSER_PAIRING=on para parear navegadores.',
   'operator.browsers.code': 'Código de pareamento',
   'operator.browsers.approve': 'Aprovar código',
   'operator.browsers.approved': 'O navegador foi aprovado.',
@@ -223,7 +237,8 @@ export const PT_BR: Messages = {
   'operator.browsers.revoke': 'Revogar',
   'operator.browsers.revoked': 'A sessão do navegador foi revogada.',
   'operator.logs.title': 'Logs',
-  'operator.logs.lede': 'As linhas de log da instância, com os segredos mascarados, acompanhadas conforme chegam.',
+  'operator.logs.lede':
+    'As linhas de log da instância, com os segredos mascarados, acompanhadas conforme chegam.',
   'operator.logs.list': 'Linhas de log',
   'operator.logs.filter': 'Filtrar',
   'operator.logs.export': 'Baixar',
@@ -237,7 +252,8 @@ export const PT_BR: Messages = {
     'As configurações com que o LoopClaw roda. O modelo, os modelos reserva e o nível de raciocínio valem na hora; as demais pedem reinício e só aparecem aqui.',
   'operator.config.list': 'Configurações',
   'operator.config.file': 'Arquivo de configuração: {file}',
-  'operator.config.noFile': 'Ainda não há arquivo de configuração; salvar uma configuração que vale na hora cria um.',
+  'operator.config.noFile':
+    'Ainda não há arquivo de configuração; salvar uma configuração que vale na hora cria um.',
   'operator.config.live': 'vale na hora',
   'operator.config.restart': 'pede reinício; altere no arquivo de configuração',
   'operator.config.secretSet': 'definido (oculto)',
@@ -277,14 +293,16 @@ export const PT_BR: Messages = {
   'operator.extensions.disabled': '{name} fica desligado a partir da próxima resposta.',
   'operator.extensions.enabled': '{name} fica ligado a partir da próxima resposta.',
   'operator.system.title': 'Atualização e memória',
-  'operator.system.lede': 'A versão instalada comparada ao canal de atualização, e a memória que a instância guarda.',
+  'operator.system.lede':
+    'A versão instalada comparada ao canal de atualização, e a memória que a instância guarda.',
   'operator.update.title': 'Atualização',
   'operator.update.version': 'Versão',
   'operator.update.installed': 'Commit instalado',
   'operator.update.channel': 'Canal',
   'operator.update.available': 'Commit disponível',
   'operator.update.current': 'Esta instalação está no commit mais recente do canal dela.',
-  'operator.update.behind': 'Há um commit mais novo no canal. Rode o comando abaixo no servidor para atualizar.',
+  'operator.update.behind':
+    'Há um commit mais novo no canal. Rode o comando abaixo no servidor para atualizar.',
   'operator.update.unknown': 'Não foi possível ler a versão disponível.',
   'operator.update.command': 'Comando de atualização',
   'operator.memory.title': 'Memória',
@@ -298,7 +316,8 @@ export const PT_BR: Messages = {
   'operator.dreaming.title': 'Sonho',
   'operator.dreaming.lede':
     'Uma passada em segundo plano pelas conversas recentes do dono: guarda só as memórias que se repetem entre sessões e escreve uma entrada no Diário de Sonhos. Toda execução pode ser vista antes e desfeita depois.',
-  'operator.dreaming.off': 'O sonho não está disponível: ele precisa da memória ligada (LOOPCLAW_MEMORY) e do RPC de administração.',
+  'operator.dreaming.off':
+    'O sonho não está disponível: ele precisa da memória ligada (LOOPCLAW_MEMORY) e do RPC de administração.',
   'operator.dreaming.state': 'Sonho',
   'operator.dreaming.schedule': 'Agenda',
   'operator.dreaming.next': 'Próxima execução',
@@ -324,7 +343,8 @@ export const PT_BR: Messages = {
   'operator.dreaming.noDiary': 'O diário está vazio.',
   'operator.channels.settings': 'Configurações',
   'operator.channels.noSettings': 'Nenhuma configuração desta plataforma está definida.',
-  'operator.channels.noCode': 'Nenhum código de login está esperando. O WhatsApp mostra um enquanto pareia um número.',
+  'operator.channels.noCode':
+    'Nenhum código de login está esperando. O WhatsApp mostra um enquanto pareia um número.',
   'operator.channels.scan':
     'Leia este código com o WhatsApp (Configurações, Dispositivos conectados, Conectar um dispositivo). Emitido {at}.',
   'operator.channels.code': 'Código de login de {channel}',
@@ -382,6 +402,8 @@ export const PT_BR: Messages = {
   'operator.devices.paired': 'Aparelhos pareados',
   'operator.devices.nonePaired': 'Nenhum aparelho está pareado.',
   'operator.devices.remove': 'Remover',
-  'operator.devices.removed': 'O aparelho foi removido. A credencial dele não abre mais o socket de controle.',
-  'operator.devices.confirmRemove': 'Remover o aparelho {name}? Ele vai precisar parear de novo para conectar.',
+  'operator.devices.removed':
+    'O aparelho foi removido. A credencial dele não abre mais o socket de controle.',
+  'operator.devices.confirmRemove':
+    'Remover o aparelho {name}? Ele vai precisar parear de novo para conectar.',
 }

@@ -1109,6 +1109,20 @@ A peer's text is the worker's user message, and its answer reaches `/control` as
 peer you do not trust can steer what the worker reads from your tool root and what `/control` does
 next. Give the token only to instances you run.
 
+### Owner chats in the WebChat
+
+A browser signed in as the owner (`loopclaw open`, a code paired with `/pair`, or an owner's
+Telegram Mini App) chats as the owner's direct chat: it holds the tools of the owner's profile, the
+owner's memory and the exec gate, as a direct message from an owner on a channel does. A tab that
+holds only the WebChat token, or a visitor a trusted proxy lets in, chats with no tool.
+
+A shell command such a chat runs waits for the owner. The chat shows a card with the command and
+three answers: Allow once, Always allow (saved as a standing approval, which the Approvals page can
+revoke) and Deny. The Approvals page lists the same cards. No answer within two minutes refuses the
+command. The page reads `GET /webchat/approvals` and answers on `POST /webchat/approvals/<id>` with
+`{"answer": "once" | "always" | "deny"}`; both take the owner's session cookie or
+`Authorization: Bearer <LOOPCLAW_CONTROL_TOKEN>`, never the WebChat token.
+
 ### Sign a browser in
 
 `loopclaw open` prints a link to the WebChat and opens it in your desktop browser

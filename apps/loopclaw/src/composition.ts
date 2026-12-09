@@ -7,7 +7,13 @@ import { createReasoningSwitch } from './channels/owner-commands.js'
 import { resolveExternalTools } from './tools/external-tools.js'
 
 import { redactSecrets } from 'loopzero-gateway'
-import type { BasePlatformAdapter, ChannelDescriptor, GatewayHandler, GatewayHook, PlatformName } from 'loopzero-gateway'
+import type {
+  BasePlatformAdapter,
+  ChannelDescriptor,
+  GatewayHandler,
+  GatewayHook,
+  PlatformName,
+} from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent } from 'loopzero-sdk'
 
@@ -26,9 +32,23 @@ import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
 import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
-import { ChannelAccessError, describeUnservedChannels, openAccountPairingStore, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
+import {
+  ChannelAccessError,
+  describeUnservedChannels,
+  openAccountPairingStore,
+  requireBroadcastChannelsConfigured,
+} from 'loopzero-host/channel-access'
 import type { AccountPairingStore } from 'loopzero-host/channel-access'
-import { type ChatLoops, createChatLoops, createSenderNames, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies, platformUserLookupOf, senderNamesHook } from 'loopzero-host/chat-commands'
+import {
+  type ChatLoops,
+  createChatLoops,
+  createSenderNames,
+  createSessionModelSwitch,
+  openRuntimeAllowlist,
+  openSpokenReplies,
+  platformUserLookupOf,
+  senderNamesHook,
+} from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
@@ -61,17 +81,43 @@ import { workerHubFor } from './sessions/worker-sessions.js'
 import { loadCityLookup } from './control-plane/geo-city.js'
 import { rpcFirst } from './control-plane/rpc-route.js'
 import { browsersFirst } from './control-plane/browsers-route.js'
-import { browserObserverFirst, openBrowserObserver, readBrowserObserverMode } from './sandbox/browser-observer.js'
+import {
+  browserObserverFirst,
+  openBrowserObserver,
+  readBrowserObserverMode,
+} from './sandbox/browser-observer.js'
 import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
 import { withOwnerOperator } from './webchat/owner-operator.js'
-import { type AttentionNotices, openLoopClawWebPush, readWebPushSettings, webPushWorkerFor, withPairingNotices } from './control-plane/web-push.js'
+import { createWebApprovals, type WebApprovals } from './webchat/web-approvals.js'
+import { WEBCHAT_OWNER_KEY_PREFIX } from './sessions/session-key.js'
+import {
+  type AttentionNotices,
+  openLoopClawWebPush,
+  readWebPushSettings,
+  webPushWorkerFor,
+  withPairingNotices,
+} from './control-plane/web-push.js'
 import { createOperatorFeed, operatorConsoleSources } from './control-plane/operator-console.js'
 import { extensionSwitchesOf } from './agent/extension-switches.js'
-import { openSyntheticChannel, qaRoutesFirst, readQaSettings, syntheticAccountPath } from './qa/qa-wiring.js'
+import {
+  openSyntheticChannel,
+  qaRoutesFirst,
+  readQaSettings,
+  syntheticAccountPath,
+} from './qa/qa-wiring.js'
 import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
-import { openPortals, portalsFirst, portalTools, withPortalLaunch } from './portals/portal-wiring.js'
-import { type LoopClawBrowserAccess, openBrowserAccess, setMiniAppMenuButtons } from './webchat/browser-access.js'
+import {
+  openPortals,
+  portalsFirst,
+  portalTools,
+  withPortalLaunch,
+} from './portals/portal-wiring.js'
+import {
+  type LoopClawBrowserAccess,
+  openBrowserAccess,
+  setMiniAppMenuButtons,
+} from './webchat/browser-access.js'
 import { readTrustedProxy } from './control-plane/trusted-proxy.js'
 import { type HttpHandler, serveHandler } from './control-plane/http-dispatch.js'
 import { type ControlPlaneHandle, listenControlPlane } from './control-plane/listener.js'
@@ -143,7 +189,12 @@ import { sessionModelReviewer } from './agent/run-advisor.js'
 import type { Dreaming, DreamingModel } from 'loopzero-agents/dreaming'
 import { withFailedStatusLog } from './channels/whatsapp-status-log.js'
 import { describeError } from './control-plane/errors.js'
-import { createWebhookRouter, type WebhookRoute, webhookAccountOf, webhookPlatformOf } from 'loopzero-host/event-bridge'
+import {
+  createWebhookRouter,
+  type WebhookRoute,
+  webhookAccountOf,
+  webhookPlatformOf,
+} from 'loopzero-host/event-bridge'
 import { loopClawApiFor } from './http-api/api-routes.js'
 import {
   createExecApprovalStore,
@@ -169,12 +220,27 @@ import {
 } from './tools/tool-settings.js'
 import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
 import { toolSettingsForProject } from './tools/tool-settings.js'
-import { openSessionFeatures, readSessionFeatureSettings, type SessionFeatures } from './sessions/session-features.js'
+import {
+  openSessionFeatures,
+  readSessionFeatureSettings,
+  type SessionFeatures,
+} from './sessions/session-features.js'
 import { knowledgeFirst, withKnowledgeExplorer } from './tools/knowledge-explorer.js'
 import { openKnowledgeFeeds, readKnowledgeFeedSettings } from './tools/knowledge-feeds.js'
-import { knowledgeRecallPlugins, knowledgeScribe, knowledgeTools, readKnowledgeSettings, scribeTurns } from './tools/knowledge-settings.js'
+import {
+  knowledgeRecallPlugins,
+  knowledgeScribe,
+  knowledgeTools,
+  readKnowledgeSettings,
+  scribeTurns,
+} from './tools/knowledge-settings.js'
 import { autoReviewTools } from './tools/auto-review-tool.js'
-import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
+import {
+  deepResearchTools,
+  openResearchJobs,
+  readDeepResearchSettings,
+  researchJobTools,
+} from './tools/research-settings.js'
 import { type ResearchJobs, SCHEDULE_INBOX_PLATFORM } from 'loopzero-agents/tools'
 import type { GenerateObject } from './workflows/triage-workflow.js'
 import { loadUserWorkflows } from './workflows/user-workflows.js'
@@ -194,13 +260,29 @@ import {
   openCloudflareVisitorAccess,
   startCloudflareVisitorSweeper,
 } from './webchat/cloudflare-visitors.js'
-import { configuredVoiceReplies, readSpeechPersonas, voiceSecrets, withVoiceReplies } from './voice/voice-replies.js'
+import {
+  configuredVoiceReplies,
+  readSpeechPersonas,
+  voiceSecrets,
+  withVoiceReplies,
+} from './voice/voice-replies.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastMode } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
-import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
+import {
+  type LoopClawSessionShare,
+  openLoopClawSessionShare,
+  readSessionShareSettings,
+  sessionShareFirst,
+} from './sessions/session-share.js'
 import type { RemoteTransportFactory } from 'loopzero-remote'
-import { remoteAccessFor, remoteControl, remoteFirst, remoteGuard, startRemoteAccess } from './remote/remote-access.js'
+import {
+  remoteAccessFor,
+  remoteControl,
+  remoteFirst,
+  remoteGuard,
+  startRemoteAccess,
+} from './remote/remote-access.js'
 
 export {
   createContainer,
@@ -234,7 +316,10 @@ export interface LoopClawOptions {
    * start resolved: a fresh tool list per agent (plan D3). Chat replies never use it. `identity`: the
    * template agent a scheduled automation runs as (OC-130).
    */
-  readonly agentFactory: (toolOptions: AgentToolOptions, identity?: AgentProfile) => TurnAgent | Promise<TurnAgent>
+  readonly agentFactory: (
+    toolOptions: AgentToolOptions,
+    identity?: AgentProfile,
+  ) => TurnAgent | Promise<TurnAgent>
   /**
    * The person-facing side of exec approval (B-549): who is asked, and an optional model reviewer.
    * With `ask` and a `LOOPCLAW_STATE_DIR`, every `shell_exec` of a `/control` agent is held to a
@@ -330,6 +415,8 @@ export interface ComposedLoopClaw {
   readonly turns: ChatTurns
   /** Move a session back to just before one of the owner's messages: the WebChat's retry and edit (#61). */
   readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
+  /** The shell commands of the owner's WebChat chats waiting for an answer in the browser (#54). */
+  readonly webApprovals: WebApprovals
   /** The memory every surface shares; absent under incognito or `LOOPCLAW_MEMORY=off`. */
   readonly memory?: MemoryWiring | undefined
   /** The session tools, snoozes, projects and progress card; absent with all of them off. */
@@ -367,12 +454,18 @@ function composedTriggers(
 }
 
 /** `{ descriptor }` when there is one, for a channel entry. */
-function descriptorEntry(descriptor: ChannelDescriptor | undefined): { descriptor?: ChannelDescriptor } {
+function descriptorEntry(descriptor: ChannelDescriptor | undefined): {
+  descriptor?: ChannelDescriptor
+} {
   return descriptor === undefined ? {} : { descriptor }
 }
 
 /** The started adapter of one account of a platform; absent account: the default one (OC-81). */
-function accountAdapterOf(loop: ChannelLoop, platform: string, account: string | undefined): BasePlatformAdapter | undefined {
+function accountAdapterOf(
+  loop: ChannelLoop,
+  platform: string,
+  account: string | undefined,
+): BasePlatformAdapter | undefined {
   return loop.startedAccounts.get(channelKey(platform, account ?? DEFAULT_ACCOUNT))?.adapter
 }
 
@@ -387,7 +480,8 @@ export function requireGroupPlatformsConfigured(
   try {
     requireBroadcastChannelsConfigured(policy, configured, 'LOOPCLAW_')
   } catch (error) {
-    if (error instanceof ChannelAccessError) throw new LoopClawConfigError(error.message, { variable: error.variable })
+    if (error instanceof ChannelAccessError)
+      throw new LoopClawConfigError(error.message, { variable: error.variable })
     throw error
   }
 }
@@ -403,7 +497,11 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   // First: a bad authorization value stops the start before any adapter is built.
   const policy = options.policy ?? parseAuthorizationPolicy(options.env)
   // Read before the sessions open, so a bad LOOPCLAW_TOOL_DENY or sender profile refuses the start (OC-79).
-  const toolPolicy = readChatToolPolicy(options.env, (platform, sender) => isPolicyOwner(policy, platform, sender), readAgentSettings(options.env))
+  const toolPolicy = readChatToolPolicy(
+    options.env,
+    (platform, sender) => isPolicyOwner(policy, platform, sender),
+    readAgentSettings(options.env),
+  )
   // The chat's exec gate (B-572), built on first use so the chat asker exists by the time a session agent opens.
   let chatGate: Plugin[] | undefined
   // Opened once the chat sessions exist; the sessions read it when an agent opens.
@@ -425,7 +523,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       const project = sessionFeatures?.projectDirectory(key)
       return profileToolOptions(
         profile,
-        project === undefined ? options.toolSettings : toolSettingsForProject(options.toolSettings, options.env, project),
+        project === undefined
+          ? options.toolSettings
+          : toolSettingsForProject(options.toolSettings, options.env, project),
         () => execChat.elevated(key),
         policy.stateDir !== undefined,
         toolPolicy.denyFor(agent),
@@ -462,7 +562,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       : createLoopClawDreaming({
           env: options.env,
           memory: chat.memory,
-          cwd: options.sessionSettings?.workspace ?? readSessionSettings(options.env, statSync).workspace,
+          cwd:
+            options.sessionSettings?.workspace ??
+            readSessionSettings(options.env, statSync).workspace,
           model: options.dreamingModel ?? sessionModelReviewer(options.env),
           redact: (text) => redactSecrets(maskSecrets(text, secrets)),
           write: maskedWrite,
@@ -475,23 +577,37 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const fastModels = fastMode === undefined ? undefined : createSessionModelSwitch(fastMode)
   // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
   const runtimeAllowed =
-    policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
+    policy.stateDir === undefined
+      ? undefined
+      : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
   // `/allowlist --resolve` (OC-105): the names senders wrote with since the start, where the platform has no lookup.
   const senderNames = createSenderNames()
   // `/tts` (OC-105): kept beside the allowlist with a state directory, in memory without one.
-  const spokenReplies = openSpokenReplies(policy.stateDir === undefined ? {} : { file: join(policy.stateDir, 'tts.json') })
+  const spokenReplies = openSpokenReplies(
+    policy.stateDir === undefined ? {} : { file: join(policy.stateDir, 'tts.json') },
+  )
   const speechPersonas = readSpeechPersonas(options.env)
   // Read for every configured platform now, so a mistyped LOOPCLAW_TYPING_<PLATFORM> stops the start.
-  const typingOff = new Set(configured.map(({ platform }) => platform).filter((platform) => !typingEnabled(options.env, platform)))
+  const typingOff = new Set(
+    configured
+      .map(({ platform }) => platform)
+      .filter((platform) => !typingEnabled(options.env, platform)),
+  )
   const advisor = readAdvisorSettings(options.env, maskedWrite)
+  // The owner's WebChat chats have no channel chat to ask in: their commands wait for the browser (#54).
+  const webApprovals = createWebApprovals()
   const execChat = createChatExecApproval({
     env: options.env,
+    askElsewhere: (key, command) =>
+      key.startsWith(WEBCHAT_OWNER_KEY_PREFIX) ? webApprovals.ask(key, command) : undefined,
     ...(options.attentionNotices === undefined ? {} : { notices: options.attentionNotices }),
     keyOf: chat.keyOf,
     isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id),
     send: async (event, text) => {
       // The account that received the message answers it (OC-81).
-      const adapter = loop.startedAccounts.get(channelKey(event.platform, accountOf(event)))?.adapter
+      const adapter = loop.startedAccounts.get(
+        channelKey(event.platform, accountOf(event)),
+      )?.adapter
       if (adapter === undefined) throw new Error('the platform is not started')
       await adapter.sendMessage({ channel: event.channel, text })
     },
@@ -504,7 +620,13 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       ? openSessionFeatures({
           settings: featureSettings,
           workspace: chat.workspace,
-          sessions: { keyOf: chat.keyOf, reset: (event) => chat.sessions.reset(event), sessionIdOf: chat.sessionIdOf, rebuildKey: chat.rebuildKey, isOwner: chat.isOwner },
+          sessions: {
+            keyOf: chat.keyOf,
+            reset: (event) => chat.sessions.reset(event),
+            sessionIdOf: chat.sessionIdOf,
+            rebuildKey: chat.rebuildKey,
+            isOwner: chat.isOwner,
+          },
           adapterFor: (platform, account) => accountAdapterOf(loop, platform, account),
           handler: () => replyHandler!,
           secrets,
@@ -513,7 +635,8 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         })
       : undefined
   // The chat handler, with `/snooze`, `/project` and snooze cancelling ahead of it; kept so a created session's first message is answered by it.
-  const sessionAware = (inner: GatewayHandler): GatewayHandler => (replyHandler = sessionFeatures?.wrap(inner) ?? inner)
+  const sessionAware = (inner: GatewayHandler): GatewayHandler =>
+    (replyHandler = sessionFeatures?.wrap(inner) ?? inner)
   const withEventAgent = eventAgentBoundary(options)
   const events =
     options.events ??
@@ -523,7 +646,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     )
   for (const line of describeUnservedChannels({
     skipped,
-    configured: configured.filter((entry) => entry.platform !== 'email' || events.emailTrigger === undefined),
+    configured: configured.filter(
+      (entry) => entry.platform !== 'email' || events.emailTrigger === undefined,
+    ),
     dmPolicy: policy.dmPolicy,
     trust: loopClawSenderTrust,
     prefix: 'LOOPCLAW_',
@@ -557,8 +682,12 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     execApproval: execChat,
     ...(runtimeAllowed === undefined ? {} : { runtimeAllowed }),
     senderNames: senderNamesHook(senderNames),
-    ...(options.browserAccess?.pairing === undefined ? {} : { browserPairing: options.browserAccess.pairing }),
-    ...(options.browserAccess?.miniApp === undefined ? {} : { controlUi: options.browserAccess.miniApp }),
+    ...(options.browserAccess?.pairing === undefined
+      ? {}
+      : { browserPairing: options.browserAccess.pairing }),
+    ...(options.browserAccess?.miniApp === undefined
+      ? {}
+      : { controlUi: options.browserAccess.miniApp }),
     ...(options.workflowResume === undefined ? {} : { workflowResume: options.workflowResume }),
     ...(options.acp === undefined ? {} : { acp: options.acp }),
     ...(model === undefined ? {} : { usage: usage.hook, model }),
@@ -585,113 +714,143 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       },
       connectTimeoutMs: PAIRING_WAIT_MS,
       ...(policy.stateDir === undefined ? {} : { stateDir: policy.stateDir }),
-    }).map(({ platform, account, build }) => ({
-      platform,
-      ...(account === undefined ? {} : { account }),
-      build: (typingOff as ReadonlySet<string>).has(platform) ? () => withoutTyping(build()) : build,
-      // A labelled account of a webhook platform is served at `/webhooks/<platform>/<account>` (OC-81).
-      ...descriptorEntry(descriptors.get(channelKey(platform, account ?? DEFAULT_ACCOUNT))),
-    })).concat(
-      options.syntheticChannel === undefined
-        ? []
-        : [{ platform: 'synthetic', build: () => options.syntheticChannel!.adapter, descriptor: options.syntheticChannel.descriptor }],
-      [...(options.syntheticAccounts ?? new Map<string, SyntheticChannel>())].map(([account, channel]) => ({
-        platform: 'synthetic',
-        account,
-        build: () => channel.adapter,
-      })),
-    ),
+    })
+      .map(({ platform, account, build }) => ({
+        platform,
+        ...(account === undefined ? {} : { account }),
+        build: (typingOff as ReadonlySet<string>).has(platform)
+          ? () => withoutTyping(build())
+          : build,
+        // A labelled account of a webhook platform is served at `/webhooks/<platform>/<account>` (OC-81).
+        ...descriptorEntry(descriptors.get(channelKey(platform, account ?? DEFAULT_ACCOUNT))),
+      }))
+      .concat(
+        options.syntheticChannel === undefined
+          ? []
+          : [
+              {
+                platform: 'synthetic',
+                build: () => options.syntheticChannel!.adapter,
+                descriptor: options.syntheticChannel.descriptor,
+              },
+            ],
+        [...(options.syntheticAccounts ?? new Map<string, SyntheticChannel>())].map(
+          ([account, channel]) => ({
+            platform: 'synthetic',
+            account,
+            build: () => channel.adapter,
+          }),
+        ),
+      ),
     // The sessions are the app's own (memory recording, incognito cleanup): the assistant disposes them last.
     sessions: { pool: chat.sessions },
-    handler: sessionAware(withVoiceReplies(
-      createReplyHandler({
-        withAgent: chat.withAgent,
-        // A full reset also clears the session's progress card, as OpenClaw's `/reset` does.
-        reset: async (event) => {
-          await chat.sessions.reset(event)
-          await sessionFeatures?.cards.clear(chat.keyOf(event))
-        },
-        ...(sessionFeatures === undefined ? {} : { progressCard: sessionFeatures.turnProgress }),
-        turns: chat.turns,
-        learn: chat.teaches,
-        images: chat.images,
-        reasoning: createReasoningSwitch(),
-        conversationCommands: {
-          conversation: {
-            read: chat.conversation,
-            fork: chat.fork,
-            askAside: chat.askAside,
-            workspace: chat.workspace,
-            context: chat.contextOf,
-            sessionOf: (event) => {
-              const sessionKey = chat.keyOf(event)
-              const running = fastModels?.isOn(sessionKey) === true ? (fastModels.model ?? model) : model
-              return { sessionId: chat.sessionIdOf(event), sessionKey, ...(running === undefined ? {} : { model: running }) }
+    handler: sessionAware(
+      withVoiceReplies(
+        createReplyHandler({
+          withAgent: chat.withAgent,
+          // A full reset also clears the session's progress card, as OpenClaw's `/reset` does.
+          reset: async (event) => {
+            await chat.sessions.reset(event)
+            await sessionFeatures?.cards.clear(chat.keyOf(event))
+          },
+          ...(sessionFeatures === undefined ? {} : { progressCard: sessionFeatures.turnProgress }),
+          turns: chat.turns,
+          learn: chat.teaches,
+          images: chat.images,
+          reasoning: createReasoningSwitch(),
+          conversationCommands: {
+            conversation: {
+              read: chat.conversation,
+              fork: chat.fork,
+              askAside: chat.askAside,
+              workspace: chat.workspace,
+              context: chat.contextOf,
+              sessionOf: (event) => {
+                const sessionKey = chat.keyOf(event)
+                const running =
+                  fastModels?.isOn(sessionKey) === true ? (fastModels.model ?? model) : model
+                return {
+                  sessionId: chat.sessionIdOf(event),
+                  sessionKey,
+                  ...(running === undefined ? {} : { model: running }),
+                }
+              },
             },
+            ...(options.chatLoops === undefined ? {} : { loops: options.chatLoops }),
+            allowlist: {
+              fixed: [...policy.allowed],
+              runtime: runtimeAllowed,
+              channels: allowlistPlatforms(),
+              entryKey: (platform, senderId) => allowlistEntryOf(`${platform}:${senderId}`),
+              accountsOf: (platform) =>
+                configured
+                  .filter((entry) => entry.platform === platform)
+                  .map((entry) => entry.account ?? DEFAULT_ACCOUNT),
+              names: senderNames,
+              // `--resolve` asks the platform where the started account's adapter has a user lookup (OC-105).
+              lookupOf: (platform, account) =>
+                platformUserLookupOf(platform, accountAdapterOf(loop, platform, account)),
+              ...(pairing === undefined ? {} : { pairing }),
+              settings: { dmPolicy: policy.dmPolicy, groupActivation: policy.groupActivation },
+            },
+            fast: {
+              models: fastModels,
+              primary: model ?? '',
+              keyOf: chat.keyOf,
+            },
+            isOwner: chat.isOwner,
           },
-          ...(options.chatLoops === undefined ? {} : { loops: options.chatLoops }),
-          allowlist: {
-            fixed: [...policy.allowed],
-            runtime: runtimeAllowed,
-            channels: allowlistPlatforms(),
-            entryKey: (platform, senderId) => allowlistEntryOf(`${platform}:${senderId}`),
-            accountsOf: (platform) => configured.filter((entry) => entry.platform === platform).map((entry) => entry.account ?? DEFAULT_ACCOUNT),
-            names: senderNames,
-            // `--resolve` asks the platform where the started account's adapter has a user lookup (OC-105).
-            lookupOf: (platform, account) => platformUserLookupOf(platform, accountAdapterOf(loop, platform, account)),
-            ...(pairing === undefined ? {} : { pairing }),
-            settings: { dmPolicy: policy.dmPolicy, groupActivation: policy.groupActivation },
+          ...(options.sessionShare === undefined
+            ? {}
+            : {
+                sessionShare: {
+                  share: options.sessionShare,
+                  read: chat.conversation,
+                  keyOf: chat.keyOf,
+                  isOwner: chat.isOwner,
+                },
+              }),
+          inspect: {
+            isOwner: chat.isOwner,
+            skills: chat.skills,
+            plugins: () => installedPlugins(options.env),
+            mcpServers: () => Object.keys(resolveExternalTools(options.env).mcpServers).sort(),
+            settings: () => settingNames(options.env),
           },
-          fast: {
-            models: fastModels,
-            primary: model ?? '',
-            keyOf: chat.keyOf,
+          ...(dreaming === undefined ? {} : { dreaming }),
+          secrets,
+          display: readLoopClawDisplayConfig(options.env),
+          incognito: isIncognito(options.env),
+          ...(model === undefined
+            ? {}
+            : { usage: { modeFor: usage.modeFor, model, write: maskedWrite } }),
+          // `loop` is read per message, after it exists: a member whose platform has not started is
+          // reported as not delivered.
+          broadcast: {
+            groups: policy.broadcastGroups,
+            adapterFor: (platform, account) => accountAdapterOf(loop, platform, account),
+            write: maskedWrite,
           },
+          goal: events.goal,
+          compact: readCompactSettings(options.env, maskedWrite, options.compact),
+          ...(advisor === undefined ? {} : { advisor }),
+          ack: {
+            emoji: (platform) => readAckReaction(options.env, platform),
+            adapters: () => [...loop.startedAccounts.values()].map((entry) => entry.adapter),
+          },
+        }),
+        configuredVoiceReplies(options.env),
+        {
+          replies: spokenReplies,
           isOwner: chat.isOwner,
+          conversation: (event) => chat.conversation(event, { waitForWrites: true }),
+          secrets,
+          personas: speechPersonas,
+          // A spoken answer over the `/tts limit` is summarized aside, never in the conversation.
+          summarize: chat.askAside,
         },
-        ...(options.sessionShare === undefined
-          ? {}
-          : { sessionShare: { share: options.sessionShare, read: chat.conversation, keyOf: chat.keyOf, isOwner: chat.isOwner } }),
-        inspect: {
-          isOwner: chat.isOwner,
-          skills: chat.skills,
-          plugins: () => installedPlugins(options.env),
-          mcpServers: () => Object.keys(resolveExternalTools(options.env).mcpServers).sort(),
-          settings: () => settingNames(options.env),
-        },
-        ...(dreaming === undefined ? {} : { dreaming }),
-        secrets,
-        display: readLoopClawDisplayConfig(options.env),
-        incognito: isIncognito(options.env),
-        ...(model === undefined
-          ? {}
-          : { usage: { modeFor: usage.modeFor, model, write: maskedWrite } }),
-        // `loop` is read per message, after it exists: a member whose platform has not started is
-        // reported as not delivered.
-        broadcast: {
-          groups: policy.broadcastGroups,
-          adapterFor: (platform, account) => accountAdapterOf(loop, platform, account),
-          write: maskedWrite,
-        },
-        goal: events.goal,
-        compact: readCompactSettings(options.env, maskedWrite, options.compact),
-        ...(advisor === undefined ? {} : { advisor }),
-        ack: {
-          emoji: (platform) => readAckReaction(options.env, platform),
-          adapters: () => [...loop.startedAccounts.values()].map((entry) => entry.adapter),
-        },
-      }),
-      configuredVoiceReplies(options.env),
-      {
-        replies: spokenReplies,
-        isOwner: chat.isOwner,
-        conversation: (event) => chat.conversation(event, { waitForWrites: true }),
-        secrets,
-        personas: speechPersonas,
-        // A spoken answer over the `/tts limit` is summarized aside, never in the conversation.
-        summarize: chat.askAside,
-      },
-    )),
+      ),
+    ),
     preHooks: hookParts.pre,
     accessHook: hookParts.access,
     hooks: hookParts.app,
@@ -766,6 +925,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     withChatAgent: chat.withAgent,
     turns: chat.turns,
     rewind: chat.rewind,
+    webApprovals,
     memory: chat.memory,
     sessionFeatures,
     loginCodes,
@@ -886,11 +1046,15 @@ function execApprovalFor(
  * the person is asked. It runs on a fresh agent with no tool and no history, and only a plain
  * `allow` or `deny` decides; anything else goes to the person as before. Off by default.
  */
-export function execReviewerFor(env: Readonly<Record<string, string | undefined>>): ExecApprovalOptions['reviewer'] {
+export function execReviewerFor(
+  env: Readonly<Record<string, string | undefined>>,
+): ExecApprovalOptions['reviewer'] {
   const value = env.LOOPCLAW_EXEC_REVIEWER?.trim().toLowerCase() ?? ''
   if (value === '' || value === 'off') return undefined
   if (value !== 'on') {
-    throw new LoopClawConfigError('LOOPCLAW_EXEC_REVIEWER must be "on" or "off"', { variable: 'LOOPCLAW_EXEC_REVIEWER' })
+    throw new LoopClawConfigError('LOOPCLAW_EXEC_REVIEWER must be "on" or "off"', {
+      variable: 'LOOPCLAW_EXEC_REVIEWER',
+    })
   }
   return createModelCommandReviewer(async (prompt) => {
     const agent = await createSdkChannelAgentFactory(env)()
@@ -905,12 +1069,16 @@ export function execReviewerFor(env: Readonly<Record<string, string | undefined>
 }
 
 /** Sends `prompt` to a fresh agent with no tool and no history, and returns its final answer. */
-function freshModelAnswer(env: Readonly<Record<string, string | undefined>>): (prompt: string, signal?: AbortSignal) => Promise<string> {
+function freshModelAnswer(
+  env: Readonly<Record<string, string | undefined>>,
+): (prompt: string, signal?: AbortSignal) => Promise<string> {
   return async (prompt, signal) => {
     const agent = await createSdkChannelAgentFactory(env)()
     try {
       // The signal stops the model work itself, not only the local run (see `TurnAgent.send`).
-      const outcome = await (await agent.send(prompt, signal === undefined ? {} : { signal })).wait()
+      const outcome = await (
+        await agent.send(prompt, signal === undefined ? {} : { signal })
+      ).wait()
       if (outcome.status !== 'finished') throw new Error(`the review ended ${outcome.status}`)
       return String(outcome.result ?? '')
     } finally {
@@ -966,7 +1134,14 @@ async function withBrowserStarted(
 ): Promise<ToolSettings> {
   if (settings.browser === undefined || browser === undefined) return settings
   const { endpoint, headers } = await browser.connect()
-  return { ...settings, browser: { ...settings.browser, cdpEndpoint: endpoint, ...(headers === undefined ? {} : { cdpHeaders: headers }) } }
+  return {
+    ...settings,
+    browser: {
+      ...settings.browser,
+      cdpEndpoint: endpoint,
+      ...(headers === undefined ? {} : { cdpHeaders: headers }),
+    },
+  }
 }
 
 /** What the start says about the tools: what is off and why, the shell's reach, the external tools by name. */
@@ -1003,8 +1178,10 @@ function workflowTools(
 
 /**
  * The WebChat routes, or `undefined` while `LOOPCLAW_WEBCHAT_TOKEN` is unset. WebChat is a chat
- * surface, so its agents are built through the chat path's factory, as every chat agent: no tool
- * (B-382), no `shell` and memory off (B-377), whatever the `/control` turn's options become.
+ * surface, so its agents are built through the chat path's factory, as every chat agent. A tab
+ * holding the WebChat token chats as a group with no tool (B-382); a browser holding an owner's
+ * session chats as the owner's direct chat, with the owner's tools and its shell commands answered
+ * in the browser (getloopscale/loopzero#52, #54).
  */
 function startWebchat(
   options: StartOptions,
@@ -1018,14 +1195,18 @@ function startWebchat(
   trustedProxy = false,
   overview?: () => WebchatOverview,
   browserAccess?: LoopClawBrowserAccess,
+  webApprovals?: WebApprovals,
 ): HttpHandler | undefined {
   const token = settings.webchatToken
   const talkSettings = readTalkSettings(options.env)
   if (token === undefined) {
     if (talkSettings !== undefined) {
-      throw new LoopClawConfigError('LOOPCLAW_TALK=on needs the WebChat: set LOOPCLAW_WEBCHAT_TOKEN', {
-        variable: 'LOOPCLAW_TALK',
-      })
+      throw new LoopClawConfigError(
+        'LOOPCLAW_TALK=on needs the WebChat: set LOOPCLAW_WEBCHAT_TOKEN',
+        {
+          variable: 'LOOPCLAW_TALK',
+        },
+      )
     }
     return undefined
   }
@@ -1065,10 +1246,18 @@ function startWebchat(
       ? {}
       : { visitorAllowed: (identity: string) => isGranted(grants, identity) }),
     ...(browserAccess === undefined ? {} : { access: browserAccess.access }),
+    ...(webApprovals === undefined
+      ? {}
+      : { approvals: { queue: webApprovals, controlToken: settings.controlToken } }),
     // Talk mode (OC-100, OC-101): voice turns go through the same per-chat turn runner as typed ones.
     ...(talkSettings === undefined
       ? {}
-      : { talk: { routes: createWebchatTalk(talkSettings, turnFor, write), path: WEBCHAT_TALK_PATH } }),
+      : {
+          talk: {
+            routes: createWebchatTalk(talkSettings, turnFor, write),
+            path: WEBCHAT_TALK_PATH,
+          },
+        }),
   })
 }
 
@@ -1119,7 +1308,9 @@ async function startComposed(
   const discovery = parseDiscoveryMode(options.env)
   // Read before the mask and the shutdown are installed, so a missing owner leaves nothing behind.
   const policy = parseAuthorizationPolicy(options.env)
-  const workerHub = workerHubFor(options.env, settings.controlToken, policy.stateDir, (line) => stderr(line))
+  const workerHub = workerHubFor(options.env, settings.controlToken, policy.stateDir, (line) =>
+    stderr(line),
+  )
   let tools = startToolSettings(options, policy)
   readToolProfile(options.env)
   // Opened now, so an extension-switches file LoopClaw cannot read refuses the start rather than a later turn (OC-153).
@@ -1129,10 +1320,16 @@ async function startComposed(
   const resolvedPlatforms = resolvePlatforms(options.env).configured
   const platforms = resolvedPlatforms.map((entry) => entry.platform)
   // Every configured account by `channelKey` (`telegram`, `telegram@alerts`): a reply target may name one (OC-81).
-  const accountKeys = resolvedPlatforms.map((entry) => channelKey(entry.platform, entry.account) as PlatformName)
+  const accountKeys = resolvedPlatforms.map(
+    (entry) => channelKey(entry.platform, entry.account) as PlatformName,
+  )
   requireGroupPlatformsConfigured(policy, accountKeys)
   const events = readEventSettings(options.env, accountKeys)
-  const mcpEventsSettings = readMcpEventsSettings(options.env, accountKeys, tools.external.mcpServers)
+  const mcpEventsSettings = readMcpEventsSettings(
+    options.env,
+    accountKeys,
+    tools.external.mcpServers,
+  )
   const sessionSettings = readSessionSettings(options.env, statSync)
   const generations = Generations.load(sessionsFile(sessionSettings.workspace))
   const database = readDatabaseSetting(options.env)
@@ -1140,22 +1337,39 @@ async function startComposed(
   const fileStore =
     database.engine === 'files' ? loadScheduleStore(sessionSettings.workspace) : undefined
   // OC-131: one pool for the stores with a PostgreSQL schema (jobs, approval receipts); the driver loads on the first query.
-  const databasePool = database.engine === 'postgres' ? openDatabasePool(database.dsn, options.database) : undefined
-  const receipts = databasePool === undefined ? undefined : createPostgresApprovalLedger(databasePool, { table: RECEIPTS_TABLE })
+  const databasePool =
+    database.engine === 'postgres' ? openDatabasePool(database.dsn, options.database) : undefined
+  const receipts =
+    databasePool === undefined
+      ? undefined
+      : createPostgresApprovalLedger(databasePool, { table: RECEIPTS_TABLE })
   const heartbeat = readHeartbeatSettings(options.env, platforms)
   // Both refuse a bad value, and the knowledge file a malformed store, before anything is installed.
-  const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace, (line) => stderr(line))
-  const knowledgeFeedSettings = readKnowledgeFeedSettings(options.env, knowledge, platforms, sessionSettings.workspace)
+  const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace, (line) =>
+    stderr(line),
+  )
+  const knowledgeFeedSettings = readKnowledgeFeedSettings(
+    options.env,
+    knowledge,
+    platforms,
+    sessionSettings.workspace,
+  )
   const research = readDeepResearchSettings(options.env, tools)
   const a2a = readA2ASettings(options.env)
   // Read here as well so a half-set pair refuses the start before anything is installed.
   readVoiceCallSettings(options.env)
   readSessionFeatureSettings(options.env)
   // OC-161 and OC-160: both refuse a bad value, or a missing control token, before anything is installed.
-  const qa = readQaSettings(options.env, options.cwd ?? options.instance?.workspace ?? process.cwd())
-  const syntheticChannel = options.syntheticChannel ?? (qa === undefined ? undefined : openSyntheticChannel())
+  const qa = readQaSettings(
+    options.env,
+    options.cwd ?? options.instance?.workspace ?? process.cwd(),
+  )
+  const syntheticChannel =
+    options.syntheticChannel ?? (qa === undefined ? undefined : openSyntheticChannel())
   // OC-81: one more synthetic platform per labelled account, a QA stand-in for a second bot.
-  const syntheticAccounts = new Map((qa?.accounts ?? []).map((account) => [account, openSyntheticChannel()] as const))
+  const syntheticAccounts = new Map(
+    (qa?.accounts ?? []).map((account) => [account, openSyntheticChannel()] as const),
+  )
   const adminRpc = readAdminRpcSetting(options.env)
   // OC-153: on with the admin RPC and a state directory; a bad value refuses the start here.
   const webPushSettings = readWebPushSettings(options.env, { adminRpc, stateDir: policy.stateDir })
@@ -1188,7 +1402,10 @@ async function startComposed(
       operatorFeed?.write(redactSecrets(maskSecrets(line, secretValues)))
     }
   const stderr = logged(options.stderr ?? lineWriter(streams[streams.length - 1]))
-  const webPush = webPushSettings === undefined ? undefined : openLoopClawWebPush(webPushSettings, stderr, options.webPushFetch)
+  const webPush =
+    webPushSettings === undefined
+      ? undefined
+      : openLoopClawWebPush(webPushSettings, stderr, options.webPushFetch)
   // Loaded before the start line, the mask and the shutdown: an unreadable pairing file leaves nothing behind.
   // A bad platform setting throws here, before the pairing file is read or anything is installed.
   resolvePlatforms(options.env)
@@ -1196,11 +1413,22 @@ async function startComposed(
   // One lookup for paired devices and pairing browsers; a bad database stops the start here (OC-129, OC-152).
   const geoDb = options.env?.LOOPCLAW_GEOIP_DB?.trim() || undefined
   const cityOf = geoDb === undefined ? undefined : loadCityLookup(geoDb)
-  const browserAccess = openBrowserAccess(options.env, policy, { webchat: settings.webchatToken !== undefined, control: settings.controlToken !== undefined }, cityOf)
-  const portals = openPortals(options.env, { host: settings.host, port: settings.port, token: settings.controlToken }, stderr)
+  const browserAccess = openBrowserAccess(
+    options.env,
+    policy,
+    { webchat: settings.webchatToken !== undefined, control: settings.controlToken !== undefined },
+    cityOf,
+  )
+  const portals = openPortals(
+    options.env,
+    { host: settings.host, port: settings.port, token: settings.controlToken },
+    stderr,
+  )
   const browserObserver = openBrowserObserver(readBrowserObserverMode(options.env), {
     write: stderr,
-    ...(options.browserObserverRunner === undefined ? {} : { runner: options.browserObserverRunner }),
+    ...(options.browserObserverRunner === undefined
+      ? {}
+      : { runner: options.browserObserverRunner }),
   })
   // First, once every setting is checked: the line holds a label and a directory, never a secret.
   const instance = announceInstance(options.instance, stderr, options.importedLine)
@@ -1252,9 +1480,13 @@ async function startComposed(
     // After the shutdown hook is in place, so a signal during the probe still closes cleanly. Nothing reads `tools` before this.
     tools = await withInteractiveShell(tools, options.toolDeps)
     // With the observer on, the shared browser is the observer container's Chromium, behind its CDP relay.
-    tools = withSharedBrowser(tools, browserObserver?.launch ?? options.toolDeps?.browser?.launch, (browser) => {
-      shared.browser = browser
-    })
+    tools = withSharedBrowser(
+      tools,
+      browserObserver?.launch ?? options.toolDeps?.browser?.launch,
+      (browser) => {
+        shared.browser = browser
+      },
+    )
     writeToolLines(tools, stderr)
     const acp = createAcpSessions({ agents: tools.external.acpAgents, cwd: tools.toolRoot })
     for (const line of a2aLines(a2a)) stderr(line)
@@ -1312,14 +1544,24 @@ async function startComposed(
         : relayRoute(relay.serveToken, { persistPath: join(relayDir, 'relay-mailbox-v2.json') })
 
     // Research jobs report through the scheduler's delivery, read per report; knowledge learns from the owner's turns.
-    const researchJobs = openResearchJobs(research, options.generateObject, sessionSettings.workspace, (target, text) => scheduler().deliver(target, text), stderr)
+    const researchJobs = openResearchJobs(
+      research,
+      options.generateObject,
+      sessionSettings.workspace,
+      (target, text) => scheduler().deliver(target, text),
+      stderr,
+    )
     // OC-121: the scribe is shared by the owner's turns and the explorer's switch.
     const scribe = knowledgeScribe(knowledge, options.generateObject, stderr)
     const learnFromTurns = scribeTurns(scribe)
     // Mail, Slack channels and meeting notes feed the same scribe (LOOPCLAW_KNOWLEDGE_MAIL, _SLACK, _MEETING_NOTES).
     const knowledgeFeeds = openKnowledgeFeeds(knowledgeFeedSettings, scribe, stderr)
     // Registered first, so the pool outlives every service that writes through it; a database that is down refuses the start.
-    host.service('database', () => receipts?.ready(), () => databasePool?.end())
+    host.service(
+      'database',
+      () => receipts?.ready(),
+      () => databasePool?.end(),
+    )
     host.service(
       'knowledge feeds',
       () => knowledgeFeeds?.start(),
@@ -1331,8 +1573,16 @@ async function startComposed(
       () => undefined,
       () => shared.browser?.close(),
     )
-    host.service('portals', () => undefined, () => portals?.service.closeAll())
-    host.service('browser observer', () => undefined, () => browserObserver?.close())
+    host.service(
+      'portals',
+      () => undefined,
+      () => portals?.service.closeAll(),
+    )
+    host.service(
+      'browser observer',
+      () => undefined,
+      () => browserObserver?.close(),
+    )
     // Recall from the knowledge store reaches only the owner's direct chats (LOOPCLAW_KNOWLEDGE_RECALL=on).
     const recallPlugins = knowledgeRecallPlugins(knowledge, stderr)
     const app = host.service(
@@ -1354,8 +1604,15 @@ async function startComposed(
           ...(browserAccess === undefined ? {} : { browserAccess }),
           ...(researchJobs === undefined
             ? {}
-            : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
-          ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
+            : {
+                ownerChatTools: (event) =>
+                  researchJobTools(researchJobs, {
+                    chat: { platform: event.platform, channelId: event.channel.id },
+                  }),
+              }),
+          ...(learnFromTurns === undefined
+            ? {}
+            : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
           ...(recallPlugins.length === 0 ? {} : { ownerChatPlugins: () => recallPlugins }),
           ...(knowledgeFeeds?.hook === undefined ? {} : { knowledgeFeed: knowledgeFeeds.hook }),
           ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
@@ -1385,7 +1642,9 @@ async function startComposed(
       () => {
         if (knowledgeFeeds === undefined) return
         const loop = app().loop
-        void loop.ready.then(() => knowledgeFeeds.readHistory(accountAdapterOf(loop, 'slack', undefined)))
+        void loop.ready.then(() =>
+          knowledgeFeeds.readHistory(accountAdapterOf(loop, 'slack', undefined)),
+        )
       },
       () => undefined,
     )
@@ -1447,7 +1706,12 @@ async function startComposed(
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
     ]
-    const execApproval = execApprovalFor(options.execApproval, policy.stateDir, options.env, receipts)
+    const execApproval = execApprovalFor(
+      options.execApproval,
+      policy.stateDir,
+      options.env,
+      receipts,
+    )
     const controlExtras = (): CustomTool[] => [
       ...extraTools(),
       ...relayToolsFor(),
@@ -1459,7 +1723,12 @@ async function startComposed(
       const control = controlAgentToolOptions(
         await withBrowserStarted(tools, shared.browser),
         buildWorker,
-        [...extraTools(), ...relayToolsFor(relayGate), ...(memory?.tools ?? []), ...portalTools(portals)],
+        [
+          ...extraTools(),
+          ...relayToolsFor(relayGate),
+          ...(memory?.tools ?? []),
+          ...portalTools(portals),
+        ],
         execApproval,
       )
       // TUI, desktop and `/control` turns share the owner's SDK memory partition with the chat surfaces' owners.
@@ -1507,7 +1776,9 @@ async function startComposed(
         'visitor expiry',
         async () => {
           const visitors = await openCloudflareVisitorAccess(options.env)
-          return visitors === undefined ? undefined : startCloudflareVisitorSweeper(visitors, stderr)
+          return visitors === undefined
+            ? undefined
+            : startCloudflareVisitorSweeper(visitors, stderr)
         },
         (running) => running?.stop(),
       )
@@ -1521,9 +1792,24 @@ async function startComposed(
     const { withAgent } = createContainer<TurnAgent>({ factory: buildControlAgent })
     const pairedDevices = devicePairingFor(policy.stateDir, settings.controlToken, stderr)
     // OC-153: a device asking to pair notifies the owner's browsers; the tunnel's own member devices do not.
-    const devices = pairedDevices === undefined || webPush === undefined ? pairedDevices : withPairingNotices(pairedDevices, webPush.notices)
+    const devices =
+      pairedDevices === undefined || webPush === undefined
+        ? pairedDevices
+        : withPairingNotices(pairedDevices, webPush.notices)
     // OC-127/OC-128: the tunnel in front of this listener, when LOOPCLAW_REMOTE=on.
-    const remoteAccess = remoteAccessFor({ env: options.env, stateDir: policy.stateDir, token: settings.controlToken, devices: pairedDevices, tools, agentFactory: options.agentFactory, secrets: secretValues, model: settings.model, behindProxy: trustedProxy !== undefined, write: stderr, ...(options.remoteTransport === undefined ? {} : { transport: options.remoteTransport }) })
+    const remoteAccess = remoteAccessFor({
+      env: options.env,
+      stateDir: policy.stateDir,
+      token: settings.controlToken,
+      devices: pairedDevices,
+      tools,
+      agentFactory: options.agentFactory,
+      secrets: secretValues,
+      model: settings.model,
+      behindProxy: trustedProxy !== undefined,
+      write: stderr,
+      ...(options.remoteTransport === undefined ? {} : { transport: options.remoteTransport }),
+    })
     // A chat completion is a chat surface: its agent is a chat agent, holding no tool (B-382), so
     // `/tools/invoke` is the only way to the `/control` set, built by the same call as that agent's.
     const chatAgents = createContainer<TurnAgent>({
@@ -1578,53 +1864,107 @@ async function startComposed(
       qa === undefined || syntheticChannel === undefined || token === undefined
         ? withAdminRpc
         : qaRoutesFirst(
-            { token, channel: syntheticChannel, accounts: syntheticAccounts, settings: qa, write: stderr, ...(browserAccess === undefined ? {} : { browserAccess: browserAccess.access }) },
+            {
+              token,
+              channel: syntheticChannel,
+              accounts: syntheticAccounts,
+              settings: qa,
+              write: stderr,
+              ...(browserAccess === undefined ? {} : { browserAccess: browserAccess.access }),
+            },
             withAdminRpc,
           )
-    if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, ${[...syntheticAccounts.keys()].map((account) => `${syntheticAccountPath(account)}, `).join('')}/qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
+    if (syntheticChannel !== undefined)
+      stderr(
+        `loopclaw: synthetic channel on (/synthetic, ${[...syntheticAccounts.keys()].map((account) => `${syntheticAccountPath(account)}, `).join('')}/qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`,
+      )
     if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
-    if (webPush !== undefined) stderr('loopclaw: web push on (push.web.* on the admin RPC, the operator panel subscribes)')
-    const controlApi = remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, browserObserverFirst(settings.controlToken, browserObserver, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)))))))
+    if (webPush !== undefined)
+      stderr('loopclaw: web push on (push.web.* on the admin RPC, the operator panel subscribes)')
+    const controlApi = remoteFirst(
+      remoteAccess,
+      knowledgeFirst(
+        settings.controlToken,
+        knowledge,
+        scribe,
+        browsersFirst(
+          settings.controlToken,
+          browserAccess?.access,
+          browserObserverFirst(
+            settings.controlToken,
+            browserObserver,
+            portalsFirst(
+              settings.controlToken,
+              portals,
+              rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)),
+            ),
+          ),
+        ),
+      ),
+    )
     const listen = options.listen ?? listenControlPlane
     serving = listen({
-      handler: remoteGuard(remoteAccess, serveHandler(
-        composed.router,
-        withOwnerOperator(browserAccess?.access, settings.controlToken, controlApi, withKnowledgeExplorer(withPortalLaunch(webPushWorkerFor(webPush, startWebchat(
-          options,
-          settings,
-          secretValues,
-          stderr,
-          composed.withChatAgent,
-          composed.turns,
-          (event) => composed.sessions.reset(event),
-          composed.rewind,
-          trustedProxy !== undefined,
-          () => ({
-            model: settings.model,
-            platforms,
-            schedules: (fileStore?.list() ?? []).map(({ id, name, cron, timezone }) => ({
-              id,
-              cron,
-              ...(name === undefined ? {} : { name }),
-              ...(timezone === undefined ? {} : { timezone }),
-            })),
-          }),
-          browserAccess,
-        )), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken)),
-        devices,
-        controlApi,
-        a2a.token === undefined
-          ? undefined
-          : a2aRoute({
-              token: a2a.token,
-              buildWorker,
-              tools,
-              secrets: secretValues,
-              write: stderr,
-            }),
-        relayHandler,
-        cityOf,
-      )),
+      handler: remoteGuard(
+        remoteAccess,
+        serveHandler(
+          composed.router,
+          withOwnerOperator(
+            browserAccess?.access,
+            settings.controlToken,
+            controlApi,
+            withKnowledgeExplorer(
+              withPortalLaunch(
+                webPushWorkerFor(
+                  webPush,
+                  startWebchat(
+                    options,
+                    settings,
+                    secretValues,
+                    stderr,
+                    composed.withChatAgent,
+                    composed.turns,
+                    (event) => composed.sessions.reset(event),
+                    composed.rewind,
+                    trustedProxy !== undefined,
+                    () => ({
+                      model: settings.model,
+                      platforms,
+                      schedules: (fileStore?.list() ?? []).map(({ id, name, cron, timezone }) => ({
+                        id,
+                        cron,
+                        ...(name === undefined ? {} : { name }),
+                        ...(timezone === undefined ? {} : { timezone }),
+                      })),
+                    }),
+                    browserAccess,
+                    composed.webApprovals,
+                  ),
+                ),
+                portals,
+                browserAccess?.access,
+                settings.controlToken,
+              ),
+              knowledge,
+              scribe,
+              browserAccess?.access,
+              settings.controlToken,
+            ),
+          ),
+          devices,
+          controlApi,
+          a2a.token === undefined
+            ? undefined
+            : a2aRoute({
+                token: a2a.token,
+                buildWorker,
+                tools,
+                secrets: secretValues,
+                write: stderr,
+              }),
+          relayHandler,
+          cityOf,
+        ),
+      ),
       port: settings.port,
       host: settings.host,
       stderr,
@@ -1632,7 +1972,19 @@ async function startComposed(
       ...(settings.controlToken === undefined
         ? {}
         : {
-            control: remoteControl(remoteAccess, controlOptions(settings.controlToken, withAgent, buildControlAgent, stderr, secretValues, devices, settings.model, workerHub)),
+            control: remoteControl(
+              remoteAccess,
+              controlOptions(
+                settings.controlToken,
+                withAgent,
+                buildControlAgent,
+                stderr,
+                secretValues,
+                devices,
+                settings.model,
+                workerHub,
+              ),
+            ),
           }),
     })
     handle = await startRemoteAccess(remoteAccess, await serving)
@@ -1655,11 +2007,17 @@ async function startComposed(
   })
   reportSurfacesOff(settings, stdout)
   if (browserAccess?.miniApp !== undefined)
-    void setMiniAppMenuButtons(browserAccess.miniApp, stderr, options.telegramFetch).catch((error: unknown) => stderr(`loopclaw: telegram mini app: ${describeError(error)}`))
+    void setMiniAppMenuButtons(browserAccess.miniApp, stderr, options.telegramFetch).catch(
+      (error: unknown) => stderr(`loopclaw: telegram mini app: ${describeError(error)}`),
+    )
   // Last: a shutdown that began during the start has already stopped it, and then this registers nothing.
   await scheduled.start()
-  chatLoops = createChatLoops({ scheduler: scheduled.scheduler, ...(loopPacing === undefined ? {} : { pacing: loopPacing }) })
-  if (researchJobsStarted !== undefined) stderr(`loopclaw-research: ${String(await researchJobsStarted.resume())} jobs resumed`)
+  chatLoops = createChatLoops({
+    scheduler: scheduled.scheduler,
+    ...(loopPacing === undefined ? {} : { pacing: loopPacing }),
+  })
+  if (researchJobsStarted !== undefined)
+    stderr(`loopclaw-research: ${String(await researchJobsStarted.resume())} jobs resumed`)
   // `close` withdraws the announcement first, as the shutdown does: a caller that closes the
   // running instance directly must not leave the service advertised.
   const close = async (): Promise<void> => {

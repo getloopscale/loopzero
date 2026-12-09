@@ -6,7 +6,12 @@ import {
   readChannelAccessPolicy,
   runtimeAllowlistKey,
 } from 'loopzero-host/channel-access'
-import type { BroadcastGroup, BroadcastMember, ChannelAccessPolicy, SenderTrust } from 'loopzero-host/channel-access'
+import type {
+  BroadcastGroup,
+  BroadcastMember,
+  ChannelAccessPolicy,
+  SenderTrust,
+} from 'loopzero-host/channel-access'
 
 /** The key an owner or a sender is compared by; the gateway's, which folds e-mail addresses to lower case (EC-4). */
 export { senderKey }
@@ -14,6 +19,7 @@ export { senderKey }
 import { channelDescriptors } from '../channels/platforms.js'
 import type { SupportedPlatform } from '../channels/platforms.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
+import { WEBCHAT_OWNER_SENDER } from '../webchat/chat-id.js'
 
 /** What a DM from someone who is neither an owner nor paired gets (OC-18). */
 export type DmPolicy = ChannelAccessPolicy['dmPolicy']
@@ -67,7 +73,13 @@ export function platformAuthenticatesSender(platform: string): boolean {
 }
 
 /** The policy's rule for who is an owner: a listed key on a platform that authenticates its sender. */
-export function isPolicyOwner(policy: Pick<AuthorizationPolicy, 'owners'>, platform: string, senderId: string): boolean {
+export function isPolicyOwner(
+  policy: Pick<AuthorizationPolicy, 'owners'>,
+  platform: string,
+  senderId: string,
+): boolean {
+  // Only the WebChat route builds `webchat` events, and it names the owner only for an owner's browser session (#52).
+  if (platform === 'webchat') return senderId === WEBCHAT_OWNER_SENDER
   return isChannelOwner(policy, TRUST, platform, senderId)
 }
 
@@ -97,12 +109,19 @@ export function allowlistEntryKey(entry: string): string {
  * Read the authorization policy from the environment. The first bad value throws
  * `LoopClawConfigError` naming its variable, before anything is built.
  */
-export function parseAuthorizationPolicy(env: Readonly<Record<string, string | undefined>>): AuthorizationPolicy {
+export function parseAuthorizationPolicy(
+  env: Readonly<Record<string, string | undefined>>,
+): AuthorizationPolicy {
   try {
-    return readChannelAccessPolicy(env, { prefix: PREFIX, trust: TRUST, defaultRefusalText: DEFAULT_REFUSAL_TEXT })
+    return readChannelAccessPolicy(env, {
+      prefix: PREFIX,
+      trust: TRUST,
+      defaultRefusalText: DEFAULT_REFUSAL_TEXT,
+    })
   } catch (error) {
     // The framework's refusal, as LoopClaw's own configuration error naming the same variable.
-    if (error instanceof ChannelAccessError) throw new LoopClawConfigError(error.message, { variable: error.variable })
+    if (error instanceof ChannelAccessError)
+      throw new LoopClawConfigError(error.message, { variable: error.variable })
     throw error
   }
 }
@@ -113,7 +132,9 @@ export function allowlistPlatforms(): readonly string[] {
 }
 
 /** `allowlistEntryKey` as `/allowlist` takes it: the key, or the refusal to give the owner. */
-export function allowlistEntryOf(entry: string): { readonly key: string } | { readonly refusal: string } {
+export function allowlistEntryOf(
+  entry: string,
+): { readonly key: string } | { readonly refusal: string } {
   try {
     return { key: allowlistEntryKey(entry) }
   } catch (error) {

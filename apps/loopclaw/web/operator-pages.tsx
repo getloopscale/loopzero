@@ -1,7 +1,16 @@
 import { useI18n } from 'loopzero-ui'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
-import { Failure, formatDuration, LIVE_MS, Loaded, LOGS_MS, Notice, type PageProps, when } from './operator-kit.js'
+import {
+  Failure,
+  formatDuration,
+  LIVE_MS,
+  Loaded,
+  LOGS_MS,
+  Notice,
+  type PageProps,
+  when,
+} from './operator-kit.js'
 
 import {
   callBrowsers,
@@ -11,6 +20,7 @@ import {
   useOperatorRead,
 } from './operator-rpc.js'
 import { DreamingPage } from './operator-dreaming-page.js'
+import { WaitingCommands } from './waiting-commands.js'
 import { NotificationsPage } from './notifications.js'
 import { SETTINGS_PAGES, SettingRows } from './operator-settings-pages.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface, type Tone } from './surface.js'
@@ -61,7 +71,12 @@ export function OperatorGate({ onToken }: { readonly onToken: (token: string) =>
         >
           <label>
             {t('operator.gate.token')}
-            <input type="password" autoComplete="off" value={value} onChange={(event) => setValue(event.target.value)} />
+            <input
+              type="password"
+              autoComplete="off"
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+            />
           </label>
           <button type="submit">{t('operator.gate.open')}</button>
           <p className="claw-gate-note">{t('operator.gate.note')}</p>
@@ -76,7 +91,11 @@ interface ChannelState {
   readonly state: string
 }
 
-const CHANNEL_TONE: Record<string, Tone> = { started: 'success', failed: 'destructive', starting: 'warning' }
+const CHANNEL_TONE: Record<string, Tone> = {
+  started: 'success',
+  failed: 'destructive',
+  starting: 'warning',
+}
 
 interface Status {
   readonly status: string
@@ -89,8 +108,13 @@ interface Status {
 /** The instance at a glance, the methods this token may call, and a call of any of them by hand. */
 function OverviewPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
-  const status = useOperatorRead(useCallback(() => callOperator<Status>(token, 'status'), [token]), LIVE_MS)
-  const methods = useOperatorRead(useCallback(() => callOperator<{ methods: string[] }>(token, 'commands.list'), [token]))
+  const status = useOperatorRead(
+    useCallback(() => callOperator<Status>(token, 'status'), [token]),
+    LIVE_MS,
+  )
+  const methods = useOperatorRead(
+    useCallback(() => callOperator<{ methods: string[] }>(token, 'commands.list'), [token]),
+  )
   return (
     <main className="claw-page">
       <PageHeader title={t('operator.overview.title')} lede={t('operator.overview.lede')} />
@@ -102,7 +126,10 @@ function OverviewPage({ token, onRefused }: PageProps) {
                 { label: t('operator.overview.health'), value: payload.status },
                 { label: t('operator.overview.uptime'), value: formatDuration(payload.uptimeMs) },
                 { label: t('operator.overview.model'), value: payload.model ?? '—' },
-                { label: t('operator.overview.channels'), value: payload.channels.filter((c) => c.state === 'started').length },
+                {
+                  label: t('operator.overview.channels'),
+                  value: payload.channels.filter((c) => c.state === 'started').length,
+                },
                 { label: t('operator.overview.jobs'), value: payload.scheduledJobs ?? '—' },
               ]}
             />
@@ -117,7 +144,13 @@ function OverviewPage({ token, onRefused }: PageProps) {
 }
 
 /** OpenClaw's Debug page call: pick a method, give its params as JSON, read the answer. */
-function ManualCall({ token, methods }: { readonly token: OperatorCredential; readonly methods: readonly string[] }) {
+function ManualCall({
+  token,
+  methods,
+}: {
+  readonly token: OperatorCredential
+  readonly methods: readonly string[]
+}) {
   const { t } = useI18n()
   const [method, setMethod] = useState(methods[0] ?? '')
   const [params, setParams] = useState('')
@@ -154,7 +187,12 @@ function ManualCall({ token, methods }: { readonly token: OperatorCredential; re
         </label>
         <label>
           {t('operator.call.params')}
-          <input className="claw-mono" value={params} placeholder='{"id": "…"}' onChange={(event) => setParams(event.target.value)} />
+          <input
+            className="claw-mono"
+            value={params}
+            placeholder='{"id": "…"}'
+            onChange={(event) => setParams(event.target.value)}
+          />
         </label>
         <button type="submit" disabled={method === ''}>
           {t('operator.call.run')}
@@ -170,10 +208,24 @@ function ManualCall({ token, methods }: { readonly token: OperatorCredential; re
 }
 
 /** The latest login QR of a channel that pairs by scanning one, read again while the page is open (`channels.login.code`). */
-function LoginCode({ token, channel }: { readonly token: OperatorCredential; readonly channel: string }) {
+function LoginCode({
+  token,
+  channel,
+}: {
+  readonly token: OperatorCredential
+  readonly channel: string
+}) {
   const { t } = useI18n()
   const read = useOperatorRead(
-    useCallback(() => callOperator<{ code: { text: string; issuedAt: number } | null }>(token, 'channels.login.code', { channel }), [token, channel]),
+    useCallback(
+      () =>
+        callOperator<{ code: { text: string; issuedAt: number } | null }>(
+          token,
+          'channels.login.code',
+          { channel },
+        ),
+      [token, channel],
+    ),
     LIVE_MS,
   )
   if (read.result === undefined || !read.result.ok) return null
@@ -203,14 +255,22 @@ interface ChannelSetting {
 function LiveChannelsPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
   const read = useOperatorRead(
-    useCallback(() => callOperator<{ ts: number; channels: ChannelState[] }>(token, 'channels.status'), [token]),
+    useCallback(
+      () => callOperator<{ ts: number; channels: ChannelState[] }>(token, 'channels.status'),
+      [token],
+    ),
     LIVE_MS,
   )
-  const config = useOperatorRead(useCallback(() => callOperator<{ entries: ChannelSetting[] }>(token, 'config.get'), [token]))
-  const methods = useOperatorRead(useCallback(() => callOperator<{ methods: string[] }>(token, 'commands.list'), [token]))
+  const config = useOperatorRead(
+    useCallback(() => callOperator<{ entries: ChannelSetting[] }>(token, 'config.get'), [token]),
+  )
+  const methods = useOperatorRead(
+    useCallback(() => callOperator<{ methods: string[] }>(token, 'commands.list'), [token]),
+  )
   const [notice, setNotice] = useState<string>()
   const settings = config.result?.ok === true ? config.result.payload.entries : []
-  const loginCodes = methods.result?.ok === true && methods.result.payload.methods.includes('channels.login.code')
+  const loginCodes =
+    methods.result?.ok === true && methods.result.payload.methods.includes('channels.login.code')
   return (
     <main className="claw-page">
       <PageHeader title={t('operator.channels.title')} lede={t('operator.channels.lede')} />
@@ -229,12 +289,19 @@ function LiveChannelsPage({ token, onRefused }: PageProps) {
                   <Surface key={channel.platform} title={channel.platform}>
                     <Rows>
                       <Row
-                        lead={<Dot tone={CHANNEL_TONE[channel.state] ?? 'neutral'} live={channel.state === 'started'} />}
+                        lead={
+                          <Dot
+                            tone={CHANNEL_TONE[channel.state] ?? 'neutral'}
+                            live={channel.state === 'started'}
+                          />
+                        }
                         title={t(`operator.channels.state.${channel.state}`)}
                         meta={t('operator.channels.checked', { at: when(payload.ts) })}
                       />
                     </Rows>
-                    {channel.platform === 'whatsapp' && loginCodes ? <LoginCode token={token} channel="whatsapp" /> : null}
+                    {channel.platform === 'whatsapp' && loginCodes ? (
+                      <LoginCode token={token} channel="whatsapp" />
+                    ) : null}
                     <h3 className="claw-group">{t('operator.channels.settings')}</h3>
                     {own.length === 0 ? (
                       <Quiet>{t('operator.channels.noSettings')}</Quiet>
@@ -262,7 +329,12 @@ function LiveChannelsPage({ token, onRefused }: PageProps) {
 /** The agents the instance runs: the main one and each claw from `LOOPCLAW_CLAWS`. */
 function AgentsPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
-  const agents = useOperatorRead(useCallback(() => callOperator<{ agents: { id: string; default: boolean }[] }>(token, 'agents.list'), [token]))
+  const agents = useOperatorRead(
+    useCallback(
+      () => callOperator<{ agents: { id: string; default: boolean }[] }>(token, 'agents.list'),
+      [token],
+    ),
+  )
   const status = useOperatorRead(useCallback(() => callOperator<Status>(token, 'status'), [token]))
   const model = status.result?.ok === true ? (status.result.payload.model ?? undefined) : undefined
   return (
@@ -316,7 +388,14 @@ interface JobDraft {
   readonly channelId: string
 }
 
-const EMPTY_DRAFT: JobDraft = { name: '', cron: '', timezone: '', prompt: '', platform: '', channelId: '' }
+const EMPTY_DRAFT: JobDraft = {
+  name: '',
+  cron: '',
+  timezone: '',
+  prompt: '',
+  platform: '',
+  channelId: '',
+}
 
 /** The form that creates a job, or edits one (`editing` set: the target is kept, as the scheduler keeps it). */
 function JobForm({
@@ -336,13 +415,21 @@ function JobForm({
   const field = (key: keyof JobDraft, label: string, mono = false) => (
     <label>
       {label}
-      <input className={mono ? 'claw-mono' : undefined} value={draft[key]} onChange={(event) => onChange({ ...draft, [key]: event.target.value })} />
+      <input
+        className={mono ? 'claw-mono' : undefined}
+        value={draft[key]}
+        onChange={(event) => onChange({ ...draft, [key]: event.target.value })}
+      />
     </label>
   )
   return (
     <form
       className="claw-op-form"
-      aria-label={editing === undefined ? t('operator.automations.new') : t('operator.automations.edit', { id: editing })}
+      aria-label={
+        editing === undefined
+          ? t('operator.automations.new')
+          : t('operator.automations.edit', { id: editing })
+      }
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit()
@@ -359,7 +446,11 @@ function JobForm({
         </>
       ) : null}
       <span className="claw-op-actions">
-        <button type="submit">{editing === undefined ? t('operator.automations.create') : t('operator.automations.save')}</button>
+        <button type="submit">
+          {editing === undefined
+            ? t('operator.automations.create')
+            : t('operator.automations.save')}
+        </button>
         <button type="button" onClick={onCancel}>
           {t('operator.automations.cancel')}
         </button>
@@ -371,8 +462,14 @@ function JobForm({
 /** The scheduled jobs: create, edit, pause, resume, run now, remove, and the runs since the start (`cron.*`). */
 function AutomationsPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
-  const read = useOperatorRead(useCallback(() => callOperator<{ jobs: Job[] }>(token, 'cron.list'), [token]), LIVE_MS)
-  const runs = useOperatorRead(useCallback(() => callOperator<{ runs: JobRun[] }>(token, 'cron.runs'), [token]), LIVE_MS)
+  const read = useOperatorRead(
+    useCallback(() => callOperator<{ jobs: Job[] }>(token, 'cron.list'), [token]),
+    LIVE_MS,
+  )
+  const runs = useOperatorRead(
+    useCallback(() => callOperator<{ runs: JobRun[] }>(token, 'cron.runs'), [token]),
+    LIVE_MS,
+  )
   const [notice, setNotice] = useState<string>()
   const [running, setRunning] = useState<string>()
   const [form, setForm] = useState<{ editing: string | undefined; draft: JobDraft }>()
@@ -381,12 +478,18 @@ function AutomationsPage({ token, onRefused }: PageProps) {
     read.reload()
     runs.reload()
   }
-  const act = async (method: 'cron.run' | 'cron.remove' | 'cron.pause' | 'cron.resume', id: string): Promise<void> => {
+  const act = async (
+    method: 'cron.run' | 'cron.remove' | 'cron.pause' | 'cron.resume',
+    id: string,
+  ): Promise<void> => {
     if (method === 'cron.run') setRunning(id)
     const result = await callOperator<{ outcome?: string }>(token, method, { id })
     setRunning(undefined)
     const done = {
-      'cron.run': t('operator.automations.ran', { id, outcome: result.ok ? (result.payload.outcome ?? '') : '' }),
+      'cron.run': t('operator.automations.ran', {
+        id,
+        outcome: result.ok ? (result.payload.outcome ?? '') : '',
+      }),
       'cron.remove': t('operator.automations.removed', { id }),
       'cron.pause': t('operator.automations.paused', { id }),
       'cron.resume': t('operator.automations.resumed', { id }),
@@ -396,7 +499,11 @@ function AutomationsPage({ token, onRefused }: PageProps) {
   const submit = async (): Promise<void> => {
     if (form === undefined) return
     const { editing, draft } = form
-    const base = { ...(draft.name.trim() === '' ? {} : { name: draft.name.trim() }), cron: draft.cron.trim(), prompt: draft.prompt.trim() }
+    const base = {
+      ...(draft.name.trim() === '' ? {} : { name: draft.name.trim() }),
+      cron: draft.cron.trim(),
+      prompt: draft.prompt.trim(),
+    }
     const result =
       editing === undefined
         ? await callOperator(token, 'cron.add', {
@@ -404,9 +511,20 @@ function AutomationsPage({ token, onRefused }: PageProps) {
             ...(draft.timezone.trim() === '' ? {} : { timezone: draft.timezone.trim() }),
             target: { platform: draft.platform.trim(), channelId: draft.channelId.trim() },
           })
-        : await callOperator(token, 'cron.update', { id: editing, patch: { ...base, timezone: draft.timezone.trim() === '' ? null : draft.timezone.trim() } })
+        : await callOperator(token, 'cron.update', {
+            id: editing,
+            patch: {
+              ...base,
+              timezone: draft.timezone.trim() === '' ? null : draft.timezone.trim(),
+            },
+          })
     if (result.ok) setForm(undefined)
-    report(result, editing === undefined ? t('operator.automations.created') : t('operator.automations.updated', { id: editing }))
+    report(
+      result,
+      editing === undefined
+        ? t('operator.automations.created')
+        : t('operator.automations.updated', { id: editing }),
+    )
   }
   return (
     <main className="claw-page">
@@ -416,7 +534,11 @@ function AutomationsPage({ token, onRefused }: PageProps) {
         {(payload) => (
           <Surface title={t('operator.automations.list')} count={payload.jobs.length}>
             {form === undefined ? (
-              <button type="button" className="claw-op-button" onClick={() => setForm({ editing: undefined, draft: EMPTY_DRAFT })}>
+              <button
+                type="button"
+                className="claw-op-button"
+                onClick={() => setForm({ editing: undefined, draft: EMPTY_DRAFT })}
+              >
                 {t('operator.automations.new')}
               </button>
             ) : (
@@ -435,16 +557,39 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                 {payload.jobs.map((job) => (
                   <Row
                     key={job.id}
-                    lead={<Dot tone={job.paused === true ? 'neutral' : running === job.id ? 'warning' : 'success'} live={running === job.id} />}
+                    lead={
+                      <Dot
+                        tone={
+                          job.paused === true
+                            ? 'neutral'
+                            : running === job.id
+                              ? 'warning'
+                              : 'success'
+                        }
+                        live={running === job.id}
+                      />
+                    }
                     title={`${job.name ?? job.id}${job.paused === true ? ` · ${t('operator.automations.isPaused')}` : ''}`}
                     meta={`${job.timezone === undefined ? job.cron : `${job.cron} (${job.timezone})`} · ${job.target.platform}:${job.target.channelId}${job.nextRunAt === undefined || job.paused === true ? '' : ` · ${t('operator.automations.next', { at: when(job.nextRunAt) })}`}`}
                     trail={
                       <span className="claw-op-actions">
-                        <button type="button" className="claw-op-button" onClick={() => void act('cron.run', job.id)}>
+                        <button
+                          type="button"
+                          className="claw-op-button"
+                          onClick={() => void act('cron.run', job.id)}
+                        >
                           {t('operator.automations.run')}
                         </button>
-                        <button type="button" className="claw-op-button" onClick={() => void act(job.paused === true ? 'cron.resume' : 'cron.pause', job.id)}>
-                          {job.paused === true ? t('operator.automations.resume') : t('operator.automations.pause')}
+                        <button
+                          type="button"
+                          className="claw-op-button"
+                          onClick={() =>
+                            void act(job.paused === true ? 'cron.resume' : 'cron.pause', job.id)
+                          }
+                        >
+                          {job.paused === true
+                            ? t('operator.automations.resume')
+                            : t('operator.automations.pause')}
                         </button>
                         <button
                           type="button"
@@ -452,7 +597,14 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                           onClick={() =>
                             setForm({
                               editing: job.id,
-                              draft: { name: job.name ?? '', cron: job.cron, timezone: job.timezone ?? '', prompt: job.prompt, platform: job.target.platform, channelId: job.target.channelId },
+                              draft: {
+                                name: job.name ?? '',
+                                cron: job.cron,
+                                timezone: job.timezone ?? '',
+                                prompt: job.prompt,
+                                platform: job.target.platform,
+                                channelId: job.target.channelId,
+                              },
                             })
                           }
                         >
@@ -462,7 +614,8 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                           type="button"
                           className="claw-op-button"
                           onClick={() => {
-                            if (confirm(t('operator.automations.confirmRemove', { id: job.id }))) void act('cron.remove', job.id)
+                            if (confirm(t('operator.automations.confirmRemove', { id: job.id })))
+                              void act('cron.remove', job.id)
                           }}
                         >
                           {t('operator.automations.remove')}
@@ -542,10 +695,18 @@ function SessionRow({
           className="claw-op-form claw-op-inline"
           onSubmit={(event) => {
             event.preventDefault()
-            void patch({ title: title.trim() === '' ? null : title.trim() }, t('operator.sessions.renamed'))
+            void patch(
+              { title: title.trim() === '' ? null : title.trim() },
+              t('operator.sessions.renamed'),
+            )
           }}
         >
-          <input aria-label={t('operator.sessions.titleOf', { id: session.id })} value={title} placeholder={t('operator.sessions.untitled')} onChange={(event) => setTitle(event.target.value)} />
+          <input
+            aria-label={t('operator.sessions.titleOf', { id: session.id })}
+            value={title}
+            placeholder={t('operator.sessions.untitled')}
+            onChange={(event) => setTitle(event.target.value)}
+          />
           <button type="submit" className="claw-op-button">
             {t('operator.sessions.rename')}
           </button>
@@ -561,7 +722,8 @@ function SessionRow({
             aria-label={t('operator.sessions.thinkingOf', { id: session.id })}
             value={session.thinking ?? ''}
             onChange={(event) => {
-              if (event.target.value !== '') void patch({ thinking: event.target.value }, t('operator.sessions.thinkingSet'))
+              if (event.target.value !== '')
+                void patch({ thinking: event.target.value }, t('operator.sessions.thinkingSet'))
             }}
           >
             <option value="">{t('operator.sessions.default')}</option>
@@ -578,10 +740,17 @@ function SessionRow({
           type="button"
           className="claw-op-button"
           onClick={() =>
-            void patch({ archived: session.archived !== true }, session.archived === true ? t('operator.sessions.restored') : t('operator.sessions.archivedDone'))
+            void patch(
+              { archived: session.archived !== true },
+              session.archived === true
+                ? t('operator.sessions.restored')
+                : t('operator.sessions.archivedDone'),
+            )
           }
         >
-          {session.archived === true ? t('operator.sessions.restore') : t('operator.sessions.archive')}
+          {session.archived === true
+            ? t('operator.sessions.restore')
+            : t('operator.sessions.archive')}
         </button>
       </td>
     </tr>
@@ -594,7 +763,12 @@ function SessionsPage({ token, onRefused }: PageProps) {
   const [archived, setArchived] = useState(false)
   const read = useOperatorRead(
     useCallback(
-      () => callOperator<{ count: number; sessions: StoredSession[]; thinkingLevels?: string[] }>(token, 'sessions.list', { limit: 200, includeArchived: archived }),
+      () =>
+        callOperator<{ count: number; sessions: StoredSession[]; thinkingLevels?: string[] }>(
+          token,
+          'sessions.list',
+          { limit: 200, includeArchived: archived },
+        ),
       [token, archived],
     ),
   )
@@ -611,7 +785,11 @@ function SessionsPage({ token, onRefused }: PageProps) {
         {(payload) => (
           <Surface title={t('operator.sessions.list')} count={payload.count}>
             <label className="claw-op-inline">
-              <input type="checkbox" checked={archived} onChange={(event) => setArchived(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={archived}
+                onChange={(event) => setArchived(event.target.checked)}
+              />
               {t('operator.sessions.showArchived')}
             </label>
             {payload.sessions.length === 0 ? (
@@ -628,7 +806,13 @@ function SessionsPage({ token, onRefused }: PageProps) {
                 </thead>
                 <tbody>
                   {payload.sessions.map((session) => (
-                    <SessionRow key={`${session.id}:${session.title ?? ''}:${String(session.archived)}:${session.thinking ?? ''}`} session={session} levels={payload.thinkingLevels ?? []} token={token} onDone={done} />
+                    <SessionRow
+                      key={`${session.id}:${session.title ?? ''}:${String(session.archived)}:${session.thinking ?? ''}`}
+                      session={session}
+                      levels={payload.thinkingLevels ?? []}
+                      token={token}
+                      onDone={done}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -658,7 +842,13 @@ interface UsageSummary {
 
 const usd = (amount: number): string => `$${amount.toFixed(amount < 1 ? 4 : 2)}`
 
-function UsageTable({ title, groups }: { readonly title: string; readonly groups: readonly UsageGroup[] }) {
+function UsageTable({
+  title,
+  groups,
+}: {
+  readonly title: string
+  readonly groups: readonly UsageGroup[]
+}) {
   const { t } = useI18n()
   return (
     <Surface title={title} count={groups.length}>
@@ -684,7 +874,9 @@ function UsageTable({ title, groups }: { readonly title: string; readonly groups
                 <td>{group.outputTokens}</td>
                 <td>
                   {usd(group.costUsd)}
-                  {group.unpricedTurns === 0 ? null : ` + ${t('operator.usage.unpriced', { count: group.unpricedTurns })}`}
+                  {group.unpricedTurns === 0
+                    ? null
+                    : ` + ${t('operator.usage.unpriced', { count: group.unpricedTurns })}`}
                 </td>
               </tr>
             ))}
@@ -698,7 +890,10 @@ function UsageTable({ title, groups }: { readonly title: string; readonly groups
 /** Tokens and cost since the instance started, by surface and by model (`sessions.usage`). */
 function UsagePage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
-  const read = useOperatorRead(useCallback(() => callOperator<UsageSummary>(token, 'sessions.usage'), [token]), LIVE_MS)
+  const read = useOperatorRead(
+    useCallback(() => callOperator<UsageSummary>(token, 'sessions.usage'), [token]),
+    LIVE_MS,
+  )
   return (
     <main className="claw-page">
       <PageHeader title={t('operator.usage.title')} lede={t('operator.usage.lede')} />
@@ -729,11 +924,29 @@ function UsagePage({ token, onRefused }: PageProps) {
 function ApprovalsPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
   const read = useOperatorRead(
-    useCallback(() => callOperator<{ approvals: { command: string; grantedAt: string; expiresAt?: number }[] }>(token, 'exec.approvals.get'), [token]),
+    useCallback(
+      () =>
+        callOperator<{ approvals: { command: string; grantedAt: string; expiresAt?: number }[] }>(
+          token,
+          'exec.approvals.get',
+        ),
+      [token],
+    ),
   )
   const history = useOperatorRead(
     useCallback(
-      () => callOperator<{ count: number; decisions: { at: string; tool: string; command?: string; allowed: boolean; decidedBy: string; reason: string }[] }>(token, 'exec.approvals.history', { limit: 200 }),
+      () =>
+        callOperator<{
+          count: number
+          decisions: {
+            at: string
+            tool: string
+            command?: string
+            allowed: boolean
+            decidedBy: string
+            reason: string
+          }[]
+        }>(token, 'exec.approvals.history', { limit: 200 }),
       [token],
     ),
   )
@@ -747,6 +960,7 @@ function ApprovalsPage({ token, onRefused }: PageProps) {
     <main className="claw-page">
       <PageHeader title={t('operator.approvals.title')} lede={t('operator.approvals.lede')} />
       <Notice text={notice} />
+      <WaitingCommands credential={token} />
       <Loaded result={read.result} onRefused={onRefused} offKey="operator.approvals.off">
         {(payload) => (
           <Surface title={t('operator.approvals.list')} count={payload.approvals.length}>
@@ -759,9 +973,15 @@ function ApprovalsPage({ token, onRefused }: PageProps) {
                     key={approval.command}
                     lead={<Dot tone="warning" />}
                     title={<code className="claw-mono">{approval.command}</code>}
-                    meta={t('operator.approvals.granted', { at: new Date(approval.grantedAt).toLocaleString() })}
+                    meta={t('operator.approvals.granted', {
+                      at: new Date(approval.grantedAt).toLocaleString(),
+                    })}
                     trail={
-                      <button type="button" className="claw-op-button" onClick={() => void revoke(approval.command)}>
+                      <button
+                        type="button"
+                        className="claw-op-button"
+                        onClick={() => void revoke(approval.command)}
+                      >
                         {t('operator.approvals.revoke')}
                       </button>
                     }
@@ -792,7 +1012,11 @@ function ApprovalsPage({ token, onRefused }: PageProps) {
                     <tr key={`${decision.at}-${index}`}>
                       <td>{new Date(decision.at).toLocaleString()}</td>
                       <td className="claw-mono">{decision.command ?? decision.tool}</td>
-                      <td>{decision.allowed ? t('operator.approvals.allowed') : t('operator.approvals.refused')}</td>
+                      <td>
+                        {decision.allowed
+                          ? t('operator.approvals.allowed')
+                          : t('operator.approvals.refused')}
+                      </td>
                       <td>{`${decision.decidedBy} · ${decision.reason}`}</td>
                     </tr>
                   ))}
@@ -831,11 +1055,24 @@ interface PendingBrowser {
 function DevicesPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
   const devices = useOperatorRead(
-    useCallback(() => callOperator<{ pending: PendingDevice[]; paired: { deviceId: string; name: string; city?: string }[] }>(token, 'device.pair.list'), [token]),
+    useCallback(
+      () =>
+        callOperator<{
+          pending: PendingDevice[]
+          paired: { deviceId: string; name: string; city?: string }[]
+        }>(token, 'device.pair.list'),
+      [token],
+    ),
     LIVE_MS,
   )
   const browsers = useOperatorRead(
-    useCallback(() => callBrowsers<{ sessions: BrowserSession[]; pending: PendingBrowser[] }>(token, { method: 'GET' }), [token]),
+    useCallback(
+      () =>
+        callBrowsers<{ sessions: BrowserSession[]; pending: PendingBrowser[] }>(token, {
+          method: 'GET',
+        }),
+      [token],
+    ),
     LIVE_MS,
   )
   const [notice, setNotice] = useState<string>()
@@ -867,14 +1104,22 @@ function DevicesPage({ token, onRefused }: PageProps) {
                         <button
                           type="button"
                           className="claw-op-button"
-                          onClick={() => void callOperator(token, 'device.pair.approve', { requestId: device.requestId }).then((r) => report(r, t('operator.devices.approved')))}
+                          onClick={() =>
+                            void callOperator(token, 'device.pair.approve', {
+                              requestId: device.requestId,
+                            }).then((r) => report(r, t('operator.devices.approved')))
+                          }
                         >
                           {t('operator.devices.approve')}
                         </button>
                         <button
                           type="button"
                           className="claw-op-button"
-                          onClick={() => void callOperator(token, 'device.pair.reject', { requestId: device.requestId }).then((r) => report(r, t('operator.devices.rejected')))}
+                          onClick={() =>
+                            void callOperator(token, 'device.pair.reject', {
+                              requestId: device.requestId,
+                            }).then((r) => report(r, t('operator.devices.rejected')))
+                          }
                         >
                           {t('operator.devices.reject')}
                         </button>
@@ -906,7 +1151,9 @@ function DevicesPage({ token, onRefused }: PageProps) {
                         className="claw-op-button"
                         onClick={() => {
                           if (confirm(t('operator.devices.confirmRemove', { name: device.name })))
-                            void callOperator(token, 'device.pair.remove', { deviceId: device.deviceId }).then((r) => report(r, t('operator.devices.removed')))
+                            void callOperator(token, 'device.pair.remove', {
+                              deviceId: device.deviceId,
+                            }).then((r) => report(r, t('operator.devices.removed')))
                         }}
                       >
                         {t('operator.devices.remove')}
@@ -928,7 +1175,11 @@ function DevicesPage({ token, onRefused }: PageProps) {
                 event.preventDefault()
                 const given = code.trim()
                 if (given === '') return
-                void callBrowsers(token, { method: 'POST', suffix: '/approve', body: { code: given } }).then((r) => {
+                void callBrowsers(token, {
+                  method: 'POST',
+                  suffix: '/approve',
+                  body: { code: given },
+                }).then((r) => {
                   setCode('')
                   report(r, t('operator.browsers.approved'))
                 })
@@ -936,7 +1187,12 @@ function DevicesPage({ token, onRefused }: PageProps) {
             >
               <label>
                 {t('operator.browsers.code')}
-                <input className="claw-mono" value={code} placeholder="ABCD-EFGH" onChange={(event) => setCode(event.target.value)} />
+                <input
+                  className="claw-mono"
+                  value={code}
+                  placeholder="ABCD-EFGH"
+                  onChange={(event) => setCode(event.target.value)}
+                />
               </label>
               <button type="submit">{t('operator.browsers.approve')}</button>
             </form>
@@ -968,7 +1224,12 @@ function DevicesPage({ token, onRefused }: PageProps) {
                       <button
                         type="button"
                         className="claw-op-button"
-                        onClick={() => void callBrowsers(token, { method: 'DELETE', suffix: `/${session.id}` }).then((r) => report(r, t('operator.browsers.revoked')))}
+                        onClick={() =>
+                          void callBrowsers(token, {
+                            method: 'DELETE',
+                            suffix: `/${session.id}`,
+                          }).then((r) => report(r, t('operator.browsers.revoked')))
+                        }
                       >
                         {t('operator.browsers.revoke')}
                       </button>
@@ -995,7 +1256,11 @@ function LogsPage({ token, onRefused }: PageProps) {
   useEffect(() => {
     let live = true
     const read = async (): Promise<void> => {
-      const result = await callOperator<{ cursor: number; lines: string[]; truncated: boolean }>(token, 'logs.tail', { cursor: cursor.current })
+      const result = await callOperator<{ cursor: number; lines: string[]; truncated: boolean }>(
+        token,
+        'logs.tail',
+        { cursor: cursor.current },
+      )
       if (!live) return
       if (!result.ok) {
         setFailure(result)
@@ -1014,7 +1279,10 @@ function LogsPage({ token, onRefused }: PageProps) {
       clearInterval(timer)
     }
   }, [token])
-  const shown = filter === '' ? lines : lines.filter((line) => line.toLowerCase().includes(filter.toLowerCase()))
+  const shown =
+    filter === ''
+      ? lines
+      : lines.filter((line) => line.toLowerCase().includes(filter.toLowerCase()))
   const download = (): void => {
     const url = URL.createObjectURL(new Blob([`${lines.join('\n')}\n`], { type: 'text/plain' }))
     const link = document.createElement('a')
@@ -1026,7 +1294,9 @@ function LogsPage({ token, onRefused }: PageProps) {
   return (
     <main className="claw-page">
       <PageHeader title={t('operator.logs.title')} lede={t('operator.logs.lede')} />
-      {failure !== undefined && !failure.ok ? <Failure result={failure} onRefused={onRefused} /> : null}
+      {failure !== undefined && !failure.ok ? (
+        <Failure result={failure} onRefused={onRefused} />
+      ) : null}
       <Surface title={t('operator.logs.list')} count={shown.length}>
         <div className="claw-op-form claw-op-inline">
           <label>
@@ -1062,7 +1332,11 @@ const PAGES: Record<OperatorView, (props: PageProps) => ReactNode> = {
 }
 
 /** One operator page, behind the control token. */
-export function OperatorPage({ view, token, onRefused }: { readonly view: OperatorView } & PageProps) {
+export function OperatorPage({
+  view,
+  token,
+  onRefused,
+}: { readonly view: OperatorView } & PageProps) {
   const Page = PAGES[view]
   return <Page token={token} onRefused={onRefused} />
 }

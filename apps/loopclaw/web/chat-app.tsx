@@ -45,9 +45,16 @@ import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
-import { cancelPairing, holdsSession, redeemSignInTicket, takeSignInTicket, usePairing } from './browser-access.js'
+import {
+  cancelPairing,
+  holdsSession,
+  redeemSignInTicket,
+  takeSignInTicket,
+  usePairing,
+} from './browser-access.js'
 import { TalkControl } from './talk.js'
 import { WidgetView } from './widget-view.js'
+import { WaitingCommands } from './waiting-commands.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
 
@@ -55,7 +62,11 @@ type ThreadMessage = UseAgentReturn['thread'][number]
 type View = 'chat' | 'channels' | 'schedules' | OperatorView
 
 /** The operator pages in the menu, in OpenClaw's Control UI order: each one's icon and label key. */
-const OPERATOR_PLACES: readonly { readonly view: OperatorView; readonly icon: ReactNode; readonly label: string }[] = [
+const OPERATOR_PLACES: readonly {
+  readonly view: OperatorView
+  readonly icon: ReactNode
+  readonly label: string
+}[] = [
   { view: 'overview', icon: <Gauge />, label: 'nav.op.overview' },
   { view: 'live-channels', icon: <Radio />, label: 'nav.op.channels' },
   { view: 'agents', icon: <Bot />, label: 'nav.op.agents' },
@@ -268,8 +279,7 @@ function Sidebar({
   const { t } = useI18n()
   // Newest first, and only the ones the owner has said something in.
   const listed = conversations.filter((conversation) => conversation.title !== undefined).reverse()
-  const onFresh =
-    view === 'chat' && conversations.find((c) => c.id === active)?.title === undefined
+  const onFresh = view === 'chat' && conversations.find((c) => c.id === active)?.title === undefined
   return (
     <aside className="claw-side">
       <header className="claw-side-head">
@@ -616,7 +626,11 @@ async function copyText(text: string): Promise<void> {
 }
 
 /** Ask the server to move the chat back to just before the owner's `beforeUserTurn`-th message (#61). */
-async function rewindChat(token: string | undefined, chatId: string, beforeUserTurn: number): Promise<void> {
+async function rewindChat(
+  token: string | undefined,
+  chatId: string,
+  beforeUserTurn: number,
+): Promise<void> {
   const response = await fetch(WEBCHAT_REWIND, {
     method: 'POST',
     headers: { ...webchatAgentOptions(token).headers, 'content-type': 'application/json' },
@@ -647,7 +661,9 @@ function Chat(props: {
   const rewind = (thread: readonly ThreadMessage[], at: number, mode: 'retry' | 'edit'): void => {
     const owner = thread[at]
     if (owner === undefined || owner.role !== 'user') return
-    const beforeUserTurn = thread.slice(0, at + 1).filter((message) => message.role === 'user').length
+    const beforeUserTurn = thread
+      .slice(0, at + 1)
+      .filter((message) => message.role === 'user').length
     const text = textOf(owner)
     setFailed(false)
     rewindChat(props.token, props.chatId, beforeUserTurn).then(
@@ -667,7 +683,13 @@ function Chat(props: {
       initialThread={opened.thread}
       after={opened.after}
       onRewind={rewind}
-      notice={failed ? <p className="claw-turn-error" role="alert">{t('actions.rewindFailed')}</p> : null}
+      notice={
+        failed ? (
+          <p className="claw-turn-error" role="alert">
+            {t('actions.rewindFailed')}
+          </p>
+        ) : null
+      }
     />
   )
 }
@@ -797,6 +819,8 @@ function ChatView({
           <ChatTotal turns={thread.map(turnUsageOf)} />
           {error === undefined || streaming ? null : <TurnError error={error} />}
           {notice}
+          {/* A browser holding the owner's session answers its shell commands here (#54). */}
+          {token === undefined ? <WaitingCommands credential={OWNER_SESSION} /> : null}
           {waiting ? (
             <p className="claw-live" role="status">
               <Dot tone="success" live />
@@ -844,17 +868,33 @@ function MessageActions({
         {copied === 'yes' ? <Check /> : <Copy />}
       </button>
       {message.role === 'user' ? (
-        <button type="button" aria-label={t('actions.edit')} title={t('actions.edit')} disabled={busy} onClick={onEdit}>
+        <button
+          type="button"
+          aria-label={t('actions.edit')}
+          title={t('actions.edit')}
+          disabled={busy}
+          onClick={onEdit}
+        >
           <Pencil />
         </button>
       ) : null}
       {canRetry ? (
-        <button type="button" aria-label={t('actions.retry')} title={t('actions.retry')} disabled={busy} onClick={onRetry}>
+        <button
+          type="button"
+          aria-label={t('actions.retry')}
+          title={t('actions.retry')}
+          disabled={busy}
+          onClick={onRetry}
+        >
           <RotateCcw />
         </button>
       ) : null}
       <span className="claw-hidden" aria-live="polite">
-        {copied === 'yes' ? t('actions.copied') : copied === 'failed' ? t('actions.copyFailed') : ''}
+        {copied === 'yes'
+          ? t('actions.copied')
+          : copied === 'failed'
+            ? t('actions.copyFailed')
+            : ''}
       </span>
     </div>
   )
@@ -879,11 +919,18 @@ function finiteOr(value: unknown): number | undefined {
 
 export function turnUsageOf(message: ThreadMessage): TurnUsageFigures | undefined {
   const metadata = (message as { metadata?: unknown }).metadata
-  if (message.role !== 'assistant' || typeof metadata !== 'object' || metadata === null) return undefined
-  const { usage, durationMs, cost } = metadata as { usage?: { totalTokens?: unknown }; durationMs?: unknown; cost?: unknown }
+  if (message.role !== 'assistant' || typeof metadata !== 'object' || metadata === null)
+    return undefined
+  const { usage, durationMs, cost } = metadata as {
+    usage?: { totalTokens?: unknown }
+    durationMs?: unknown
+    cost?: unknown
+  }
   const figures = {
     ...(finiteOr(usage?.totalTokens) === undefined ? {} : { tokens: finiteOr(usage?.totalTokens) }),
-    ...(finiteOr(durationMs) === undefined || durationMs === 0 ? {} : { durationMs: finiteOr(durationMs) }),
+    ...(finiteOr(durationMs) === undefined || durationMs === 0
+      ? {}
+      : { durationMs: finiteOr(durationMs) }),
     ...(finiteOr(cost) === undefined ? {} : { costUsd: finiteOr(cost) }),
   }
   return Object.keys(figures).length === 0 ? undefined : figures
@@ -892,7 +939,8 @@ export function turnUsageOf(message: ThreadMessage): TurnUsageFigures | undefine
 /** A dollar amount at three significant digits, so a fraction of a cent still reads (#57). */
 function useUsd(): (amount: number) => string {
   const { formatNumber } = useI18n()
-  return (amount) => formatNumber(amount, { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 })
+  return (amount) =>
+    formatNumber(amount, { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 })
 }
 
 /** Under a reply: its tokens, how long it took and, when the turn was priced, its cost (#57). */
@@ -901,10 +949,16 @@ function TurnUsage({ usage }: { readonly usage: TurnUsageFigures | undefined }) 
   const usd = useUsd()
   if (usage === undefined) return null
   const parts = [
-    ...(usage.tokens === undefined ? [] : [t('usage.tokens', { count: formatNumber(usage.tokens) })]),
+    ...(usage.tokens === undefined
+      ? []
+      : [t('usage.tokens', { count: formatNumber(usage.tokens) })]),
     ...(usage.durationMs === undefined
       ? []
-      : [t('usage.seconds', { seconds: formatNumber(usage.durationMs / 1000, { maximumFractionDigits: 1 }) })]),
+      : [
+          t('usage.seconds', {
+            seconds: formatNumber(usage.durationMs / 1000, { maximumFractionDigits: 1 }),
+          }),
+        ]),
     ...(usage.costUsd === undefined ? [] : [usd(usage.costUsd)]),
   ]
   return <p className="claw-turn-usage">{parts.join(' · ')}</p>
@@ -1072,7 +1126,8 @@ function Shell({ token }: { readonly token: string | undefined }) {
   // A browser holding an owner's session reaches the operator pages with it, no token typed (#55);
   // the gate comes back only when the instance refused that session or a typed token.
   const [sessionRefused, setSessionRefused] = useState(false)
-  const operatorCredential = operatorToken ?? (token === undefined && !sessionRefused ? OWNER_SESSION : undefined)
+  const operatorCredential =
+    operatorToken ?? (token === undefined && !sessionRefused ? OWNER_SESSION : undefined)
   const forgetOperatorToken = useCallback(() => {
     if (readOperatorToken() === undefined) setSessionRefused(true)
     writeOperatorToken(undefined)
@@ -1200,7 +1255,9 @@ export function ChatApp() {
     signIn()
       .then((held) => {
         const token = readToken()
-        setAccess(held ? { kind: 'session' } : token === undefined ? 'gate' : { kind: 'token', token })
+        setAccess(
+          held ? { kind: 'session' } : token === undefined ? 'gate' : { kind: 'token', token },
+        )
       })
       .catch(() => setAccess('gate'))
   }, [access, ticket])

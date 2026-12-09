@@ -19,7 +19,11 @@ export const OWNER_SESSION: unique symbol = Symbol('the owner browser session')
 export type OperatorCredential = string | typeof OWNER_SESSION
 
 /** The path to call and the headers that authorize it, for `credential`. */
-function reach(credential: OperatorCredential, tokenPath: string, sessionPath: string): { path: string; headers: Record<string, string> } {
+function reach(
+  credential: OperatorCredential,
+  tokenPath: string,
+  sessionPath: string,
+): { path: string; headers: Record<string, string> } {
   return credential === OWNER_SESSION
     ? { path: sessionPath, headers: {} }
     : { path: tokenPath, headers: { authorization: `Bearer ${credential}` } }
@@ -73,16 +77,25 @@ function errorMessage(response: Response, body: ErrorBody): string {
 
 /** Classify a response that is not a success the same way for both routes. */
 async function failure(response: Response): Promise<OperatorResult<never>> {
-  if (response.status === 401) return { ok: false, kind: 'unauthorized', message: 'The control token was refused.' }
+  if (response.status === 401)
+    return { ok: false, kind: 'unauthorized', message: 'The control token was refused.' }
   const body = (await response.json().catch(() => undefined)) as ErrorBody
   // A route that is on names its refusal; a 404 that names nothing is a path nobody serves.
-  if (response.status === 404 && typeof body?.error !== 'object' && typeof body?.message !== 'string')
+  if (
+    response.status === 404 &&
+    typeof body?.error !== 'object' &&
+    typeof body?.message !== 'string'
+  )
     return { ok: false, kind: 'off', message: 'The instance does not serve this route.' }
   return { ok: false, kind: 'refused', message: errorMessage(response, body) }
 }
 
 /** Call one admin RPC method with the control token or the owner's session. */
-export async function callOperator<T>(token: OperatorCredential, method: string, params?: unknown): Promise<OperatorResult<T>> {
+export async function callOperator<T>(
+  token: OperatorCredential,
+  method: string,
+  params?: unknown,
+): Promise<OperatorResult<T>> {
   const { path, headers } = reach(token, OPERATOR_RPC, OWNER_OPERATOR_RPC)
   const response = await fetch(path, {
     method: 'POST',
@@ -97,7 +110,11 @@ export async function callOperator<T>(token: OperatorCredential, method: string,
 /** Call the browser-access admin route (`GET`, `POST .../approve`, `DELETE .../<id>`) with the control token. */
 export async function callBrowsers<T>(
   token: OperatorCredential,
-  request: { readonly method: 'GET' | 'POST' | 'DELETE'; readonly suffix?: string; readonly body?: unknown },
+  request: {
+    readonly method: 'GET' | 'POST' | 'DELETE'
+    readonly suffix?: string
+    readonly body?: unknown
+  },
 ): Promise<OperatorResult<T>> {
   const { path, headers } = reach(token, OPERATOR_BROWSERS, OWNER_OPERATOR_BROWSERS)
   const response = await fetch(`${path}${request.suffix ?? ''}`, {
@@ -110,10 +127,47 @@ export async function callBrowsers<T>(
   })
   if (!response.ok) {
     // This route is served only while browser access is on; off, the path is not this route's.
-    if (response.status === 404 && request.method === 'GET') return { ok: false, kind: 'off', message: 'Browser pairing is off.' }
+    if (response.status === 404 && request.method === 'GET')
+      return { ok: false, kind: 'off', message: 'Browser pairing is off.' }
     return failure(response)
   }
   return { ok: true, payload: (response.status === 204 ? null : await response.json()) as T }
+}
+
+/** The shell commands waiting for the owner's answer (`src/webchat/approval-routes.ts`, #54). */
+export const WEBCHAT_APPROVALS = '/webchat/approvals'
+
+/** A command waiting for the owner's answer. */
+export interface WaitingCommand {
+  readonly id: string
+  readonly command: string
+  /** Epoch milliseconds. */
+  readonly expiresAt: number
+}
+
+/** List the commands waiting for an answer, with the owner's session or the control token. */
+export async function readWaitingCommands(
+  credential: OperatorCredential,
+): Promise<OperatorResult<{ pending: WaitingCommand[] }>> {
+  const { path, headers } = reach(credential, WEBCHAT_APPROVALS, WEBCHAT_APPROVALS)
+  const response = await fetch(path, { headers })
+  if (!response.ok) return failure(response)
+  return { ok: true, payload: (await response.json()) as { pending: WaitingCommand[] } }
+}
+
+/** Answer a waiting command: run it once, always, or refuse it. */
+export async function answerWaitingCommand(
+  credential: OperatorCredential,
+  id: string,
+  answer: 'once' | 'always' | 'deny',
+): Promise<OperatorResult<null>> {
+  const { path, headers } = reach(credential, WEBCHAT_APPROVALS, WEBCHAT_APPROVALS)
+  const response = await fetch(`${path}/${encodeURIComponent(id)}`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ answer }),
+  })
+  return response.ok ? { ok: true, payload: null } : failure(response)
 }
 
 /** A read the page shows: loading, its result, and a way to read it again. */
@@ -126,7 +180,10 @@ export interface OperatorRead<T> {
  * Read `load` when the page opens, again on `reload`, and every `everyMs` while the page is open.
  * A network failure reads as a refusal naming it, so the page says what went wrong.
  */
-export function useOperatorRead<T>(load: () => Promise<OperatorResult<T>>, everyMs?: number): OperatorRead<T> {
+export function useOperatorRead<T>(
+  load: () => Promise<OperatorResult<T>>,
+  everyMs?: number,
+): OperatorRead<T> {
   const [result, setResult] = useState<OperatorResult<T>>()
   const [round, setRound] = useState(0)
   const reload = useCallback(() => setRound((n) => n + 1), [])
@@ -138,7 +195,12 @@ export function useOperatorRead<T>(load: () => Promise<OperatorResult<T>>, every
           if (live) setResult(next)
         })
         .catch((error: unknown) => {
-          if (live) setResult({ ok: false, kind: 'refused', message: error instanceof Error ? error.message : String(error) })
+          if (live)
+            setResult({
+              ok: false,
+              kind: 'refused',
+              message: error instanceof Error ? error.message : String(error),
+            })
         })
     }
     read()

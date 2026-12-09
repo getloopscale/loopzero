@@ -9,6 +9,8 @@ export const WEBCHAT_SANDBOX_PATH = `${WEBCHAT_ROUTE}/sandbox`
 export const WEBCHAT_OVERVIEW_PATH = `${WEBCHAT_ROUTE}/overview`
 /** Where the page moves a chat back before one of the owner's messages, to retry or edit it (#61). */
 export const WEBCHAT_REWIND_PATH = `${WEBCHAT_ROUTE}/rewind`
+/** `GET`: the shell commands waiting for the owner; `POST <path>/<id>`: answer one (#54). */
+export const WEBCHAT_APPROVALS_PATH = `${WEBCHAT_ROUTE}/approvals`
 export const WEBCHAT_ASSETS_PREFIX = `${WEBCHAT_ROUTE}/assets/`
 
 /** `/webchat` itself or anything under `/webchat/`, and not `/webchatx` (EC-4). */
