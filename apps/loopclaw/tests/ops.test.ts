@@ -108,6 +108,43 @@ describe('hot reload', () => {
   })
 })
 
+describe('a hot change reaching the open chats (getloopscale/loopzero#49)', () => {
+  async function applied(first: string, second: string): Promise<string[][]> {
+    const { path } = configured(first)
+    const env: Record<string, string | undefined> = { ...parsedFile(path) }
+    const calls: string[][] = []
+    const lines: string[] = []
+    const watcher = watchConfiguration(path, env, {
+      debounceMs: 20,
+      write: (l) => lines.push(l),
+      hotApplied: (keys) => void calls.push([...keys]),
+    })
+    try {
+      writeFileSync(path, second)
+      const deadline = Date.now() + 3000
+      while (lines.length === 0 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 25))
+    } finally {
+      watcher.close()
+    }
+    return calls
+  }
+
+  it('names the hot settings a reload applied', async () => {
+    const calls = await applied(
+      `LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\n`,
+      `LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}x"\n`,
+    )
+
+    expect(calls).toEqual([['LOOPZERO_API_KEY']])
+  })
+
+  it('stays quiet when the reload was refused', async () => {
+    const calls = await applied(`LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\n`, `LOOPZERO_API_KEY="${KEY}"\n`)
+
+    expect(calls).toEqual([])
+  })
+})
+
 describe('self-restart on a start-only change', () => {
   const file = (port: string): string =>
     `LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="${port}"\n`

@@ -48,6 +48,11 @@ export interface WatchOptions {
   readonly write: (line: string) => void
   /** Called after a reload that left start-only settings changed and the whole new file checked out (B-716). */
   readonly restart?: () => void
+  /**
+   * Called with the hot settings a reload applied (getloopscale/loopzero#49), so the agents already
+   * open can be rebuilt on them; a new agent reads them from the environment anyway.
+   */
+  readonly hotApplied?: (keys: readonly string[]) => void
 }
 
 /** One line per reload outcome, naming variables only. */
@@ -73,6 +78,7 @@ export function watchConfiguration(path: string, env: Env, options: WatchOptions
     onEvent: (event) => {
       const line = describeReload(event)
       if (line !== undefined) options.write(line)
+      if (event.kind === 'applied' && event.applied.length > 0) options.hotApplied?.(event.applied)
       if (
         event.kind === 'applied' &&
         event.restartRequired.length > 0 &&

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopclaw`: a model, key or thinking level changed in the configuration file reaches the chats already open on their next turn. Until now only new conversations got it, and an open one kept the old key until a restart. (#49)
 - `loopclaw`: a turn that fails at the model provider shows in the WebChat thread, saying what to fix for a refused key, an empty balance, a rate limit, an unavailable model or a conversation that is too long, and pointing to the server log otherwise. It used to leave the owner's message alone on screen. (#48)
 - `loopzero-agents`, `loopclaw`: the client and the LoopClaw WebChat work on a page that is not a secure context, such as plain HTTP from a LAN or container address. Both drew ids from `crypto.randomUUID`, which browsers leave out there, and the WebChat went blank after the token; `randomId()` from `loopzero-agents/client` falls back to `crypto.getRandomValues`. (#50)
 - `loopclaw`: `--help` or `-h` after any command prints that command's usage and exits 0; `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. (#51)

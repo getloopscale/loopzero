@@ -98,6 +98,12 @@ export interface ChatSessionPool {
   reset(event: MessageEvent): Promise<void>
   /** Close the event's current agent once no turn holds it; its next message reopens the same id. */
   rebuild(event: MessageEvent): void
+  /**
+   * The model, its key or the thinking level changed in the environment (hot reload,
+   * getloopscale/loopzero#49): every open agent is rebuilt, so each chat's next turn runs on the new
+   * values. Turns in flight finish on the agent they started with.
+   */
+  modelSettingsChanged(): void
   heldIds(): string[]
   /** Refuse new turns, wait up to 30 s for the ones in flight, then dispose every agent. */
   disposeAll(): Promise<void>
@@ -453,6 +459,8 @@ export function chatSessions(options: ChatSessionsOptions): {
     idleMs: settings.idleMinutes * 60_000,
     maxOpen: settings.maxOpenSessions,
   })
+  // Every session key leased so far: a rebuild of one whose agent is no longer open does nothing.
+  const leasedKeys = new Set<string>()
   let stopping = false
   const refuseIfStopping = (): void => {
     if (stopping) throw new Error('loopclaw is stopping: no new chat turn starts')
@@ -461,7 +469,9 @@ export function chatSessions(options: ChatSessionsOptions): {
     async lease(event) {
       refuseIfStopping()
       try {
-        const lease = await pool.lease(router.resolveAgentId(event), event)
+        const key = router.resolveAgentId(event)
+        leasedKeys.add(key)
+        const lease = await pool.lease(key, event)
         return { agent: lease.agent as unknown as SessionAgent, agentId: lease.agentId, release: lease.release }
       } catch (error) {
         // A stop that began while the lease waited (a reset, a dispose, an opening) refuses it.
@@ -471,6 +481,9 @@ export function chatSessions(options: ChatSessionsOptions): {
     },
     reset: (event) => pool.reset(router.resolveAgentId(event)),
     rebuild: (event) => pool.rebuild(router.resolveAgentId(event)),
+    modelSettingsChanged: () => {
+      for (const key of leasedKeys) pool.rebuild(key)
+    },
     heldIds: () => pool.heldIds(),
     async disposeAll() {
       stopping = true

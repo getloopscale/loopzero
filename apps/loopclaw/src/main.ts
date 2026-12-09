@@ -13,7 +13,7 @@ import { teeOutput } from 'loopzero-host'
 import { InstanceConfigError } from 'loopzero-host/instance-config'
 import { restartSelf, waitForPredecessor } from 'loopzero-host/service'
 
-import { startLoopClaw } from './composition.js'
+import { type RunningLoopClaw, startLoopClaw } from './composition.js'
 import { createObjectGenerator } from './workflows/object-generator.js'
 import { toSdkAgentOptions, type AgentImport, type LoopClawAgentOptions } from './agent/create-agent.js'
 import {
@@ -72,6 +72,8 @@ function fail(error: unknown): never {
 await waitForPredecessor(process.env)
 const startEnv = { ...process.env }
 let restartCode: number | undefined
+// The running instance, once the start resolved: a hot reload rebuilds its open chat agents (#49).
+let running: RunningLoopClaw | undefined
 
 let instance: LoopClawInstance
 let imported: AgentImport | undefined
@@ -103,6 +105,8 @@ try {
   if (configFile !== undefined) {
     watchConfiguration(configFile, process.env, {
       write: (line) => process.stderr.write(`${line}\n`),
+      // A new agent reads the hot settings from the environment; the open ones are rebuilt on them.
+      hotApplied: () => running?.sessions.modelSettingsChanged(),
       restart: () => {
         // Under a supervisor the exit alone is the restart; otherwise this process starts its own successor.
         void restartSelf({ startEnv, env: process.env, platform: process.platform }).then(
@@ -180,4 +184,6 @@ startLoopClaw({
       telemetry.shutdown(),
       new Promise((resolve) => setTimeout(resolve, TELEMETRY_SHUTDOWN_MS).unref()),
     ]).finally(() => exitAfterFlush(restartCode ?? code)),
-}).catch(fail)
+}).then((started) => {
+  running = started
+}, fail)
