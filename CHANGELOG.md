@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero 0.7.2, loopclaw 0.4.2] - 2026-12-09
+
+### Fixed
+
+- `loopzero`: a route on the Node server reads an `application/x-www-form-urlencoded` body, the encoding of an HTML form and of a Slack button press, instead of answering 415 before its handler runs; `ctx.request` keeps the bytes as sent, so a signature over them can be checked. (#47)
+- `loopzero`: `loopzero start` warns when process 1 of its container is npm, npx, pnpm, yarn or a shell, which keep SIGTERM to themselves, so a deploy no longer kills the job in progress without a word. (#43)
+- `loopclaw`: the optional `better-sqlite3` moves to 13.2.0, which supports every Node version LoopClaw accepts; 12.11.1 stopped at Node 26. It needs `loopzero-sdk` 0.4.2, whose peer range accepts 13, so pnpm keeps one copy of the SDK and the scheduler still finds its stored jobs. (#37)
+
 ## [create-loopzero 0.3.0, loopzero 0.7.1] - 2026-12-09
 
 ### Changed
@@ -17,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `loopzero`: `settle: { seconds, maxSeconds }` on enqueue waits for a burst of one `concurrencyKey` to end before any of it runs, so three messages typed in a row are answered as one batch instead of the first alone; `maxSeconds` caps the wait for a chat that never pauses. `ctx.queue.enqueue` and the `enqueue` mode of `handleChannelWebhook` take it too (#41).
+- `loopzero`: `settle: { seconds, maxSeconds }` on enqueue waits for a burst of one `concurrencyKey` to end before any of it runs, so three messages typed in a row are answered as one batch instead of the first alone; `maxSeconds` caps the wait for a chat that never pauses. `ctx.queue.enqueue` and the `enqueue` mode of `handleChannelWebhook` take it too (#38).
 - `loopzero`: `createPostgresApprovalStore` keeps pending approvals in Postgres, `settleApproval` answers one from code (a chat button) and `settleExpiredApprovals` settles the expired ones by their `onTimeout` from a cron, with no call to the approve route (#38).
 - `loopzero-agents/dreaming`: `replaceObsolete: true` lets a run replace a saved memory that a newer fact contradicts; the report and the diary record the swap, and `undo` brings the old memory back (#38).
 - `loopzero`: `defineDreamingCron` runs each agent's `reflect` and dreaming at a cron schedule, once across replicas that share the cron lock (#38).

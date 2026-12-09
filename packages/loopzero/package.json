@@ -1,6 +1,6 @@
 {
   "name": "loopzero",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "The LoopZero web framework — file-based routing, typed server surfaces, the Vite plugin, the CLI and the deploy adapters, around agents served from agents/*.ts.",
   "repository": {
     "type": "git",
@@ -214,7 +214,7 @@
     "@types/busboy": "^1.5.4",
     "@types/picomatch": "^4.0.3",
     "@vitejs/plugin-react": "^4.7.0",
-    "better-sqlite3": "^12.11.1",
+    "better-sqlite3": "^13.2.0",
     "db0": "^0.3.4",
     "tsx": "^4.22.4",
     "typescript": "^5.9.3",

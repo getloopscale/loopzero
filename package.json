@@ -79,7 +79,7 @@
     "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^4.1.12",
-    "better-sqlite3": "^12.11.1",
+    "better-sqlite3": "^13.2.0",
     "db0": "^0.3.4",
     "dependency-cruiser": "^17.4.3",
     "eslint": "^9.39.4",
@@ -154,7 +154,7 @@
       "katex@<0.18.2": "^0.18.2",
       "mermaid@<11.16.1": "^11.16.1",
       "loopzero-presenter": "workspace:*",
-      "loopzero-sdk": "0.4.1",
+      "loopzero-sdk": "0.4.2",
       "picomatch@>=4.0.0 <=4.0.7": "file:./vendor/picomatch"
     },
     "patchedDependencies": {

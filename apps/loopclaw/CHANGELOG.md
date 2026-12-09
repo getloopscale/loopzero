@@ -11,6 +11,16 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-09
+
+### Changed
+
+- Built on `loopzero` 0.7.2 and `loopzero-sdk` 0.4.2.
+
+### Fixed
+
+- The optional `better-sqlite3` moves to 13.2.0, which supports every Node version LoopClaw accepts; 12.11.1 declared Node 20 to 26 only. In `loopzero-sdk`, 0.4.2 widens the `better-sqlite3` peer to accept 13. Without that, pnpm installed a second copy of the SDK, and the scheduler registered stored jobs in one copy while `Cron.list()` read the other. ([#37](https://github.com/getloopscale/loopzero/issues/37))
+
 ## [0.4.1] - 2026-12-09
 
 ### Changed
