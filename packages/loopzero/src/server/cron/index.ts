@@ -38,6 +38,8 @@ export {
 export type { CronScheduler, CronSchedulerOptions } from './cron-runtime-node.js'
 export { createCronScheduler } from './cron-runtime-node.js'
 export { createPostgresCronLock } from './cron-lock.js'
+export { defineDreamingCron } from './dreaming-cron.js'
+export type { DreamingCronAgent, DreamingCronOptions } from './dreaming-cron.js'
 export type { CronLock, PostgresCronLockOptions } from './cron-lock.js'
 
 export { scanCrons, scanCronDirs, DuplicateCronNameError } from './cron-scan.js'

@@ -13,6 +13,7 @@ import {
   renderDiaryEntry,
 } from './diary.js'
 import { DreamingError } from './errors.js'
+import type { DreamingMemory } from './memory.js'
 import {
   buildDreamPrompt,
   deepPhase,
@@ -22,26 +23,14 @@ import {
   readDreamAnswer,
   remPhase,
 } from './phases.js'
+import { previewPromotion, saveCandidate, undoPromotions } from './promote.js'
 import { redactDreamText } from './redact.js'
 import type { DreamPromotion, DreamRunReport, DreamTrigger } from './report.js'
 import { checkSchedule, createDreamSchedule } from './schedule.js'
 import { type DreamState, readState, releaseLock, takeLock, updateState } from './state.js'
 import type { DreamingSource, DreamTrace } from './traces.js'
 
-/** One memory as the store lists it. */
-export interface DreamMemoryEntry {
-  readonly id: string
-  readonly text: string
-}
-
-/** The long-term memory a dream reads and adds to. */
-export interface DreamingMemory {
-  list(): Promise<readonly DreamMemoryEntry[]>
-  /** Save one memory and resolve the id `remove` takes. */
-  add(text: string): Promise<string>
-  /** Resolves `false` when no memory has that id (removed by hand since). */
-  remove(id: string): Promise<boolean>
-}
+export type { DreamingMemory, DreamMemoryEntry } from './memory.js'
 
 /** What the model answered, with what the call cost when the provider reported it. */
 export interface DreamingModelAnswer {
@@ -79,6 +68,9 @@ export interface DreamingOptions {
   readonly maxPromptChars?: number
   /** Saved memories shown to the model, the newest. Default 100; 0 to 1000. */
   readonly maxMemoriesInPrompt?: number
+  /** Replace saved memories a newer fact contradicts (the model names their ids); report, diary and
+   * `undo` record the swap. Default false: a run only adds. */
+  readonly replaceObsolete?: boolean
   /** Memories one run saves at most. Default 10; 0 to 50 (0: the run only writes the diary). */
   readonly maxPromotions?: number
   /** Distinct traces a memory must cite. Default 3; 1 to 20. */
@@ -136,6 +128,8 @@ export interface DreamUndoResult {
   readonly removed: number
   /** Memories of the run that were already gone. */
   readonly missing: number
+  /** Memories the run had replaced, saved again; absent when it replaced none. */
+  readonly restored?: number
 }
 
 export interface Dreaming {
@@ -183,6 +177,7 @@ const errorText = (error: unknown): string =>
  * excerpts that back them, save only those that pass every gate, and write one Dream Diary entry.
  * Each run is reported, kept in the state file, and can be undone.
  */
+// eslint-disable-next-line max-lines-per-function -- one closure over the run lock, state and schedule; its steps live in phases.ts, promote.ts and diary.ts
 export function createDreaming(options: DreamingOptions): Dreaming {
   const schedule = (options.schedule ?? '0 3 * * *').trim()
   const timezone = options.timezone?.trim() === '' ? undefined : options.timezone?.trim()
@@ -299,6 +294,7 @@ export function createDreaming(options: DreamingOptions): Dreaming {
   }
 
   /** One run's work; `newest` is the newest trace the model read, the checkpoint an `ok` run advances to. */
+  // eslint-disable-next-line complexity -- the run's sequence of early outcomes (skipped, degraded, failed), each a report
   async function dream(
     id: string,
     trigger: DreamTrigger,
@@ -353,7 +349,9 @@ export function createDreaming(options: DreamingOptions): Dreaming {
       }
     const themes = remPhase(light.kept, 12)
     const saved = await options.memory.list()
-    const memories = saved.slice(-maxMemoriesInPrompt).map((entry) => entry.text.slice(0, 400))
+    const memories = saved
+      .slice(-maxMemoriesInPrompt)
+      .map((entry) => ({ id: entry.id, text: entry.text.slice(0, 400) }))
     const prompt = buildDreamPrompt({
       traces: light.kept,
       themes,
@@ -361,6 +359,7 @@ export function createDreaming(options: DreamingOptions): Dreaming {
       maxPromotions: policy.maxPromotions,
       minTraces: policy.minTraces,
       minSessions: policy.minSessions,
+      replaceObsolete: options.replaceObsolete === true,
     })
     const asked = await askModel(prompt, controller.signal)
     const spend = {
@@ -383,10 +382,11 @@ export function createDreaming(options: DreamingOptions): Dreaming {
     const judged = deepPhase({
       proposals: asked.answer.memories,
       traces: light.kept,
-      memories: saved.map((entry) => entry.text),
+      memories: saved,
       policy,
       now: startedMs,
       redact,
+      replaceObsolete: options.replaceObsolete === true,
     })
     const promoted: DreamPromotion[] = []
     let saveError: string | undefined
@@ -395,12 +395,12 @@ export function createDreaming(options: DreamingOptions): Dreaming {
       try {
         for (const candidate of judged.promoted) {
           if (controller.signal.aborted) break
-          promoted.push({ ...candidate, memoryId: await options.memory.add(candidate.text) })
+          promoted.push(await saveCandidate(options.memory, candidate))
         }
       } catch (error) {
         saveError = `saving a memory failed: ${errorText(error)}`
       }
-    } else promoted.push(...judged.promoted.map((candidate) => ({ ...candidate, memoryId: '' })))
+    } else promoted.push(...judged.promoted.map(previewPromotion))
     const narrative = redact(asked.answer.diary).slice(0, 2000).trim() || FALLBACK_DIARY_TEXT
     const report: DreamRunReport = {
       ...base,
@@ -422,6 +422,7 @@ export function createDreaming(options: DreamingOptions): Dreaming {
     const trigger = runOptions.trigger ?? 'manual'
     if (running !== undefined)
       throw new DreamingError('DREAMING_BUSY', 'dreaming: a run is already in progress')
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the dreaming `dir` the operator configured
     mkdirSync(options.dir, { recursive: true, mode: 0o700 })
     if (!takeLock(lockFile, now(), timeoutMs + 60_000))
       throw new DreamingError('DREAMING_BUSY', `dreaming: another process holds ${lockFile}`)
@@ -531,10 +532,10 @@ export function createDreaming(options: DreamingOptions): Dreaming {
           'DREAMING_NOTHING_TO_UNDO',
           `dreaming: run ${target.id} has nothing to undo`,
         )
-      let removed = 0
-      for (const entry of target.promoted)
-        if (await options.memory.remove(entry.memoryId)) removed++
+      const { removed, restored } = await undoPromotions(options.memory, target.promoted)
       const undoneAt = new Date(now()).toISOString()
+      const restoredNote =
+        restored === 0 ? '' : ', saved ' + String(restored) + ' replaced ones again'
       saveState((current) => ({
         ...current,
         runs: current.runs.map((entry) =>
@@ -545,14 +546,19 @@ export function createDreaming(options: DreamingOptions): Dreaming {
         annotateDiaryEntry(
           diaryFile,
           target.id,
-          `- Undone ${undoneAt}: removed ${String(removed)} of ${String(target.promoted.length)} saved memories.`,
+          `- Undone ${undoneAt}: removed ${String(removed)} of ${String(target.promoted.length)} saved memories${restoredNote}.`,
         )
       } catch (error) {
         write(
           `dreaming: the diary entry of ${target.id} was not marked undone: ${errorText(error)}`,
         )
       }
-      return { runId: target.id, removed, missing: target.promoted.length - removed }
+      return {
+        runId: target.id,
+        removed,
+        missing: target.promoted.length - removed,
+        ...(restored === 0 ? {} : { restored }),
+      }
     },
     async setEnabled(on) {
       saveState((state) => ({ ...state, enabled: on }))

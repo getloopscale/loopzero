@@ -277,7 +277,10 @@ and a backend is set: it polls the backend, runs each job and backs off while th
 unreachable. On `SIGTERM`, `start` stops polling and waits for the job in progress before closing
 storage, up to `jobs.worker.shutdownTimeoutMs` (20 seconds by default). Jobs that run longer need a
 larger value, and a process manager that waits as long before it kills the process (systemd
-`TimeoutStopSec`, Kubernetes `terminationGracePeriodSeconds`). `jobs.worker` also takes
+`TimeoutStopSec`, Kubernetes `terminationGracePeriodSeconds`, Docker `stop_grace_period`). In a
+container the server has to be process 1, as in the Dockerfile `loopzero docker` writes: started
+through `npm start`, `npx` or `pnpm start`, the package manager receives the signal, exits at once,
+and the server is killed with it (#43). `jobs.worker` also takes
 `pollIntervalMs`, `batchSize` and `lockSeconds`, and
 `enabled: false` turns it off in a process that should only serve requests, for example
 `enabled: process.env.ROLE !== 'web'`. Several workers can share one Postgres backend; each job is
@@ -290,6 +293,27 @@ deadline of `signal` moves with it, and the call rejects with `JobLeaseLostError
 signal) if another worker holds the job by then. `PostgresJobBackend` and `InMemoryJobBackend` can
 extend a lease; a custom backend opts in with `extendLease`, and without it the call rejects with
 `JobLeaseExtensionUnsupportedError`.
+
+Jobs that answer a conversation take three options on enqueue. `concurrencyKey` (the chat id)
+runs the jobs of one key one at a time, oldest first. A job declared with `batch: { max }` gets the
+pending jobs of its key in `ctx.inputs`, so messages sent while one is being answered are answered
+together. `settle: { seconds, maxSeconds }` makes the job wait `seconds` after the latest message of
+its key before any of them runs, so three messages typed in a row arrive as one batch rather than the
+first alone; `maxSeconds` (four times `seconds` by default) caps the wait for a chat that never
+pauses. With an `idempotencyKey`, `keepKeyForSeconds` keeps the key after the job finished, so a
+webhook the platform delivers again is not answered twice. `handleChannelWebhook` takes the same
+options in its `enqueue` mode.
+
+```typescript
+await backend.enqueue({
+  name: 'reply',
+  input: message,
+  idempotencyKey: `slack:${message.eventId}`,
+  keepKeyForSeconds: 24 * 60 * 60,
+  concurrencyKey: message.channelId,
+  settle: { seconds: 4 },
+})
+```
 
 The pool you pass is yours, and so is its `error` listener if you attach one. A `pg.Pool` emits
 `error` when Postgres drops an idle connection, and the worker keeps idle clients in the pool. If
@@ -328,6 +352,21 @@ With no lock, a single process behaves as before, and the boot line says the cro
 `loopzero dev` does not schedule crons unless asked, so a cron that sends mail does not do it on
 every dev boot. It prints how many are declared; `loopzero dev --crons` schedules them. Cron files
 are loaded once at boot, so an edit takes effect after restarting `dev`.
+
+A nightly memory consolidation is a cron like any other. `defineDreamingCron(name, { schedule,
+agents })` reflects and then dreams for each agent in turn (`agents` returns `{ agentId, dreaming,
+reflect }`, where `dreaming` is a `loopzero-agents/dreaming` `createDreaming` and `reflect` is, for
+example, LoopMem's `reflect` on the agent's scope). Under the shared lock each tick runs once across
+replicas, which the dreaming's own timer, one per process, cannot promise, so give those dreamings
+no schedule of their own. An agent that fails does not stop the others; the tick then fails naming
+each one.
+
+```typescript
+export default defineDreamingCron('nightly-dream', {
+  schedule: '0 3 * * *',
+  agents: () => bots.map((bot) => ({ agentId: bot.handle, dreaming: bot.dreaming, reflect: () => memory.reflect({ agentId: bot.handle }) })),
+})
+```
 
 ## Daemons
 
@@ -434,4 +473,6 @@ import {
 configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore('.loopzero/approvals')))
 ```
 
-A gated call is then written to the store and the run ends deferred; `GET /api/agents/<name>/approvals` lists from the store (`scope: 'shared'`), and `POST /api/agents/<name>/approve/<id>` resumes the same session with the decision. An expired record is settled by its `onTimeout`. Instances share approvals only when they share the store directory (and the agent's session storage); implement `ApprovalStore` for Redis or a database otherwise.
+A gated call is then written to the store and the run ends deferred; `GET /api/agents/<name>/approvals` lists from the store (`scope: 'shared'`), and `POST /api/agents/<name>/approve/<id>` resumes the same session with the decision. An expired record is settled by its `onTimeout`. Instances share approvals only when they share the store directory (and the agent's session storage); with several instances, use `createPostgresApprovalStore({ pool })` (call its `migrate()` at boot) or implement `ApprovalStore` over another database.
+
+The route is not the only way to answer. A chat button, which carries the approval id and reaches your own handler rather than the route, calls `settleApproval(store, approvalId, { approved: true }, resume)`: it takes the record, so a second tap resolves `not_pending`, resumes the session through `resume`, and puts the record back if the resume throws. `makeApprovalResume(mod, request, apiKey, options)` builds that `resume` over `mountAgent`; a continuation does not read the request, so an internal `new Request('http://internal/api/agents/<name>', { method: 'POST' })` with `csrfMode: 'off'` will do. An approval nobody answers stays pending until something settles it, so run `settleExpiredApprovals(store, resume)` from a cron: it settles every record past its `expiresAt` by its `onTimeout`, each once across instances when the store has `claimExpired` (the Postgres store does), and keeps a record whose resume failed for the next sweep.

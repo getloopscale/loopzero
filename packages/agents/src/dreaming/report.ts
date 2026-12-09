@@ -19,6 +19,8 @@ export type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed'
 export interface DreamPromotion extends DreamCandidate {
   /** The id the memory store gave it, which `undo` removes. */
   readonly memoryId: string
+  /** The saved memories this one made obsolete and the run removed, which `undo` saves again. */
+  readonly replaced?: readonly { readonly memoryId: string; readonly text: string }[]
 }
 
 /** Everything one run did, as `run` returns it and the state keeps it. */

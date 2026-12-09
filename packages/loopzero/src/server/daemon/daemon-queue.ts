@@ -48,6 +48,7 @@ export function createDaemonQueue(backend: JobBackend | undefined): DaemonQueue 
         runAt: opts?.runAt,
         concurrencyKey: opts?.concurrencyKey,
         keepKeyForSeconds: opts?.keepKeyForSeconds,
+        settle: opts?.settle,
         traceparent: `00-${trace.trace_id}-${trace.span_id}-${trace.flags}`,
       })
     },

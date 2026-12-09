@@ -14,6 +14,7 @@ export type { JobOptions, JobContext, JobDefinition, JobRegistry } from './job-t
 
 // Errors
 export {
+  InvalidSettleError,
   JobLeaseExtensionUnsupportedError,
   JobLeaseLostError,
   NonRetryableError,
@@ -32,6 +33,7 @@ export type {
   JobNackOptions,
   JobRescheduleInput,
   JobSelector,
+  JobSettle,
 } from './job-backend.js'
 
 // Backends

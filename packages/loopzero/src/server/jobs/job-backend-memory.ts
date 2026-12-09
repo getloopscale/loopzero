@@ -10,7 +10,9 @@ import {
   type JobLease,
   type JobLeaseFence,
   type JobNackOptions,
+  type SettleWindow,
   JobLeaseLostError,
+  settleWindowOf,
 } from './job-backend.js'
 
 /**
@@ -57,6 +59,8 @@ interface PendingEntry {
   idempotencyKey?: string
   /** The job whose lease holds this one as part of its batch. */
   batchLeader: string | null
+  /** When the job was enqueued, for the limit of a settle window. */
+  enqueuedAt: number
 }
 
 interface IdempotencyEntry {
@@ -170,15 +174,19 @@ export class InMemoryJobBackend implements JobBackend {
       }
     }
 
+    const settle = settleWindowOf(input)
     const jobId = globalThis.crypto.randomUUID()
     const now = Date.now()
-    const availableAt = input.runAt?.getTime() ?? now + (input.delaySeconds ?? 0) * 1000
+    const scheduledAt = input.runAt?.getTime() ?? now + (input.delaySeconds ?? 0) * 1000
+    const availableAt = settle ? Math.max(scheduledAt, now + settle.seconds * 1000) : scheduledAt
+    if (settle) this.#holdTheBurst(input, settle, now)
     const entry: PendingEntry = {
       seq: this.#seq++,
       concurrencyKey: input.concurrencyKey,
       keepKeyForSeconds: input.keepKeyForSeconds,
       idempotencyKey: input.idempotencyKey,
       batchLeader: null,
+      enqueuedAt: now,
       jobId,
       name: input.name,
       input: input.input,
@@ -203,6 +211,22 @@ export class InMemoryJobBackend implements JobBackend {
     }
 
     return Promise.resolve({ jobId })
+  }
+
+  /**
+   * Moves the jobs of the burst a settling job joins to the end of its window, never earlier than
+   * they already were and never past their own `maxSeconds`. A job a worker holds is left alone.
+   */
+  #holdTheBurst(input: JobEnqueueInput, settle: SettleWindow, now: number): void {
+    for (const entry of this.#pending.values()) {
+      if (entry.name !== input.name || entry.concurrencyKey !== input.concurrencyKey) continue
+      if (isHeld(entry, now) || entry.batchLeader !== null) continue
+      const until = Math.min(
+        now + settle.seconds * 1000,
+        entry.enqueuedAt + settle.maxSeconds * 1000,
+      )
+      entry.availableAt = Math.max(entry.availableAt, until)
+    }
   }
 
   async dequeue(opts: JobDequeueOptions): Promise<JobLease[]> {

@@ -92,5 +92,19 @@ export type { ProviderDescriptor, ResolvedProvider } from './provider-resolver.j
 // Durable HITL approvals (#1960): keep pending approvals in a store so a restart or another
 // instance can list and resume them. Opt in with `configureApprovalRegistry(createDurableApprovalRegistry(store))`.
 export { createFileApprovalStore, createDurableApprovalRegistry } from './approval-store.js'
+// Pending approvals in Postgres, settled by code (a chat button) or by an expiry sweep (#38).
+export {
+  createPostgresApprovalStore,
+  type PostgresApprovalStore,
+  type PostgresApprovalStoreOptions,
+} from './approval-store-postgres.js'
+export {
+  decisionOnTimeout,
+  settleApproval,
+  settleExpiredApprovals,
+  type ResumeDeferredCall,
+  type SettleOutcome,
+  type ToolDecision,
+} from './approval-settle.js'
 export type { ApprovalStore, StoredApproval } from './approval-store.js'
 export { configureApprovalRegistry } from './approval-registry.js'

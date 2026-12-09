@@ -1,3 +1,4 @@
+/* eslint-disable security/detect-non-literal-fs-filename -- every path here is the diary or its temporary sibling, under the dreaming `dir` the operator configured */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
@@ -38,6 +39,11 @@ function readDiary(file: string): string | undefined {
 }
 
 /** The markdown of one run's entry. */
+/** `; replaces "<old text>"` for each memory a promotion replaced. */
+function replacements(entry: DreamRunReport['promoted'][number]): string {
+  return (entry.replaced ?? []).map((old) => '; replaces "' + old.text + '"').join('')
+}
+
 export function renderDiaryEntry(report: DreamRunReport, narrative: string): string {
   const lines = [`### ${report.startedAt} (run ${report.id})`, '', narrative, '']
   if (report.promoted.length === 0) lines.push('- Saved: nothing')
@@ -45,7 +51,7 @@ export function renderDiaryEntry(report: DreamRunReport, narrative: string): str
     lines.push(`- Saved: ${String(report.promoted.length)}`)
     for (const entry of report.promoted)
       lines.push(
-        `  - ${entry.text} (score ${entry.score.toFixed(2)}; ${String(entry.traces)} traces, ${String(entry.sessions)} sessions)`,
+        `  - ${entry.text} (score ${entry.score.toFixed(2)}; ${String(entry.traces)} traces, ${String(entry.sessions)} sessions)${replacements(entry)}`,
       )
   }
   if (report.themes.length > 0)
