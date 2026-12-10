@@ -17,6 +17,29 @@ describe('classifyTurnError', () => {
     expect(classifyTurnError(event).code).toBe(code)
   })
 
+  it('names a fallback chain by the primary model failure', () => {
+    const message =
+      'Every model failed before producing output: openrouter/anthropic/claude-sonnet-5.5 (auth_failed), openrouter/anthropic/claude-haiku-5.5 (auth_failed)'
+    const event = { type: 'error', code: 'AGENT_ERROR', message, retryable: false }
+
+    expect(classifyTurnError(event).code).toBe('provider_auth_failed')
+  })
+
+  it('names a mixed fallback chain by its first model', () => {
+    const message =
+      'Every model failed before producing output: openrouter/acme/a (quota_exceeded), openrouter/acme/b (model_unavailable)'
+    const event = { type: 'error', code: 'AGENT_ERROR', message, retryable: false }
+
+    expect(classifyTurnError(event).code).toBe('provider_quota_exceeded')
+  })
+
+  it('keeps the code of a fallback chain whose primary failure has no mapping', () => {
+    const message = 'Every model failed before producing output: openrouter/acme/a (unknown), openrouter/acme/b (auth_failed)'
+    const event = { type: 'error', code: 'AGENT_ERROR', message, retryable: false }
+
+    expect(classifyTurnError(event).code).toBe('AGENT_ERROR')
+  })
+
   it('keeps the code of an error it cannot name', () => {
     const event = { type: 'error', code: 'turn_failed', message: 'the turn failed: ECONNRESET', retryable: false }
 
