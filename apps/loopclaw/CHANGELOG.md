@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-10
+
 ### Fixed
 
 - An owner's WebChat gets the shell with `LOOPCLAW_HOST_TOOLS=on` alone. In 0.5.2 an owner's chat held tools only when `LOOPCLAW_TOOL_PROFILE` was set as well, so an instance with host tools on and no profile gave the owner no shell, and the agent answered that it had no terminal. With host tools on and no profile set anywhere, the instance's profile is now `coding`. ([#52](https://github.com/getloopscale/loopzero/issues/52))

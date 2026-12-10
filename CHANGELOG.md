@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.5.3] - 2026-12-10
+
+### Fixed
+
+- `loopclaw`: an owner's WebChat gets the shell with `LOOPCLAW_HOST_TOOLS=on` alone, the instance's tool profile being `coding` when none is set, and `loopclaw onboard` asks whether to turn the owners' shell on (`--host-tools` with `--yes`). (#52)
+- `loopclaw`: the WebChat menu, status line and schedules page count a job the agent scheduled from a request, reading the overview again when a reply ends. (#53)
+- `loopclaw`: the usage page writes costs in the page's language. (#58)
+
 ## [loopzero-agents 0.5.1, create-loopzero 0.3.2, loopclaw 0.5.2] - 2026-12-10
 
 ### Fixed
