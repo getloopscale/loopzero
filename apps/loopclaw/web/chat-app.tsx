@@ -28,6 +28,7 @@ import {
   Pencil,
   Puzzle,
   Radio,
+  Reply,
   RotateCcw,
   ScrollText,
   ShieldCheck,
@@ -46,6 +47,7 @@ import {
   useComposerPicks,
 } from './composer-controls.js'
 import { useUsd } from './currency.js'
+import { quoteMarkdown } from './quote.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
 import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator-rpc.js'
@@ -567,7 +569,10 @@ function Composer({
   talk,
   controls,
   files,
+  caret,
 }: {
+  /** Where to put the cursor, focused, after the page changed the text: a new object each time. */
+  readonly caret?: { readonly at: number } | undefined
   /** The composer's pickers (#56), in the bar. */
   readonly controls?: ReactNode
   /** The files of the next message, over the text box. */
@@ -583,6 +588,12 @@ function Composer({
 }) {
   const { t } = useI18n()
   useStopOnEscape(running, onStop)
+  const box = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (caret === undefined || box.current === null) return
+    box.current.focus()
+    box.current.setSelectionRange(caret.at, caret.at)
+  }, [caret])
   return (
     <form
       className="claw-composer"
@@ -595,6 +606,7 @@ function Composer({
       <label>
         <span className="claw-hidden">{t('composer.label')}</span>
         <textarea
+          ref={box}
           rows={1}
           value={value}
           placeholder={t('composer.placeholder')}
@@ -788,6 +800,12 @@ function ChatView({
     end.current?.scrollIntoView?.({ block: 'end' })
   }, [thread])
   const picks = useComposerPicks()
+  const [caret, setCaret] = useState<{ readonly at: number }>()
+  const quote = (source: string): void => {
+    const quoted = quoteMarkdown(source)
+    setDraft((held) => quoted + held)
+    setCaret({ at: quoted.length })
+  }
   const submit = (message: string): void => {
     if (message.trim() === '') return
     setDraft('')
@@ -807,6 +825,7 @@ function ChatView({
       onSubmit={submit}
       running={streaming}
       onStop={abort}
+      caret={caret}
       model={offer === undefined ? model : undefined}
       talk={<TalkControl token={token} chatId={chatId} />}
       controls={
@@ -880,6 +899,7 @@ function ChatView({
                 canRetry={message.role === 'assistant' && index === thread.length - 1}
                 onRetry={() => onRewind(thread, lastOwnerIndex(thread), 'retry')}
                 onEdit={() => onRewind(thread, index, 'edit')}
+                onReply={() => quote(textOf(message))}
               />
             </div>
           ))}
@@ -914,12 +934,15 @@ function MessageActions({
   canRetry,
   onRetry,
   onEdit,
+  onReply,
 }: {
   readonly message: ThreadMessage
   readonly busy: boolean
   readonly canRetry: boolean
   readonly onRetry: () => void
   readonly onEdit: () => void
+  /** Quote the message at the start of the composer (#74). */
+  readonly onReply: () => void
 }) {
   const { t } = useI18n()
   const [copied, setCopied] = useState<'yes' | 'failed' | undefined>()
@@ -935,6 +958,9 @@ function MessageActions({
     <div className="claw-message-actions" data-from={message.role}>
       <button type="button" aria-label={t('actions.copy')} title={t('actions.copy')} onClick={copy}>
         {copied === 'yes' ? <Check /> : <Copy />}
+      </button>
+      <button type="button" aria-label={t('actions.reply')} title={t('actions.reply')} onClick={onReply}>
+        <Reply />
       </button>
       {message.role === 'user' ? (
         <button

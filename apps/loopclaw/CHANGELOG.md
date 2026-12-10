@@ -14,6 +14,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Esc stops a streaming WebChat reply, as the stop button does, unless a picker or dialog has the key; the stop button names the key. ([#73](https://github.com/getloopscale/loopzero/issues/73))
+- Each WebChat message has a reply action that quotes it, as Markdown, at the start of the composer with the cursor after the quote, keeping what was already typed. ([#74](https://github.com/getloopscale/loopzero/issues/74))
 
 ## [0.5.4] - 2026-12-10
 

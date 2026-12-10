@@ -71,6 +71,7 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'actions.copyFailed': 'The browser did not let the page copy.',
     'actions.retry': 'Retry',
     'actions.edit': 'Edit',
+    'actions.reply': 'Reply',
     'actions.rewindFailed':
       'The conversation could not go back to that message. Nothing changed; the details are in the LoopClaw log.',
     'usage.tokens': '{count} tokens',
@@ -475,6 +476,7 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'actions.copyFailed': 'Webbläsaren lät inte sidan kopiera.',
     'actions.retry': 'Försök igen',
     'actions.edit': 'Redigera',
+    'actions.reply': 'Svara',
     'actions.rewindFailed':
       'Konversationen kunde inte gå tillbaka till det meddelandet. Inget ändrades; detaljerna finns i LoopClaws logg.',
     'usage.tokens': '{count} tokens',

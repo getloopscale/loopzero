@@ -74,6 +74,7 @@ export const PT_BR: Messages = {
   'actions.copyFailed': 'O navegador não deixou a página copiar.',
   'actions.retry': 'Tentar de novo',
   'actions.edit': 'Editar',
+  'actions.reply': 'Responder',
   'actions.rewindFailed':
     'Não foi possível voltar a conversa para essa mensagem. Nada mudou; os detalhes estão no log do LoopClaw.',
   'usage.tokens': '{count} tokens',
