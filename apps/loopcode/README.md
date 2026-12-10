@@ -29,16 +29,23 @@ loopcode doctor           # reports the resolved install
 loopcode acp              # an ACP agent on stdin/stdout, for an editor to start
 ```
 
+Every prompt needs a model credential. LoopCode looks for `OPENROUTER_API_KEY`, then
+`ANTHROPIC_API_KEY`, then `OPENAI_API_KEY`, then a credential saved by `/login` in
+`~/.loopcode/auth.json`. Without one, `loopcode "..."` stops with `no provider credential found`
+and `loopcode doctor` marks the credential as absent. The default model is `openai/gpt-5.6-terra`;
+`-m` or `LOOPCODE_MODEL` picks another.
+
 The package is one bundled file, and `loopcode acp` runs from it like every other mode. An editor
 that speaks the Agent Client Protocol starts `lpzcode acp` (or `loopcode acp`) in the project it
 has open; the agent reads its configuration from that directory and asks the editor before each
 tool call. `node-pty` is an optional dependency: where its native build fails,
 LoopCode still runs and only the interactive shell is unavailable.
 
-From a clone:
+From a clone. The repository is a pnpm workspace, so install once from its root with `pnpm install`
+(see [CONTRIBUTING.md](../../CONTRIBUTING.md)); `npm install` there fails to resolve the tree. Then,
+in `apps/loopcode`:
 
 ```bash
-npm install
 npm run dev          # the terminal UI
 npm run exec "..."   # the headless CLI
 npm run build        # dist/loopcode.mjs, the one bundle for every mode, ACP included
@@ -305,9 +312,9 @@ which refuses a URL-resolved package arriving as a *sub*dependency — and a pre
 `loopzero-agents` rewrites its sibling `loopzero-presenter` to a preview URL too, so the whole
 install is refused without it. It disables a supply-chain guard for the entire tree, not just for the
 pinned package, so revert both lines once the answer is in. Filed upstream as
-[getloopscale/loopzero#632](https://github.com/getloopscale/loopzero/issues/632).
+loopzero#632, in the issue tracker the project used before it moved to GitHub.
 
-Used this way it isolated [loopzero#631](https://github.com/getloopscale/loopzero/issues/631) to one
+Used this way it isolated loopzero#631 (same tracker) to one
 repository in a single install: the fix under test was in `loopzero-agents`, the symptom survived it,
 and that was enough to say the remaining half lived in `loopzero-sdk`.
 
