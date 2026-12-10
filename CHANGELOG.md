@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.6.0] - 2026-12-10
+
+### Added
+
+- `loopclaw`: Esc stops a streaming WebChat reply. (#73)
+- `loopclaw`: a WebChat message can be quoted into the composer with a reply action. (#74)
+- `loopclaw`: a WebChat reply can be marked good or bad, and the mark is written to the LoopClaw log. (#75)
+- `loopclaw`: the WebChat composer dictates through the speech endpoint, inserting the text without sending it. (#76)
+- `loopclaw`: the WebChat composer offers five permission modes: instance default, read only, ask, auto review and full access. (#77)
+
 ## [loopclaw 0.5.4] - 2026-12-10
 
 ### Fixed
