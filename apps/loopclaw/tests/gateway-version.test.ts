@@ -7,8 +7,10 @@ import { describe, expect, it } from 'vitest'
 describe('the pinned loopzero-gateway', () => {
   const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as {
     dependencies: Record<string, string>
+    devDependencies: Record<string, string>
   }
-  const pinned = manifest.dependencies['loopzero-gateway'] ?? ''
+  // Bundled into the npm package, so pinned among the devDependencies (tools/build-npm.mjs).
+  const pinned = manifest.devDependencies['loopzero-gateway'] ?? manifest.dependencies['loopzero-gateway'] ?? ''
 
   it('is pinned exactly at 0.1.0 or newer', () => {
     const [major, minor] = pinned.split('.').map(Number)

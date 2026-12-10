@@ -11,8 +11,8 @@ describe('npm registry install', () => {
 
   it('is publishable with a bin and a built-only file list', () => {
     expect(pkg.private).toBeUndefined()
-    expect(pkg.bin).toEqual({ loopclaw: './dist/cli.js' })
-    expect(pkg.files).toContain('dist')
+    expect(pkg.bin).toEqual({ loopclaw: './dist/service/cli.js' })
+    expect(pkg.files).toEqual(expect.arrayContaining(['dist/service', 'dist/web']))
     expect(pkg.publishConfig).toEqual({ access: 'public' })
     expect(pkg.scripts).toHaveProperty('prepublishOnly')
   })

@@ -11,6 +11,16 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-10
+
+### Changed
+
+- `npm install -g loopclaw` adds 156 packages and 232 MB, against 642 packages and 587 MB for 0.6.0. The package now ships its JavaScript dependencies bundled with esbuild in `dist/service/`, and installs beside the bundle only what a bundle cannot hold: the native `@number0/iroh` and the optional `better-sqlite3` and `indexeddbshim`, the OpenTelemetry packages the SDK loads by name, `@playwright/mcp`, `loopzero-memory-loopmem`, `ws`, `zod` and `jsonrepair`. In clean `node:24-bookworm-slim` containers on 2026-12-10 it installed in 12 to 14 s, while OpenClaw 2026.12.7 took 26 to 41 s in the same minutes. The `loopclaw` command now runs `dist/service/cli.js`. ([#62](https://github.com/getloopscale/loopzero/issues/62))
+
+### Fixed
+
+- `loopclaw acp` answers `initialize` with the installed version; it reported `0.1.0` whatever was installed. ([#78](https://github.com/getloopscale/loopzero/issues/78))
+
 ## [0.6.0] - 2026-12-10
 
 ### Added

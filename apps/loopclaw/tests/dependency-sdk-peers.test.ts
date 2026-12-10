@@ -15,12 +15,15 @@ const root = join(import.meta.dirname, '..')
 const manifest = (dir: string) =>
   JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
     dependencies?: Record<string, string>
+    devDependencies?: Record<string, string>
     peerDependencies?: Record<string, string>
   }
 
 describe('the SDK LoopClaw pins', () => {
   it('is inside the loopzero-sdk peer range of every dependency that declares one', () => {
-    const own = manifest(root).dependencies ?? {}
+    // The npm package bundles the devDependencies its code imports (tools/build-npm.mjs).
+    const { dependencies, devDependencies } = manifest(root)
+    const own = { ...dependencies, ...devDependencies }
     const sdk = own['loopzero-sdk']
     expect(sdk, 'LoopClaw pins loopzero-sdk').toMatch(/^\d+\.\d+\.\d+$/)
     const refused: string[] = []

@@ -25,6 +25,7 @@ interface Manifest {
   engines?: { node?: string }
   dependencies?: Record<string, string>
   optionalDependencies?: Record<string, string>
+  devDependencies?: Record<string, string>
 }
 
 /**
@@ -38,7 +39,9 @@ const read = (path: string): Manifest => JSON.parse(readFileSync(path, 'utf8')) 
 
 const own = read(join(app, 'package.json'))
 const supported = own.engines?.node ?? ''
-const direct = Object.entries({ ...own.dependencies, ...own.optionalDependencies })
+// The npm package bundles the devDependencies its code imports (tools/build-npm.mjs), so their
+// engines bind the install as much as those of the dependencies it installs.
+const direct = Object.entries({ ...own.dependencies, ...own.optionalDependencies, ...own.devDependencies })
 
 describe('the engines of the direct dependencies', () => {
   it('reads a Node range LoopClaw declares, and the dependencies it pins', () => {

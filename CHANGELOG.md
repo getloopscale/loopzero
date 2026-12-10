@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.6.1] - 2026-12-10
+
+### Changed
+
+- `loopclaw`: the npm package ships its JavaScript dependencies bundled, so `npm install -g loopclaw` adds 156 packages instead of 642. (#62)
+
+### Fixed
+
+- `loopclaw`: `loopclaw acp` reports the installed version in its `initialize` answer. (#78)
+
 ## [loopclaw 0.6.0] - 2026-12-10
 
 ### Added

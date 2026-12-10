@@ -15,6 +15,7 @@ import { createAgentFactory } from './control-plane/agent-factory.js'
 import type { CreateAgent } from './control-plane/agent-factory.js'
 import { describeError } from './control-plane/errors.js'
 import { applyInstance, resolveInstance } from './instance.js'
+import { loopclawVersion } from './version.js'
 
 /**
  * `loopclaw acp` (OC-68): the `/control` agent served over the Agent Client Protocol on stdin/stdout, so an ACP
@@ -46,7 +47,7 @@ try {
   const factory = createAgentFactory(process.env, create)
   await serveAcp({
     agent: async () => (await factory()) as unknown as SDKAgent,
-    info: { name: 'loopclaw', title: 'LoopClaw', version: '0.1.0' },
+    info: { name: 'loopclaw', title: 'LoopClaw', version: loopclawVersion() },
     permissionDefault: 'ask',
     log: (line) => process.stderr.write(`${line}\n`),
   })

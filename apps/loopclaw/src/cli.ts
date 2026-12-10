@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import './runtime.js'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { Writable } from 'node:stream'
@@ -67,6 +67,7 @@ import { knowledgeCommand } from './tools/knowledge-command.js'
 import { researchCommand } from './tools/research-command.js'
 import { serveMcpStdio } from './mcp/serve-tools.js'
 import { mcpRelayCommand } from './mcp-relay/command.js'
+import { loopclawVersion } from './version.js'
 
 /**
  * The `loopclaw` command (B-374, plan D2). A second leaf entry beside `src/main.ts`: it never
@@ -707,7 +708,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   state: stateCommand,
   sandbox: (args, io) => sandboxCommand(args, io),
   '--version': (_args, io) => {
-    io.stdout.write(`${readVersion()}\n`)
+    io.stdout.write(`${loopclawVersion()}\n`)
     return Promise.resolve(0)
   },
   '--help': (_args, io) => {
@@ -794,15 +795,6 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   }
 }
 
-/** The standalone build inlines the version (tools/build-sea.mjs); a checkout reads package.json. */
-declare const __LOOPCLAW_VERSION__: string | undefined
-function readVersion(): string {
-  if (typeof __LOOPCLAW_VERSION__ === 'string') return __LOOPCLAW_VERSION__
-  const pkg = JSON.parse(
-    readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'),
-  ) as { version: string }
-  return pkg.version
-}
 
 function isMain(): boolean {
   if (isSea()) return true

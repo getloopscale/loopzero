@@ -28,6 +28,7 @@ import type { MemoryWiring } from '../memory/wiring.js'
 import { creativeSkillDirs } from '../skills/creative.js'
 import { bundledSkills } from '../skills/registry.js'
 import { resolveExternalTools } from '../tools/external-tools.js'
+import { loopclawVersion } from '../version.js'
 import { channelBranch } from '../update.js'
 import { requireModel } from './settings.js'
 
@@ -254,22 +255,6 @@ export async function operatorExtensions(env: Env, workspace: string): Promise<O
   return { skills, plugins: await pluginsIn(env), mcpServers }
 }
 
-/** The standalone build inlines the version; a checkout reads package.json, as `loopclaw --version` does. */
-declare const __LOOPCLAW_VERSION__: string | undefined
-function installedVersion(): string {
-  if (typeof __LOOPCLAW_VERSION__ === 'string') return __LOOPCLAW_VERSION__
-  const here = dirname(fileURLToPath(import.meta.url))
-  for (const candidate of [join(here, '..', 'package.json'), join(here, '..', '..', 'package.json')]) {
-    try {
-      const pkg = JSON.parse(readFileSync(candidate, 'utf8')) as { name?: unknown; version?: unknown }
-      if (pkg.name === 'loopclaw' && typeof pkg.version === 'string') return pkg.version
-    } catch {
-      // try the next candidate
-    }
-  }
-  return 'unknown'
-}
-
 function git(args: readonly string[], timeoutMs: number): Promise<string> {
   return new Promise((done, fail) => {
     execFile('git', [...args], { timeout: timeoutMs, encoding: 'utf8' }, (error, stdout) => {
@@ -284,7 +269,7 @@ function git(args: readonly string[], timeoutMs: number): Promise<string> {
  * remote (`git ls-remote`, which moves no ref). An npm install has no checkout: its command is npm's.
  */
 export async function operatorUpdate(env: Env, timeoutMs = 5000): Promise<OperatorUpdate> {
-  const version = installedVersion()
+  const version = loopclawVersion()
   const channel = env.LOOPCLAW_UPDATE_CHANNEL?.trim() || 'stable'
   const dist = dirname(fileURLToPath(import.meta.url))
   let root: string
