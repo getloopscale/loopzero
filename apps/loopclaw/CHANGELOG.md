@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Esc stops a streaming WebChat reply, as the stop button does, unless a picker or dialog has the key; the stop button names the key. ([#73](https://github.com/getloopscale/loopzero/issues/73))
+
 ## [0.5.4] - 2026-12-10
 
 ### Fixed

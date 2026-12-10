@@ -537,6 +537,25 @@ function Activity({ tools }: { readonly tools: { name: string; failed: boolean }
   )
 }
 
+/**
+ * Esc stops the streaming reply, as the stop button does (getloopscale/loopzero#73). A key a picker,
+ * a dialog or an open disclosure already handled, or one pressed inside them, is theirs to close.
+ */
+function useStopOnEscape(running: boolean, onStop: () => void): void {
+  useEffect(() => {
+    if (!running) return undefined
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('select, dialog, [role="dialog"], [role="menu"], details[open]') != null) return
+      event.preventDefault()
+      onStop()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [running, onStop])
+}
+
 /** Where the owner writes: a box that grows with the text, the model it goes to, and the send or stop button. */
 function Composer({
   value,
@@ -563,6 +582,7 @@ function Composer({
   readonly talk?: ReactNode
 }) {
   const { t } = useI18n()
+  useStopOnEscape(running, onStop)
   return (
     <form
       className="claw-composer"
@@ -599,6 +619,7 @@ function Composer({
             className="claw-send"
             data-running
             aria-label={t('composer.stop')}
+            title={t('composer.stopKey')}
             onClick={onStop}
           >
             <Square size={14} />

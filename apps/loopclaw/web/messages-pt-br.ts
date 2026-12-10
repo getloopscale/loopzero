@@ -41,6 +41,7 @@ export const PT_BR: Messages = {
   'composer.label': 'Mensagem',
   'composer.send': 'Enviar mensagem',
   'composer.stop': 'Parar',
+  'composer.stopKey': 'Parar (Esc)',
   'composer.attach': 'Anexar arquivos',
   'composer.model': 'Modelo',
   'composer.effort': 'Esforço de raciocínio',
