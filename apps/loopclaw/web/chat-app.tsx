@@ -824,8 +824,10 @@ function ChatView({
                     <BrandMark size={16} />
                   </span>
                   <span className="claw-turn-name">LoopClaw</span>
-                  {model === undefined ? null : (
-                    <span className="claw-turn-model">{modelName(model)}</span>
+                  {(replyModelOf(message) ?? model) === undefined ? null : (
+                    <span className="claw-turn-model">
+                      {modelName(replyModelOf(message) ?? model ?? '')}
+                    </span>
                   )}
                 </p>
               ) : null}
@@ -951,6 +953,15 @@ export interface TurnUsageFigures {
 
 function finiteOr(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+/** The model a reply ran on, from its metadata: a pick in the composer differs from the instance's. */
+function replyModelOf(message: ThreadMessage): string | undefined {
+  const metadata = (message as { metadata?: unknown }).metadata
+  if (message.role !== 'assistant' || typeof metadata !== 'object' || metadata === null)
+    return undefined
+  const { model } = metadata as { model?: unknown }
+  return typeof model === 'string' && model !== '' ? model : undefined
 }
 
 export function turnUsageOf(message: ThreadMessage): TurnUsageFigures | undefined {

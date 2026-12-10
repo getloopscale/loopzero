@@ -111,6 +111,26 @@ describe('the composer on the page', () => {
     await vi.waitFor(() => expect(page!.container.querySelector('.claw-picked-file')).toBeNull())
   })
 
+  it('names under a reply the model it ran on, not the instance model', async () => {
+    // As a local SDK run does: no done of its own, the turn's usage names the picked model.
+    const pickedTurn = (): TurnRunner => (_message, emit) => {
+      emit({ type: 'text_delta', content: 'answered' })
+      return Promise.resolve({
+        ok: true,
+        usage: { model: MODELS[1] ?? '', inputTokens: 10, outputTokens: 5, costUnpriced: true },
+      })
+    }
+    page = await mountWebchat({ overview, models: MODELS, turnFor: pickedTurn })
+
+    await page.send('hello')
+
+    await vi.waitFor(() =>
+      expect(page!.container.querySelector('.claw-turn-model')?.textContent).toBe(
+        'gemini-2.5-flash',
+      ),
+    )
+  })
+
   it('shows the context the last reply used of the model window', async () => {
     page = await mountWebchat({ overview, models: MODELS, turnFor: composerTurn })
     await vi.waitFor(() => select('Model'))

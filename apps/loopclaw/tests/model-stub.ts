@@ -3,8 +3,17 @@ import type { AddressInfo } from 'node:net'
 
 /** One scripted answer of the stub: assistant text, or tool calls the agent will run. */
 export type StubReply =
-  | { readonly text: string }
-  | { readonly toolCalls: readonly { readonly name: string; readonly args: Record<string, unknown> }[] }
+  | {
+      readonly text: string
+      /** The final usage chunk an OpenAI-compatible provider streams when asked for usage. */
+      readonly usage?: { readonly prompt_tokens: number; readonly completion_tokens: number }
+    }
+  | {
+      readonly toolCalls: readonly {
+        readonly name: string
+        readonly args: Record<string, unknown>
+      }[]
+    }
 
 export interface ModelStub {
   /** The OpenAI-compatible base URL, for `ModelSelection.url`. */
@@ -15,13 +24,28 @@ export interface ModelStub {
 }
 
 function chunk(delta: Record<string, unknown>, finish: string | null): string {
-  const body = { id: 'stub', object: 'chat.completion.chunk', created: 0, model: 'stub', choices: [{ index: 0, delta, finish_reason: finish }] }
+  const body = {
+    id: 'stub',
+    object: 'chat.completion.chunk',
+    created: 0,
+    model: 'stub',
+    choices: [{ index: 0, delta, finish_reason: finish }],
+  }
   return `data: ${JSON.stringify(body)}\n\n`
 }
 
 function streamOf(reply: StubReply): string {
   if ('text' in reply) {
-    return chunk({ role: 'assistant', content: reply.text }, null) + chunk({}, 'stop') + 'data: [DONE]\n\n'
+    const usage =
+      reply.usage === undefined
+        ? ''
+        : `data: ${JSON.stringify({ id: 'stub', object: 'chat.completion.chunk', created: 0, model: 'stub', choices: [], usage: { ...reply.usage, total_tokens: reply.usage.prompt_tokens + reply.usage.completion_tokens } })}\n\n`
+    return (
+      chunk({ role: 'assistant', content: reply.text }, null) +
+      chunk({}, 'stop') +
+      usage +
+      'data: [DONE]\n\n'
+    )
   }
   const toolCalls = reply.toolCalls.map((call, index) => ({
     index,
@@ -29,7 +53,11 @@ function streamOf(reply: StubReply): string {
     type: 'function',
     function: { name: call.name, arguments: JSON.stringify(call.args) },
   }))
-  return chunk({ role: 'assistant', tool_calls: toolCalls }, null) + chunk({}, 'tool_calls') + 'data: [DONE]\n\n'
+  return (
+    chunk({ role: 'assistant', tool_calls: toolCalls }, null) +
+    chunk({}, 'tool_calls') +
+    'data: [DONE]\n\n'
+  )
 }
 
 /**
@@ -37,7 +65,9 @@ function streamOf(reply: StubReply): string {
  * answers each `POST …/chat/completions` with the next scripted reply (the last one repeats), as a
  * streaming body, and records the request so a test can read the `tools` the agent advertised.
  */
-export async function startModelStub(replies: readonly StubReply[] = [{ text: 'ok' }]): Promise<ModelStub> {
+export async function startModelStub(
+  replies: readonly StubReply[] = [{ text: 'ok' }],
+): Promise<ModelStub> {
   const requests: Record<string, unknown>[] = []
   const server = createServer((request, response) => {
     let raw = ''

@@ -1,6 +1,6 @@
 {
   "name": "loopclaw",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "A personal AI assistant that lives where its user already writes.",
   "repository": {
     "type": "git",
@@ -98,7 +98,7 @@
     "loopzero-plugin-voice": "0.1.0",
     "loopzero-presenter": "workspace:*",
     "loopzero-remote": "workspace:*",
-    "loopzero-sdk": "0.4.3",
+    "loopzero-sdk": "0.4.4",
     "loopzero-sdk-pty": "0.1.0",
     "loopzero-sdk-tools": "0.3.0",
     "loopzero-skills-registry": "0.1.0",
