@@ -54,6 +54,37 @@ describe('turnEventStream', () => {
     ])
   })
 
+  it('closes a finished turn whose runner sent no done with one carrying its usage', async () => {
+    // A local SDK run streams no terminal status, so its runner never emits a done (2026-12-09).
+    const runner = runnerOf([{ type: 'text_delta', content: 'hi' }], { ok: true, usage: USAGE })
+
+    const events = await drain(turnEventStream(runner, 'hi', { signal: live() }))
+
+    expect(events).toEqual([
+      { type: 'text_delta', content: 'hi' },
+      {
+        type: 'done',
+        result: '',
+        durationMs: expect.any(Number),
+        usage: { inputTokens: 10, outputTokens: 4, totalTokens: 14 },
+        model: 'p/m',
+        cost: 0.02,
+      },
+    ])
+  })
+
+  it('adds no done to a cancelled turn whose runner sent none', async () => {
+    const runner = runnerOf([{ type: 'text_delta', content: 'hi' }], {
+      ok: true,
+      cancelled: true,
+      usage: USAGE,
+    })
+
+    const events = await drain(turnEventStream(runner, 'hi', { signal: live() }))
+
+    expect(events).toEqual([{ type: 'text_delta', content: 'hi' }])
+  })
+
   it('leaves the cost out of the done of an unpriced turn', async () => {
     const unpriced: PricedTurnUsage = {
       inputTokens: 1,

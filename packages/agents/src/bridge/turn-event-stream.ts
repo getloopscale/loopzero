@@ -28,8 +28,11 @@ function turnFailed(reason: string): StreamEvent {
   }
 }
 
-/** The run's `done` completed with the turn's token counts, model and cost (left out when unpriced). */
-function withUsage(done: StreamEvent, usage: PricedTurnUsage): DoneEvent {
+/**
+ * The run's `done` completed with the turn's token counts, model and cost (left out when unpriced).
+ * `elapsedMs` stands in for a duration the runner's `done` did not report.
+ */
+function withUsage(done: StreamEvent, usage: PricedTurnUsage, elapsedMs: number): DoneEvent {
   const { inputTokens, outputTokens } = usage
   // A runner's `done` may carry less than the typed event; the missing fields are filled so the
   // event that leaves is always a complete `DoneEvent`.
@@ -38,7 +41,8 @@ function withUsage(done: StreamEvent, usage: PricedTurnUsage): DoneEvent {
     ...done,
     type: 'done',
     result: typeof done.result === 'string' ? done.result : '',
-    durationMs: typeof done.durationMs === 'number' ? done.durationMs : 0,
+    durationMs:
+      typeof done.durationMs === 'number' && done.durationMs > 0 ? done.durationMs : elapsedMs,
     usage: { ...prior, inputTokens, outputTokens, totalTokens: inputTokens + outputTokens },
     model: usage.model,
   }
@@ -71,9 +75,17 @@ export function turnEventStream(
         else if (event.type === 'done') held = { done: wire, after: [] }
         else emit(wire)
       }
-      const release = (usage?: PricedTurnUsage): void => {
-        if (held === undefined) return
-        emit(usage === undefined ? held.done : { ...withUsage(held.done, usage) })
+      const startedAt = Date.now()
+      const release = (usage: PricedTurnUsage | undefined, finished: boolean): void => {
+        const elapsedMs = Date.now() - startedAt
+        if (held === undefined) {
+          // A local SDK run streams no terminal status, so no `done` comes from the runner: the
+          // turn's usage would never reach a client (getloopscale/loopzero#56, #57).
+          if (finished && usage !== undefined)
+            emit({ ...withUsage({ type: 'done' }, usage, elapsedMs) })
+          return
+        }
+        emit(usage === undefined ? held.done : { ...withUsage(held.done, usage, elapsedMs) })
         for (const event of held.after) emit(event)
         held = undefined
       }
@@ -88,7 +100,7 @@ export function turnEventStream(
         )
       const usage = outcome.ok ? outcome.usage : undefined
       if (usage !== undefined) options.onUsage?.(usage)
-      release(usage)
+      release(usage, outcome.ok && outcome.cancelled !== true)
       if (!outcome.ok && outcome.code === 'turn_failed' && !seen.error)
         emit(turnFailed(outcome.reason))
     },
