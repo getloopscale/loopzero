@@ -2,7 +2,11 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
-import { InstanceConfigError, assertInstanceConfigWritable, defineInstanceConfig } from 'loopzero-host/instance-config'
+import {
+  InstanceConfigError,
+  assertInstanceConfigWritable,
+  defineInstanceConfig,
+} from 'loopzero-host/instance-config'
 import { withFileLock } from 'loopzero-sdk/persistence'
 
 import { LoopClawConfigError } from './control-plane/errors.js'
@@ -15,7 +19,14 @@ import { LoopClawConfigError } from './control-plane/errors.js'
  */
 
 /** The settings read per agent: a change to one applies to the next session or turn without a restart. */
-export const HOT_KEYS = ['LOOPCLAW_MODEL', 'LOOPCLAW_MODEL_FALLBACK', 'LOOPCLAW_MODEL_KEYS', 'LOOPCLAW_THINKING', 'LOOPZERO_API_KEY', 'OPENROUTER_API_KEY'] as const
+export const HOT_KEYS = [
+  'LOOPCLAW_MODEL',
+  'LOOPCLAW_MODEL_FALLBACK',
+  'LOOPCLAW_MODEL_KEYS',
+  'LOOPCLAW_THINKING',
+  'LOOPZERO_API_KEY',
+  'OPENROUTER_API_KEY',
+] as const
 
 export const loopclawConfig = defineInstanceConfig({
   app: 'loopclaw',
@@ -33,6 +44,8 @@ export const loopclawConfig = defineInstanceConfig({
     LOOPCLAW_STATE_DIR: {},
     LOOPCLAW_ADMIN_RPC: {},
     LOOPCLAW_CONTROL_TOKEN: { secret: true, generate: () => randomBytes(24).toString('hex') },
+    // Generated so an onboarded instance serves the WebChat that loopclaw open signs a browser in to.
+    LOOPCLAW_WEBCHAT_TOKEN: { secret: true, generate: () => randomBytes(24).toString('hex') },
   },
 })
 
@@ -42,13 +55,22 @@ export function asConfigError(error: unknown, path?: string): unknown {
   const code = (error.cause as NodeJS.ErrnoException | undefined)?.code ?? 'unknown error'
   switch (error.code) {
     case 'instance_config_missing':
-      return new LoopClawConfigError(`LOOPCLAW_CONFIG: ${path ?? ''} does not exist`, { variable: 'LOOPCLAW_CONFIG' })
+      return new LoopClawConfigError(`LOOPCLAW_CONFIG: ${path ?? ''} does not exist`, {
+        variable: 'LOOPCLAW_CONFIG',
+      })
     case 'instance_config_unreadable':
-      return new LoopClawConfigError(`cannot read ${path ?? ''}: ${code}`, { variable: 'LOOPCLAW_CONFIG' })
+      return new LoopClawConfigError(`cannot read ${path ?? ''}: ${code}`, {
+        variable: 'LOOPCLAW_CONFIG',
+      })
     case 'instance_config_exists':
-      return new LoopClawConfigError(`${path ?? ''} exists; pass --force to replace it`, { variable: 'LOOPCLAW_CONFIG' })
+      return new LoopClawConfigError(`${path ?? ''} exists; pass --force to replace it`, {
+        variable: 'LOOPCLAW_CONFIG',
+      })
     default:
-      return new LoopClawConfigError(error.message, error.variable === undefined ? {} : { variable: error.variable })
+      return new LoopClawConfigError(
+        error.message,
+        error.variable === undefined ? {} : { variable: error.variable },
+      )
   }
 }
 
@@ -119,7 +141,11 @@ export function assertWritable(entries: Readonly<Record<string, string>>): void 
  * Write `entries` as `KEY="value"` lines at mode 0600 (a temporary file, then a link or rename, so a
  * reader never sees half a file). An existing file is refused without `force`.
  */
-export async function writeConfiguration(path: string, entries: Readonly<Record<string, string>>, options: { readonly force: boolean }): Promise<void> {
+export async function writeConfiguration(
+  path: string,
+  entries: Readonly<Record<string, string>>,
+  options: { readonly force: boolean },
+): Promise<void> {
   assertWritable(entries)
   // Two calls, in this process or another, are locked per path, so the second checks for the file only
   // after the first has finished and is the one refused without `force`. The lock file sits beside the

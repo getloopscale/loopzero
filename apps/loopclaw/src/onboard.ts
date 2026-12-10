@@ -54,11 +54,12 @@ function defaultWorkspace(io: OnboardIo, instance: LoopClawInstance): string {
 }
 
 function required(value: string | undefined, flag: string): string {
-  if (value === undefined || value.trim() === '') throw new LoopClawConfigError(`loopclaw onboard --yes needs ${flag}`)
+  if (value === undefined || value.trim() === '')
+    throw new LoopClawConfigError(`loopclaw onboard --yes needs ${flag}`)
   return value
 }
 
-/** The keys onboarding collects, in the order it asks; the generated token is never asked for. */
+/** The keys onboarding collects, in the order it asks; the generated tokens are never asked for. */
 const ONBOARD_KEYS = [
   'LOOPCLAW_MODEL',
   'OPENROUTER_API_KEY',
@@ -68,11 +69,16 @@ const ONBOARD_KEYS = [
   'LOOPCLAW_ADMIN_RPC',
   'LOOPCLAW_STATE_DIR',
   'LOOPCLAW_CONTROL_TOKEN',
+  'LOOPCLAW_WEBCHAT_TOKEN',
 ] as const
 type OnboardKey = (typeof ONBOARD_KEYS)[number]
 
 /** The model key's variable and the values the flags give (`--yes`), checked before anything is asked. */
-function fromFlags(opts: OnboardOptions, io: OnboardIo, instance: LoopClawInstance): { variable: string; answers: Partial<Record<OnboardKey, string>> } {
+function fromFlags(
+  opts: OnboardOptions,
+  io: OnboardIo,
+  instance: LoopClawInstance,
+): { variable: string; answers: Partial<Record<OnboardKey, string>> } {
   const variable = required(opts.apiKeyEnv, '--api-key-env <NAME>')
   const key = io.env[variable]
   if (key === undefined || key === '') {
@@ -95,7 +101,11 @@ function fromFlags(opts: OnboardOptions, io: OnboardIo, instance: LoopClawInstan
  * instance, which refuses a setting the profile owns, then run the start's parsers. The first
  * refusal is rethrown unchanged.
  */
-function validate(entries: Readonly<Record<string, string>>, io: OnboardIo, workspace: string): void {
+function validate(
+  entries: Readonly<Record<string, string>>,
+  io: OnboardIo,
+  workspace: string,
+): void {
   const env: Record<string, string> = { ...entries }
   if (io.env.LOOPCLAW_PROFILE !== undefined) env.LOOPCLAW_PROFILE = io.env.LOOPCLAW_PROFILE
   Object.assign(env, resolveInstance(env, { homeDir: io.homeDir }).overrides)
@@ -104,22 +114,31 @@ function validate(entries: Readonly<Record<string, string>>, io: OnboardIo, work
   readAdminRpcSetting(env)
   parseAuthorizationPolicy(env)
   // The workspace is created only once everything passed, so its absence is not a refusal here.
-  readSessionSettings(env, (path) => (path === workspace && !existsSync(path) ? { isDirectory: () => true } : statSync(path)))
+  readSessionSettings(env, (path) =>
+    path === workspace && !existsSync(path) ? { isDirectory: () => true } : statSync(path),
+  )
 }
 
 export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<string> {
   const path = configurationPath(io.env, io.homeDir)
   if (existsSync(path) && !opts.force) {
-    throw new LoopClawConfigError(`${path} exists; pass --force to replace it`, { variable: 'LOOPCLAW_CONFIG' })
+    throw new LoopClawConfigError(`${path} exists; pass --force to replace it`, {
+      variable: 'LOOPCLAW_CONFIG',
+    })
   }
-  if (!opts.yes && !io.isTTY) throw new LoopClawConfigError('loopclaw onboard needs a terminal; pass --yes and flags instead')
+  if (!opts.yes && !io.isTTY)
+    throw new LoopClawConfigError('loopclaw onboard needs a terminal; pass --yes and flags instead')
   const instance = resolveInstance(io.env, { homeDir: io.homeDir })
   const flags = opts.yes ? fromFlags(opts, io, instance) : undefined
-  const workspace = flags?.answers.LOOPCLAW_WORKSPACE ?? instance.workspace ?? defaultWorkspace(io, instance)
+  const workspace =
+    flags?.answers.LOOPCLAW_WORKSPACE ?? instance.workspace ?? defaultWorkspace(io, instance)
   if (instance.workspace !== undefined && workspace !== instance.workspace) {
-    throw new LoopClawConfigError(`LOOPCLAW_PROFILE sets the workspace to ${instance.workspace}; unset the profile to choose another`, {
-      variable: 'LOOPCLAW_WORKSPACE',
-    })
+    throw new LoopClawConfigError(
+      `LOOPCLAW_PROFILE sets the workspace to ${instance.workspace}; unset the profile to choose another`,
+      {
+        variable: 'LOOPCLAW_WORKSPACE',
+      },
+    )
   }
   const state = io.env.XDG_STATE_HOME?.trim() || join(io.homeDir, '.local', 'state')
   // A profile sets what it owns itself and refuses an explicit value beside it (src/instance.ts).
@@ -127,7 +146,13 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
   // A profile owns its workspace, so there is nothing to ask.
   // The recommended models (OC-142) are shown before the model is asked for, on the OpenRouter route onboarding sets up.
   if (!opts.yes && only.includes('LOOPCLAW_MODEL'))
-    io.stdout.write(`Recommended models (curated ${RECOMMENDED_MODELS_CURATED_ON}), best first:\n${describeRecommendedModels('openrouter').map((line) => `  ${line}\n`).join('')}`)
+    io.stdout.write(
+      `Recommended models (curated ${RECOMMENDED_MODELS_CURATED_ON}), best first:\n${describeRecommendedModels(
+        'openrouter',
+      )
+        .map((line) => `  ${line}\n`)
+        .join('')}`,
+    )
   let refusal: unknown
   try {
     await loopclawConfig.onboard(
@@ -168,6 +193,8 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
     throw refusal ?? asConfigError(error, path)
   }
   io.stdout.write(`loopclaw: configuration written to ${path}\n`)
-  io.stdout.write('loopclaw: start it with loopclaw start, then sign a browser in to the WebChat with loopclaw open\n')
+  io.stdout.write(
+    'loopclaw: start it with loopclaw start, then sign a browser in to the WebChat with loopclaw open\n',
+  )
   return path
 }

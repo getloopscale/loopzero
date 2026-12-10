@@ -95,8 +95,11 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     root = createRoot(container)
     root.render(createElement(page.ChatApp))
   })
-  await vi.waitFor(() =>
-    expect(container.querySelector(UNTIL[options.until ?? 'chat'])).not.toBeNull(),
+  // The first render loads the lazy page chunks, which takes past waitFor's 1 s default on a loaded
+  // machine; 4 s stays inside the 5 s a test has.
+  await vi.waitFor(
+    () => expect(container.querySelector(UNTIL[options.until ?? 'chat'])).not.toBeNull(),
+    { timeout: 4_000 },
   )
 
   const button = (label: string): HTMLButtonElement => {

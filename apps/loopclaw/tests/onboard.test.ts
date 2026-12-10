@@ -1,4 +1,12 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
@@ -9,7 +17,18 @@ import { parseAuthorizationPolicy } from '../src/authorization/policy.js'
 import { readControlPlaneSettings } from '../src/control-plane/settings.js'
 import { type OnboardIo, type OnboardOptions, onboard } from '../src/onboard.js'
 import { readSessionSettings } from '../src/sessions/session-settings.js'
-import { FLAGS, KEY, cleanScratch, configFile, harness, listing, mode, readBack, refusal, startEnvironment } from './support/onboard-harness.js'
+import {
+  FLAGS,
+  KEY,
+  cleanScratch,
+  configFile,
+  harness,
+  listing,
+  mode,
+  readBack,
+  refusal,
+  startEnvironment,
+} from './support/onboard-harness.js'
 
 afterEach(cleanScratch)
 
@@ -27,6 +46,7 @@ describe('loopclaw onboard', () => {
       'LOOPCLAW_OWNERS',
       'LOOPCLAW_PORT',
       'LOOPCLAW_STATE_DIR',
+      'LOOPCLAW_WEBCHAT_TOKEN',
       'LOOPCLAW_WORKSPACE',
       'OPENROUTER_API_KEY',
     ])
@@ -39,6 +59,14 @@ describe('loopclaw onboard', () => {
     await onboard(FLAGS, loose.io)
     expect(mode(dirname(configFile(loose)))).toBe(0o700)
     expect(mode(configFile(loose))).toBe(0o600)
+  })
+
+  it('an onboarded instance starts with the WebChat on, so loopclaw open can sign a browser in', async () => {
+    const h = harness()
+
+    const path = await onboard(FLAGS, h.io)
+
+    expect(readControlPlaneSettings(readBack(path)).webchatToken).toMatch(/^[0-9a-f]{48}$/)
   })
 
   it('an onboarded file starts the entry', async () => {
@@ -114,14 +142,23 @@ describe('loopclaw onboard', () => {
     const written = readBack(path)
     expect(written.LOOPCLAW_STATE_DIR).toBe(undefined)
     expect(written.LOOPCLAW_WORKSPACE).toBe(undefined)
-    expect(startEnvironment(h, path).LOOPCLAW_WORKSPACE).toBe(join(h.home, '.loopzero', 'profiles', 'a', 'workspace'))
+    expect(startEnvironment(h, path).LOOPCLAW_WORKSPACE).toBe(
+      join(h.home, '.loopzero', 'profiles', 'a', 'workspace'),
+    )
     expect(mode(join(h.home, '.loopzero', 'profiles', 'a', 'workspace'))).toBe(0o700)
   })
 
   it('onboarding values survive loadConfiguration unchanged', async () => {
-    const values = { owners: 'matrix:@me:matrix.org', model: 'model # with a space', key: 'key=with=equals', apostrophe: "it's" }
+    const values = {
+      owners: 'matrix:@me:matrix.org',
+      model: 'model # with a space',
+      key: 'key=with=equals',
+      apostrophe: "it's",
+    }
     const h = harness({ ONBOARD_TEST_KEY: values.key })
-    const written = readBack(await onboard({ ...FLAGS, owners: values.owners, model: values.model }, h.io))
+    const written = readBack(
+      await onboard({ ...FLAGS, owners: values.owners, model: values.model }, h.io),
+    )
     expect(written.LOOPCLAW_OWNERS).toBe(values.owners)
     expect(written.LOOPCLAW_MODEL).toBe(values.model)
     expect(written.OPENROUTER_API_KEY).toBe(values.key)
@@ -148,7 +185,9 @@ describe('loopclaw onboard', () => {
     expect(error.message).toContain('--yes')
     expect(existsSync(configFile(h))).toBe(false)
 
-    const missing = await refusal(onboard({ yes: true, force: false, apiKeyEnv: 'ONBOARD_TEST_KEY' }, harness().io))
+    const missing = await refusal(
+      onboard({ yes: true, force: false, apiKeyEnv: 'ONBOARD_TEST_KEY' }, harness().io),
+    )
     expect(missing.message).toContain('--model')
   })
 
@@ -187,7 +226,8 @@ describe('loopclaw onboard', () => {
           seen += match.index + match[0].length
           break
         }
-        if (Date.now() > deadline) throw new Error(`no prompt matching ${prompt} within 5 s: ${h.stdoutText()}`)
+        if (Date.now() > deadline)
+          throw new Error(`no prompt matching ${prompt} within 5 s: ${h.stdoutText()}`)
         await new Promise((resolve) => setTimeout(resolve, 10))
       }
       stdin.write(answer)
@@ -227,7 +267,8 @@ describe('loopclaw onboard', () => {
           seen += match.index + match[0].length
           break
         }
-        if (Date.now() > deadline) throw new Error(`no prompt matching ${prompt} within 5 s: ${h.stdoutText()}`)
+        if (Date.now() > deadline)
+          throw new Error(`no prompt matching ${prompt} within 5 s: ${h.stdoutText()}`)
         await new Promise((resolve) => setTimeout(resolve, 10))
       }
       stdin.write(answer)
@@ -237,6 +278,8 @@ describe('loopclaw onboard', () => {
     const listed = describeRecommendedModels('openrouter')
     for (const line of listed) expect(shown).toContain(line)
     expect(shown.indexOf(listed.at(-1)!)).toBeLessThan(shown.indexOf('Model ['))
-    expect(listed.some((line) => line.startsWith('openrouter/google/gemini-2.5-flash-lite '))).toBe(true)
+    expect(listed.some((line) => line.startsWith('openrouter/google/gemini-2.5-flash-lite '))).toBe(
+      true,
+    )
   })
 })

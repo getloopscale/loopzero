@@ -1159,8 +1159,9 @@ hours. When that list cannot be read, LoopClaw writes a line to stderr and the p
 (`--no-browser` only prints it, for a server you reach over SSH). The link carries a ticket that works
 once and for five minutes, never a token. The page spends it, removes it from the address bar and
 keeps a session cookie of its own, which `loopclaw browsers list` shows and
-`loopclaw browsers revoke <id>` ends. It needs WebChat, `LOOPCLAW_CONTROL_TOKEN` and
-`LOOPCLAW_STATE_DIR`, all three of which `loopclaw onboard` writes.
+`loopclaw browsers revoke <id>` ends. It needs the WebChat (`LOOPCLAW_WEBCHAT_TOKEN`),
+`LOOPCLAW_CONTROL_TOKEN` and `LOOPCLAW_STATE_DIR`, all three of which `loopclaw onboard` writes,
+generating both tokens.
 
 ### Pair a browser
 
