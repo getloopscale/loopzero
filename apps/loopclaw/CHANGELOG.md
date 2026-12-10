@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-10
+
 ### Fixed
 
 - A WebChat turn that failed on every model of the fallback chain says why, as a turn on one model does: with `LOOPCLAW_MODEL_FALLBACK` set and a refused key, 0.5.3 showed only "This turn failed" and pointed at the log, because the error named the failure of each model in a form the page did not read. The page now gets the primary model's failure and shows its fix. ([#48](https://github.com/getloopscale/loopzero/issues/48))

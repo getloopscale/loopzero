@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.5.4] - 2026-12-10
+
+### Fixed
+
+- `loopclaw`: a WebChat turn that failed on every model of the fallback chain shows the fix for the primary model's failure, such as a refused key, in place of a pointer to the log. (#48)
+
 ## [loopclaw 0.5.3] - 2026-12-10
 
 ### Fixed
