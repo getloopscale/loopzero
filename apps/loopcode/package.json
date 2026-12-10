@@ -1,6 +1,6 @@
 {
   "name": "lpzcode",
-  "version": "0.29.0",
+  "version": "0.29.1",
   "type": "module",
   "description": "A terminal coding agent: one agent core, two surfaces.",
   "repository": {
@@ -46,7 +46,7 @@
     "test:coverage": "vitest run --coverage",
     "parity:side-by-side": "node tools/side-by-side.mjs",
     "install:local": "npm run build && npm link",
-    "uninstall:local": "npm unlink -g loopcode",
+    "uninstall:local": "npm unlink -g lpzcode",
     "prepublishOnly": "npm run build && node ../../scripts/check-pack-no-workspace.mjs ."
   },
   "devDependencies": {

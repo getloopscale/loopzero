@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-10
+
+### Fixed
+
+- The agent is told when the owner changes a chat's permission mode in the WebChat composer. The message sent in the new mode carries a note naming the old mode, the new one and what the new one allows. Without it, a chat moved from read-only to auto review took its earlier refusals for mistakes and "corrected" an answer that had been right.
+
 ## [0.6.2] - 2026-12-10
 
 ### Fixed

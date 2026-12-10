@@ -16,9 +16,15 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-10
+
 ### Changed
 
-- LoopCode runs on `loopzero-sdk` 0.4.1 (`loopzero-sdk` upstream: `post_assistant_reply` fires once per run, and hook contexts carry the run's usage and cost).
+- LoopCode runs on `loopzero-sdk` 0.4.4 and `loopzero-acp` 0.1.3 (`loopzero-sdk` upstream: `post_assistant_reply` fires once per run, and hook contexts carry the run's usage and cost).
+
+### Fixed
+
+- `npm run uninstall:local` removes the link that `install:local` made; it unlinked `loopcode`, while the package is `lpzcode`. ([#69](https://github.com/getloopscale/loopzero/issues/69))
 
 ## [0.29.0] - 2026-12-07
 

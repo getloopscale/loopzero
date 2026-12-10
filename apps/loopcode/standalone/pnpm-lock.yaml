@@ -43,10 +43,10 @@ importers:
         version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-agents-pty:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))
+        version: 0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))
       loopzero-sdk:
-        specifier: 0.3.0
-        version: 0.3.0(ws@8.23.0)
+        specifier: 0.4.4
+        version: 0.4.4(ws@8.23.0)
       prettier:
         specifier: ^3.0.0
         version: 3.10.1
@@ -73,10 +73,10 @@ importers:
         version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-agents-pty:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))
+        version: 0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))
       loopzero-sdk:
-        specifier: 0.3.0
-        version: 0.3.0(ws@8.23.0)
+        specifier: 0.4.4
+        version: 0.4.4(ws@8.23.0)
       smol-toml:
         specifier: ^1.7.0
         version: 1.9.1
@@ -99,14 +99,14 @@ importers:
         specifier: link:../tui
         version: link:../tui
       loopzero-acp:
-        specifier: 0.1.2
-        version: 0.1.2(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.3.0(ws@8.23.0))
+        specifier: 0.1.3
+        version: 0.1.3(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.4.4(ws@8.23.0))
       loopzero-agents:
         specifier: 0.1.0
         version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-presenter:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))(zod@4.6.7)
+        version: 0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))(zod@4.6.7)
 
   packages/shared:
     dependencies:
@@ -130,13 +130,13 @@ importers:
         version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-agents-pty:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))
+        version: 0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))
       loopzero-sdk:
-        specifier: 0.3.0
-        version: 0.3.0(ws@8.23.0)
+        specifier: 0.4.4
+        version: 0.4.4(ws@8.23.0)
       loopzero-tui:
         specifier: ^0.1.0
-        version: 0.1.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1)
+        version: 0.1.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1)
       lowlight:
         specifier: ^3.0.0
         version: 3.3.0
@@ -1575,13 +1575,13 @@ packages:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
 
-  loopzero-acp@0.1.2:
-    resolution: {integrity: sha512-qPOnOGyNMHljCq3EqkWyMiKVNFq/7fxDamVcJr1DkSoFZIRFV92NSKXjvPrjZOPxvaqCOYWaREOTf7y7T/rKtA==}
+  loopzero-acp@0.1.3:
+    resolution: {integrity: sha512-9r5vZCCAIVwsy01GMTP1OjA6QZM4Z55rlvB4QGrqASJhoBUW1sSg/+GuUuJ96eK4x7LoQ9NcYxPjE3nL1RZvqg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
       '@agentclientprotocol/sdk': ^0.22.1
-      loopzero-sdk: ^0.3.0
+      loopzero-sdk: ^0.4.0
 
   loopzero-agents-pty@0.1.0:
     resolution: {integrity: sha512-21T6nIj9lMjURmLnpH0OwQz4W31MA5WlJQbQ1UXTImlasYf9T68Bdz8bqRVgXRvDwOodm3WkfZxP+zQmuRaPMw==}
@@ -1716,8 +1716,8 @@ packages:
       ws:
         optional: true
 
-  loopzero-sdk@0.3.0:
-    resolution: {integrity: sha512-iRy8XzpJrH3M5M8Imy9lwsugi6Xl+UJAe9mCbrCn3M1mIE2jI1JDU5ad+ms7KXFSnny6vBvchyusSwDm+zU0zA==}
+  loopzero-sdk@0.4.4:
+    resolution: {integrity: sha512-Pe5MTsaTl+UbcW/FyKExd1v1TkGHW/UBY2WKaQ6YYy+dZRWdRMv6agX/wRBT68pyUUpT4T4ifyakHsYIq03Rew==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@lancedb/lancedb': ^0.30.0
@@ -1730,7 +1730,7 @@ packages:
       '@opentelemetry/sdk-metrics': ^2.0.0
       '@opentelemetry/sdk-trace-base': ^2.0.0
       '@types/ws': '>=8.0.0'
-      better-sqlite3: ^12.0.0
+      better-sqlite3: ^12.0.0 || ^13.0.0
       onnxruntime-node: '>=1.17.0'
       proper-lockfile: ^4.1.2
       sqlite-vec: ^0.1.0
@@ -3548,14 +3548,14 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
-  loopzero-acp@0.1.2(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.3.0(ws@8.23.0)):
+  loopzero-acp@0.1.3(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.4.4(ws@8.23.0)):
     dependencies:
       '@agentclientprotocol/sdk': 0.22.1(zod@4.6.7)
-      loopzero-sdk: 0.3.0(ws@8.23.0)
+      loopzero-sdk: 0.4.4(ws@8.23.0)
 
-  loopzero-agents-pty@0.1.0(loopzero-sdk@0.3.0(ws@8.23.0)):
+  loopzero-agents-pty@0.1.0(loopzero-sdk@0.4.4(ws@8.23.0)):
     dependencies:
-      loopzero-sdk-pty: 0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))
+      loopzero-sdk-pty: 0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))
     transitivePeerDependencies:
       - loopzero-sdk
 
@@ -3605,17 +3605,17 @@ snapshots:
       loopzero-sdk: 0.1.2(ws@8.23.0)
       zod: 4.6.7
 
-  loopzero-presenter@0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))(zod@4.6.7):
+  loopzero-presenter@0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))(zod@4.6.7):
     dependencies:
       diff: 8.0.4
       parse-diff: 0.12.0
     optionalDependencies:
-      loopzero-sdk: 0.3.0(ws@8.23.0)
+      loopzero-sdk: 0.4.4(ws@8.23.0)
       zod: 4.6.7
 
-  loopzero-sdk-pty@0.1.0(loopzero-sdk@0.3.0(ws@8.23.0)):
+  loopzero-sdk-pty@0.1.0(loopzero-sdk@0.4.4(ws@8.23.0)):
     dependencies:
-      loopzero-sdk: 0.3.0(ws@8.23.0)
+      loopzero-sdk: 0.4.4(ws@8.23.0)
     optionalDependencies:
       node-pty: 1.1.0
 
@@ -3634,7 +3634,7 @@ snapshots:
     optionalDependencies:
       ws: 8.23.0
 
-  loopzero-sdk@0.3.0(ws@8.23.0):
+  loopzero-sdk@0.4.4(ws@8.23.0):
     dependencies:
       croner: 9.1.0
       jsonrepair: 3.15.0
@@ -3642,7 +3642,7 @@ snapshots:
     optionalDependencies:
       ws: 8.23.0
 
-  loopzero-tui@0.1.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1):
+  loopzero-tui@0.1.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1):
     dependencies:
       '@alcalzone/ansi-tokenize': 0.1.3
       chalk: 5.6.2
@@ -3660,7 +3660,7 @@ snapshots:
       wrap-ansi: 10.0.0
       yoga-layout: 3.2.1
     optionalDependencies:
-      loopzero-presenter: 0.1.0(loopzero-sdk@0.3.0(ws@8.23.0))(zod@4.6.7)
+      loopzero-presenter: 0.1.0(loopzero-sdk@0.4.4(ws@8.23.0))(zod@4.6.7)
       lowlight: 3.3.0
     transitivePeerDependencies:
       - '@types/react'

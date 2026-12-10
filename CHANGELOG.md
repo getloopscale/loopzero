@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.6.3, lpzcode 0.29.1] - 2026-12-10
+
+### Fixed
+
+- `loopclaw`: the agent is told when the owner changes a chat's permission mode in the WebChat.
+- `lpzcode`: `npm run uninstall:local` unlinks `lpzcode`, the package `install:local` links. (#69)
+
+### Changed
+
+- `lpzcode`: runs on `loopzero-sdk` 0.4.4.
+
 ## [loopclaw 0.6.2] - 2026-12-10
 
 ### Fixed

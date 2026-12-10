@@ -285,7 +285,7 @@ import {
   withVoiceReplies,
 } from './voice/voice-replies.js'
 import { createLiveDictation, readDictationSettings } from './voice/dictation.js'
-import { createAutoReviewer, createChatPermissions, readOnlyGuardPlugin } from './tools/chat-permissions.js'
+import { createAutoReviewer, createChatPermissions, createModeNotes, readOnlyGuardPlugin } from './tools/chat-permissions.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastMode } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
@@ -1264,6 +1264,8 @@ function startWebchat(
     return undefined
   }
   const assetsDir = options.webchatAssetsDir ?? WEBCHAT_ASSETS_DIR
+  // The agent hears about a change of the chat's permission mode with the message sent in it.
+  const modeNoteFor = createModeNotes()
   // One session agent per chat id: the chat's turns lease the same agent, so a follow-up sees the earlier messages.
   const runnerFor = (chatId: string): TurnRunner => {
     const event = webchatEvent(chatId)
@@ -1282,10 +1284,11 @@ function startWebchat(
       // Read only from an owner's browser (`readComposer`); the mode holds until another is picked.
       if (composer.permission !== undefined) permission?.set(event, composer.permission)
       permission?.noteRequest(event, message)
+      const modeNote = permission === undefined ? undefined : modeNoteFor(chatId, composer.permission)
       const model = composer.model ?? settings.model
       return runLoopClawTurn({
         withAgent: withAgent as TurnOptions['withAgent'],
-        message: composedMessage(message, composer),
+        message: composedMessage(modeNote === undefined ? message : `${message}\n\n${modeNote}`, composer),
         runId: randomUUID(),
         emit,
         secrets,

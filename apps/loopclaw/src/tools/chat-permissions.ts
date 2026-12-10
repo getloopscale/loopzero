@@ -107,3 +107,34 @@ export function createAutoReviewer(
     return { verdict, reason: reason === '' ? `the reviewer answered ${verdict}` : reason }
   }
 }
+
+/** What each mode lets the agent do, as the agent is told when a chat changes to it. */
+const MODE_MEANINGS: Readonly<Record<PermissionMode, string>> = {
+  default: "the instance's own setting decides whether a shell command waits for the owner",
+  'read-only': 'files can be read, and every tool that writes a file or runs a command is refused',
+  ask: 'each shell command waits for the owner to approve it',
+  'auto-review': 'a reviewer model allows or denies each shell command before it runs',
+  full: 'shell commands and file writes run without asking',
+}
+
+/**
+ * Tells the agent when the owner changed a chat's permission mode in the composer. Without the
+ * note, a chat moved from read-only to auto review read its earlier refusals as its own mistakes and
+ * "corrected" an answer that had been right under the old mode (seen on 2026-12-10 with loopclaw
+ * 0.6.0). Returns the note to add to the message that comes with a new mode, and nothing while the
+ * mode stays; a chat starts in `default`, so a first message sent in another mode carries it too.
+ */
+export function createModeNotes(): (key: string, mode: PermissionMode | undefined) => string | undefined {
+  const noted = new Map<string, PermissionMode>()
+  return (key, mode) => {
+    if (mode === undefined) return undefined
+    const previous = noted.get(key) ?? 'default'
+    if (previous === mode) return undefined
+    noted.set(key, mode)
+    return [
+      `[LoopClaw note, not written by the owner: the owner changed this chat's permission mode from ${previous} to ${mode}.`,
+      `Now ${MODE_MEANINGS[mode]}.`,
+      'Earlier answers and refusals in this chat happened under the previous mode and were not mistakes.]',
+    ].join(' ')
+  }
+}

@@ -19,7 +19,7 @@ export const AGENT = {
    * disagree, which is the same guarantee an import would give and the same shape B-002 used for
    * the name.
    */
-  version: '0.29.0',
+  version: '0.29.1',
   greeting:
     "Hi — I'm LoopCode, a Codex-style coding agent on loopzero-agents. Ask me anything and I'll stream a reply.",
 } as const
