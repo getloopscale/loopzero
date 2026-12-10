@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.5.1, create-loopzero 0.3.2, loopclaw 0.5.2] - 2026-12-10
+
+### Fixed
+
+- `loopzero-agents`: `turnEventStream` closes a finished turn with a `done` carrying its usage when the runner sent none, as a local `loopzero-sdk` run does. Without it a web client's `finish` chunk had no tokens, time, cost or model. (#56, #57)
+- `loopclaw`: a WebChat reply shows its tokens, its time and, on OpenRouter, its cost, the composer shows the context the last reply used, and a reply names the model it ran on. LoopClaw moves to `loopzero-sdk` 0.4.4, which prices an OpenRouter run from the cost OpenRouter reports. (#56, #57)
+
 ## [loopclaw 0.5.1] - 2026-12-09
 
 ### Fixed

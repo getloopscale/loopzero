@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-10
+
 ### Fixed
 
 - A WebChat reply shows its tokens, its time and, on OpenRouter, its cost, and the composer shows the context the last reply used. With a real model none of them appeared in 0.5.1: the reply's stream ended without its usage, because a local SDK run sends no terminal status and so the turn never produced the event the usage rides on. The tests had fed that event by hand. In `loopzero-agents`, `turnEventStream` now closes a finished turn with it. ([#56](https://github.com/getloopscale/loopzero/issues/56), [#57](https://github.com/getloopscale/loopzero/issues/57))
