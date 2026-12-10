@@ -27,8 +27,10 @@ function isOverview(value: unknown): value is Overview {
 /**
  * The overview of the instance, or `undefined` while it loads and when the server has none to give.
  * The chat works without it, so a failed read leaves the rail without its blocks and says nothing.
+ * A new `version` reads it again, keeping the last one shown meanwhile: a reply may have scheduled a
+ * job, which the menu and the schedules page then count.
  */
-export function useOverview(token: string | undefined): Overview | undefined {
+export function useOverview(token: string | undefined, version = 0): Overview | undefined {
   const [overview, setOverview] = useState<Overview>()
   useEffect(() => {
     let current = true
@@ -44,6 +46,6 @@ export function useOverview(token: string | undefined): Overview | undefined {
     return () => {
       current = false
     }
-  }, [token])
+  }, [token, version])
   return overview
 }

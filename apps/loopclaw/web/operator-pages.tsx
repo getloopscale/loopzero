@@ -19,6 +19,7 @@ import {
   type OperatorResult,
   useOperatorRead,
 } from './operator-rpc.js'
+import { useUsd } from './currency.js'
 import { DreamingPage } from './operator-dreaming-page.js'
 import { WaitingCommands } from './waiting-commands.js'
 import { NotificationsPage } from './notifications.js'
@@ -840,8 +841,6 @@ interface UsageSummary {
   readonly byModel: readonly UsageGroup[]
 }
 
-const usd = (amount: number): string => `$${amount.toFixed(amount < 1 ? 4 : 2)}`
-
 function UsageTable({
   title,
   groups,
@@ -850,6 +849,7 @@ function UsageTable({
   readonly groups: readonly UsageGroup[]
 }) {
   const { t } = useI18n()
+  const usd = useUsd()
   return (
     <Surface title={title} count={groups.length}>
       {groups.length === 0 ? (
@@ -890,6 +890,7 @@ function UsageTable({
 /** Tokens and cost since the instance started, by surface and by model (`sessions.usage`). */
 function UsagePage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
+  const usd = useUsd()
   const read = useOperatorRead(
     useCallback(() => callOperator<UsageSummary>(token, 'sessions.usage'), [token]),
     LIVE_MS,

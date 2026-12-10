@@ -188,6 +188,38 @@ describe('the pages of the instance', () => {
     expect(cells).toEqual(['Morning brief', '0 8 * * *', 'UTC'])
   })
 
+  it('counts a job scheduled during a reply once the reply ends', async () => {
+    // loopclaw 0.5.2, 2026-12-10: a reminder the agent scheduled from a request fired two minutes
+    // later, while the menu and the schedules page still said nothing was scheduled.
+    const jobs: WebchatOverview['schedules'][number][] = []
+    await mountWith(() => ({ model: 'm', platforms: [], schedules: [...jobs] }))
+    const schedules = await place('Schedules')
+    jobs.push({ id: 'water', name: 'Drink water', cron: '@at 2026-12-10T01:15:28Z' })
+
+    await send('remind me')
+
+    await vi.waitFor(() =>
+      expect(schedules.querySelector('.claw-place-count')!.textContent).toBe('1'),
+    )
+  })
+
+  it('lists a job scheduled since the page loaded when the schedules page opens', async () => {
+    const jobs: WebchatOverview['schedules'][number][] = []
+    await mountWith(() => ({ model: 'm', platforms: [], schedules: [...jobs] }))
+    const schedules = await place('Schedules')
+    jobs.push({ id: 'brief', name: 'Morning brief', cron: '0 8 * * *', timezone: 'UTC' })
+
+    await act(async () => schedules.click())
+
+    await vi.waitFor(() =>
+      expect([...container.querySelectorAll('main td')].map((cell) => cell.textContent)).toEqual([
+        'Morning brief',
+        '0 8 * * *',
+        'UTC',
+      ]),
+    )
+  })
+
   it('says so when nothing is scheduled', async () => {
     await mountWith(() => ({ model: 'm', platforms: [], schedules: [] }))
 

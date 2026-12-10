@@ -15,6 +15,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 - An owner's WebChat gets the shell with `LOOPCLAW_HOST_TOOLS=on` alone. In 0.5.2 an owner's chat held tools only when `LOOPCLAW_TOOL_PROFILE` was set as well, so an instance with host tools on and no profile gave the owner no shell, and the agent answered that it had no terminal. With host tools on and no profile set anywhere, the instance's profile is now `coding`. ([#52](https://github.com/getloopscale/loopzero/issues/52))
 - `loopclaw onboard` asks whether the owners' chats get a shell and file tools, and `--host-tools` turns them on with `--yes`. The answer offered is `on` where bubblewrap can confine the shell and `off` where it cannot, and `on` without bubblewrap is refused before anything is written. `LOOPCLAW_HOST_TOOLS=off` is accepted. ([#52](https://github.com/getloopscale/loopzero/issues/52))
+- The WebChat menu, the status line and the schedules page count a job the agent scheduled from a request. In 0.5.2 the page read the instance's overview once, when it loaded, so a reminder scheduled in the chat fired two minutes later while the page still said nothing was scheduled. The overview is read again when a reply ends and when the schedules or channels page opens. ([#53](https://github.com/getloopscale/loopzero/issues/53))
+- The usage page writes costs in the page's language, as the replies do: "US$ 0,0008" in Portuguese, where 0.5.2 wrote "$0.0008". ([#58](https://github.com/getloopscale/loopzero/issues/58))
 
 ## [0.5.2] - 2026-12-10
 
