@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
+import type { BwrapDetection } from 'loopzero-agents/sandbox'
 import { describeRecommendedModels, RECOMMENDED_MODELS_CURATED_ON } from 'loopzero-host/models'
 
 import { parseAuthorizationPolicy } from './authorization/policy.js'
@@ -11,6 +13,7 @@ import { readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
 import { readControlPlaneSettings, requireModel } from './control-plane/settings.js'
 import { resolveInstance, type LoopClawInstance } from './instance.js'
 import { readSessionSettings } from './sessions/session-settings.js'
+import { readHostTools } from './tools/tool-settings.js'
 
 /**
  * `loopclaw onboard` (B-374, OC-31): asks for, or takes from flags, the settings a start needs,
@@ -31,6 +34,8 @@ export interface OnboardOptions {
   readonly installDaemon?: boolean
   /** `--operator-pages` (#55): turn on the admin RPC the WebChat's operator pages read. With `--yes` they stay off without it. */
   readonly operatorPages?: boolean
+  /** `--host-tools` (#52): give the owners' chats a shell and file tools, confined by bubblewrap. With `--yes` they stay off without it. */
+  readonly hostTools?: boolean
 }
 
 /** A terminal's input: readline needs a stream, the key prompt needs raw mode. */
@@ -42,6 +47,8 @@ export interface OnboardIo {
   readonly stdin: OnboardInput
   readonly stdout: Writable
   readonly isTTY: boolean
+  /** Whether bubblewrap can confine the shell here; the SDK's own probe when absent. */
+  readonly detectSandbox?: () => BwrapDetection
 }
 
 const DEFAULT_MODEL = 'openrouter/google/gemini-2.5-flash-lite'
@@ -67,6 +74,7 @@ const ONBOARD_KEYS = [
   'LOOPCLAW_OWNERS',
   'LOOPCLAW_WORKSPACE',
   'LOOPCLAW_ADMIN_RPC',
+  'LOOPCLAW_HOST_TOOLS',
   'LOOPCLAW_STATE_DIR',
   'LOOPCLAW_CONTROL_TOKEN',
   'LOOPCLAW_WEBCHAT_TOKEN',
@@ -92,6 +100,7 @@ function fromFlags(
       LOOPCLAW_OWNERS: required(opts.owners, '--owners'),
       LOOPCLAW_WORKSPACE: opts.workspace ?? defaultWorkspace(io, instance),
       LOOPCLAW_ADMIN_RPC: opts.operatorPages === true ? 'on' : 'off',
+      LOOPCLAW_HOST_TOOLS: opts.hostTools === true ? 'on' : 'off',
     },
   }
 }
@@ -105,6 +114,7 @@ function validate(
   entries: Readonly<Record<string, string>>,
   io: OnboardIo,
   workspace: string,
+  confined: boolean,
 ): void {
   const env: Record<string, string> = { ...entries }
   if (io.env.LOOPCLAW_PROFILE !== undefined) env.LOOPCLAW_PROFILE = io.env.LOOPCLAW_PROFILE
@@ -112,6 +122,13 @@ function validate(
   requireModel(env)
   readControlPlaneSettings(env)
   readAdminRpcSetting(env)
+  // The start refuses host tools when bubblewrap cannot confine the shell; say so before writing.
+  if (readHostTools(env) && (env.LOOPCLAW_SANDBOX ?? 'workspace-write') !== 'danger-full-access' && !confined) {
+    throw new LoopClawConfigError(
+      "LOOPCLAW_HOST_TOOLS=on needs bubblewrap (bwrap) to confine the owners' shell, and it was not found: install bubblewrap, or answer off",
+      { variable: 'LOOPCLAW_HOST_TOOLS' },
+    )
+  }
   parseAuthorizationPolicy(env)
   // The workspace is created only once everything passed, so its absence is not a refusal here.
   readSessionSettings(env, (path) =>
@@ -153,6 +170,11 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
         .map((line) => `  ${line}\n`)
         .join('')}`,
     )
+  // The shell's default answer follows what the start would accept here (#52).
+  const confined = resolveSandboxPosture({
+    mode: 'workspace-write',
+    ...(io.detectSandbox === undefined ? {} : { detect: io.detectSandbox }),
+  }).enforced
   let refusal: unknown
   try {
     await loopclawConfig.onboard(
@@ -173,12 +195,18 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
             question: 'Operator pages in the WebChat (usage, sessions, schedules, logs), on or off',
             default: 'on',
           },
+          LOOPCLAW_HOST_TOOLS: {
+            question: confined
+              ? "Shell and file tools for the owners' chats, confined by bubblewrap, on or off"
+              : "Shell and file tools for the owners' chats (bubblewrap not found, so off until it is installed), on or off",
+            default: confined ? 'on' : 'off',
+          },
         },
         validate: (entries) => {
           // The package hides what validation threw; the refusal the start would make is kept and rethrown below.
           try {
             assertWritable(entries)
-            validate(entries, io, entries.LOOPCLAW_WORKSPACE ?? workspace)
+            validate(entries, io, entries.LOOPCLAW_WORKSPACE ?? workspace, confined)
             mkdirSync(entries.LOOPCLAW_WORKSPACE ?? workspace, { recursive: true, mode: 0o700 })
             const stateDir = entries.LOOPCLAW_STATE_DIR ?? instance.overrides.LOOPCLAW_STATE_DIR
             if (stateDir !== undefined) mkdirSync(stateDir, { recursive: true, mode: 0o700 })

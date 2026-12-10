@@ -53,6 +53,7 @@ describe('onboard and the operator pages', () => {
       [/owners/i, 'telegram:1\n'],
       [/workspace/i, '\n'],
       [/operator pages/i, '\n'],
+      [/shell/i, '\n'],
     ]
     let seen = 0
     for (const [prompt, answer] of answers) {

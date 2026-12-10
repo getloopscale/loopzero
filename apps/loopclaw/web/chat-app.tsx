@@ -45,6 +45,7 @@ import {
   PickedFiles,
   useComposerPicks,
 } from './composer-controls.js'
+import { useUsd } from './currency.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
 import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator-rpc.js'
@@ -665,6 +666,7 @@ function Chat(props: {
   readonly chatId: string
   readonly initialThread: readonly ThreadMessage[] | undefined
   readonly onThread: (thread: ThreadMessage[]) => void
+  readonly onReplyEnd?: () => void
 }) {
   const { t } = useI18n()
   const [opened, setOpened] = useState<{
@@ -717,6 +719,7 @@ function ChatView({
   chatId,
   initialThread,
   onThread,
+  onReplyEnd,
   after,
   onRewind,
   notice,
@@ -736,6 +739,8 @@ function ChatView({
   /** The messages of a conversation the owner comes back to. */
   readonly initialThread: readonly ThreadMessage[] | undefined
   readonly onThread: (thread: ThreadMessage[]) => void
+  /** Called once each time a reply stops streaming, however it ended. */
+  readonly onReplyEnd?: (() => void) | undefined
 }) {
   const { t } = useI18n()
   const { thread, send, status, abort, error } = useAgent(WEBCHAT_API, {
@@ -744,6 +749,11 @@ function ChatView({
   })
   const [draft, setDraft] = useState(after !== undefined && 'draft' in after ? after.draft : '')
   useEffect(() => onThread(thread), [thread, onThread])
+  const wasStreaming = useRef(false)
+  useEffect(() => {
+    if (wasStreaming.current && status !== 'streaming') onReplyEnd?.()
+    wasStreaming.current = status === 'streaming'
+  }, [status, onReplyEnd])
   // A retried message goes out once, as this chat opens on the thread cut before it.
   const resent = useRef(false)
   useEffect(() => {
@@ -984,12 +994,6 @@ export function turnUsageOf(message: ThreadMessage): TurnUsageFigures | undefine
 }
 
 /** A dollar amount at three significant digits, so a fraction of a cent still reads (#57). */
-function useUsd(): (amount: number) => string {
-  const { formatNumber } = useI18n()
-  return (amount) =>
-    formatNumber(amount, { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 })
-}
-
 /** Under a reply: its tokens, how long it took and, when the turn was priced, its cost (#57). */
 function TurnUsage({ usage }: { readonly usage: TurnUsageFigures | undefined }) {
   const { t, formatNumber } = useI18n()
@@ -1154,7 +1158,10 @@ function operatorViewOfHash(): View {
  * browser's storage either.
  */
 function Shell({ token }: { readonly token: string | undefined }) {
-  const overview = useOverview(token)
+  // Read again when a reply ends and when a page listing what it holds opens (a reply may schedule a job).
+  const [overviewVersion, setOverviewVersion] = useState(0)
+  const refreshOverview = useCallback(() => setOverviewVersion((version) => version + 1), [])
+  const overview = useOverview(token, overviewVersion)
   const [view, setView] = useState<View>(operatorViewOfHash)
   // A notification's link names an operator page in the hash (`/webchat#approvals`), as does a click that lands on an open panel.
   useEffect(() => {
@@ -1192,6 +1199,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
     // A page of the instance needs the overview; without one the tab leads nowhere. An operator
     // page reads the instance itself, behind the control token.
     setView(next === 'chat' || isOperatorView(next) || overview !== undefined ? next : 'chat')
+    if (next === 'schedules' || next === 'channels') refreshOverview()
     settle()
   }
   const open = (id: string): void => {
@@ -1267,6 +1275,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
             chatId={active}
             initialThread={threads.current.get(active)}
             onThread={keep}
+            onReplyEnd={refreshOverview}
           />
         )}
         <StatusBar overview={overview} />

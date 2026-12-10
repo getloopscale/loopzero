@@ -34,6 +34,18 @@ describe('chat tool policy', () => {
     expect(readChatToolPolicy({}, isOwner, noAgents).profileFor('telegram', 'alice', 'main')).toBeUndefined()
   })
 
+  it('gives the coding profile when host tools are on and no profile is set', () => {
+    const policy = readChatToolPolicy({ LOOPCLAW_HOST_TOOLS: 'on' }, isOwner, noAgents)
+
+    expect(policy.profileFor('telegram', 'alice', 'main')).toBe('coding')
+  })
+
+  it('keeps a profile set with host tools on', () => {
+    const policy = readChatToolPolicy({ LOOPCLAW_HOST_TOOLS: 'on', LOOPCLAW_TOOL_PROFILE: 'minimal' }, isOwner, noAgents)
+
+    expect(policy.profileFor('telegram', 'alice', 'main')).toBe('minimal')
+  })
+
   it('refuses a sender profile for someone who is not an owner', () => {
     expect(() => readChatToolPolicy({ LOOPCLAW_SENDER_TOOL_PROFILES: 'telegram:mallory=coding' }, isOwner, noAgents)).toThrow(/mallory, who is not an owner/)
   })

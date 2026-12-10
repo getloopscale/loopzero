@@ -53,6 +53,11 @@ value the way the start does and writes nothing when one is refused. It keeps an
 unless you pass `--force`. `--install-daemon` then runs `loopclaw daemon install` (below), so a
 headless machine is set up in one command.
 
+Onboarding also asks whether the owners' chats get a shell and file tools (`LOOPCLAW_HOST_TOOLS`,
+`--host-tools` with `--yes`, below). The answer offered is `on` where bubblewrap can confine the
+shell and `off` where it cannot, and `on` without bubblewrap is refused before anything is written,
+since the start would refuse it.
+
 The configuration file can read other files with `include "<path>"` lines, for example to keep the
 model key in a file of its own. A relative path resolves against the directory of the file holding
 the line. Includes nest up to 10 levels, and a later line replaces an earlier definition of the
@@ -322,7 +327,9 @@ go through the default account.
 The tools an owner's direct chat holds come from a profile: `minimal`, `messaging`, `coding` or
 `full`. `LOOPCLAW_TOOL_PROFILE` sets the instance's, `LOOPCLAW_AGENT_TOOL_PROFILES=work=messaging`
 one agent's, and `LOOPCLAW_SENDER_TOOL_PROFILES=telegram:12345=coding` one owner's, in that order of
-precedence from last to first. `LOOPCLAW_TOOL_DENY=shell_exec,web_fetch` then takes tools out of
+precedence from last to first. With `LOOPCLAW_HOST_TOOLS=on` and no profile set anywhere, the
+instance's is `coding`; with host tools off and no profile, an owner's chat holds no tool.
+`LOOPCLAW_TOOL_DENY=shell_exec,web_fetch` then takes tools out of
 every profile, and a claw manifest's `tools` list narrows its own chats further; neither can add a
 tool. A tool name LoopClaw does not build, or a sender profile for someone who is not an owner,
 refuses the start. Other senders' chats hold no tools, whatever the profile.
@@ -641,7 +648,7 @@ an optional `input` (any JSON, passed as data) and an optional JSON Schema whose
 an answer that does not fit the schema comes back as an error the agent can read. The call uses
 `LOOPCLAW_MODEL` with shell withheld and memory off.
 
-`LOOPCLAW_HOST_TOOLS` is `on` or unset; any other value is refused. With it on, under the default
+`LOOPCLAW_HOST_TOOLS` is `on`, `off` or unset; any other value is refused. With it on, under the default
 `LOOPCLAW_SANDBOX=workspace-write` (the modes are below), the shell runs in a bubblewrap sandbox
 that can write only `files/` and `/tmp`, and the start refuses when bubblewrap
 is not available, when the working directory lies under `/tmp`, or when `LOOPCLAW_STATE_DIR` lies
