@@ -25,10 +25,17 @@ export type ProviderErrorCode = (typeof PROVIDER_ERROR_CODES)[keyof typeof PROVI
  */
 const PROVIDER_FAILURE = /\bAPI error: ([a-z_]+) \(HTTP \d{3}\)/
 
+/**
+ * With `LOOPCLAW_MODEL_FALLBACK` set, a turn whose every model failed carries the SDK's
+ * `ModelFallbackExhaustedError` text instead: `Every model failed before producing output:
+ * <model> (<code>), ...`, primary model first. The primary model's failure is the one the owner fixes.
+ */
+const FALLBACK_EXHAUSTED = /\bEvery model failed before producing output: \S+ \(([a-z_]+)\)/
+
 /** The code a turn's error event leaves with: a known provider failure is named, anything else kept. */
 export function classifyTurnError(event: StreamEvent): StreamEvent {
   if (event.type !== 'error' || typeof event.message !== 'string') return event
-  const sdkCode = PROVIDER_FAILURE.exec(event.message)?.[1]
+  const sdkCode = (PROVIDER_FAILURE.exec(event.message) ?? FALLBACK_EXHAUSTED.exec(event.message))?.[1]
   if (sdkCode === undefined || !(sdkCode in PROVIDER_ERROR_CODES)) return event
   return { ...event, code: PROVIDER_ERROR_CODES[sdkCode as keyof typeof PROVIDER_ERROR_CODES] }
 }
