@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.5.1] - 2026-12-09
+
+### Fixed
+
+- `loopclaw`: `loopclaw onboard` writes a WebChat token, so `loopclaw open` signs a browser in on an onboarded instance; 0.5.0 left the WebChat off and `open` refused. (#60)
+
 ## [loopzero-agents 0.5.0, create-loopzero 0.3.1, loopzero-host 0.5.0, loopzero 0.7.3, loopclaw 0.5.0] - 2026-12-09
 
 ### Added

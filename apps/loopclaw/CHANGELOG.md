@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09
+
+### Fixed
+
+- `loopclaw onboard` generates `LOOPCLAW_WEBCHAT_TOKEN`, so an onboarded instance serves the WebChat and `loopclaw open` signs a browser in to it. In 0.5.0 the file had no WebChat token, the start said `webchat off`, and `loopclaw open`, which onboarding tells you to run, refused with "the instance has no sign-in links". A file onboarded by 0.5.0 gets the token with `loopclaw onboard --force`, or by adding a `LOOPCLAW_WEBCHAT_TOKEN` of 32 characters or more. ([#60](https://github.com/getloopscale/loopzero/issues/60))
+
 ## [0.5.0] - 2026-12-09
 
 ### Changed
