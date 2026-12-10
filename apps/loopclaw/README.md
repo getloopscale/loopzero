@@ -1066,6 +1066,17 @@ pnpm --filter loopclaw run build:web
 LOOPCLAW_BUNDLE=1 pnpm --filter loopclaw exec vitest run tests/webchat
 ```
 
+### Dictation
+
+The WebChat composer has a dictation button for the owner wherever a key reaches the speech
+endpoint, with nothing else to turn on: `OPENROUTER_API_KEY` for the default OpenRouter endpoint,
+or the talk settings below (`LOOPCLAW_TALK_BASE_URL`, `LOOPCLAW_TALK_API_KEY`,
+`LOOPCLAW_TALK_TRANSCRIPTION_MODEL`). A first click records, a second stops; the server transcribes
+the recording and the text goes in at the cursor, to read and fix before sending. Nothing is sent and
+nothing is transcribed until the owner records. The browser gives the page the microphone only over
+HTTPS or on localhost. A visitor signed in through a trusted proxy cannot dictate, since it would
+spend the owner's key. `LOOPCLAW_DICTATION=off` removes the button.
+
 ### Talk mode
 
 `LOOPCLAW_TALK=on` adds a microphone button to the WebChat (it needs `LOOPCLAW_WEBCHAT_TOKEN`). The

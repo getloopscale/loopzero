@@ -854,6 +854,20 @@ textarea {
   color: var(--primary-foreground);
 }
 
+/* Dictation (#76): the microphone toggle that writes into the composer, and why it failed. */
+.claw-dictation {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.claw-dictation-problem {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--destructive, #b3372a);
+}
+
 .claw-talk-line {
   order: -1;
   display: flex;

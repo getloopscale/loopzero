@@ -283,6 +283,7 @@ import {
   voiceSecrets,
   withVoiceReplies,
 } from './voice/voice-replies.js'
+import { createLiveDictation, readDictationSettings } from './voice/dictation.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastMode } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
@@ -1273,9 +1274,12 @@ function startWebchat(
     compact: readCompactSettings(options.env, write, options.compact),
   })
   const grants = visitorAccessOn(options.env) ? visitorsPath(options.env) : undefined
+  // Dictation into the composer (#76): on wherever a key reaches the speech endpoint.
+  const dictation = createLiveDictation(options.env)
   return createWebchatRoutes({
     token,
     turnFor,
+    dictate: dictation.dictate,
     rewind: (chatId, beforeUserTurn) => rewind(webchatEvent(chatId), beforeUserTurn),
     assetsDir,
     write,
@@ -1989,6 +1993,8 @@ async function startComposed(
                           efforts: THINKING_LEVELS,
                           contextWindows: await contextWindows(models),
                           permissions: tools.hostTools && isWebchatOwner() ? PERMISSION_MODES : [],
+                          dictation:
+                            isWebchatOwner() && readDictationSettings(options.env) !== undefined,
                           permission:
                             (options.env.LOOPCLAW_ELEVATED ?? '').trim().toLowerCase() === 'on'
                               ? 'full'

@@ -49,6 +49,7 @@ import {
   useComposerPicks,
 } from './composer-controls.js'
 import { useUsd } from './currency.js'
+import { DictationButton } from './dictation.js'
 import { quoteMarkdown } from './quote.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
@@ -572,7 +573,10 @@ function Composer({
   controls,
   files,
   caret,
+  dictation,
 }: {
+  /** The dictation button (#76), for an owner on a server that transcribes: where its text goes is the cursor. */
+  readonly dictation?: { readonly token: string | undefined } | undefined
   /** Where to put the cursor, focused, after the page changed the text: a new object each time. */
   readonly caret?: { readonly at: number } | undefined
   /** The composer's pickers (#56), in the bar. */
@@ -591,11 +595,23 @@ function Composer({
   const { t } = useI18n()
   useStopOnEscape(running, onStop)
   const box = useRef<HTMLTextAreaElement>(null)
+  const [ownCaret, setOwnCaret] = useState<{ readonly at: number }>()
   useEffect(() => {
-    if (caret === undefined || box.current === null) return
+    const target = ownCaret ?? caret
+    if (target === undefined || box.current === null) return
     box.current.focus()
-    box.current.setSelectionRange(caret.at, caret.at)
-  }, [caret])
+    box.current.setSelectionRange(target.at, target.at)
+  }, [caret, ownCaret])
+  // Dictated text goes where the cursor is, with a space before it when it follows a word.
+  const insertAtCursor = (text: string): void => {
+    const current = box.current?.value ?? value
+    const from = box.current?.selectionStart ?? current.length
+    const to = box.current?.selectionEnd ?? from
+    const before = current.slice(0, from)
+    const lead = before === '' || /\s$/.test(before) ? '' : ' '
+    onValueChange(`${before}${lead}${text}${current.slice(to)}`)
+    setOwnCaret({ at: before.length + lead.length + text.length })
+  }
   return (
     <form
       className="claw-composer"
@@ -625,6 +641,9 @@ function Composer({
         {controls}
         {model === undefined ? null : (
           <span className="claw-composer-model">{modelName(model)}</span>
+        )}
+        {dictation === undefined ? null : (
+          <DictationButton token={dictation.token} onText={insertAtCursor} />
         )}
         {talk}
         {running ? (
@@ -868,6 +887,7 @@ function ChatView({
       running={streaming}
       onStop={abort}
       caret={caret}
+      dictation={offer?.dictation === true ? { token } : undefined}
       model={offer === undefined ? model : undefined}
       talk={<TalkControl token={token} chatId={chatId} />}
       controls={

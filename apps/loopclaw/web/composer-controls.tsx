@@ -10,6 +10,8 @@ export interface ComposerOffer {
   readonly permissions?: readonly string[]
   /** The mode a chat starts in. */
   readonly permission?: string
+  /** Whether the owner may dictate into the composer (#76). */
+  readonly dictation?: boolean
 }
 
 /** One file of the next message, read in the browser. */

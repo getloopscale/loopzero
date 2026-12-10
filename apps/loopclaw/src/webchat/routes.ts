@@ -16,6 +16,7 @@ import { createWebchatRun } from './create-run.js'
 import { webchatAssets } from './page.js'
 import { RewindTurnError } from '../sessions/chat-sessions.js'
 import { WEBCHAT_OVERVIEW_PATH, WEBCHAT_REWIND_PATH, WEBCHAT_ROUTE } from './paths.js'
+import { withDictation } from './dictation-route.js'
 import { withReplyMark } from './reply-mark.js'
 
 /** A scheduled job as the page lists it: no prompt and no target, which may name a private chat. */
@@ -41,6 +42,8 @@ export interface WebchatOverview {
     readonly permissions: readonly string[]
     /** The mode a chat starts in: `full` when `LOOPCLAW_ELEVATED=on`. */
     readonly permission: string
+    /** Whether the composer may dictate (#76): a key reaches the speech endpoint and the caller is the owner. */
+    readonly dictation?: boolean
   }
 }
 
@@ -66,6 +69,8 @@ export interface WebchatRoutesOptions {
   readonly models?: () => readonly string[]
   /** Where a finished turn's usage line goes (B-400 FR-004). Default: nowhere. */
   readonly write?: (line: string) => void
+  /** Transcribe a recording for the composer (#76); without it `/webchat/dictation` is not served. */
+  readonly dictate?: (audio: Uint8Array, mediaType: string, signal: AbortSignal) => Promise<string>
   /**
    * Browser access (OC-129, OC-153): its routes are served first, and a chat post or the overview is
    * also let in by a live session cookie a paired browser or a Telegram Mini App holds.
@@ -146,7 +151,8 @@ export function createWebchatRoutes(
   )
   const viewed = overview === undefined ? composed : withOverview(composed, auth, overview)
   const rewound = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
-  const served = withReplyMark(rewound, auth, write ?? (() => undefined))
+  const marked = withReplyMark(rewound, auth, write ?? (() => undefined))
+  const served = options.dictate === undefined ? marked : withDictation(marked, auth, options.dictate)
   const spoken = talk === undefined ? served : withTalk(served, auth, talk)
   // A browser holding an owner's session chats as the owner (#52); a proxy-authenticated visitor never does.
   const ownerSession = (request: Request): boolean =>

@@ -78,6 +78,12 @@ export const PT_BR: Messages = {
   'actions.markGood': 'Boa resposta',
   'actions.markBad': 'Resposta ruim',
   'actions.markFailed': 'A marca não chegou ao log do LoopClaw.',
+  'dictation.start': 'Ditar',
+  'dictation.stop': 'Parar de ditar',
+  'dictation.transcribing': 'Transcrevendo…',
+  'dictation.failed': 'O ditado falhou: {reason}',
+  'dictation.noMicrophone': 'O navegador não deu o microfone para a página.',
+  'dictation.unsupported': 'O ditado precisa da página em HTTPS ou em localhost.',
   'actions.rewindFailed':
     'Não foi possível voltar a conversa para essa mensagem. Nada mudou; os detalhes estão no log do LoopClaw.',
   'usage.tokens': '{count} tokens',
