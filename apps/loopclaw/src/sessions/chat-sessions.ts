@@ -75,6 +75,7 @@ import { Generations } from './generations.js'
 import { THINKING_LEVELS, type ThinkingLevel } from '../agent/create-agent.js'
 import { createTurnControl, type TurnControl } from 'loopzero-agents/commands'
 import { agentIdFor, type SessionAgent, type SessionLease } from './session-agents.js'
+import { withThinkingOnSend } from './thinking-on-send.js'
 import { createSessionRouter } from './session-key.js'
 import { readSessionSettings, type SessionSettings } from './session-settings.js'
 
@@ -168,7 +169,7 @@ export function chatSessions(options: ChatSessionsOptions): {
   readonly sessions: ChatSessionPool
   readonly withAgent: ChatBoundary
   readonly keyOf: (event: MessageEvent) => string
-  /** The sessions' running turns and thinking levels; a level set there rebuilds the session's agent for its next turn. */
+  /** The sessions' running turns and thinking levels; a level set there rides on the session's next send. */
   readonly turns: ChatTurns
   /** Whether the session of this message has the skill workshop: an owner's direct message, unless it is turned off. */
   readonly teaches: (event: MessageEvent) => boolean
@@ -433,13 +434,9 @@ export function chatSessions(options: ChatSessionsOptions): {
     const key = router.resolveAgentId(event)
     return agentIdFor(key, generations.current(key))
   }
-  // A level set by `/think` rebuilds the session's agent, which reopens at that level for its next turn.
-  const control = createTurnControl<ThinkingLevel>({
-    effortLevels: THINKING_LEVELS,
-    onEffort: (key, level) => {
-      if (level !== undefined) pool.rebuild(key)
-    },
-  })
+  // A level set by `/think` or the composer rides on the session's next send (`withThinkingOnSend`),
+  // so the agent is kept: a rebuilt one would start a new transcript where transcripts are off (#56, #61).
+  const control = createTurnControl<ThinkingLevel>({ effortLevels: THINKING_LEVELS })
   // Spread after the channel's options, which carry the instance-wide LOOPCLAW_THINKING, so the session's level wins.
   const thinkingExtra = (key: string): AgentOptions & { thinking?: ThinkingLevel } => {
     const level = control.effort(key)
@@ -527,7 +524,12 @@ export function chatSessions(options: ChatSessionsOptions): {
         }
         const extended = template === undefined ? opened : withTemplateExtensions(opened, template)
         contexts.set(agentId, conversationContextOf(extended))
-        return open(agentId, extended)
+        // The instance's level (LOOPCLAW_THINKING) under the session's own, read again on every send.
+        const instanceLevel = ({ ...sessionOptions, ...backendOptions, ...channel } as { thinking?: ThinkingLevel }).thinking
+        const sessionKey = keyOf(agentId)
+        return open(agentId, extended).then((agent) =>
+          withThinkingOnSend(agent, agentId, extended.model, () => control.effort(sessionKey) ?? instanceLevel),
+        )
       })()
     try {
       const opened = await build(id, thinkingExtra(keyOf(id)))
@@ -680,6 +682,12 @@ export function chatSessions(options: ChatSessionsOptions): {
         throw new RewindTurnError(
           `session ${key} has ${String(turns)} message(s) of the owner, so there is no message ${String(beforeUserTurn)} to go back before`,
         )
+      }
+      // Before the first message nothing is kept: the session starts over, as `/new` does. A cut with
+      // no message would be staged as a fork the next agent cannot open ("has no message to fork yet").
+      if (beforeUserTurn === 1) {
+        await sessions.reset(event)
+        return
       }
       const next = agentIdFor(key, generation + 1)
       const local = optionsFor(event).local

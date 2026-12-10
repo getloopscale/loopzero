@@ -107,12 +107,18 @@ const USAGE = `usage: loopclaw <command>
                             run LoopClaw in the foreground with the configuration file
   loopclaw acp [--config <path>] [--profile <name>]
                             serve the /control agent over the Agent Client Protocol on stdio, for an editor such as Zed
-  loopclaw onboard          write the configuration file, asking for each setting
-      --yes --model <id> --api-key-env <NAME> --port <n> --owners <platform:id,...>
-      [--workspace <absolute dir>] [--force] [--install-daemon] [--operator-pages] [--host-tools]
-                            --install-daemon: then install and start the login service, as daemon install does
-                            --operator-pages: turn on the WebChat's operator pages (LOOPCLAW_ADMIN_RPC=on)
-                            --host-tools: give the owners a shell and file tools, confined by bubblewrap (LOOPCLAW_HOST_TOOLS=on)
+  loopclaw onboard [flags]  write the configuration file, asking for each setting
+      --yes                 ask nothing; then --model, --api-key-env, --port and --owners are required
+      --model <id>          the model, such as openrouter/google/gemini-2.5-flash-lite
+      --api-key-env <NAME>  the variable that holds the model key; the key itself is never a flag
+      --port <n>            the WebChat port on 127.0.0.1
+      --owners <platform:id,...>
+                            who owns this instance, as platform:senderId, such as telegram:12345
+      --workspace <dir>     the agent's working directory, an absolute path (default under ~/.local/share)
+      --force               replace a configuration file that already exists
+      --install-daemon      then install and start the login service, as daemon install does
+      --operator-pages      turn on the WebChat's operator pages (LOOPCLAW_ADMIN_RPC=on)
+      --host-tools          give the owners a shell and file tools, confined by bubblewrap (LOOPCLAW_HOST_TOOLS=on)
   loopclaw daemon install   run LoopClaw as a login service, started now and at login:
                             a systemd user unit, a launchd agent or a Task Scheduler task
   loopclaw daemon uninstall stop and remove that service

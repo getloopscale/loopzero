@@ -152,7 +152,7 @@ export function createWebchatRoutes(
     options.models ?? (() => []),
   )
   const viewed = overview === undefined ? composed : withOverview(composed, auth, overview)
-  const rewound = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
+  const rewound = rewind === undefined ? viewed : withRewind(viewed, auth, rewind, write ?? (() => undefined))
   const marked = withReplyMark(rewound, auth, write ?? (() => undefined))
   const served = options.dictate === undefined ? marked : withDictation(marked, auth, options.dictate)
   const spoken = talk === undefined ? served : withTalk(served, auth, talk)
@@ -197,6 +197,7 @@ function withRewind(
   next: (request: Request) => Promise<Response>,
   auth: (request: Request) => { identity?: string } | Response,
   rewind: (chatId: string, beforeUserTurn: number) => Promise<void>,
+  write: (line: string) => void,
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     if (new URL(request.url).pathname !== WEBCHAT_REWIND_PATH) return next(request)
@@ -227,6 +228,8 @@ function withRewind(
       await rewind(`${scope}${sessionId}`, beforeUserTurn as number)
     } catch (error) {
       if (!(error instanceof RewindTurnError)) throw error
+      // The page tells the owner the details are in the log.
+      write(`loopclaw: webchat rewind refused: ${error.message}`)
       return Response.json({ error: error.message }, { status: 409, headers: NO_STORE })
     }
     return new Response(null, { status: 204, headers: NO_STORE })

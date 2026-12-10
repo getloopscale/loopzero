@@ -349,7 +349,7 @@ function Sidebar({
             onClick={onNew}
           />
         </nav>
-        <nav aria-label="Conversations">
+        <nav aria-label={t('nav.conversations')}>
           <h2 className="claw-group">{t('nav.recent')}</h2>
           {listed.length === 0 ? (
             <p className="claw-group-empty">{t('nav.none')}</p>
@@ -1303,6 +1303,7 @@ function operatorViewOfHash(): View {
  * browser's storage either.
  */
 function Shell({ token }: { readonly token: string | undefined }) {
+  const { t } = useI18n()
   // Read again when a reply ends and when a page listing what it holds opens (a reply may schedule a job).
   const [overviewVersion, setOverviewVersion] = useState(0)
   const refreshOverview = useCallback(() => setOverviewVersion((version) => version + 1), [])
@@ -1389,7 +1390,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
           <button
             type="button"
             className="claw-scrim"
-            aria-label="Close the menu"
+            aria-label={t('nav.close')}
             onClick={() => setMenu(false)}
           />
         </>

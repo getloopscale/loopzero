@@ -11,6 +11,17 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-10
+
+### Fixed
+
+- The reasoning effort picked in the WebChat composer, `/think` and `LOOPCLAW_THINKING` reach the model request in a chat that already exists. The SDK reopens a saved session on the model it saved, without the level, so on 0.6.1 every OpenRouter request of such a chat went out with no `reasoning` field, whatever was picked. The level now rides on each send, and changing it no longer rebuilds the chat's agent. ([#56](https://github.com/getloopscale/loopzero/issues/56))
+- Retrying a WebChat reply works after the effort was changed mid-chat. With transcripts off (the default) the rebuilt agent started a new transcript, so the rewind found fewer owner messages than the page showed and was refused with 409. ([#61](https://github.com/getloopscale/loopzero/issues/61))
+- Retrying the reply to a chat's first message works. The rewind staged an empty copy of the chat, and the next turn failed with "has no message to fork yet"; it now starts the chat over, as `/new` does. ([#61](https://github.com/getloopscale/loopzero/issues/61))
+- A refused WebChat rewind writes its reason to the LoopClaw log, where the page tells the owner to look. ([#61](https://github.com/getloopscale/loopzero/issues/61))
+- The menu's close button and the list of recent conversations have Portuguese and Swedish labels; both were fixed English text. ([#58](https://github.com/getloopscale/loopzero/issues/58))
+- `loopclaw onboard --help` describes each flag on a line of its own; `--yes`, `--model`, `--api-key-env`, `--port`, `--owners`, `--workspace` and `--force` had no description. ([#51](https://github.com/getloopscale/loopzero/issues/51))
+
 ## [0.6.1] - 2026-12-10
 
 ### Changed

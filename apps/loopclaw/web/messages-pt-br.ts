@@ -19,6 +19,7 @@ export const PT_BR: Messages = {
   'nav.recent': 'Recentes',
   'nav.none': 'Nada ainda.',
   'nav.hide': 'Esconder o menu',
+  'nav.close': 'Fechar o menu',
   'nav.show': 'Mostrar o menu',
   'tab.chat': 'Conversa',
   'tab.instance': 'Instância',

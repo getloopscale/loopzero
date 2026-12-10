@@ -47,24 +47,77 @@ describe('agent routing in the chat path', () => {
 })
 
 describe("/think", () => {
-  it("rebuilds the session agent with the new level, over the instance-wide one", async () => {
+  it("keeps the session agent and sends the new level, over the instance-wide one", async () => {
     const dir = mkdtempSync(join(tmpdir(), "loopclaw-think-"));
-    const opened: { id: string; thinking: unknown }[] = [];
+    const opened: unknown[] = [];
+    const sent: unknown[] = [];
     let disposed = 0;
     const { withAgent, turns } = chatSessions({
-      env: { LOOPCLAW_MODEL: "m", OPENROUTER_API_KEY: "k", LOOPCLAW_WORKSPACE: dir, LOOPCLAW_THINKING: "low" },
+      env: { LOOPCLAW_MODEL: "openrouter/anthropic/x", OPENROUTER_API_KEY: "k", LOOPCLAW_WORKSPACE: dir, LOOPCLAW_THINKING: "low" },
       write: () => undefined,
-      getOrCreate: async (id, options) => {
-        opened.push({ id, thinking: (options as { thinking?: unknown }).thinking });
-        return { send: () => { throw new Error("no turn"); }, dispose: async () => void (disposed += 1) } as never;
+      getOrCreate: async (_id, options) => {
+        opened.push((options as { thinking?: unknown }).thinking);
+        return {
+          send: async (_message: unknown, sendOptions?: { model?: unknown }) => {
+            sent.push(sendOptions?.model);
+            return { wait: async () => ({ status: "finished" }) };
+          },
+          dispose: async () => void (disposed += 1),
+        } as never;
       },
     });
     const event = { platform: "telegram", sender: { id: "u" }, channel: { type: "dm", id: "u" } } as unknown as MessageEvent;
-    await withAgent(event, (lease) => lease.release());
+    const turn = () => withAgent(event, async (lease) => { await lease.agent.send("hi"); lease.release(); });
+
+    await turn();
     turns.control.setEffort(turns.keyOf(event), "high");
-    await withAgent(event, (lease) => lease.release());
-    expect(opened.map((o) => o.thinking)).toEqual(["low", "high"]);
-    expect(opened[1]?.id).toBe(opened[0]?.id);
-    expect(disposed).toBe(1);
+    await turn();
+
+    expect(opened).toEqual(["low"]);
+    expect(disposed).toBe(0);
+    expect(sent).toEqual([
+      { id: "openrouter/anthropic/x", params: [{ id: "thinking", value: "low" }] },
+      { id: "openrouter/anthropic/x", params: [{ id: "thinking", value: "high" }] },
+    ]);
+  });
+
+  // The SDK reopens a saved session on the model it saved, without the level (`Agent.resume` keeps
+  // the persisted model), so a level reaches the provider only on each send (getloopscale/loopzero#56).
+  async function sendsAfter(levels: readonly (string | undefined)[]): Promise<unknown[]> {
+    const dir = mkdtempSync(join(tmpdir(), "loopclaw-think-send-"));
+    const models: unknown[] = [];
+    const { withAgent, turns } = chatSessions({
+      env: { LOOPCLAW_MODEL: "openrouter/anthropic/x", OPENROUTER_API_KEY: "k", LOOPCLAW_WORKSPACE: dir },
+      write: () => undefined,
+      getOrCreate: async () =>
+        ({
+          send: async (_message: unknown, options?: { model?: unknown }) => {
+            models.push(options?.model);
+            return { wait: async () => ({ status: "finished" }) };
+          },
+          dispose: async () => undefined,
+        }) as never,
+    });
+    const event = { platform: "telegram", sender: { id: "u" }, channel: { type: "dm", id: "u" } } as unknown as MessageEvent;
+    for (const level of levels) {
+      if (level !== undefined) turns.control.setEffort(turns.keyOf(event), level);
+      await withAgent(event, async (lease) => {
+        await lease.agent.send("hi");
+        lease.release();
+      });
+    }
+    return models;
+  }
+
+  it("sends the chosen level with every message of a reopened session", async () => {
+    const models = await sendsAfter(["high"]);
+
+    expect(models).toEqual([{ id: "openrouter/anthropic/x", params: [{ id: "thinking", value: "high" }] }]);
+  });
+
+  it("sends the model without a level once the level is off again", async () => {
+    const models = await sendsAfter(["high", "off"]);
+
+    expect(models[1]).toEqual({ id: "openrouter/anthropic/x" });
   });
 });

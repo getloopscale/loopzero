@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.6.2] - 2026-12-10
+
+### Fixed
+
+- `loopclaw`: the reasoning effort picked in the WebChat, `/think` and `LOOPCLAW_THINKING` reach the model request in a chat that already exists. (#56)
+- `loopclaw`: retrying a WebChat reply works after an effort change and on a chat's first message. (#61)
+- `loopclaw`: the WebChat has no fixed English label left in Portuguese and Swedish. (#58)
+- `loopclaw`: `loopclaw onboard --help` describes every flag. (#51)
+
 ## [loopclaw 0.6.1] - 2026-12-10
 
 ### Changed

@@ -20,6 +20,22 @@ describe('loopclaw <command> --help', () => {
     expect(h.stdout()).not.toContain('loopclaw daemon install')
   })
 
+  it('gives each onboard flag a line of its own with what it does', async () => {
+    const h = harness()
+
+    await runCli(['onboard', '--help'], h.io)
+
+    const flags = ['--yes', '--model', '--api-key-env', '--port', '--owners', '--workspace', '--force', '--install-daemon', '--operator-pages', '--host-tools']
+    const lines = h.stdout().split('\n')
+    const described = flags.filter((flag) => {
+      const at = lines.findIndex((line) => line.trimStart().startsWith(`${flag} `) || line.trim() === flag)
+      if (at === -1) return false
+      const rest = lines[at]!.trim().slice(flag.length).replace(/^ <[^>]+>/, '').trim()
+      return rest !== '' || (lines[at + 1]?.startsWith('                            ') ?? false)
+    })
+    expect(described).toEqual(flags)
+  })
+
   it('accepts -h as well', async () => {
     const h = harness()
 

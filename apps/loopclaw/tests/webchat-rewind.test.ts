@@ -43,6 +43,7 @@ async function startWebchat(env: Record<string, string> = {}) {
   mkdirSync(workspace)
   const stub = await startModelStub()
   stubs.push(stub)
+  const log = capturingStream()
   const app = await startLoopClaw({
     env: {
       ...OPEN_DMS,
@@ -60,7 +61,7 @@ async function startWebchat(env: Record<string, string> = {}) {
     builders: fakeBuilders().builders,
     signals: new EventEmitter(),
     exit: vi.fn(),
-    streams: [capturingStream()],
+    streams: [log],
     webchatAssetsDir: mkdtempSync(join(root, 'assets-')),
   })
   running.push(app)
@@ -68,13 +69,13 @@ async function startWebchat(env: Record<string, string> = {}) {
   // The SDK keeps one agent per id in the process: each app gets a chat id of its own.
   const chatId = randomUUID()
   const headers = { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' }
-  const say = async (message: string): Promise<void> => {
-    const response = await fetch(`${base}/chat`, { method: 'POST', headers, body: JSON.stringify({ message, id: chatId }) })
+  const say = async (message: string, composer?: Record<string, unknown>): Promise<void> => {
+    const response = await fetch(`${base}/chat`, { method: 'POST', headers, body: JSON.stringify({ message, id: chatId, ...(composer === undefined ? {} : { composer }) }) })
     await response.text()
   }
   const rewind = (body: Record<string, unknown>, auth = headers) =>
     fetch(`${base}/rewind`, { method: 'POST', headers: auth, body: JSON.stringify({ sessionId: chatId, ...body }) })
-  return { stub, say, rewind }
+  return { stub, say, rewind, log }
 }
 
 describe.each([
@@ -91,6 +92,34 @@ describe.each([
 
     expect(answered.status).toBe(204)
     expect(stub.userTexts(stub.requests.at(-1)!)).toEqual(['first question', 'second question, edited'])
+  })
+
+  // The 2026-12-10 rerun picked an effort mid-chat and then retried a reply: the agent had been rebuilt
+  // for the new level, so a session without kept transcripts had a new one holding only the later
+  // messages, and the rewind was refused 409.
+  it('goes back to a message sent before the effort was changed', async () => {
+    const { stub, say, rewind } = await startWebchat(env)
+    await say('first question')
+    await say('second question', { effort: 'high' })
+
+    const answered = await rewind({ beforeUserTurn: 2 })
+    await say('second question, again')
+
+    expect(answered.status).toBe(204)
+    expect(stub.userTexts(stub.requests.at(-1)!)).toEqual(['first question', 'second question, again'])
+  })
+
+  // The 2026-12-10 rerun retried the reply to a chat's first message: the cut had no message to keep,
+  // and the next turn failed with "has no message to fork yet".
+  it("starts over with nothing before the chat's first message", async () => {
+    const { stub, say, rewind } = await startWebchat(env)
+    await say('only question')
+
+    const answered = await rewind({ beforeUserTurn: 1 })
+    await say('only question, again')
+
+    expect(answered.status).toBe(204)
+    expect(stub.userTexts(stub.requests.at(-1)!)).toEqual(['only question, again'])
   })
 })
 
@@ -110,6 +139,16 @@ describe('the rewind route', () => {
     const answered = await rewind({ beforeUserTurn: 5 })
 
     expect(answered.status).toBe(409)
+  })
+
+  // The page tells the owner the details are in the LoopClaw log; on 2026-12-10 the log had nothing.
+  it('writes why it refused to the log the page points to', async () => {
+    const { say, rewind, log } = await startWebchat()
+    await say('only question')
+
+    await rewind({ beforeUserTurn: 5 })
+
+    expect(log.text()).toMatch(/rewind refused: .*no message 5/)
   })
 
   it('refuses a body that names no turn', async () => {
