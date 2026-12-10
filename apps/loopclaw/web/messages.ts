@@ -72,6 +72,9 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'actions.retry': 'Retry',
     'actions.edit': 'Edit',
     'actions.reply': 'Reply',
+    'actions.markGood': 'Good reply',
+    'actions.markBad': 'Bad reply',
+    'actions.markFailed': 'The mark did not reach the LoopClaw log.',
     'actions.rewindFailed':
       'The conversation could not go back to that message. Nothing changed; the details are in the LoopClaw log.',
     'usage.tokens': '{count} tokens',
@@ -477,6 +480,9 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'actions.retry': 'Försök igen',
     'actions.edit': 'Redigera',
     'actions.reply': 'Svara',
+    'actions.markGood': 'Bra svar',
+    'actions.markBad': 'Dåligt svar',
+    'actions.markFailed': 'Markeringen nådde inte LoopClaws logg.',
     'actions.rewindFailed':
       'Konversationen kunde inte gå tillbaka till det meddelandet. Inget ändrades; detaljerna finns i LoopClaws logg.',
     'usage.tokens': '{count} tokens',

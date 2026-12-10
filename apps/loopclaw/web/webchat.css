@@ -1410,6 +1410,16 @@ html {
   opacity: 0.4;
 }
 
+/* A marked reply (#75) keeps its mark in view, without the pointer over it. */
+.claw-message-actions:has(button[aria-pressed='true']) {
+  opacity: 1;
+}
+
+.claw-message-actions button[aria-pressed='true'] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
 @media (hover: none) {
   .claw-message-actions {
     opacity: 1;

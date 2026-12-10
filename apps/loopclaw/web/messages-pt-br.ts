@@ -75,6 +75,9 @@ export const PT_BR: Messages = {
   'actions.retry': 'Tentar de novo',
   'actions.edit': 'Editar',
   'actions.reply': 'Responder',
+  'actions.markGood': 'Boa resposta',
+  'actions.markBad': 'Resposta ruim',
+  'actions.markFailed': 'A marca não chegou ao log do LoopClaw.',
   'actions.rewindFailed':
     'Não foi possível voltar a conversa para essa mensagem. Nada mudou; os detalhes estão no log do LoopClaw.',
   'usage.tokens': '{count} tokens',

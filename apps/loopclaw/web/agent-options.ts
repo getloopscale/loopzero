@@ -10,6 +10,9 @@ export const WEBCHAT_API = '/webchat/chat'
 /** Where the page moves a chat back before one of the owner's messages (`WEBCHAT_REWIND_PATH`, #61). */
 export const WEBCHAT_REWIND = '/webchat/rewind'
 
+/** Where the page writes the owner's mark on a reply to the LoopClaw log (`WEBCHAT_MARK_PATH`, #75). */
+export const WEBCHAT_MARK = '/webchat/reaction'
+
 /**
  * The token travels in the `Authorization` header only, never in a URL (FR-009). Without one the
  * browser holds a session cookie (OC-129, OC-153), which it sends by itself on a same-origin post.

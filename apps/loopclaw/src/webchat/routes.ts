@@ -16,6 +16,7 @@ import { createWebchatRun } from './create-run.js'
 import { webchatAssets } from './page.js'
 import { RewindTurnError } from '../sessions/chat-sessions.js'
 import { WEBCHAT_OVERVIEW_PATH, WEBCHAT_REWIND_PATH, WEBCHAT_ROUTE } from './paths.js'
+import { withReplyMark } from './reply-mark.js'
 
 /** A scheduled job as the page lists it: no prompt and no target, which may name a private chat. */
 export interface WebchatScheduleSummary {
@@ -144,7 +145,8 @@ export function createWebchatRoutes(
     options.models ?? (() => []),
   )
   const viewed = overview === undefined ? composed : withOverview(composed, auth, overview)
-  const served = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
+  const rewound = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
+  const served = withReplyMark(rewound, auth, write ?? (() => undefined))
   const spoken = talk === undefined ? served : withTalk(served, auth, talk)
   // A browser holding an owner's session chats as the owner (#52); a proxy-authenticated visitor never does.
   const ownerSession = (request: Request): boolean =>

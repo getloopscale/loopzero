@@ -6,7 +6,7 @@ import { I18nProvider, useI18n } from 'loopzero-ui'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
-import { WEBCHAT_API, WEBCHAT_REWIND, webchatAgentOptions } from './agent-options.js'
+import { WEBCHAT_API, WEBCHAT_MARK, WEBCHAT_REWIND, webchatAgentOptions } from './agent-options.js'
 import {
   ArrowUp,
   Bell,
@@ -37,6 +37,8 @@ import {
   Square,
   SquarePen,
   Sun,
+  ThumbsDown,
+  ThumbsUp,
 } from './icons.js'
 import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
@@ -674,6 +676,24 @@ async function copyText(text: string): Promise<void> {
   }
 }
 
+/** The owner's mark on a reply (#75): written to the LoopClaw log, never sent to the model. */
+type ReplyMark = 'good' | 'bad'
+
+/** Write the mark on the chat's `reply`-th reply to the LoopClaw log. */
+async function sendMark(
+  token: string | undefined,
+  chatId: string,
+  reply: number,
+  mark: ReplyMark | 'none',
+): Promise<void> {
+  const response = await fetch(WEBCHAT_MARK, {
+    method: 'POST',
+    headers: { ...webchatAgentOptions(token).headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: chatId, reply, mark }),
+  })
+  if (!response.ok) throw new Error(`the reply mark answered HTTP ${String(response.status)}`)
+}
+
 /** Ask the server to move the chat back to just before the owner's `beforeUserTurn`-th message (#61). */
 async function rewindChat(
   token: string | undefined,
@@ -700,6 +720,8 @@ function Chat(props: {
   readonly initialThread: readonly ThreadMessage[] | undefined
   readonly onThread: (thread: ThreadMessage[]) => void
   readonly onReplyEnd?: () => void
+  readonly initialMarks?: ReadonlyMap<string, ReplyMark> | undefined
+  readonly onMarks?: (marks: ReadonlyMap<string, ReplyMark>) => void
 }) {
   const { t } = useI18n()
   const [opened, setOpened] = useState<{
@@ -756,7 +778,12 @@ function ChatView({
   after,
   onRewind,
   notice,
+  initialMarks,
+  onMarks,
 }: {
+  /** The owner's marks on this chat's replies, by message id (#75), as the tab last held them. */
+  readonly initialMarks?: ReadonlyMap<string, ReplyMark> | undefined
+  readonly onMarks?: ((marks: ReadonlyMap<string, ReplyMark>) => void) | undefined
   /** What the composer offers: attachments, models, efforts (#56). */
   readonly offer?: ComposerOffer
   /** What to do once open: resend the retried message, or put the edited one back in the composer. */
@@ -801,6 +828,21 @@ function ChatView({
   }, [thread])
   const picks = useComposerPicks()
   const [caret, setCaret] = useState<{ readonly at: number }>()
+  const [marks, setMarks] = useState<ReadonlyMap<string, ReplyMark>>(
+    () => initialMarks ?? new Map(),
+  )
+  const [markFailed, setMarkFailed] = useState(false)
+  const markReply = (message: ThreadMessage, index: number, mark: ReplyMark): void => {
+    const next = new Map(marks)
+    const cleared = marks.get(message.id) === mark
+    if (cleared) next.delete(message.id)
+    else next.set(message.id, mark)
+    setMarks(next)
+    onMarks?.(next)
+    const reply = thread.slice(0, index + 1).filter((held) => held.role === 'assistant').length
+    setMarkFailed(false)
+    sendMark(token, chatId, reply, cleared ? 'none' : mark).catch(() => setMarkFailed(true))
+  }
   const quote = (source: string): void => {
     const quoted = quoteMarkdown(source)
     setDraft((held) => quoted + held)
@@ -900,12 +942,19 @@ function ChatView({
                 onRetry={() => onRewind(thread, lastOwnerIndex(thread), 'retry')}
                 onEdit={() => onRewind(thread, index, 'edit')}
                 onReply={() => quote(textOf(message))}
+                mark={marks.get(message.id)}
+                onMark={(mark) => markReply(message, index, mark)}
               />
             </div>
           ))}
           <ChatTotal turns={thread.map(turnUsageOf)} />
           {error === undefined || streaming ? null : <TurnError error={error} />}
           {notice}
+          {markFailed ? (
+            <p className="claw-turn-error" role="alert">
+              {t('actions.markFailed')}
+            </p>
+          ) : null}
           {/* A browser holding the owner's session answers its shell commands here (#54). */}
           {token === undefined ? <WaitingCommands credential={OWNER_SESSION} /> : null}
           {/* What the jobs scheduled from this chat answered (#53). */}
@@ -935,7 +984,12 @@ function MessageActions({
   onRetry,
   onEdit,
   onReply,
+  mark,
+  onMark,
 }: {
+  /** The owner's mark on this reply (#75). */
+  readonly mark?: ReplyMark | undefined
+  readonly onMark: (mark: ReplyMark) => void
   readonly message: ThreadMessage
   readonly busy: boolean
   readonly canRetry: boolean
@@ -972,6 +1026,30 @@ function MessageActions({
         >
           <Pencil />
         </button>
+      ) : null}
+      {message.role === 'assistant' ? (
+        <>
+          <button
+            type="button"
+            aria-label={t('actions.markGood')}
+            title={t('actions.markGood')}
+            aria-pressed={mark === 'good'}
+            data-marked={mark === 'good' ? '' : undefined}
+            onClick={() => onMark('good')}
+          >
+            <ThumbsUp />
+          </button>
+          <button
+            type="button"
+            aria-label={t('actions.markBad')}
+            title={t('actions.markBad')}
+            aria-pressed={mark === 'bad'}
+            data-marked={mark === 'bad' ? '' : undefined}
+            onClick={() => onMark('bad')}
+          >
+            <ThumbsDown />
+          </button>
+        </>
       ) : null}
       {canRetry ? (
         <button
@@ -1238,6 +1316,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
   const [conversations, setConversations] = useState<Conversation[]>(() => [newConversation()])
   const [active, setActive] = useState(() => conversations[0]!.id)
   const threads = useRef(new Map<string, ThreadMessage[]>())
+  const marks = useRef(new Map<string, ReadonlyMap<string, ReplyMark>>())
   // On a narrow window the menu lies over the page, so a choice in it closes it.
   const settle = (): void => {
     if (!isWide()) setMenu(false)
@@ -1323,6 +1402,8 @@ function Shell({ token }: { readonly token: string | undefined }) {
             initialThread={threads.current.get(active)}
             onThread={keep}
             onReplyEnd={refreshOverview}
+            initialMarks={marks.current.get(active)}
+            onMarks={(next) => marks.current.set(active, next)}
           />
         )}
         <StatusBar overview={overview} />
