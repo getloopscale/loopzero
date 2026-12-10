@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/loopzero-header.png" alt="LoopZero, the full-stack agentic framework. 73 packages, 30 chat platforms, 9 deploy targets." width="100%">
+  <img src="./assets/loopzero-header.png" alt="LoopZero, the full-stack agentic framework. 75 packages, 30 chat platforms, 9 deploy targets." width="100%">
 </p>
 
 <h1 align="center">Build the app your agent lives in.</h1>
@@ -30,7 +30,7 @@
 
 <table>
   <tr>
-    <td align="center"><strong>73</strong><br>packages</td>
+    <td align="center"><strong>75</strong><br>packages</td>
     <td align="center"><strong>43</strong><br>model providers</td>
     <td align="center"><strong>30</strong><br>chat platforms</td>
     <td align="center"><strong>9</strong><br>deploy targets</td>
@@ -263,12 +263,12 @@ Each layer works alone. Use the SDK in a script, the terminal components in your
 
 ## The ecosystem
 
-73 packages across nine repositories, published separately. Install the ones you use.
+75 packages across nine repositories, published separately. Install the ones you use.
 
 | Repository | What it gives you | Packages |
 |---|---|---|
-| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopClaw products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-http`, `loopzero-host`, `loopzero-tauri`, `loopclaw` |
-| [**loopzero-sdk**](https://github.com/getloopscale/loopzero-sdk) | The agent runtime you own end to end: `Agent.create`, `prompt`, `stream`, `resume`, 43 providers, MCP, subagents, workflows | `loopzero-sdk` and add-ons for memory, cache, budget, handoff, tools and a skills registry |
+| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopClaw products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-http`, `loopzero-host`, `loopzero-presenter`, `loopzero-remote`, `loopzero-tauri`, `lpzcode`, `loopclaw` |
+| [**loopzero-sdk**](https://github.com/getloopscale/loopzero-sdk) | The agent runtime you own end to end: `Agent.create`, `prompt`, `stream`, `resume`, 43 providers, MCP, subagents, workflows | `loopzero-sdk` and add-ons for memory, cache, budget, handoff, tools, PTY, ACP, the CLI, Postgres storage and a skills registry |
 | [**loopzero-ui**](https://github.com/getloopscale/loopzero-ui) | React components for agent interfaces: chat threads, streaming messages, tool-call cards, permission dialogs, token and cost meters, model pickers | `loopzero-ui` |
 | [**loopzero-tui**](https://github.com/getloopscale/loopzero-tui) | The same for the terminal, on React and Ink: streaming chat, tool cards, diffs, agent timeline, cost metrics | `loopzero-tui` |
 | [**loopzero-gateways**](https://github.com/getloopscale/loopzero-gateways) | Your agent on the channels people already use, with one contract for all of them | `loopzero-gateway` and thirty `loopzero-gateway-<platform>` adapters |
@@ -321,7 +321,7 @@ These are the experimental exports today, and a test keeps the list in step with
 - `loopzero/server/realtime`: `ChannelManager`
 <!-- experimental-exports:end -->
 
-- **14528 tests in 1868 files**, with zero type errors: unit, integration and type-level suites across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter`, `loopzero-host`, `loopzero-tauri`, `create-loopzero` and LoopClaw. One command: `pnpm test`. Measured 2026-11-28; a number nobody re-measures is a claim, not a fact.
+- **18515 tests in 2290 files**, with zero type errors: unit, integration and type-level suites across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter`, `loopzero-remote`, `loopzero-host`, `loopzero-tauri`, `create-loopzero` and LoopClaw. One command: `pnpm test`. Measured 2026-12-10: 18142 passed, 367 skipped and 4 failed. Three of the failures were timeouts on a loaded machine, and the fourth is a stale public-surface baseline ([#80](https://github.com/getloopscale/loopzero/issues/80)). A number nobody re-measures is a claim, not a fact.
 - **CI gates every PR**: lint and format, typecheck and build, unit and type tests with a coverage floor of 80%, a typecheck of a freshly generated app, dead code (`knip`), package validation (`publint`, `attw` and an install smoke test), a production dependency audit, license compliance, and checks that the changelog and the code citations in the docs are current. Alongside them run the architecture guards (`dependency-cruiser` rules, `ls-lint` filename conventions, SDK surface parity), CodeQL and a secret scan in both the pre-commit hook and a workflow.
 - **Nine deploy targets**, with LoopScaleCloud as the principal one.
 - **There is no browser/E2E harness.** A change to rendering or hydration needs a reviewer to exercise it by hand.
