@@ -142,3 +142,43 @@ describe('the composer on the page', () => {
     )
   })
 })
+
+/** The five permission modes (getloopscale/loopzero#77), as an owner's composer shows them. */
+describe('the permission modes on the page', () => {
+  const ownerOverview = (instancePermission: string) => () => ({
+    ...overview(),
+    composer: {
+      ...overview().composer,
+      permissions: ['default', 'read-only', 'ask', 'auto-review', 'full'],
+      permission: 'default',
+      instancePermission,
+    },
+  })
+  const labels = () => [...select('Permission mode').options].map((option) => option.textContent)
+
+  it('names each mode, and what the instance default is', async () => {
+    page = await mountWebchat({ overview: ownerOverview('full') })
+    await vi.waitFor(() => expect(labels()).toHaveLength(5))
+
+    expect(labels()).toEqual([
+      'Instance default (Full access)',
+      'Read only',
+      'Ask before commands',
+      'Auto review',
+      'Full access',
+    ])
+    expect(select('Permission mode').value).toBe('default')
+  })
+
+  it('sends the picked mode with the message', async () => {
+    seen.length = 0
+    page = await mountWebchat({ overview: ownerOverview('ask'), turnFor: composerTurn })
+    await vi.waitFor(() => expect(labels()).toHaveLength(5))
+
+    await choose('Permission mode', 'auto-review')
+    await page.send('check the build')
+
+    await vi.waitFor(() => expect(page!.posted).toHaveLength(1))
+    expect(page.posted[0]).toMatchObject({ composer: { permission: 'auto-review' } })
+  })
+})

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { mkdirSync, realpathSync } from 'node:fs'
 
 import { createApprovalGate, PermissionStore, type ApprovalLedger } from 'loopzero-agents/auth'
@@ -107,6 +108,24 @@ export interface ExecApprovalOptions {
   readonly waived?: (call?: ExecCall) => boolean
   /** Where each decision is recorded (the framework's `createJsonlLedger`); absent: nothing is recorded. */
   readonly ledger?: ApprovalLedger
+  /**
+   * The reviewer that decides in place of the person for the chat that made the call (a chat in
+   * auto review, getloopscale/loopzero#77), or `undefined` to ask the person. It replaces `reviewer`
+   * for that call, and its reason reaches the agent with a deny.
+   */
+  readonly reviewFor?: (call?: ExecCall) => ((command: string) => Promise<ChatReview>) | undefined
+}
+
+/** A chat reviewer's verdict and the reason the agent is told. */
+export interface ChatReview {
+  readonly verdict: 'allow' | 'deny'
+  readonly reason: string
+}
+
+/** The chat reviewer of the call being decided, and the reason it gave. */
+interface ReviewSlot {
+  readonly review: ((command: string) => Promise<ChatReview>) | undefined
+  reason?: string
 }
 
 export interface ExecDecision {
@@ -132,9 +151,21 @@ function withHowToApprove(reason: string): string {
 const BY: Readonly<Record<string, string>> = { waiver: 'elevated mode', saved: 'saved approval' }
 
 function buildGate(options: ExecApprovalOptions) {
-  const { store, reviewer, ask, waived } = options
-  return createApprovalGate({
-    ledger: options.ledger,
+  const { store, reviewer, ask, waived, reviewFor } = options
+  // The framework's reviewer sees only the command; the call it belongs to travels in this slot.
+  const reviewing = new AsyncLocalStorage<ReviewSlot>()
+  const { ledger } = options
+  const gate = createApprovalGate({
+    // A chat reviewer's reason goes in the record too, so the approvals history says why.
+    ledger:
+      ledger === undefined
+        ? undefined
+        : {
+            append: (record) => {
+              const reason = reviewing.getStore()?.reason
+              return ledger.append(reason === undefined ? record : { ...record, reason: `${record.reason}: ${reason}` })
+            },
+          },
     store: store.permissions,
     recordUngoverned: false,
     key: (ctx) => {
@@ -145,13 +176,31 @@ function buildGate(options: ExecApprovalOptions) {
     },
     waived: waived === undefined ? undefined : (ctx) => waived({ agentId: ctx.agentId }),
     reviewer:
-      reviewer === undefined ? undefined : (query) => reviewer(decodeURIComponent(query.command)),
+      reviewer === undefined && reviewFor === undefined
+        ? undefined
+        : async (query) => {
+            const command = decodeURIComponent(query.command)
+            const slot = reviewing.getStore()
+            if (slot?.review !== undefined) {
+              const review = await slot.review(command)
+              slot.reason = review.reason
+              return review.verdict
+            }
+            return reviewer === undefined ? 'ask' : reviewer(command)
+          },
     ask:
       ask === undefined
         ? undefined
         : (query, ctx) => ask(decodeURIComponent(query.command), { agentId: ctx.agentId }),
-    refusal: (_name, reason) => `loopclaw: exec refused: ${withHowToApprove(reason)}`,
   })
+  type Context = Parameters<typeof gate.decide>[0]
+  /** The gate's decision, with a chat reviewer's reason added to the gate's own words. */
+  return async (ctx: Context) => {
+    const slot: ReviewSlot = { review: reviewFor?.({ agentId: ctx.agentId }) }
+    const decision = await reviewing.run(slot, () => gate.decide(ctx))
+    const reason = withHowToApprove(decision.reason)
+    return { ...decision, reason: slot.reason === undefined ? reason : `${reason}: ${slot.reason}` }
+  }
 }
 
 /** Standing approval first, then the reviewer, then the person. Never throws. */
@@ -161,17 +210,17 @@ export function createExecApproval(
   command: string,
   call?: ExecCall & { readonly name?: string; readonly runId?: string },
 ) => Promise<ExecDecision> {
-  const gate = buildGate(options)
+  const decide = buildGate(options)
   return async (command, call) => {
-    const decision = await gate.decide({
+    const decision = await decide({
       name: call?.name ?? 'shell_exec',
       args: { command },
       agentId: call?.agentId ?? '',
       runId: call?.runId ?? 'unknown',
-    } as Parameters<typeof gate.decide>[0])
+    } as Parameters<typeof decide>[0])
     return {
       allowed: decision.allowed,
-      reason: withHowToApprove(decision.reason),
+      reason: decision.reason,
       by: BY[decision.by] ?? decision.by,
     }
   }
@@ -179,8 +228,18 @@ export function createExecApproval(
 
 /** A `pre_tool_call` plugin that holds every `shell_exec` and `interactive_shell` call to the decision. */
 export function execApprovalPlugin(options: ExecApprovalOptions): GeneralPlugin {
+  const decide = buildGate(options)
   return {
-    ...(buildGate(options).plugin as unknown as GeneralPlugin),
     name: 'loopclaw-exec-approval',
-  }
+    version: '1.0.0',
+    kind: 'general',
+    register(host) {
+      host.on('pre_tool_call', async (context: Parameters<typeof decide>[0]) => {
+        const decision = await decide(context)
+        return decision.allowed
+          ? undefined
+          : { block: true, message: `loopclaw: exec refused: ${decision.reason}` }
+      })
+    },
+  } as GeneralPlugin
 }

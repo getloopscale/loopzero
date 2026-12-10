@@ -1163,9 +1163,23 @@ The composer sends more than text. Its controls travel with the message in a `co
 - Effort: The `/think` levels. A pick is the chat's level from that message on, as `/think`
   would set it.
 - Permission mode: Only in a browser signed in as the owner, on an instance whose agent has a
-  shell. "Ask before commands" puts each shell command to the owner; "Full access" is
-  `/elevated on` for that chat: commands run with no question and outside the sandbox. Sent from
-  any other tab, the field is refused.
+  shell. Sent from any other tab, the field is refused. The modes, for that chat:
+  - "Instance default" follows the instance: `LOOPCLAW_ELEVATED=on` runs commands unasked,
+    otherwise they are put to the owner. A chat starts here.
+  - "Read only" lets the agent read files and the web. `write_file`, `edit_file`, `apply_patch`,
+    the shells and the coding workers are refused when called, and no command reaches the owner.
+    The installed SDK cannot hide a tool from the model for one message, so the model still sees
+    them and gets the refusal back.
+  - "Ask before commands" puts each shell command to the owner.
+  - "Auto review" puts a command that would go to the owner to a reviewer model instead: a fresh
+    agent on the instance model, with no tool and no history, sees the command and the chat's last
+    request and answers allow or deny with a reason. A deny reaches the agent with that reason, and
+    every decision lands in the approvals history as the reviewer's. A command a saved approval
+    covers runs without a review; a reviewer that fails leaves the command to the owner.
+  - "Full access" is `/elevated on` for that chat: commands run with no question and outside the
+    sandbox.
+
+  A pick holds while the instance runs, until another one.
 
 Beside the controls, the composer shows the tokens the last reply used. For an `openrouter/` model
 it also shows the model's context window, read from OpenRouter's public model list and kept for six

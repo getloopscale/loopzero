@@ -40,8 +40,10 @@ export interface WebchatOverview {
     readonly contextWindows: Readonly<Record<string, number>>
     /** The permission modes, offered to an owner's browser on an instance with a shell; empty otherwise. */
     readonly permissions: readonly string[]
-    /** The mode a chat starts in: `full` when `LOOPCLAW_ELEVATED=on`. */
+    /** The mode a chat starts in: `default`, which follows the instance. */
     readonly permission: string
+    /** What `default` means on this instance: `full` when `LOOPCLAW_ELEVATED=on`, else `ask`. */
+    readonly instancePermission?: string
     /** Whether the composer may dictate (#76): a key reaches the speech endpoint and the caller is the owner. */
     readonly dictation?: boolean
   }
