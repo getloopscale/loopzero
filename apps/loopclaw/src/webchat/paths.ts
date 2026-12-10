@@ -9,6 +9,10 @@ export const WEBCHAT_SANDBOX_PATH = `${WEBCHAT_ROUTE}/sandbox`
 export const WEBCHAT_OVERVIEW_PATH = `${WEBCHAT_ROUTE}/overview`
 /** Where the page moves a chat back before one of the owner's messages, to retry or edit it (#61). */
 export const WEBCHAT_REWIND_PATH = `${WEBCHAT_ROUTE}/rewind`
+/** Where the page writes the owner's mark on a reply to the LoopClaw log (#75). */
+export const WEBCHAT_MARK_PATH = `${WEBCHAT_ROUTE}/reaction`
+/** Where the page sends a recording to be transcribed into the composer (#76). */
+export const WEBCHAT_DICTATION_PATH = `${WEBCHAT_ROUTE}/dictation`
 /** `GET`: the shell commands waiting for the owner; `POST <path>/<id>`: answer one (#54). */
 export const WEBCHAT_APPROVALS_PATH = `${WEBCHAT_ROUTE}/approvals`
 /** `GET ?chat=<id>`: what the jobs scheduled from that owner chat answered (#53). */

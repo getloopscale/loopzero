@@ -11,6 +11,16 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10
+
+### Added
+
+- Esc stops a streaming WebChat reply, as the stop button does, unless a picker or dialog has the key; the stop button names the key. ([#73](https://github.com/getloopscale/loopzero/issues/73))
+- Each WebChat message has a reply action that quotes it, as Markdown, at the start of the composer with the cursor after the quote, keeping what was already typed. ([#74](https://github.com/getloopscale/loopzero/issues/74))
+- Each WebChat reply can be marked good or bad. A second click clears the mark; the mark stays while the chat is open in the tab and is written to the LoopClaw log (`webchat: reply 2 of chat ... marked bad`), never sent to the model. ([#75](https://github.com/getloopscale/loopzero/issues/75))
+- The WebChat composer dictates: with a key that reaches the speech endpoint (`OPENROUTER_API_KEY` by default), the owner records, the server transcribes through `POST /webchat/dictation`, and the text goes in at the cursor without being sent. `LOOPCLAW_DICTATION=off` turns it off; a visitor signed in through a trusted proxy is refused. ([#76](https://github.com/getloopscale/loopzero/issues/76))
+- The WebChat composer offers five permission modes for a chat: the instance default, read only (the tools that write or run are refused), ask, auto review (a reviewer model decides on a command in place of the owner, with its reason given to the agent and kept in the approvals history) and full access. A chat starts on the instance default. ([#77](https://github.com/getloopscale/loopzero/issues/77))
+
 ## [0.5.4] - 2026-12-10
 
 ### Fixed

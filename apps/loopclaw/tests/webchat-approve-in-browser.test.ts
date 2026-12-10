@@ -12,6 +12,7 @@ import { mkdtempSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { createJsonlLedger } from 'loopzero-agents/auth'
 import { Agent } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,7 +41,7 @@ const RUN_NODE = [
   { text: 'done' },
 ]
 
-async function start(turns = 1) {
+async function start(turns = 1, autoReviewModel?: (prompt: string) => Promise<string>) {
   const handle = makeHostToolsWorkspace()
   cleanups.push(() => handle.remove())
   const workspace = realpathSync(handle.path)
@@ -71,6 +72,7 @@ async function start(turns = 1) {
     exit: vi.fn(),
     streams: [capturingStream()],
     webchatAssetsDir: mkdtempSync(join(tmpdir(), 'loopclaw-approve-assets-')),
+    ...(autoReviewModel === undefined ? {} : { autoReviewModel }),
   })
   running.push(app)
   await app.loop.ready
@@ -89,7 +91,7 @@ async function start(turns = 1) {
     cookie: signedIn.headers.getSetCookie()[0]!.split(';')[0]!,
     'sec-fetch-site': 'same-origin',
   }
-  return { base, stub, owner }
+  return { base, stub, owner, state: join(workspace, 'state') }
 }
 
 /** Ask the owner's chat to run the command; the answer resolves once the turn ended. */
@@ -237,7 +239,56 @@ describe('the permission mode of the owner chat', () => {
         }
       ).composer.permissions
 
-    expect(await read(owner)).toEqual(['ask', 'full'])
+    expect(await read(owner)).toEqual(['default', 'read-only', 'ask', 'auto-review', 'full'])
     expect(await read({ authorization: `Bearer ${WEBCHAT_TOKEN}` })).toEqual([])
   })
+})
+
+/** The three modes added after OpenClaw's composer (getloopscale/loopzero#77). */
+describe('read-only, auto review and the instance default', () => {
+  it('refuses the shell in read-only mode without asking anyone', async () => {
+    const { base, stub, owner } = await start()
+
+    await ask(base, owner, { permission: 'read-only' })
+
+    expect(toolResult(stub)).toContain('read-only mode')
+    expect(toolResult(stub)).not.toContain(process.version)
+  }, 30_000)
+
+  it('lets the reviewer deny a command, tells the agent why and records the reviewer', async () => {
+    const prompts: string[] = []
+    const { base, stub, owner, state } = await start(1, async (prompt) => {
+      prompts.push(prompt)
+      return 'deny: the request did not ask to run anything'
+    })
+
+    await ask(base, owner, { permission: 'auto-review' })
+
+    expect(toolResult(stub)).toContain('the request did not ask to run anything')
+    expect(prompts[0]).toContain('<request>run node --version</request>')
+    expect(prompts[0]).toContain('<command>node --version</command>')
+    const records = await createJsonlLedger(state).read()
+    expect(records.at(-1)).toMatchObject({ allowed: false, decidedBy: 'reviewer', tool: 'shell_exec' })
+  }, 30_000)
+
+  it('runs the command the reviewer allows', async () => {
+    const { base, stub, owner } = await start(1, async () => 'allow: it prints the Node version')
+
+    await ask(base, owner, { permission: 'auto-review' })
+
+    expect(toolResult(stub)).toContain(process.version)
+  }, 30_000)
+
+  it('returns a chat from full access to the instance default, which asks', async () => {
+    const { base, owner } = await start(2)
+    const chat = randomUUID()
+    await post(base, owner, { permission: 'full' }, chat).then((response) => response.text())
+
+    const turn = post(base, owner, { permission: 'default' }, chat).then((response) => response.text())
+    const waiting = await waitingCommand(base, owner)
+    await answer(base, owner, waiting.id, 'deny')
+    await turn
+
+    expect(waiting.command).toBe('node --version')
+  }, 30_000)
 })

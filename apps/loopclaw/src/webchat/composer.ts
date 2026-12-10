@@ -16,8 +16,10 @@ export interface Composer {
   readonly model?: string
   readonly effort?: string
   /**
-   * The chat's permission mode, an owner's only: `ask` puts each shell command to the owner, `full`
-   * runs it with no question and outside the sandbox, as `/elevated on` does.
+   * The chat's permission mode, an owner's only (#77): `default` follows the instance, `read-only`
+   * refuses the tools that write or run, `ask` puts each shell command to the owner, `auto-review`
+   * puts it to a reviewer model instead, `full` runs it with no question and outside the sandbox, as
+   * `/elevated on` does.
    */
   readonly permission?: PermissionMode
   readonly attachments?: readonly Attachment[]
@@ -31,7 +33,7 @@ export interface Attachment {
 }
 
 /** The permission modes the composer offers. */
-export const PERMISSION_MODES = ['ask', 'full'] as const
+export const PERMISSION_MODES = ['default', 'read-only', 'ask', 'auto-review', 'full'] as const
 export type PermissionMode = (typeof PERMISSION_MODES)[number]
 
 /** A composer this instance refuses: the message names what to change. */

@@ -18,6 +18,8 @@ export interface MountedWebchat {
   readonly container: HTMLElement
   /** The body of each chat post the page made. */
   readonly posted: Record<string, unknown>[]
+  /** Each line the WebChat routes wrote to the LoopClaw log, in order. */
+  readonly logged: string[]
   /** Each rewind the page asked for, in order. */
   readonly rewinds: { readonly chatId: string; readonly beforeUserTurn: number }[]
   /** Type `message` into the composer and submit it. */
@@ -67,9 +69,11 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
   document.body.append(container)
   const posted: Record<string, unknown>[] = []
   const rewinds: { chatId: string; beforeUserTurn: number }[] = []
+  const logged: string[] = []
   const handle = createWebchatRoutes({
     token: WEBCHAT_TOKEN,
     assetsDir: '/unused',
+    write: (line) => logged.push(line),
     turnFor: options.turnFor ?? echoTurn,
     rewind: async (chatId, beforeUserTurn) => {
       rewinds.push({ chatId, beforeUserTurn })
@@ -131,5 +135,5 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     vi.unstubAllGlobals()
   }
 
-  return { container, posted, rewinds, send, button, unmount }
+  return { container, posted, logged, rewinds, send, button, unmount }
 }

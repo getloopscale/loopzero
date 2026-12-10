@@ -6,10 +6,22 @@ export interface ComposerOffer {
   readonly models: readonly string[]
   readonly efforts: readonly string[]
   readonly contextWindows: Readonly<Record<string, number>>
-  /** `ask` and `full`, for an owner's browser on an instance with a shell; empty otherwise. */
+  /** The permission modes (#56, #77), for an owner's browser on an instance with a shell; empty otherwise. */
   readonly permissions?: readonly string[]
-  /** The mode a chat starts in. */
+  /** The mode a chat starts in: `default`. */
   readonly permission?: string
+  /** What `default` means on this instance: `ask` or `full`. */
+  readonly instancePermission?: string
+  /** Whether the owner may dictate into the composer (#76). */
+  readonly dictation?: boolean
+}
+
+/** The label of each permission mode the server may offer. */
+const PERMISSION_LABELS: Readonly<Record<string, string>> = {
+  'read-only': 'composer.permissionReadOnly',
+  ask: 'composer.permissionAsk',
+  'auto-review': 'composer.permissionAutoReview',
+  full: 'composer.permissionFull',
 }
 
 /** One file of the next message, read in the browser. */
@@ -170,12 +182,16 @@ export function ComposerControls({
       {(offer.permissions ?? []).length > 0 ? (
         <select
           aria-label={t('composer.permission')}
-          value={picks.permission ?? offer.permission ?? 'ask'}
+          value={picks.permission ?? offer.permission ?? 'default'}
           onChange={(event) => picks.setPermission(event.target.value)}
         >
           {(offer.permissions ?? []).map((mode) => (
             <option key={mode} value={mode}>
-              {mode === 'full' ? t('composer.permissionFull') : t('composer.permissionAsk')}
+              {mode === 'default'
+                ? t('composer.permissionDefault', {
+                    mode: t(PERMISSION_LABELS[offer.instancePermission ?? 'ask'] ?? 'composer.permissionAsk'),
+                  })
+                : t(PERMISSION_LABELS[mode] ?? mode)}
             </option>
           ))}
         </select>

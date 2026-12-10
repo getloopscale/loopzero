@@ -6,7 +6,7 @@ import { I18nProvider, useI18n } from 'loopzero-ui'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
-import { WEBCHAT_API, WEBCHAT_REWIND, webchatAgentOptions } from './agent-options.js'
+import { WEBCHAT_API, WEBCHAT_MARK, WEBCHAT_REWIND, webchatAgentOptions } from './agent-options.js'
 import {
   ArrowUp,
   Bell,
@@ -28,6 +28,7 @@ import {
   Pencil,
   Puzzle,
   Radio,
+  Reply,
   RotateCcw,
   ScrollText,
   ShieldCheck,
@@ -36,6 +37,8 @@ import {
   Square,
   SquarePen,
   Sun,
+  ThumbsDown,
+  ThumbsUp,
 } from './icons.js'
 import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
@@ -46,6 +49,8 @@ import {
   useComposerPicks,
 } from './composer-controls.js'
 import { useUsd } from './currency.js'
+import { DictationButton } from './dictation.js'
+import { quoteMarkdown } from './quote.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
 import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator-rpc.js'
@@ -537,6 +542,25 @@ function Activity({ tools }: { readonly tools: { name: string; failed: boolean }
   )
 }
 
+/**
+ * Esc stops the streaming reply, as the stop button does (getloopscale/loopzero#73). A key a picker,
+ * a dialog or an open disclosure already handled, or one pressed inside them, is theirs to close.
+ */
+function useStopOnEscape(running: boolean, onStop: () => void): void {
+  useEffect(() => {
+    if (!running) return undefined
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('select, dialog, [role="dialog"], [role="menu"], details[open]') != null) return
+      event.preventDefault()
+      onStop()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [running, onStop])
+}
+
 /** Where the owner writes: a box that grows with the text, the model it goes to, and the send or stop button. */
 function Composer({
   value,
@@ -548,7 +572,13 @@ function Composer({
   talk,
   controls,
   files,
+  caret,
+  dictation,
 }: {
+  /** The dictation button (#76), for an owner on a server that transcribes: where its text goes is the cursor. */
+  readonly dictation?: { readonly token: string | undefined } | undefined
+  /** Where to put the cursor, focused, after the page changed the text: a new object each time. */
+  readonly caret?: { readonly at: number } | undefined
   /** The composer's pickers (#56), in the bar. */
   readonly controls?: ReactNode
   /** The files of the next message, over the text box. */
@@ -563,6 +593,25 @@ function Composer({
   readonly talk?: ReactNode
 }) {
   const { t } = useI18n()
+  useStopOnEscape(running, onStop)
+  const box = useRef<HTMLTextAreaElement>(null)
+  const [ownCaret, setOwnCaret] = useState<{ readonly at: number }>()
+  useEffect(() => {
+    const target = ownCaret ?? caret
+    if (target === undefined || box.current === null) return
+    box.current.focus()
+    box.current.setSelectionRange(target.at, target.at)
+  }, [caret, ownCaret])
+  // Dictated text goes where the cursor is, with a space before it when it follows a word.
+  const insertAtCursor = (text: string): void => {
+    const current = box.current?.value ?? value
+    const from = box.current?.selectionStart ?? current.length
+    const to = box.current?.selectionEnd ?? from
+    const before = current.slice(0, from)
+    const lead = before === '' || /\s$/.test(before) ? '' : ' '
+    onValueChange(`${before}${lead}${text}${current.slice(to)}`)
+    setOwnCaret({ at: before.length + lead.length + text.length })
+  }
   return (
     <form
       className="claw-composer"
@@ -575,6 +624,7 @@ function Composer({
       <label>
         <span className="claw-hidden">{t('composer.label')}</span>
         <textarea
+          ref={box}
           rows={1}
           value={value}
           placeholder={t('composer.placeholder')}
@@ -592,6 +642,9 @@ function Composer({
         {model === undefined ? null : (
           <span className="claw-composer-model">{modelName(model)}</span>
         )}
+        {dictation === undefined ? null : (
+          <DictationButton token={dictation.token} onText={insertAtCursor} />
+        )}
         {talk}
         {running ? (
           <button
@@ -599,6 +652,7 @@ function Composer({
             className="claw-send"
             data-running
             aria-label={t('composer.stop')}
+            title={t('composer.stopKey')}
             onClick={onStop}
           >
             <Square size={14} />
@@ -641,6 +695,24 @@ async function copyText(text: string): Promise<void> {
   }
 }
 
+/** The owner's mark on a reply (#75): written to the LoopClaw log, never sent to the model. */
+type ReplyMark = 'good' | 'bad'
+
+/** Write the mark on the chat's `reply`-th reply to the LoopClaw log. */
+async function sendMark(
+  token: string | undefined,
+  chatId: string,
+  reply: number,
+  mark: ReplyMark | 'none',
+): Promise<void> {
+  const response = await fetch(WEBCHAT_MARK, {
+    method: 'POST',
+    headers: { ...webchatAgentOptions(token).headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: chatId, reply, mark }),
+  })
+  if (!response.ok) throw new Error(`the reply mark answered HTTP ${String(response.status)}`)
+}
+
 /** Ask the server to move the chat back to just before the owner's `beforeUserTurn`-th message (#61). */
 async function rewindChat(
   token: string | undefined,
@@ -667,6 +739,8 @@ function Chat(props: {
   readonly initialThread: readonly ThreadMessage[] | undefined
   readonly onThread: (thread: ThreadMessage[]) => void
   readonly onReplyEnd?: () => void
+  readonly initialMarks?: ReadonlyMap<string, ReplyMark> | undefined
+  readonly onMarks?: (marks: ReadonlyMap<string, ReplyMark>) => void
 }) {
   const { t } = useI18n()
   const [opened, setOpened] = useState<{
@@ -723,7 +797,12 @@ function ChatView({
   after,
   onRewind,
   notice,
+  initialMarks,
+  onMarks,
 }: {
+  /** The owner's marks on this chat's replies, by message id (#75), as the tab last held them. */
+  readonly initialMarks?: ReadonlyMap<string, ReplyMark> | undefined
+  readonly onMarks?: ((marks: ReadonlyMap<string, ReplyMark>) => void) | undefined
   /** What the composer offers: attachments, models, efforts (#56). */
   readonly offer?: ComposerOffer
   /** What to do once open: resend the retried message, or put the edited one back in the composer. */
@@ -767,6 +846,27 @@ function ChatView({
     end.current?.scrollIntoView?.({ block: 'end' })
   }, [thread])
   const picks = useComposerPicks()
+  const [caret, setCaret] = useState<{ readonly at: number }>()
+  const [marks, setMarks] = useState<ReadonlyMap<string, ReplyMark>>(
+    () => initialMarks ?? new Map(),
+  )
+  const [markFailed, setMarkFailed] = useState(false)
+  const markReply = (message: ThreadMessage, index: number, mark: ReplyMark): void => {
+    const next = new Map(marks)
+    const cleared = marks.get(message.id) === mark
+    if (cleared) next.delete(message.id)
+    else next.set(message.id, mark)
+    setMarks(next)
+    onMarks?.(next)
+    const reply = thread.slice(0, index + 1).filter((held) => held.role === 'assistant').length
+    setMarkFailed(false)
+    sendMark(token, chatId, reply, cleared ? 'none' : mark).catch(() => setMarkFailed(true))
+  }
+  const quote = (source: string): void => {
+    const quoted = quoteMarkdown(source)
+    setDraft((held) => quoted + held)
+    setCaret({ at: quoted.length })
+  }
   const submit = (message: string): void => {
     if (message.trim() === '') return
     setDraft('')
@@ -786,6 +886,8 @@ function ChatView({
       onSubmit={submit}
       running={streaming}
       onStop={abort}
+      caret={caret}
+      dictation={offer?.dictation === true ? { token } : undefined}
       model={offer === undefined ? model : undefined}
       talk={<TalkControl token={token} chatId={chatId} />}
       controls={
@@ -859,12 +961,20 @@ function ChatView({
                 canRetry={message.role === 'assistant' && index === thread.length - 1}
                 onRetry={() => onRewind(thread, lastOwnerIndex(thread), 'retry')}
                 onEdit={() => onRewind(thread, index, 'edit')}
+                onReply={() => quote(textOf(message))}
+                mark={marks.get(message.id)}
+                onMark={(mark) => markReply(message, index, mark)}
               />
             </div>
           ))}
           <ChatTotal turns={thread.map(turnUsageOf)} />
           {error === undefined || streaming ? null : <TurnError error={error} />}
           {notice}
+          {markFailed ? (
+            <p className="claw-turn-error" role="alert">
+              {t('actions.markFailed')}
+            </p>
+          ) : null}
           {/* A browser holding the owner's session answers its shell commands here (#54). */}
           {token === undefined ? <WaitingCommands credential={OWNER_SESSION} /> : null}
           {/* What the jobs scheduled from this chat answered (#53). */}
@@ -893,12 +1003,20 @@ function MessageActions({
   canRetry,
   onRetry,
   onEdit,
+  onReply,
+  mark,
+  onMark,
 }: {
+  /** The owner's mark on this reply (#75). */
+  readonly mark?: ReplyMark | undefined
+  readonly onMark: (mark: ReplyMark) => void
   readonly message: ThreadMessage
   readonly busy: boolean
   readonly canRetry: boolean
   readonly onRetry: () => void
   readonly onEdit: () => void
+  /** Quote the message at the start of the composer (#74). */
+  readonly onReply: () => void
 }) {
   const { t } = useI18n()
   const [copied, setCopied] = useState<'yes' | 'failed' | undefined>()
@@ -915,6 +1033,9 @@ function MessageActions({
       <button type="button" aria-label={t('actions.copy')} title={t('actions.copy')} onClick={copy}>
         {copied === 'yes' ? <Check /> : <Copy />}
       </button>
+      <button type="button" aria-label={t('actions.reply')} title={t('actions.reply')} onClick={onReply}>
+        <Reply />
+      </button>
       {message.role === 'user' ? (
         <button
           type="button"
@@ -925,6 +1046,30 @@ function MessageActions({
         >
           <Pencil />
         </button>
+      ) : null}
+      {message.role === 'assistant' ? (
+        <>
+          <button
+            type="button"
+            aria-label={t('actions.markGood')}
+            title={t('actions.markGood')}
+            aria-pressed={mark === 'good'}
+            data-marked={mark === 'good' ? '' : undefined}
+            onClick={() => onMark('good')}
+          >
+            <ThumbsUp />
+          </button>
+          <button
+            type="button"
+            aria-label={t('actions.markBad')}
+            title={t('actions.markBad')}
+            aria-pressed={mark === 'bad'}
+            data-marked={mark === 'bad' ? '' : undefined}
+            onClick={() => onMark('bad')}
+          >
+            <ThumbsDown />
+          </button>
+        </>
       ) : null}
       {canRetry ? (
         <button
@@ -1191,6 +1336,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
   const [conversations, setConversations] = useState<Conversation[]>(() => [newConversation()])
   const [active, setActive] = useState(() => conversations[0]!.id)
   const threads = useRef(new Map<string, ThreadMessage[]>())
+  const marks = useRef(new Map<string, ReadonlyMap<string, ReplyMark>>())
   // On a narrow window the menu lies over the page, so a choice in it closes it.
   const settle = (): void => {
     if (!isWide()) setMenu(false)
@@ -1276,6 +1422,8 @@ function Shell({ token }: { readonly token: string | undefined }) {
             initialThread={threads.current.get(active)}
             onThread={keep}
             onReplyEnd={refreshOverview}
+            initialMarks={marks.current.get(active)}
+            onMarks={(next) => marks.current.set(active, next)}
           />
         )}
         <StatusBar overview={overview} />

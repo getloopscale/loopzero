@@ -52,7 +52,7 @@ import {
 } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
-import { createChatExecApproval } from './channels/exec-approval-chat.js'
+import { createChatExecApproval, sessionKeyOfAgent } from './channels/exec-approval-chat.js'
 import { readAdvisorSettings } from './channels/advisor.js'
 import type { MessageEvent } from 'loopzero-gateway'
 import { readCompactSettings, type CompactSettings } from './channels/compact-command.js'
@@ -154,6 +154,7 @@ import {
   composedMessage,
   currentComposer,
   PERMISSION_MODES,
+  type PermissionMode,
   pickableModels,
 } from './webchat/composer.js'
 import { createContextWindows } from './webchat/context-windows.js'
@@ -283,6 +284,8 @@ import {
   voiceSecrets,
   withVoiceReplies,
 } from './voice/voice-replies.js'
+import { createLiveDictation, readDictationSettings } from './voice/dictation.js'
+import { createAutoReviewer, createChatPermissions, readOnlyGuardPlugin } from './tools/chat-permissions.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastMode } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
@@ -343,6 +346,8 @@ export interface LoopClawOptions {
    * saved approval, the reviewer, then the person. Absent: the shell runs as before.
    */
   readonly execApproval?: Pick<ExecApprovalOptions, 'ask' | 'reviewer' | 'waived'>
+  /** The model a chat in auto review asks about a command (#77); absent: a fresh agent on the instance model. */
+  readonly autoReviewModel?: (prompt: string) => Promise<string>
   /** Where exec approval receipts go (OC-131: PostgreSQL under `LOOPCLAW_DATABASE`); absent: `<stateDir>/activity.jsonl`. */
   readonly approvalLedger?: ApprovalLedger
   /** Resumes a suspended workspace workflow run by its token (`/approve <token>`); absent: no such command. */
@@ -417,6 +422,14 @@ export interface LoopClawOptions {
   readonly attentionNotices?: AttentionNotices
 }
 
+/** What the WebChat tells the instance about a chat's permission mode (#77). */
+export interface WebchatPermission {
+  /** The mode the owner's composer picked for the chat. */
+  readonly set: (event: MessageEvent, mode: PermissionMode) => void
+  /** The chat's latest request, which an auto review shows the reviewer with the command. */
+  readonly noteRequest: (event: MessageEvent, text: string) => void
+}
+
 export interface ComposedLoopClaw {
   readonly loop: ChannelLoop
   /** Stops the channels, the transcript sweeper, then disposes the session agents, once. */
@@ -434,8 +447,8 @@ export interface ComposedLoopClaw {
   readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
   /** The shell commands of the owner's WebChat chats waiting for an answer in the browser (#54). */
   readonly webApprovals: WebApprovals
-  /** Set a chat's elevated setting, as an owner's `/elevated on|off` there does (#56's permission mode). */
-  readonly setElevated: (event: MessageEvent, on: boolean) => void
+  /** The permission mode the owner's composer picked for a chat (#56, #77), and the chat's last request. */
+  readonly chatPermission: WebchatPermission
   /** The memory every surface shares; absent under incognito or `LOOPCLAW_MEMORY=off`. */
   readonly memory?: MemoryWiring | undefined
   /** The session tools, snoozes, projects and progress card; absent with all of them off. */
@@ -540,7 +553,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       const key = chat.keyOf(event)
       // A session moved into a project (`LOOPCLAW_PROJECTS`) has its tools rooted in its checkout.
       const project = sessionFeatures?.projectDirectory(key)
-      return profileToolOptions(
+      const chosen = profileToolOptions(
         profile,
         project === undefined
           ? options.toolSettings
@@ -549,16 +562,22 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         policy.stateDir !== undefined,
         toolPolicy.denyFor(agent),
       )
+      // With no exec gate (no state directory) the read-only refusal rides with the tools (#77).
+      return policy.stateDir !== undefined
+        ? chosen
+        : { ...chosen, plugins: [...(chosen.plugins ?? []), readOnlyGuardPlugin(permissions.modeOf)] }
     },
     plugins: () => {
       if (chatGate === undefined) {
         const gate = execApprovalFor(
-          { ...options.execApproval, ...execChat.options },
+          { ...options.execApproval, ...execChat.options, reviewFor },
           policy.stateDir,
           options.env,
           options.approvalLedger,
         )
-        chatGate = gate === undefined ? [] : [execApprovalPlugin(gate)]
+        // The read-only refusal first, so a read-only chat never puts a command to the owner (#77).
+        chatGate =
+          gate === undefined ? [] : [readOnlyGuardPlugin(permissions.modeOf), execApprovalPlugin(gate)]
       }
       return chatGate
     },
@@ -631,6 +650,15 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       await adapter.sendMessage({ channel: event.channel, text })
     },
   })
+  // The composer's permission modes (#77). An auto review sees the chat's last request.
+  const permissions = createChatPermissions(execChat)
+  const lastRequests = new Map<string, string>()
+  const autoReview = createAutoReviewer(options.autoReviewModel ?? freshModelAnswer(options.env))
+  const reviewFor: ExecApprovalOptions['reviewFor'] = (call) => {
+    if (permissions.modeOf(call?.agentId) !== 'auto-review') return undefined
+    const key = sessionKeyOfAgent(call?.agentId)
+    return (command) => autoReview(command, (key === undefined ? undefined : lastRequests.get(key)) ?? '')
+  }
   // The session tools, snoozes, projects and progress card (`LOOPCLAW_SESSION_TOOLS`, `LOOPCLAW_PROGRESS_CARD`).
   const featureSettings = readSessionFeatureSettings(options.env)
   let replyHandler: GatewayHandler | undefined
@@ -945,7 +973,10 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     turns: chat.turns,
     rewind: chat.rewind,
     webApprovals,
-    setElevated: (event, on) => execChat.setElevated(chat.keyOf(event), on),
+    chatPermission: {
+      set: (event, mode) => permissions.set(chat.keyOf(event), mode),
+      noteRequest: (event, text) => lastRequests.set(chat.keyOf(event), text),
+    },
     memory: chat.memory,
     sessionFeatures,
     loginCodes,
@@ -1046,7 +1077,7 @@ function startToolSettings(options: StartOptions, policy: AuthorizationPolicy): 
  * `/control` agents have no chat to ask in) a command no saved approval or reviewer allowed is refused.
  */
 function execApprovalFor(
-  given: LoopClawOptions['execApproval'],
+  given: (LoopClawOptions['execApproval'] & Pick<ExecApprovalOptions, 'reviewFor'>) | undefined,
   stateDir: string | undefined,
   env: Readonly<Record<string, string | undefined>>,
   ledger: ApprovalLedger | undefined,
@@ -1217,7 +1248,7 @@ function startWebchat(
   browserAccess?: LoopClawBrowserAccess,
   webApprovals?: WebApprovals,
   scheduledAnswers?: (chatId: string) => readonly ScheduledAnswer[],
-  setElevated?: (event: MessageEvent, on: boolean) => void,
+  permission?: WebchatPermission,
 ): HttpHandler | undefined {
   const token = settings.webchatToken
   const talkSettings = readTalkSettings(options.env)
@@ -1248,8 +1279,9 @@ function startWebchat(
     // `model` and named in the usage line (#56).
     return (message, emit, signal) => {
       const composer = currentComposer()
-      // Read only from an owner's browser (`readComposer`): `full` is `/elevated on` for this chat.
-      if (composer.permission !== undefined) setElevated?.(event, composer.permission === 'full')
+      // Read only from an owner's browser (`readComposer`); the mode holds until another is picked.
+      if (composer.permission !== undefined) permission?.set(event, composer.permission)
+      permission?.noteRequest(event, message)
       const model = composer.model ?? settings.model
       return runLoopClawTurn({
         withAgent: withAgent as TurnOptions['withAgent'],
@@ -1273,9 +1305,12 @@ function startWebchat(
     compact: readCompactSettings(options.env, write, options.compact),
   })
   const grants = visitorAccessOn(options.env) ? visitorsPath(options.env) : undefined
+  // Dictation into the composer (#76): on wherever a key reaches the speech endpoint.
+  const dictation = createLiveDictation(options.env)
   return createWebchatRoutes({
     token,
     turnFor,
+    dictate: dictation.dictate,
     rewind: (chatId, beforeUserTurn) => rewind(webchatEvent(chatId), beforeUserTurn),
     assetsDir,
     write,
@@ -1989,7 +2024,10 @@ async function startComposed(
                           efforts: THINKING_LEVELS,
                           contextWindows: await contextWindows(models),
                           permissions: tools.hostTools && isWebchatOwner() ? PERMISSION_MODES : [],
-                          permission:
+                          dictation:
+                            isWebchatOwner() && readDictationSettings(options.env) !== undefined,
+                          permission: 'default',
+                          instancePermission:
                             (options.env.LOOPCLAW_ELEVATED ?? '').trim().toLowerCase() === 'on'
                               ? 'full'
                               : 'ask',
@@ -2004,7 +2042,7 @@ async function startComposed(
                         (message) => message.channelId === channel,
                       )
                     },
-                    composed.setElevated,
+                    composed.chatPermission,
                   ),
                 ),
                 portals,

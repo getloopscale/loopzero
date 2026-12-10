@@ -27,6 +27,11 @@ export const EXEC_DESCRIPTIONS: readonly Pick<ChatCommand, 'name' | 'usage' | 'd
 /** The id of a session's agent is `loopclaw-<session key>-g<generation>` (`agentIdFor`). */
 const AGENT_ID = /^loopclaw-(.+)-g\d+$/
 
+/** The session key of the agent that made a tool call, or `undefined` for an agent of no session. */
+export function sessionKeyOfAgent(agentId: string | undefined): string | undefined {
+  return AGENT_ID.exec(agentId ?? '')?.[1]
+}
+
 export interface ChatExecApprovalOptions {
   readonly env: Readonly<Record<string, string | undefined>>
   /** The conversation a message belongs to; the same key as the session's. */
@@ -55,6 +60,8 @@ export interface ChatExecApproval {
   elevated(key: string): boolean
   /** Set the session's elevated setting, as an owner's `/elevated on|off` does there. */
   setElevated(key: string, on: boolean): void
+  /** Return the session to the instance's default (`LOOPCLAW_ELEVATED`). */
+  clearElevated(key: string): void
 }
 
 function initialElevated(env: ChatExecApprovalOptions['env']): boolean {
@@ -134,6 +141,9 @@ export function createChatExecApproval(options: ChatExecApprovalOptions): ChatEx
     elevated,
     setElevated: (key, on) => {
       settings.set(key, on)
+    },
+    clearElevated: (key) => {
+      settings.delete(key)
     },
   }
 }
