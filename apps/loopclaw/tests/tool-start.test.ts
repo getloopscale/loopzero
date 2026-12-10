@@ -132,7 +132,7 @@ describe('the tool settings at start', () => {
     const result = await start({ LOOPCLAW_HOST_TOOLS: 'yes' }, tempCwd(cleanups), {
       detect: notEnforced,
     })
-    expect(result.error?.message).toContain('LOOPCLAW_HOST_TOOLS must be "on" or unset')
+    expect(result.error?.message).toContain('LOOPCLAW_HOST_TOOLS must be "on", "off" or unset')
     expect(result.builds()).toBe(0)
   })
 

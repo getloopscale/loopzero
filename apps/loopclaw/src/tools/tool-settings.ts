@@ -124,11 +124,12 @@ type Env = Readonly<Record<string, string | undefined>>
 
 const TOOL_ROOT_MODE = 0o700
 
-function readHostTools(env: Env): boolean {
+/** `LOOPCLAW_HOST_TOOLS`: `on`, or `off` or unset (onboard writes `off` when the owner declines). */
+export function readHostTools(env: Env): boolean {
   const value = env.LOOPCLAW_HOST_TOOLS
-  if (value === undefined || value === '') return false
+  if (value === undefined || value === '' || value === 'off') return false
   if (value === 'on') return true
-  throw new LoopClawConfigError(`LOOPCLAW_HOST_TOOLS must be "on" or unset, not "${value}"`, {
+  throw new LoopClawConfigError(`LOOPCLAW_HOST_TOOLS must be "on", "off" or unset, not "${value}"`, {
     variable: 'LOOPCLAW_HOST_TOOLS',
   })
 }

@@ -33,7 +33,7 @@ afterEach(async () => {
 /** A sandbox the tool settings take as enforced, as the other host-tools tests do. */
 const enforced = () => ({ ok: true as const, bin: '/usr/bin/bwrap' })
 
-async function start() {
+async function start(profile: string | null = 'coding') {
   const handle = makeHostToolsWorkspace()
   cleanups.push(() => handle.remove())
   const workspace = realpathSync(handle.path)
@@ -46,7 +46,7 @@ async function start() {
       // Outside /tmp and outside the tool root, as LOOPCLAW_HOST_TOOLS=on requires.
       LOOPCLAW_STATE_DIR: join(workspace, 'state'),
       LOOPCLAW_WORKSPACE: workspace,
-      LOOPCLAW_TOOL_PROFILE: 'coding',
+      ...(profile === null ? {} : { LOOPCLAW_TOOL_PROFILE: profile }),
       LOOPCLAW_HOST_TOOLS: 'on',
     },
     cwd: workspace,
@@ -105,6 +105,18 @@ describe("the owner's tools in the WebChat", () => {
     await chat(base, { cookie: await ownerCookie(base) }, 'owner-chat')
 
     expect(toolNames(opened.at(-1))).toEqual(expect.arrayContaining(['read_file', 'list_dir']))
+  })
+
+  it('gives the owner the shell when host tools are on and no profile is set', async () => {
+    // loopclaw 0.5.2 from npm, 2026-12-10: LOOPCLAW_HOST_TOOLS=on without LOOPCLAW_TOOL_PROFILE left
+    // the owner's chat with no tool at all, and the agent answered that it had no terminal.
+    const { base, opened } = await start(null)
+
+    await chat(base, { cookie: await ownerCookie(base) }, 'owner-chat')
+
+    expect(toolNames(opened.at(-1))).toEqual(
+      expect.arrayContaining(['shell_exec', 'write_file', 'read_file']),
+    )
   })
 
   it("gives that chat the owner's shell, behind the exec approval gate", async () => {

@@ -42,6 +42,7 @@ describe('loopclaw onboard', () => {
     expect(Object.keys(readBack(path)).sort()).toEqual([
       'LOOPCLAW_ADMIN_RPC',
       'LOOPCLAW_CONTROL_TOKEN',
+      'LOOPCLAW_HOST_TOOLS',
       'LOOPCLAW_MODEL',
       'LOOPCLAW_OWNERS',
       'LOOPCLAW_PORT',
@@ -215,6 +216,7 @@ describe('loopclaw onboard', () => {
       [/owners/i, 'telegram:1\n'],
       [/workspace/i, '\n'],
       [/operator pages/i, '\n'],
+      [/shell/i, '\n'],
     ]
     let seen = 0
     for (const [prompt, answer] of answers) {
@@ -256,6 +258,7 @@ describe('loopclaw onboard', () => {
       [/owners/i, 'telegram:1\n'],
       [/workspace/i, '\n'],
       [/operator pages/i, '\n'],
+      [/shell/i, '\n'],
     ]
     // The model prompt is matched at the start of a line, so a model name in the list is never taken for it.
     let seen = 0

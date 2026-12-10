@@ -8,6 +8,9 @@ import { readToolProfile, TOOL_PROFILES, type ToolProfile } from './tool-profile
 type Env = Readonly<Record<string, string | undefined>>
 
 const DENY_VARIABLE = 'LOOPCLAW_TOOL_DENY'
+
+/** The instance profile when `LOOPCLAW_HOST_TOOLS=on` and `LOOPCLAW_TOOL_PROFILE` is unset: every tool but the interactive shell. */
+export const HOST_TOOLS_DEFAULT_PROFILE: ToolProfile = 'coding'
 const SENDER_VARIABLE = 'LOOPCLAW_SENDER_TOOL_PROFILES'
 
 /**
@@ -47,7 +50,9 @@ export function readChatToolPolicy(
   isOwner: (platform: string, sender: string) => boolean,
   agents: ReadonlyMap<string, AgentSettings>,
 ): ChatToolPolicy {
-  const instance = readToolProfile(env)
+  // getloopscale/loopzero#52: with host tools on and no profile set, an owner's direct chat held no
+  // tool at all, so LOOPCLAW_HOST_TOOLS=on alone gave the owner no shell. `coding` is the default.
+  const instance = readToolProfile(env) ?? (env.LOOPCLAW_HOST_TOOLS === 'on' ? HOST_TOOLS_DEFAULT_PROFILE : undefined)
   const deny = list(env, DENY_VARIABLE)
   for (const name of deny) {
     if (!BUILT_TOOL_NAMES.includes(name)) throw bad(DENY_VARIABLE, `names ${name}, which is not a LoopClaw chat tool (${BUILT_TOOL_NAMES.join(', ')})`)

@@ -11,6 +11,11 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- An owner's WebChat gets the shell with `LOOPCLAW_HOST_TOOLS=on` alone. In 0.5.2 an owner's chat held tools only when `LOOPCLAW_TOOL_PROFILE` was set as well, so an instance with host tools on and no profile gave the owner no shell, and the agent answered that it had no terminal. With host tools on and no profile set anywhere, the instance's profile is now `coding`. ([#52](https://github.com/getloopscale/loopzero/issues/52))
+- `loopclaw onboard` asks whether the owners' chats get a shell and file tools, and `--host-tools` turns them on with `--yes`. The answer offered is `on` where bubblewrap can confine the shell and `off` where it cannot, and `on` without bubblewrap is refused before anything is written. `LOOPCLAW_HOST_TOOLS=off` is accepted. ([#52](https://github.com/getloopscale/loopzero/issues/52))
+
 ## [0.5.2] - 2026-12-10
 
 ### Fixed

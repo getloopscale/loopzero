@@ -43,6 +43,7 @@ export const loopclawConfig = defineInstanceConfig({
     LOOPCLAW_WORKSPACE: {},
     LOOPCLAW_STATE_DIR: {},
     LOOPCLAW_ADMIN_RPC: {},
+    LOOPCLAW_HOST_TOOLS: {},
     LOOPCLAW_CONTROL_TOKEN: { secret: true, generate: () => randomBytes(24).toString('hex') },
     // Generated so an onboarded instance serves the WebChat that loopclaw open signs a browser in to.
     LOOPCLAW_WEBCHAT_TOKEN: { secret: true, generate: () => randomBytes(24).toString('hex') },

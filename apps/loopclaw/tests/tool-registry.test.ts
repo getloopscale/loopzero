@@ -219,8 +219,14 @@ describe('the tool catalogue', () => {
 describe('the tool settings', () => {
   it('refuses LOOPCLAW_HOST_TOOLS=yes', () => {
     expect(() => resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'yes' }, tempWorkspace(), { detect: notEnforced, ...quiet })).toThrow(
-      new LoopClawConfigError('LOOPCLAW_HOST_TOOLS must be "on" or unset, not "yes"', { variable: 'LOOPCLAW_HOST_TOOLS' }),
+      new LoopClawConfigError('LOOPCLAW_HOST_TOOLS must be "on", "off" or unset, not "yes"', { variable: 'LOOPCLAW_HOST_TOOLS' }),
     )
+  })
+
+  it('reads LOOPCLAW_HOST_TOOLS=off, which onboard writes, as host tools off', () => {
+    const settings = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'off' }, tempWorkspace(), { detect: notEnforced, ...quiet })
+
+    expect(settings.hostTools).toBe(false)
   })
 
   it('refuses a tool root that exists as a regular file, naming the path', () => {
