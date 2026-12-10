@@ -12,6 +12,7 @@ import {
   inlineManifestSource,
   installedNames,
   NpmBuildError,
+  npmBundleOptions,
   npmEntries,
   owningPackage,
   packageNameOf,
@@ -98,6 +99,27 @@ describe('chunkLocation', () => {
     await build({ absWorkingDir: dir, entryPoints: { entry: 'src/entry.mjs' }, bundle: true, platform: 'node', format: 'esm', outdir: join(dir, 'out'), logLevel: 'error', ...chunkLocation() })
 
     expect(execFileSync(process.execPath, [join(dir, 'out/entry.js')], { encoding: 'utf8' }).trim()).toBe('mine')
+  })
+})
+
+describe('npmBundleOptions', () => {
+  // loopclaw 0.6.1 to 0.6.3: esbuild renamed abort-controller's AbortSignal to AbortSignal2, and
+  // node-fetch 2 (grammY's fetch) recognises a signal by `constructor.name === 'AbortSignal'`, so every
+  // Telegram API call failed at once and the adapter timed out on start. 0.6.0, unbundled, connected.
+  it('keeps the class names a bundled module compares at run time', async () => {
+    const dir = tempDir()
+    // The shape of abort-controller: a CommonJS module whose class shares its name with a global.
+    writeFile(join(dir, 'src/polyfill.cjs'), 'class AbortSignal extends Object {}\nmodule.exports = { AbortSignal }')
+    writeFile(
+      join(dir, 'src/entry.mjs'),
+      "import polyfill from './polyfill.cjs'\nexport const native = typeof AbortSignal\nconsole.log(Object.getPrototypeOf(new polyfill.AbortSignal()).constructor.name)",
+    )
+    writeFile(join(dir, 'package.json'), JSON.stringify({ type: 'module' }))
+    const { keepNames } = npmBundleOptions({ version: '0.0.0', outdir: join(dir, 'out'), external: [], references: [], locationUsers: [], variableImporters: new Set(), appDir: dir })
+
+    await build({ absWorkingDir: dir, entryPoints: { entry: 'src/entry.mjs' }, bundle: true, platform: 'node', format: 'esm', outdir: join(dir, 'out'), logLevel: 'error', keepNames })
+
+    expect(execFileSync(process.execPath, [join(dir, 'out/entry.js')], { encoding: 'utf8' }).trim()).toBe('AbortSignal')
   })
 })
 

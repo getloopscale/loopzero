@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-10
+
+### Fixed
+
+- The Telegram channel connects again. Since 0.6.1 the bundle renamed abort-controller's `AbortSignal` class, and node-fetch, grammY's fetch on Node, refused every request because it checks that class name, so the adapter logged `telegram: start timed out after 30000 ms` and never answered. The bundle now keeps class and function names. ([#79](https://github.com/getloopscale/loopzero/issues/79))
+
 ## [0.6.3] - 2026-12-10
 
 ### Fixed

@@ -277,6 +277,7 @@ export function chunkLocation() {
 
 /**
  * esbuild options for the package: ES modules split into shared chunks, each with `chunkLocation`,
+ * keeping function and class names,
  * so a bundled CommonJS module that computes a path from `__dirname` finds the chunk instead of
  * throwing a `ReferenceError`.
  */
@@ -286,6 +287,10 @@ export function npmBundleOptions({ version, outdir, external, references, locati
     entryPoints: npmEntries(),
     bundle: true,
     splitting: true,
+    // A bundled module may read a class's own name: node-fetch 2, grammY's fetch, takes a signal only
+    // when its constructor is named `AbortSignal`, and esbuild renames abort-controller's class to
+    // `AbortSignal2` to avoid the global, so every Telegram call failed (loopclaw 0.6.1 to 0.6.3).
+    keepNames: true,
     platform: 'node',
     format: 'esm',
     target: 'node22',

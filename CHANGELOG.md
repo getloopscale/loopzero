@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopclaw 0.6.4] - 2026-12-10
+
+### Fixed
+
+- `loopclaw`: the Telegram channel connects again; the npm bundle of 0.6.1 to 0.6.3 broke every Bot API call. (#79)
+
 ## [loopclaw 0.6.3, lpzcode 0.29.1] - 2026-12-10
 
 ### Fixed
