@@ -21,8 +21,9 @@
  * machine-owned branch does not survive the machine.
  *
  * So the write moves to where the versions are decided: inside `version-packages`, immediately
- * after `changeset version`, on the same commit the bot makes. Regenerating the branch now
- * regenerates the record too.
+ * after `changeset version`, on the version commit itself. Since 2026-12-11 that commit is made by
+ * a person on `workspace` and no workflow writes to the repository, but the record still rides on
+ * the commit that cuts the versions.
  *
  * ## What it does, and what it refuses to do
  *

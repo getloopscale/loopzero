@@ -15,8 +15,8 @@
  * `release.yml`, which regenerates that branch with `git push --force-with-lease`, and the record
  * went with it. Doing the right thing by hand did not survive the machine that owns the branch.
  *
- * So the write belongs inside `version-packages`, on the same commit the bot makes — and these two
- * assertions are what keep it there.
+ * So the write belongs inside `version-packages`, on the version commit itself (made by a person on
+ * `workspace` since 2026-12-11), and these two assertions are what keep it there.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

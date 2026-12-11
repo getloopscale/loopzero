@@ -39,8 +39,8 @@
  * `loopzero-agents`' `test_the_list_reaches_the_packed_tarball` builds its own tarball. Measured
  * 2026-09-15: with both packing at once that test went from passing alone to timing out at its 30s
  * budget, having taken 42s. The repair is not to widen somebody else's timeout so a new gate fits;
- * it is to put the gate where packing is already serial. It runs in `release.yml` after the build,
- * which is also the only moment its verdict can still change anything.
+ * it is to put the gate where packing is already serial. It runs in the `package-validation` job of
+ * `ci.yml` after the build, and a red verdict on `develop` keeps the commit out of a release.
  *
  * Usage: `node scripts/check-pack-exports-resolve.mjs` (all publishable packages)
  */

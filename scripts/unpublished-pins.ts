@@ -2,8 +2,8 @@
  * Which first-party pins name a version the registry does not have.
  *
  * This exists to break a release deadlock (#438). `changeset version` bumps the scaffold template's
- * `loopzero` pin to the version that the Version Packages PR is what publishes. In the window
- * between the bump and the publish the pin is unresolvable, so any job that installs a scaffolded
+ * `loopzero` pin to a version only the next release puts on npm. In the window between the bump and
+ * the approval of that release the pin is unresolvable, so any job that installs a scaffolded
  * app fails — and those jobs are REQUIRED checks on `main`. The failure message asked for the
  * impossible: "publish the pending release and re-run", when publishing requires the merge the
  * failing check refuses.

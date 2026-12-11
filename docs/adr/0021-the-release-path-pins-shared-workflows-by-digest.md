@@ -1,6 +1,6 @@
 # 0021: The release path pins shared-workflows by digest; every other caller rides `v1`
 
-- Status: Accepted
+- Status: Accepted; amended on 2026-12-11 for `release.yml` (see the last section)
 - Date: 2026-10-02
 - Deciders: the repository owner, closing #881
 
@@ -51,3 +51,19 @@ uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-u
 - Moving `v1` no longer changes what publishes to npm or what the dependency audit runs.
 - A new call site to shared-workflows has to choose: rides `v1` with the ADR-0021 suppression, or
   pins, if it handles a credential or gates a merge on supply-chain findings.
+
+## Amendment, 2026-12-11: the release calls `stage-release.yml@v1`
+
+The owner replaced the release job. `release.yml` no longer runs `actions/setup`, `actions/npm-oidc`
+or `actions/release-channel` itself, and it no longer runs `pnpm release`. It calls
+`getloopscale/shared-workflows/.github/workflows/stage-release.yml@v1`, which runs those actions
+inside its own job by `@v1`. A digest on the caller would pin only the outer file: a reusable
+workflow resolves each of its own `uses:` lines by the ref written there, so the inner actions
+would still follow the tag. The owner chose the tag for the call as well.
+
+What still holds the release path is a person rather than a digest. Each package's trusted
+publisher is created with `--allow-stage-publish` and without `--allow-publish` (the command is in
+the header of `release.yml`), so the workflow can stage a version and cannot make it installable.
+Each staged version waits for `npm stage approve` with a security key. The channel check that ran beside the
+release now runs as the `release-channel` job of `ci.yml`, on the push to `develop` that the release
+requires. The dependency audit line in `ci.yml` keeps its digest.

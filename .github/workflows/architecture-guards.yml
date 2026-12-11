@@ -12,9 +12,10 @@ name: architecture-guards
 on:
   # A push to `develop` only (2026-12-11). Promotion here is a fast-forward push, not a pull
   # request, so the `pull_request` runs below never fired for it and the gate ran only on `main`,
-  # after the commit was already there. Now it runs once, on the commit `develop` receives, and
-  # release.yml ships a commit to npm only if its develop run of this workflow passed. A push to
-  # `main` runs nothing here: it carries a commit this already tested.
+  # after the commit was already there. Now it runs once, on the commit `develop` receives. It is
+  # NOT one of the workflows release.yml requires: the path filter below means most commits get no
+  # run of it, and the release refuses a commit whose required runs are missing. A push to `main`
+  # runs nothing here.
   push:
     branches: [develop]
     paths:
@@ -132,7 +133,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # The DTS for loopzero's ~24 entrypoints blows the runner's default heap
-    # (ERR_WORKER_OUT_OF_MEMORY). `release.yml` carries the same line for the same reason.
+    # (ERR_WORKER_OUT_OF_MEMORY). The build command in `release.yml` sets the same heap.
     env:
       NODE_OPTIONS: --max-old-space-size=8192
     steps:

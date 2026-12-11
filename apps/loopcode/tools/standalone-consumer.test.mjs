@@ -143,8 +143,8 @@ describe('standalone released.json synchronization', () => {
   })
 })
 
-// The release runs `pnpm install --frozen-lockfile` here before Version Packages, and a lockfile
-// edited by hand fails it there, after the promotion: the patchedDependencies section was dropped
+// `pnpm version-packages` runs `pnpm install --frozen-lockfile` here before it cuts a version, and a
+// lockfile edited by hand fails it there, at the cut: the patchedDependencies section was dropped
 // (4b6d720f), a snapshot kept loopzero-sdk 12.0.0 after the bump to 13.0.0 (c128dcf5), and
 // create-loopzero was pinned to a version never published, with no package entry (eb5ac75b).
 describe('the standalone lockfile is one pnpm would accept frozen', () => {

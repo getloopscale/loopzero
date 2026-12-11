@@ -31,8 +31,9 @@
  * ## Why it is not in `check:all`
  *
  * It installs seven tarballs. The cheap sibling runs in 2s and stays where it is — it catches a
- * different defect, and replacing it would trade coverage for coverage. This runs in `release.yml`,
- * where packing is already serial and where a verdict can still stop a publish.
+ * different defect, and replacing it would trade coverage for coverage. This runs in the
+ * `package-validation` job of `ci.yml`, where packing is already serial and where a red verdict on
+ * `develop` keeps the commit out of a release.
  *
  * Usage: `node scripts/check-pack-entry-points-load.mjs [package-name]`
  */

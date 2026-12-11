@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parse } from 'yaml'
 
@@ -24,9 +24,11 @@ describe('CI Workflow', () => {
     expect(workflow.name).toBe('CI')
   })
 
-  it('should trigger on push and PR to main', () => {
+  it('runs on the push to develop, where a release reads its verdict, and on PRs into main', () => {
+    // Since 2026-12-11 `main` only fast-forwards to a commit `develop` already tested, and the
+    // release checks that this workflow passed on the push of that commit to `develop`.
     const workflow = loadWorkflow('ci.yml')
-    expect(workflow.on.push.branches).toContain('main')
+    expect(workflow.on.push.branches).toEqual(['develop'])
     expect(workflow.on.pull_request.branches).toContain('main')
   })
 
@@ -276,39 +278,116 @@ describe('CodeQL Workflow', () => {
 })
 
 describe('Release Workflow', () => {
+  // Since 2026-12-11 a push to `main` only stages packages on npm, through the shared
+  // `stage-release.yml`. It does not test, version or commit: versions are cut on `workspace` and
+  // the tests ran on the push of the same commit to `develop`. These cases pin what that contract
+  // needs from this repository.
   const releasePath = resolve(rootDir, '.github/workflows/release.yml')
+
+  interface ReleaseJob {
+    uses: string
+    permissions: Record<string, string>
+    with: { 'required-workflows': string; 'build-command': string }
+  }
+
+  function releaseJob(): ReleaseJob {
+    return loadWorkflow('release.yml').jobs.release as ReleaseJob
+  }
+
+  function workspaceManifests(): { dir: string; manifest: Record<string, unknown> }[] {
+    const dirs = ['packages', 'apps'].flatMap((parent) =>
+      readdirSync(resolve(rootDir, parent), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => `${parent}/${entry.name}`),
+    )
+    return dirs
+      .filter((dir) => existsSync(resolve(rootDir, dir, 'package.json')))
+      .map((dir) => ({
+        dir,
+        manifest: JSON.parse(readFileSync(resolve(rootDir, dir, 'package.json'), 'utf-8')),
+      }))
+  }
 
   it('should exist', () => {
     expect(existsSync(releasePath)).toBe(true)
   })
 
-  it('should be valid YAML', () => {
-    const workflow = loadWorkflow('release.yml')
-    expect(workflow).toBeDefined()
-    expect(workflow.name).toBe('Release')
+  it('keeps the name Release, which loopclaw-image.yml chains on', () => {
+    const release = loadWorkflow('release.yml')
+    const image = loadWorkflow('loopclaw-image.yml')
+    expect(release.name).toBe('Release')
+    expect(image.on.workflow_run.workflows).toContain(release.name)
   })
 
-  it('should use changesets/action@v1', () => {
-    const workflow = loadWorkflow('release.yml')
-    const steps = workflow.jobs.release.steps
-    const hasChangesets = steps.some((s: Record<string, string>) =>
-      s.uses?.includes('changesets/action'),
+  it('runs on a push to main and on dispatch, nothing else', () => {
+    const triggers = loadWorkflow('release.yml').on
+    expect(Object.keys(triggers).sort((a, b) => a.localeCompare(b))).toEqual([
+      'push',
+      'workflow_dispatch',
+    ])
+    expect(triggers.push.branches).toEqual(['main'])
+  })
+
+  it('calls the shared stage-release workflow with OIDC and read access to the runs', () => {
+    const job = releaseJob()
+    expect(job.uses).toMatch(
+      /^getloopscale\/shared-workflows\/\.github\/workflows\/stage-release\.yml@/,
     )
-    expect(hasChangesets).toBe(true)
+    expect(job.permissions).toEqual({ contents: 'read', actions: 'read', 'id-token': 'write' })
   })
 
-  it('should reference NPM_TOKEN', () => {
+  it('holds no npm token, so publishing can only go through the trusted publisher', () => {
     const content = readFileSync(releasePath, 'utf-8')
-    expect(content).toContain('NPM_TOKEN')
+    expect(content).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN|secrets\./)
   })
 
-  it('should run build before publish', () => {
-    const workflow = loadWorkflow('release.yml')
-    const steps = workflow.jobs.release.steps
-    const buildIdx = steps.findIndex((s: Record<string, string>) => s.run?.includes('pnpm build'))
-    const changesetsIdx = steps.findIndex((s: Record<string, string>) =>
-      s.uses?.includes('changesets/action'),
+  it('requires only workflows that run on every push to develop', () => {
+    // commit-verified refuses the release when a required workflow has no successful push run on
+    // the commit. A workflow with a path filter on that push, or that does not run on `develop`,
+    // would leave most commits with no run at all, and every such release would be refused.
+    const required = releaseJob().with['required-workflows'].split(/\s+/).filter(Boolean)
+    expect(required).toEqual(
+      expect.arrayContaining(['ci.yml', 'dep-check.yml', 'secret-scan.yml', 'workflow-lint.yml']),
     )
-    expect(buildIdx).toBeLessThan(changesetsIdx)
+    for (const file of required) {
+      const push = loadWorkflow(file).on?.push
+      expect(push?.branches, `${file} must run on a push to develop`).toContain('develop')
+      expect(push?.paths, `${file} must not filter its develop push by path`).toBeUndefined()
+      expect(
+        push?.['paths-ignore'],
+        `${file} must not filter its develop push by path`,
+      ).toBeUndefined()
+    }
+  })
+
+  it('builds the packages and stops at the first failing line', () => {
+    // The shared workflow runs the command with `bash -c`, which runs every line even after one
+    // fails, so a broken build would go on to pack whatever `dist/` was left.
+    const command = releaseJob().with['build-command']
+    expect(command.trimStart()).toMatch(/^set -euo pipefail\n/)
+    expect(command).toMatch(/^pnpm build:packages$/m)
+  })
+
+  it("builds everything each public app's prepublishOnly built, since pnpm pack skips it", () => {
+    // `prepublishOnly` ran under `changeset publish`. The stage step packs with `pnpm pack`, which
+    // never runs it, so a build step named only there would leave its files out of the tarball.
+    const command = releaseJob().with['build-command']
+    const apps = workspaceManifests().filter(
+      ({ dir, manifest }) => dir.startsWith('apps/') && manifest.private !== true,
+    )
+    expect(
+      apps.map(({ manifest }) => String(manifest.name)).sort((a, b) => a.localeCompare(b)),
+    ).toEqual(['loopclaw', 'lpzcode'])
+    for (const { manifest } of apps) {
+      const scripts = (manifest.scripts ?? {}) as Record<string, string>
+      const builds = [...(scripts.prepublishOnly ?? '').matchAll(/\b(?:pnpm|npm) run ([\w:-]+)/g)]
+      expect(
+        builds.length,
+        `${String(manifest.name)} builds nothing before publishing`,
+      ).toBeGreaterThan(0)
+      for (const [, script] of builds) {
+        expect(command).toContain(`pnpm --filter ${String(manifest.name)} run ${script}`)
+      }
+    }
   })
 })
