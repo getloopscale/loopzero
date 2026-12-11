@@ -257,6 +257,9 @@ export async function loopZeroPluginAsync(
     serverDir: serverDirAbs,
   })
 
+  // getloopscale/loopzero#67 — the framework's dist maps name sources the package does not ship.
+  const { frameworkDistSourcemaps } = await import('./framework-dist-sourcemaps.js')
+
   return [
     loopZeroPlugin(rootOrOptions),
     ...uiPlugins,
@@ -270,6 +273,8 @@ export async function loopZeroPluginAsync(
     agentsClientPlugin,
     routesHmrPlugin,
     assetsMap,
+    // `enforce: 'pre'`, so its place in this list does not change when it runs.
+    frameworkDistSourcemaps(),
   ]
 }
 

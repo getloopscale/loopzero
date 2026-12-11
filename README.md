@@ -62,7 +62,7 @@ Node `>= 22.12.0` is required. The dev server prints the address when it is read
   ➜  Local:   http://localhost:3000/
 ```
 
-Open it and you have a working app: a chat page talking to an agent that streams its answers and calls tools. It answers only once it has a model key, so before the first message copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`. The generated agent uses an `openrouter/…` model, so an Anthropic or OpenAI key alone will not make it answer; [step 1 below](#your-first-agent-in-5-minutes) shows how to switch. Without a key the page shows a 500, and the terminal running `npm run dev` names the missing variable.
+Open it and you have a working app: a chat page talking to an agent that streams its answers and calls tools. It answers only once it has a model key, so before the first message copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`. The generated agent uses an `openrouter/…` model, so an Anthropic or OpenAI key alone will not make it answer; [step 1 below](#your-first-agent-in-5-minutes) shows how to switch. Without a key the page shows a 500 that names the missing variable, and so does the terminal running `npm run dev`. To try it without paying, make a key on a free OpenRouter account and also set `LLM_MODEL=openrouter/openrouter/free` in `.env`: OpenRouter's free router picks one of its free models for each request, so answers vary and the daily limit is low.
 
 ## Let your coding agent build it
 
@@ -110,7 +110,7 @@ A real session, sped up: the model, the approvals and the diff are what LoopCode
 npx lpzcode "explain this repository"
 ```
 
-The npm package is `lpzcode`; it installs the `loopcode` and `lpzcode` commands. The first prompt needs a model: set `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, or open the UI with `npx lpzcode` and sign in with `/login`. To build it from source, see [`apps/loopcode`](apps/loopcode#running-it).
+The npm package is `lpzcode`; it installs the `loopcode` and `lpzcode` commands. The first prompt needs a model: set `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, or open the UI with `npx lpzcode` and sign in with `/login`. With a key from a free OpenRouter account, `npx lpzcode -m openrouter/openrouter/free "..."` answers at no cost. To build it from source, see [`apps/loopcode`](apps/loopcode#running-it).
 
 Need a coding agent today? Use LoopCode. Want one with your model, your tools, your rules and your brand? Fork it.
 

@@ -42,7 +42,55 @@ describe('the credential check never prints a value', () => {
   it('test_no_credential_at_all_FAILS_and_says_what_to_do', async () => {
     const code = await doctorCommand({ projectRoot, env: {}, write })
     expect(code).not.toBe(0)
-    expect(lines.join('\n')).toMatch(/loopzero auth login|OPENAI_API_KEY/)
+    expect(lines.join('\n')).toMatch(/OPENROUTER_API_KEY/)
+  })
+
+  it('test_the_advice_names_no_command_the_cli_lacks', async () => {
+    // getloopscale/loopzero#63: the doctor told a newcomer to run `loopzero auth login`, which the
+    // CLI does not have.
+    await doctorCommand({ projectRoot, env: {}, write })
+    expect(lines.join('\n')).not.toMatch(/auth login/)
+  })
+})
+
+describe('the credential check follows the model each agent declares', () => {
+  // getloopscale/loopzero#65: with only ANTHROPIC_API_KEY set, the doctor passed a scaffold whose
+  // agent runs on openrouter/openai/gpt-4o-mini, and the first message then failed.
+  const scaffold = (model: string): void => {
+    mkdirSync(join(projectRoot, 'src/server/agents'), { recursive: true })
+    writeFileSync(
+      join(projectRoot, 'loopzero.config.ts'),
+      "export default config().agentsDir('src/server/agents')\n",
+      'utf8',
+    )
+    writeFileSync(
+      join(projectRoot, 'src/server/agents/chat.ts'),
+      `export const policy = 'public'\nexport default AgentBuilder.create().model(process.env.LLM_MODEL ?? '${model}')\n`,
+      'utf8',
+    )
+  }
+
+  it('test_a_key_for_another_provider_FAILS_and_names_the_agent_and_the_key', async () => {
+    scaffold('openrouter/openai/gpt-4o-mini')
+    const code = await doctorCommand({ projectRoot, env: { ANTHROPIC_API_KEY: 'k' }, write })
+    expect(code).not.toBe(0)
+    expect(lines.join('\n')).toMatch(/chat.*OPENROUTER_API_KEY|OPENROUTER_API_KEY.*chat/)
+  })
+
+  it('test_the_key_of_the_declared_provider_passes', async () => {
+    scaffold('openrouter/openai/gpt-4o-mini')
+    const code = await doctorCommand({ projectRoot, env: { OPENROUTER_API_KEY: 'k' }, write })
+    expect(code).toBe(0)
+  })
+
+  it('test_LLM_MODEL_overrides_the_model_the_file_names', async () => {
+    scaffold('openrouter/openai/gpt-4o-mini')
+    const code = await doctorCommand({
+      projectRoot,
+      env: { LLM_MODEL: 'anthropic/claude-sonnet-4-5', ANTHROPIC_API_KEY: 'k' },
+      write,
+    })
+    expect(code).toBe(0)
   })
 })
 

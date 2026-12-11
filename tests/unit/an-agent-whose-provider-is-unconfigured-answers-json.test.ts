@@ -64,3 +64,34 @@ describe('mountAgent with a key resolver that throws', () => {
     expect(String(error.mock.calls[0]?.[0])).toContain('agent "chat"')
   })
 })
+
+describe('in development, the response names the missing variable', () => {
+  // getloopscale/loopzero#64: a newcomer saw "no usable provider credential" on the page and had to
+  // find the terminal to learn that OPENROUTER_API_KEY was missing. A variable name is not a secret.
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it('names OPENROUTER_API_KEY when NODE_ENV is development', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubEnv('NODE_ENV', 'development')
+
+    const response = await mountAgent(agentModule(), post(), missingKey, { agentName: 'chat' })
+    const body = (await response.json()) as { error: { message: string } }
+
+    expect(response.status).toBe(500)
+    expect(body.error.message).toContain('OPENROUTER_API_KEY')
+    expect(body.error.message).not.toContain('openrouter/openai')
+  })
+
+  it('keeps the generic text when NODE_ENV is production', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubEnv('NODE_ENV', 'production')
+
+    const response = await mountAgent(agentModule(), post(), missingKey, { agentName: 'chat' })
+    const body = (await response.json()) as { error: { message: string } }
+
+    expect(body.error.message).not.toContain('OPENROUTER_API_KEY')
+  })
+})

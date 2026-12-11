@@ -15,7 +15,7 @@ import {
   renameSession,
 } from 'loopcode-agent/session'
 import { resolveTrustPosture } from 'loopcode-agent/config'
-import { logout, methodsFor, oauthDeviceLogin, knownProviders } from 'loopcode-agent/auth'
+import { PROVIDER_NAMES, logout, methodsFor, oauthDeviceLogin, knownProviders } from 'loopcode-agent/auth'
 import type { AuthMethod } from 'loopzero-agents/auth'
 import { transcriptRootHint } from 'loopzero-agents/session'
 import type { ForkResult } from '../persistence/fork-session.js'
@@ -57,6 +57,15 @@ function loginAnnouncement(arg: string): {
   }
 }
 
+/** One line per provider: the command to type and the ways it can sign in. */
+function providerChoices(): string {
+  const lines = PROVIDER_NAMES.map((name) => {
+    const ways = knownMethodsFor(name)?.map((m) => m.label).join(' or ') ?? 'API key'
+    return `  /login ${name}  (${ways})`
+  })
+  return ['Pick a provider:', ...lines].join('\n')
+}
+
 export function handleLogout(setToast: SetToast): void {
   const removed = logout(homedir())
   setToast({
@@ -79,6 +88,13 @@ export function handleLogin(
     .filter((t) => t.length > 0)
   const askedForKey = parts.at(-1)?.toLowerCase() === 'key'
   const withoutSelector = (askedForKey ? parts.slice(0, -1) : parts).join(' ')
+
+  // getloopscale/loopzero#70: with no provider named, this used to default to openai and request a
+  // ChatGPT device code before the user had chosen anything. Now it only says what can be chosen.
+  if (withoutSelector.length === 0) {
+    setToast({ message: providerChoices(), variant: 'info', durationMs: DEVICE_PROMPT_DURATION_MS })
+    return
+  }
 
   const announcement = loginAnnouncement(withoutSelector)
   setToast({ message: announcement.message, variant: 'info' })

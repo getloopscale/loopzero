@@ -14,6 +14,7 @@ export {
 } from './credentials.js'
 
 export { login, logout, methodsFor, oauthDeviceLogin, knownProviders } from './login.js'
+export { PROVIDER_NAMES } from './credentials.js'
 
 export { describeSource } from './credential-provenance.js'
 

@@ -35,6 +35,21 @@ Every prompt needs a model credential. LoopCode looks for `OPENROUTER_API_KEY`, 
 and `loopcode doctor` marks the credential as absent. The default model is `openai/gpt-5.6-terra`;
 `-m` or `LOOPCODE_MODEL` picks another.
 
+In the terminal UI, `/login` alone lists the providers. `/login openrouter` and `/login anthropic`
+ask for an API key; `/login openai` starts the ChatGPT sign-in, and `/login openai key` asks for an
+API key instead.
+
+To try LoopCode without paying, create a free OpenRouter account, make a key at
+https://openrouter.ai/keys and run a free model through OpenRouter's free router:
+
+```bash
+export OPENROUTER_API_KEY=...   # a free account works for free models
+loopcode -m openrouter/openrouter/free "explain this repository"
+```
+
+The free router picks one of OpenRouter's free models for each request, so answers vary and the
+daily request limit is low. It is for a first look, not for daily work.
+
 The package is one bundled file, and `loopcode acp` runs from it like every other mode. An editor
 that speaks the Agent Client Protocol starts `lpzcode acp` (or `loopcode acp`) in the project it
 has open; the agent reads its configuration from that directory and asks the editor before each
@@ -154,7 +169,7 @@ not that every knob is.
 | `LOOPCODE_MODEL` | `openai/gpt-5.6-terra` | Switches the model. Wins over every settings layer. |
 | `LOOPCODE_REASONING_EFFORT` | `medium` | `minimal` … `xhigh`. A value outside the set fails loud. |
 | `LOOPCODE_SANDBOX_MODE` | `workspace-write` | Tool confinement. `read-only` registers no write tool; `danger-full-access` raises the write root to `/`. |
-| `LOOPCODE_APPROVAL_POLICY` | `on-request` | When you are consulted before a gated tool runs. |
+| `LOOPCODE_APPROVAL_POLICY` | `on-request` | When you are consulted before a gated tool runs. `loopcode doctor` and `/status` print it with the terminal UI's name for it: `suggest (approval_policy on-request)`. `untrusted` also shows as `suggest`, and `never` as `full-auto`. |
 | `LOOPCODE_GOAL_ORACLE` | `judge` | Who decides the objective is met: the LLM judge (one extra call per turn) or the `update_goal` tool the model calls itself. |
 | `LOOPCODE_OUTPUT_STYLE` | — | The output style to apply, by name. See [Output styles](#output-styles). |
 | `LOOPCODE_CONTEXT_WINDOW` | — | Context window in tokens. Absent, it comes from the model catalogue. |

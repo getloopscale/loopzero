@@ -1,5 +1,6 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 
+import type { ApprovalPolicy } from 'loopcode-agent/config'
 import type { ReasoningEffort } from 'loopcode-agent/config'
 import type { AttachedImage } from 'loopcode-agent/context'
 import type { ApprovalMode } from '../consent/index.js'
@@ -12,7 +13,13 @@ export interface SessionTheInterpreterUses {
   attachImages: (images: AttachedImage[] | undefined) => void
   effort: () => ReasoningEffort
   setEffort: (level: ReasoningEffort) => void
-  cfg: () => { modelLabel: string; sandboxLabel: string; sandboxDetail: string; memory: boolean }
+  cfg: () => {
+    modelLabel: string
+    sandboxLabel: string
+    sandboxDetail: string
+    memory: boolean
+    approval_policy: ApprovalPolicy
+  }
   sessionModel: () => string | undefined
   setSessionModel: (model: string) => void
   session: () => string

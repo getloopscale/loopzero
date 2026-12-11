@@ -144,8 +144,10 @@ export class HttpTransport implements AgentTransport {
       signal: abortSignal,
     })
     if (!response.ok) {
+      const reason = await envelopeMessageOf(response)
       throw new Error(
-        `Agent request to ${this.#api} failed: ${response.status} ${response.statusText}`,
+        `Agent request to ${this.#api} failed: ${response.status} ${response.statusText}`.trimEnd() +
+          (reason === undefined ? '' : `. ${reason}`),
       )
     }
     this.#runIds.set(response.headers.get('x-loopzero-run-id') ?? undefined)
@@ -182,5 +184,21 @@ export class HttpTransport implements AgentTransport {
     if (!response.ok) {
       throw new Error(`Approve ${approvalId} failed: ${response.status} ${response.statusText}`)
     }
+  }
+}
+
+/**
+ * The `error.message` of a JSON error envelope (`{ error: { code, message } }`), or `undefined` for
+ * any other body. A page shows the thrown message, so the server's reason has to travel in it
+ * (getloopscale/loopzero#64); an HTML error page from a proxy does not.
+ */
+async function envelopeMessageOf(response: Response): Promise<string | undefined> {
+  if (!(response.headers.get('content-type') ?? '').includes('application/json')) return undefined
+  try {
+    const body = (await response.json()) as { error?: { message?: unknown } } | null
+    const message = body?.error?.message
+    return typeof message === 'string' && message.trim() !== '' ? message.trim() : undefined
+  } catch {
+    return undefined
   }
 }

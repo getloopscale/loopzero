@@ -73,7 +73,7 @@ async function statusThemeRow(): Promise<string | undefined> {
     attachImages: vi.fn(),
     effort: () => 'medium' as never,
     setEffort: vi.fn(),
-    cfg: () => ({ modelLabel: 'm', sandboxLabel: 's', sandboxDetail: 'read-only', memory: false }),
+    cfg: () => ({ modelLabel: 'm', sandboxLabel: 's', sandboxDetail: 'read-only', memory: false, approval_policy: 'on-request' as const }),
     sessionModel: () => undefined,
     setSessionModel: vi.fn(),
     session: () => 'tui-1',

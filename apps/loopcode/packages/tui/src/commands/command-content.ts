@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { approvalLabel, approvalModeFor } from 'loopcode-agent/config'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -285,7 +286,13 @@ export async function statusPanel(
   const rows: readonly (readonly [string, string])[] = [
     ['model', SESSION.sessionModel() ?? c.modelLabel],
     ['effort', SESSION.effort()],
-    ['approval', approvalMode],
+    // getloopscale/loopzero#71 — the same label the doctor prints, unless /approval moved the session.
+    [
+      'approval',
+      approvalMode === approvalModeFor(c.approval_policy)
+        ? approvalLabel(c.approval_policy)
+        : `${approvalMode} (set by /approval; approval_policy ${c.approval_policy})`,
+    ],
     // `sandboxDetail`, not `sandboxLabel`: the latter carries a `sandbox:` prefix for the footer's
     // `·`-joined run, and this panel already supplies the label as a column. Using it here printed
     // `sandbox:    sandbox:workspace-write`.

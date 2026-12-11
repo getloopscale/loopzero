@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 
 import { applyBareTransform } from './bare-transform.js'
 import { applyBotPreset } from './bot-preset.js'
+import type { PkgManager } from './pkg-manager.js'
 import { writeScaffoldFile } from './write-file.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -39,6 +40,12 @@ interface ScaffoldOptions {
   daemonPreset?: boolean
   /** `--preset=assistant`: scaffold the standalone personal-assistant template instead of a web app. */
   assistantPreset?: boolean
+  /**
+   * The manager the project is installed with. The README's commands follow it, and the pnpm-only
+   * `pnpm-workspace.yaml` is written only for pnpm (getloopscale/loopzero#66). Defaults to npm, the
+   * manager `npx create-loopzero` runs under.
+   */
+  packageManager?: PkgManager
   /** Test-only — force the bare transform to throw to validate EC-4 rollback. */
   _testForceTransformError?: string
 }
@@ -122,6 +129,9 @@ export function scaffold(
     }
   }
 
+  const packageManager = options.packageManager ?? 'npm'
+  if (packageManager !== 'pnpm') rmSync(join(targetDir, 'pnpm-workspace.yaml'), { force: true })
+
   // Apply {{name}} substitution to every `*.tmpl` file in the target dir.
   // Each `foo.tmpl` becomes `foo` with placeholders replaced. Walks only
   // the project root (deeper subfolders don't currently need templating).
@@ -132,7 +142,10 @@ export function scaffold(
     if (!stat.isFile()) continue
     const dst = join(targetDir, entry.slice(0, -'.tmpl'.length))
     const content = readFileSync(src, 'utf-8')
-    const replaced = content.replace(/\{\{name\}\}/g, resolvedName)
+    const replaced = content
+      .replace(/\{\{name\}\}/g, resolvedName)
+      .replace(/\{\{install\}\}/g, `${packageManager} install`)
+      .replace(/\{\{run\}\}/g, runCommandOf(packageManager))
     writeScaffoldFile(dst, replaced)
     unlinkSync(src)
   }
@@ -165,4 +178,9 @@ export function scaffold(
       throw new Error(`Scaffold rolled back: bot preset failed.\nOriginal error: ${original}`)
     }
   }
+}
+
+/** How a package script is run with `manager`: `npm run dev`, `pnpm dev`, `yarn dev`, `bun run dev`. */
+function runCommandOf(manager: PkgManager): string {
+  return manager === 'npm' || manager === 'bun' ? `${manager} run` : manager
 }

@@ -528,6 +528,23 @@ export function resolveProvider(modelId?: string, options?: ResolveOptions): Res
 }
 
 /**
+ * The provider a model id names and the variable its key lives in, without reading the key.
+ * `envKey` is absent for a provider that needs no credential. `undefined` for a bare model id or a
+ * prefix no provider is registered under, where the resolver walks the priority list instead.
+ *
+ * For `loopzero doctor`, which checks the key each agent will actually use (getloopscale/loopzero#65).
+ */
+export function declaredCredentialOf(
+  modelId: string,
+): { readonly provider: string; readonly envKey?: string } | undefined {
+  const declared = providerOf(modelId, registryOf())
+  if (declared === undefined) return undefined
+  return declared.envKey === undefined
+    ? { provider: declared.name }
+    : { provider: declared.name, envKey: declared.envKey }
+}
+
+/**
  * Try to resolve — does NOT throw. Returns null if no provider available.
  * Useful for graceful degradation (e.g., mock mode).
  *

@@ -29,6 +29,7 @@ function session(over: Partial<ReturnType<SessionTheInterpreterUses['cfg']>> = {
       sandboxLabel: 'sandbox:workspace-write',
       sandboxDetail: 'workspace-write',
       memory: false,
+      approval_policy: 'on-request' as const,
       ...over,
     }),
     sessionModel: () => undefined,
@@ -260,5 +261,18 @@ describe('agentsMdRow — the user layer', () => {
         () => [],
       ),
     ).toContain('on disk')
+  })
+})
+
+describe('the approval row', () => {
+  // getloopscale/loopzero#71: the doctor and /status must print the same label.
+  it('reads like the doctor while the session keeps the configured mode', async () => {
+    const body = (await statusPanel(session(), 'suggest', () => 'tui-1', ptys, NO_RULES)).body
+    expect(body).toContain('suggest (approval_policy on-request)')
+  })
+
+  it('says when /approval changed the mode for this session', async () => {
+    const body = (await statusPanel(session(), 'auto-edit', () => 'tui-1', ptys, NO_RULES)).body
+    expect(body).toContain('auto-edit (set by /approval; approval_policy on-request)')
   })
 })

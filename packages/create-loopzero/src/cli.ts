@@ -91,6 +91,7 @@ function parsePresetFlag(args: string[]): 'bot' | 'daemon' | 'assistant' | undef
   return preset
 }
 
+// eslint-disable-next-line max-lines-per-function -- the CLI's flag checks and each preset's steps, in the order a run takes them
 async function main(): Promise<void> {
   try {
     assertNodeVersion(process.version)
@@ -198,8 +199,12 @@ async function main(): Promise<void> {
       console.log(
         `\nCreating LoopZero ${assistantPreset ? 'assistant' : 'daemon'} "${projectName}"...\n`,
       )
-      scaffold(targetDir, projectName, 'default', { daemonPreset, assistantPreset })
       const pkgManager = pkgManagerOverride ?? detectPkgManager()
+      scaffold(targetDir, projectName, 'default', {
+        daemonPreset,
+        assistantPreset,
+        packageManager: pkgManager,
+      })
       if (skipInstall) {
         console.log(`Skipping install (--skip-install). Run \`${pkgManager} install\` manually.\n`)
       } else {
@@ -270,7 +275,8 @@ async function main(): Promise<void> {
       `\nCreating LoopZero project "${projectName}" (template: ${templateName})${suffix}${surfaceSuffix}${backendsSuffix}${botPreset ? ' + bot preset' : ''}...\n`,
     )
 
-    scaffold(targetDir, projectName, templateName, { bare, botPreset })
+    const pkgManager = pkgManagerOverride ?? detectPkgManager()
+    scaffold(targetDir, projectName, templateName, { bare, botPreset, packageManager: pkgManager })
 
     // M45 — apply the surface onto the scaffolded default (tui/desktop; web is a no-op).
     applySurfaceStep(targetDir, projectName, surface, options)
@@ -283,7 +289,6 @@ async function main(): Promise<void> {
       console.log(`  ✓ Scaffolded ${String(backends.length)} service(s): ${backends.join(', ')}\n`)
     }
 
-    const pkgManager = pkgManagerOverride ?? detectPkgManager()
     if (skipInstall) {
       console.log(`Skipping install (--skip-install). Run \`${pkgManager} install\` manually.\n`)
     } else {

@@ -10,13 +10,15 @@ the side-effecting one. Run it and you are talking to your agent.
 
 ```bash
 # 1. Install dependencies
-pnpm install
+{{install}}
 
 # 2. Point the agent at a provider (OpenRouter, Anthropic, or OpenAI)
 cp .env.example .env && $EDITOR .env
+#    No paid key yet? A free OpenRouter account's key plus
+#    LLM_MODEL=openrouter/openrouter/free answers at no cost (see .env.example).
 
 # 3. Start the dev server (HMR)
-pnpm dev
+{{run}} dev
 ```
 
 Open the app and chat. Edit `src/server/agents/chat.ts` to change the model, add tools, or
@@ -150,10 +152,10 @@ npx create-loopzero my-app --bare
 ## Commands
 
 ```bash
-pnpm dev          # Start dev server with HMR
-pnpm build        # Build for production
-pnpm start        # Run the production build
-pnpm test         # Run tests (vitest)
-pnpm lint         # ESLint check
-pnpm typecheck    # TypeScript type check
+{{run}} dev          # Start dev server with HMR
+{{run}} build        # Build for production
+{{run}} start        # Run the production build
+{{run}} test         # Run tests (vitest)
+{{run}} lint         # ESLint check
+{{run}} typecheck    # TypeScript type check
 ```

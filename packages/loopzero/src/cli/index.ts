@@ -328,6 +328,15 @@ cli
 cli.help()
 cli.version(cliVersion())
 
+// cac runs nothing and exits 0 for a command it does not know, so `loopzero auth login`, an old
+// hint, looked like it had worked (getloopscale/loopzero#63).
+cli.on('command:*', () => {
+  console.error(
+    `\n  ✗ Unknown command "${cli.args.join(' ')}". Run \`loopzero --help\` for the commands.\n`,
+  )
+  process.exit(1)
+})
+
 export function main(): void {
   cli.parse()
 }

@@ -16,6 +16,13 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-10
+
+### Fixed
+
+- `/login` with no provider lists the providers and starts nothing; it used to request a ChatGPT device code from OpenAI. (#70)
+- `loopcode doctor` and `/status` print the approval setting the same way, `suggest (approval_policy on-request)` by default; the doctor said `on-request` where the UI said `suggest`. (#71)
+
 ## [0.29.1] - 2026-12-10
 
 ### Changed

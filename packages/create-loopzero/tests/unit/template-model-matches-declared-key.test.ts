@@ -92,6 +92,18 @@ describe('a scaffolded model runs on the key the scaffold asks for', () => {
     ).toEqual([])
   })
 
+  it('every LLM_MODEL .env.example suggests runs on the key it asks for', () => {
+    // getloopscale/loopzero#68 added a free model to try the app with; it has to run on the same
+    // key, or the no-cost path ends in the same 500.
+    const key = declaredProviderKey()
+    const expected = `${key.replace(/_API_KEY$/u, '').toLowerCase()}/`
+    const env = readFileSync(join(TEMPLATES, 'default', '.env.example'), 'utf8')
+    const suggested = [...env.matchAll(/LLM_MODEL=(\S+)/gu)].map((m) => m[1] as string)
+
+    expect(suggested).toContain('openrouter/openrouter/free')
+    expect(suggested.filter((id) => !id.startsWith(expected))).toEqual([])
+  })
+
   it('no template still promises that a bare vendor prefix routes through the gateway', () => {
     // The claim that produced the report. It is false — the SDK picks the endpoint from the first
     // segment — and it is the sentence that made the 500 look like a framework defect.

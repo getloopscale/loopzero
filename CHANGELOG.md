@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `create-loopzero`: the generated README and `.env.example` show how to try the app at no cost, with a key from a free OpenRouter account and `LLM_MODEL=openrouter/openrouter/free`. (#68)
+
+### Fixed
+
+- `loopzero`: `loopzero doctor` checks the key of the provider each agent's model names, and fails naming the agent and the variable when it is missing; with only `ANTHROPIC_API_KEY` set it used to pass a scaffold whose agent runs on `openrouter/…`. (#65)
+- `loopzero`: `loopzero doctor` no longer advises `loopzero auth login`, and an unknown subcommand exits 1 with a message where it used to exit 0 in silence. (#63)
+- `loopzero`, `loopzero-agents`: in development, an agent with no usable provider credential answers with the name of the variable to set, and the chat page shows it; production keeps the generic text. (#64)
+- `loopzero`, `create-loopzero`: a fresh project starts `npm run dev` without warnings about its own `.claude/` folder or about the framework's source maps. (#67)
+- `create-loopzero`: the generated README uses the package manager the project was installed with, and `pnpm-workspace.yaml` is written only for pnpm. (#66)
+
+## [lpzcode 0.29.2] - 2026-12-10
+
+### Fixed
+
+- `lpzcode`: `/login` with no provider lists the providers instead of starting the ChatGPT sign-in. (#70)
+- `lpzcode`: the doctor and `/status` print the approval setting with one label. (#71)
+
 ## [loopclaw 0.6.4] - 2026-12-10
 
 ### Fixed

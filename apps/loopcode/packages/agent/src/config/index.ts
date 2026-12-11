@@ -4,11 +4,13 @@ export {
   SANDBOX_MODES,
   DEFAULT_SHELL_TIMEOUT_MS,
   type AgentConfig,
+  type ApprovalPolicy,
   type ReasoningEffort,
   type SandboxMode,
 } from './config.js'
 
 export { EffectiveConfig, resolveEffectiveConfig } from './effective-config.js'
+export { approvalLabel, approvalModeFor } from './sandbox-policy.js'
 export { installConfiguredHome } from './install-home.js'
 
 export { trustStorePath, trustDir } from './trust-store.js'

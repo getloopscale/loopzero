@@ -36,7 +36,7 @@ function stubCollaborators() {
     attachImages: vi.fn(),
     effort: vi.fn(() => 'medium' as never),
     setEffort: vi.fn(),
-    cfg: vi.fn(() => ({ modelLabel: 'm', sandboxLabel: 's', sandboxDetail: 'read-only' })),
+    cfg: vi.fn(() => ({ modelLabel: 'm', sandboxLabel: 's', sandboxDetail: 'read-only', approval_policy: 'on-request' as const })),
     sessionModel: vi.fn(() => undefined),
     setSessionModel: vi.fn(),
     session: vi.fn(() => 'sess-1'),

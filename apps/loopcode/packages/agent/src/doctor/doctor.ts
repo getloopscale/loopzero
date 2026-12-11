@@ -24,6 +24,8 @@
  * non-zero, because a product whose check list failed to load would otherwise announce that an
  * installation nobody examined is fine. The local version had exactly that hole.
  */
+import type { ApprovalPolicy } from '../config/config.js'
+import { approvalLabel } from '../config/sandbox-policy.js'
 import type { SettingsFileReport } from '../config/settings-load.js'
 import { refusalNotice } from '../hooks/foreign-hook-gate.js'
 import { checks, type Check, type CredentialState } from 'loopzero-agents/doctor'
@@ -255,7 +257,7 @@ export function collectChecks(input: {
   readonly model: string
   readonly effort: string
   readonly sandboxMode: string
-  readonly approvalPolicy: string
+  readonly approvalPolicy: ApprovalPolicy
   readonly credential: CredentialState
   /**
    * Credential files in a state directory this product does not read (#72). Optional: a caller that
@@ -317,7 +319,7 @@ export function collectChecks(input: {
     credentialCheck(input.credential),
     { name: 'model', status: 'ok', detail: `${input.model} (${input.effort})` },
     { name: 'sandbox', status: 'ok', detail: input.sandboxMode },
-    { name: 'approval', status: 'ok', detail: input.approvalPolicy },
+    { name: 'approval', status: 'ok', detail: approvalLabel(input.approvalPolicy) },
     entity('mcp', input.wired.mcp),
     entity('skills', input.wired.skills),
     entity('hooks', input.wired.hooks),

@@ -13,7 +13,7 @@ const base = {
   model: 'openai/gpt-5.6-terra',
   effort: 'medium',
   sandboxMode: 'workspace-write',
-  approvalPolicy: 'on-request',
+  approvalPolicy: 'on-request' as const,
   credential: 'present' as const,
   wired: {
     mcp: { active: ['probe'], suppressedByTrust: false },

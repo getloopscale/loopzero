@@ -168,7 +168,7 @@ const BUILTINS: readonly BuiltinCommand[] = [
   },
   {
     name: 'login',
-    description: 'authenticate a provider: /login <provider>',
+    description: 'authenticate a provider: /login openrouter | anthropic | openai',
     action: (arg) => ({ kind: 'login', arg }),
   },
   {

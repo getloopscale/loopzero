@@ -206,6 +206,14 @@ async function admitRequest(
   return input
 }
 
+/** The environment variable names a resolver error mentions (`OPENROUTER_API_KEY`), in order, once each. */
+function envVariablesIn(message: string): string[] {
+  const names = message
+    .split(/\W+/)
+    .filter((word) => /^[A-Z][A-Z0-9_]*$/.test(word) && word.includes('_') && !word.endsWith('_'))
+  return [...new Set(names)]
+}
+
 /**
  * The credential for the model the agent declares, or the error response when the resolver throws.
  *
@@ -228,11 +236,16 @@ function resolveKeyOrError(
     const message = err instanceof Error ? err.message : String(err)
     console.error(`[loopzero] agent "${identity}" cannot resolve a provider credential: ${message}`)
     // The resolver's own text stays in the server log: it can carry a stack or environment detail.
+    // In development the response also names the variables the resolver asked for, because the page
+    // is where a newcomer looks first and a variable name is not a secret (getloopscale/loopzero#64).
+    const variables = process.env.NODE_ENV === 'development' ? envVariablesIn(message) : []
     return {
       failure: jsonError(
         500,
         'INTERNAL',
-        'The agent has no usable provider credential. See the server log for the reason.',
+        variables.length === 0
+          ? 'The agent has no usable provider credential. See the server log for the reason.'
+          : `The agent has no usable provider credential. Set ${variables.join(' or ')} in .env and restart the dev server.`,
       ),
     }
   }
@@ -248,6 +261,7 @@ function resolveKeyOrError(
  *
  * See {@link MountAgentOptions} for the labeling / CSRF / app-root knobs.
  */
+// eslint-disable-next-line complexity -- the request's gates in order (CSRF, policy, input, credential), each an early response
 export async function mountAgent(
   mod: unknown,
   request: Request,

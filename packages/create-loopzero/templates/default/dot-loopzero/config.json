@@ -1,0 +1,6 @@
+{
+  "$comment": "The .claude/ folder of this project configures a coding assistant working on the code, not the agent it serves. Naming the claude-code adapter with no import list tells LoopZero the folder is known and that the agent reads nothing from it. To let the agent use its skills or rules, see https://github.com/getloopscale/loopzero-sdk/issues/524.",
+  "compat": {
+    "adapters": [{ "kind": "claude-code" }]
+  }
+}

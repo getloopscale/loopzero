@@ -6,8 +6,11 @@ end.
 ```bash
 npx create-loopzero my-app
 cd my-app
-pnpm dev
+npm run dev
 ```
+
+The project installs with the package manager that ran the command (`--use-pnpm`, `--use-yarn` or
+`--use-bun` picks another), and its README uses the same one.
 
 Node `>= 22.12.0` is required; the CLI checks before it writes anything.
 
@@ -19,19 +22,27 @@ side-effecting one.
 
 ```
 my-app/
-├── agents/chat.ts          # the agent → POST /api/agents/chat
-│   ├── prompts/            #   persona
-│   ├── tools/              #   capabilities
-│   └── skills/             #   procedures loaded on demand
-├── app/                    # file-based routing (page/layout/loading/error/not-found)
-├── server/routes/          # API routes
-├── shared/agent.ts         # branding — one source of truth
+├── src/
+│   ├── server/
+│   │   ├── agents/
+│   │   │   ├── chat.ts     # the agent → POST /api/agents/chat
+│   │   │   ├── prompts/    #   persona
+│   │   │   ├── tools/      #   capabilities
+│   │   │   ├── skills/     #   procedures loaded on demand
+│   │   │   └── hooks/      #   run around tool calls
+│   │   └── routes/         # API routes
+│   ├── app/                # file-based routing (page/layout/loading/error/not-found)
+│   └── shared/agent.ts     # branding, one source of truth
 ├── docs/                   # ARCHITECTURE · CUSTOMIZATION · ENVIRONMENT
 └── loopzero.config.ts
 ```
 
 Point it at a provider before the first run — `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or
 `OPENAI_API_KEY` in `.env` (start from `.env.example`).
+
+To try it without paying, make a key on a free OpenRouter account and add
+`LLM_MODEL=openrouter/openrouter/free` to `.env`. OpenRouter's free router then picks one of its
+free models for each request; the answers vary and the daily limit is low.
 
 ## Surfaces
 

@@ -97,6 +97,7 @@ describe('the resolution reaches the user', () => {
           sandboxLabel: 'sandbox:workspace-write',
           sandboxDetail: 'workspace-write',
           contextWindow: { window: 200_000, source: 'catalogue' },
+          approval_policy: 'on-request',
         }),
       } as never,
       'suggest',
