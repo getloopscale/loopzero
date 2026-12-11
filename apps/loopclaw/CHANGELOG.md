@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-11
+
+### Fixed
+
+- The WebChat turn after an approved shell command no longer says the command was never run. The model's history for the next turn held only the reply text, without the tool call and its result, so asked about it the model denied running the command and offered to run it again. `loopzero-sdk` 0.4.5 keeps the calls and results of a turn in that history. ([#82](https://github.com/getloopscale/loopzero/issues/82))
+
 ## [0.6.4] - 2026-12-10
 
 ### Fixed

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [lpzcode 0.29.3] - 2026-12-11
+
+### Fixed
+
+- `lpzcode`: the turn after a tool call sees that call again; the history for the next turn now carries the tool call and its result (`loopzero-sdk` 0.4.5). (#82)
+
+## [loopclaw 0.6.5] - 2026-12-11
+
+### Fixed
+
+- `loopclaw`: the WebChat turn after an approved shell command no longer says the command was never run; the history for the next turn now carries the tool call and its result (`loopzero-sdk` 0.4.5). (#82)
+
 ## [loopzero-agents 0.5.2, create-loopzero 0.3.3, loopzero 0.7.4] - 2026-12-11
 
 ### Added

@@ -154,7 +154,7 @@
       "katex@<0.18.2": "^0.18.2",
       "mermaid@<11.16.1": "^11.16.1",
       "loopzero-presenter": "workspace:*",
-      "loopzero-sdk": "0.4.4",
+      "loopzero-sdk": "0.4.5",
       "picomatch@>=4.0.0 <=4.0.7": "file:./vendor/picomatch"
     },
     "patchedDependencies": {

@@ -16,6 +16,12 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+## [0.29.3] - 2026-12-11
+
+### Fixed
+
+- The turn after a tool call sees that call again. LoopCode now runs on `loopzero-sdk` 0.4.5, whose in-memory history kept only the reply text of each turn, so the model could say on the next turn that a command it had run was never run. (#82)
+
 ## [0.29.2] - 2026-12-11
 
 ### Fixed
