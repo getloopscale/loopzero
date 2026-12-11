@@ -447,7 +447,7 @@
         },
         "AgentDisposedError": {
           "tier": "stable",
-          "declaration": "declare class AgentDisposedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly agentId: string;\n    constructor(agentId: string);\n}",
+          "declaration": "export declare class AgentDisposedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly agentId: string;\n    constructor(agentId: string);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -733,7 +733,7 @@
         },
         "AgentRunError": {
           "tier": "stable",
-          "declaration": "declare class AgentRunError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider?: string;\n    readonly raw?: string;\n    readonly requestId?: string;\n    readonly conversationId?: string;\n    constructor(message: string, options: {\n        code: AgentRunErrorCode;\n        provider?: string;\n        raw?: string;\n        requestId?: string;\n        conversationId?: string;\n        retriable?: boolean;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n    get retriable(): boolean;\n    get retryAfterMs(): number | undefined;\n    get providerError(): unknown;\n    toJSON(): Record<string, unknown>;\n}",
+          "declaration": "export declare class AgentRunError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider?: string;\n    readonly raw?: string;\n    readonly requestId?: string;\n    readonly conversationId?: string;\n    constructor(message: string, options: {\n        code: AgentRunErrorCode;\n        provider?: string;\n        raw?: string;\n        requestId?: string;\n        conversationId?: string;\n        retriable?: boolean;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n    get retriable(): boolean;\n    get retryAfterMs(): number | undefined;\n    get providerError(): unknown;\n    toJSON(): Record<string, unknown>;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -741,7 +741,7 @@
         },
         "AgentRunErrorCode": {
           "tier": "stable",
-          "declaration": "type AgentRunErrorCode = KnownAgentRunErrorCode;",
+          "declaration": "export type AgentRunErrorCode = KnownAgentRunErrorCode;",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -1319,7 +1319,7 @@
         },
         "AuthenticationError": {
           "tier": "stable",
-          "declaration": "declare class AuthenticationError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class AuthenticationError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -2197,7 +2197,7 @@
         },
         "CompressionFailedError": {
           "tier": "stable",
-          "declaration": "declare class CompressionFailedError extends LoopZeroAgentError {\n    readonly name = \"CompressionFailedError\";\n    constructor(message: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class CompressionFailedError extends LoopZeroAgentError {\n    readonly name = \"CompressionFailedError\";\n    constructor(message: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -2205,7 +2205,7 @@
         },
         "ConfigurationError": {
           "tier": "stable",
-          "declaration": "declare class ConfigurationError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class ConfigurationError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -2343,7 +2343,7 @@
         },
         "CredentialPoolExhaustedError": {
           "tier": "stable",
-          "declaration": "declare class CredentialPoolExhaustedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider: string;\n    readonly nextRetryAt: number | undefined;\n    constructor(message: string, options: {\n        provider: string;\n        nextRetryAt?: number;\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class CredentialPoolExhaustedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly provider: string;\n    readonly nextRetryAt: number | undefined;\n    constructor(message: string, options: {\n        provider: string;\n        nextRetryAt?: number;\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -2925,7 +2925,7 @@
         },
         "ErrorCode": {
           "tier": "stable",
-          "declaration": "type ErrorCode = \"rate_limit\" | \"auth_failed\" | \"invalid_request\" | \"timeout\" | \"server_error\" | \"context_too_long\" | \"content_filtered\" | \"model_unavailable\" | \"network\" | \"quota_exceeded\" | \"unknown\";",
+          "declaration": "export type ErrorCode = \"rate_limit\" | \"auth_failed\" | \"invalid_request\" | \"timeout\" | \"server_error\" | \"context_too_long\" | \"content_filtered\" | \"model_unavailable\" | \"network\" | \"quota_exceeded\" | \"unknown\";",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -2941,7 +2941,7 @@
         },
         "ErrorMetadata": {
           "tier": "stable",
-          "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}",
+          "declaration": "export interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -3155,7 +3155,7 @@
         },
         "GenerationFileError": {
           "tier": "stable",
-          "declaration": "declare class GenerationFileError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly file: string;\n    constructor(file: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class GenerationFileError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly file: string;\n    constructor(file: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -3772,7 +3772,7 @@
         },
         "IntegrationNotConnectedError": {
           "tier": "stable",
-          "declaration": "declare class IntegrationNotConnectedError extends ConfigurationError {\n    readonly name: string;\n    readonly provider: string;\n    readonly helpUrl: string;\n    constructor(message: string, options: {\n        provider: string;\n        helpUrl: string;\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class IntegrationNotConnectedError extends ConfigurationError {\n    readonly name: string;\n    readonly provider: string;\n    readonly helpUrl: string;\n    constructor(message: string, options: {\n        provider: string;\n        helpUrl: string;\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -3780,7 +3780,7 @@
         },
         "InvalidTaskIdError": {
           "tier": "stable",
-          "declaration": "declare class InvalidTaskIdError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(message: string, taskId: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class InvalidTaskIdError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(message: string, taskId: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -3820,7 +3820,7 @@
         },
         "KnownAgentRunErrorCode": {
           "tier": "stable",
-          "declaration": "type KnownAgentRunErrorCode = ErrorCode | \"quota_exceeded\" | \"tool_runtime_error\" | \"aborted\" | \"invalid_model\" | \"safety_blocked\" | \"provider_unreachable\";",
+          "declaration": "export type KnownAgentRunErrorCode = ErrorCode | \"quota_exceeded\" | \"tool_runtime_error\" | \"aborted\" | \"invalid_model\" | \"safety_blocked\" | \"provider_unreachable\";",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -3912,7 +3912,7 @@
         },
         "LoopZeroAgentError": {
           "tier": "stable",
-          "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4252,7 +4252,7 @@
         },
         "MemoryAdapterError": {
           "tier": "stable",
-          "declaration": "declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class MemoryAdapterError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly adapterId: string;\n    constructor(message: string, options: {\n        adapterId: string;\n        code: MemoryAdapterErrorCode;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4260,7 +4260,7 @@
         },
         "MemoryAdapterErrorCode": {
           "tier": "stable",
-          "declaration": "type MemoryAdapterErrorCode = \"auth_failed\" | \"rate_limited\" | \"not_found\" | \"network\" | \"invalid_input\" | \"unknown\";",
+          "declaration": "export type MemoryAdapterErrorCode = \"auth_failed\" | \"rate_limited\" | \"not_found\" | \"network\" | \"invalid_input\" | \"unknown\";",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -4340,7 +4340,7 @@
         },
         "MemoryFactAmbiguousError": {
           "tier": "stable",
-          "declaration": "declare class MemoryFactAmbiguousError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly factId: string;\n    readonly roots: readonly string[];\n    constructor(factId: string, roots: readonly string[]);\n}",
+          "declaration": "export declare class MemoryFactAmbiguousError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly factId: string;\n    readonly roots: readonly string[];\n    constructor(factId: string, roots: readonly string[]);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4348,7 +4348,7 @@
         },
         "MemoryFactNotRemovableError": {
           "tier": "stable",
-          "declaration": "declare class MemoryFactNotRemovableError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly factId: string;\n    readonly root: string;\n    constructor(factId: string, root: string);\n}",
+          "declaration": "export declare class MemoryFactNotRemovableError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly factId: string;\n    readonly root: string;\n    constructor(factId: string, root: string);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4442,7 +4442,7 @@
         },
         "ModelFallbackAttempt": {
           "tier": "stable",
-          "declaration": "interface ModelFallbackAttempt {\n    model: string;\n    errorCode?: string;\n    message?: string;\n}",
+          "declaration": "export interface ModelFallbackAttempt {\n    model: string;\n    errorCode?: string;\n    message?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -4450,7 +4450,7 @@
         },
         "ModelFallbackExhaustedError": {
           "tier": "stable",
-          "declaration": "declare class ModelFallbackExhaustedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly attempts: readonly ModelFallbackAttempt[];\n    constructor(attempts: readonly ModelFallbackAttempt[], cause?: unknown);\n}",
+          "declaration": "export declare class ModelFallbackExhaustedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly attempts: readonly ModelFallbackAttempt[];\n    constructor(attempts: readonly ModelFallbackAttempt[], cause?: unknown);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4474,7 +4474,7 @@
         },
         "NetworkError": {
           "tier": "stable",
-          "declaration": "declare class NetworkError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class NetworkError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4692,7 +4692,7 @@
         },
         "PluginManifestError": {
           "tier": "stable",
-          "declaration": "declare class PluginManifestError extends ConfigurationError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class PluginManifestError extends ConfigurationError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4822,7 +4822,7 @@
         },
         "ProfileConflictError": {
           "tier": "stable",
-          "declaration": "declare class ProfileConflictError extends ConfigurationError {\n    readonly name: string;\n    readonly variables: readonly string[];\n    constructor(variables: readonly string[]);\n}",
+          "declaration": "export declare class ProfileConflictError extends ConfigurationError {\n    readonly name: string;\n    readonly variables: readonly string[];\n    constructor(variables: readonly string[]);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -4952,7 +4952,7 @@
         },
         "RateLimitError": {
           "tier": "stable",
-          "declaration": "declare class RateLimitError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class RateLimitError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -5612,7 +5612,7 @@
         },
         "SessionPoolClosedError": {
           "tier": "stable",
-          "declaration": "declare class SessionPoolClosedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly key: string;\n    constructor(key: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class SessionPoolClosedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly key: string;\n    constructor(key: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -6270,7 +6270,7 @@
         },
         "StructuredOutputError": {
           "tier": "stable",
-          "declaration": "declare class StructuredOutputError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly code: \"no_tool_call\" | \"parse_failed\" | \"upstream_run_failed\" | \"run_cancelled\" | \"no_text_answer\";\n    constructor(code: \"no_tool_call\" | \"parse_failed\" | \"upstream_run_failed\" | \"run_cancelled\" | \"no_text_answer\", message: string, cause?: unknown);\n}",
+          "declaration": "export declare class StructuredOutputError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly code: \"no_tool_call\" | \"parse_failed\" | \"upstream_run_failed\" | \"run_cancelled\" | \"no_text_answer\";\n    constructor(code: \"no_tool_call\" | \"parse_failed\" | \"upstream_run_failed\" | \"run_cancelled\" | \"no_text_answer\", message: string, cause?: unknown);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -6278,7 +6278,7 @@
         },
         "StructuredOutputErrorCode": {
           "tier": "stable",
-          "declaration": "type StructuredOutputErrorCode = \"no_tool_call\" | \"parse_failed\" | \"upstream_run_failed\" | \"run_cancelled\" | \"no_text_answer\";",
+          "declaration": "export type StructuredOutputErrorCode = \"no_tool_call\" | \"parse_failed\" | \"upstream_run_failed\" | \"run_cancelled\" | \"no_text_answer\";",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -6528,7 +6528,7 @@
         },
         "TaskNotFoundError": {
           "tier": "stable",
-          "declaration": "declare class TaskNotFoundError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(taskId: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class TaskNotFoundError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(taskId: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -6774,7 +6774,7 @@
         },
         "ToolCallBlockedError": {
           "tier": "stable",
-          "declaration": "declare class ToolCallBlockedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly toolName: string;\n    readonly pluginMessage: string;\n    constructor(toolName: string, pluginMessage: string);\n}",
+          "declaration": "export declare class ToolCallBlockedError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly toolName: string;\n    readonly pluginMessage: string;\n    constructor(toolName: string, pluginMessage: string);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7210,7 +7210,7 @@
         },
         "TrustRecordError": {
           "tier": "stable",
-          "declaration": "declare class TrustRecordError extends ConfigurationError {\n    readonly name: string;\n    readonly path: string;\n    constructor(path: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class TrustRecordError extends ConfigurationError {\n    readonly name: string;\n    readonly path: string;\n    constructor(path: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7278,7 +7278,7 @@
         },
         "UnknownAgentError": {
           "tier": "stable",
-          "declaration": "declare class UnknownAgentError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class UnknownAgentError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        code?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7304,7 +7304,7 @@
         },
         "UnsupportedBudgetOperationError": {
           "tier": "stable",
-          "declaration": "declare class UnsupportedBudgetOperationError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly operation: string;\n    constructor(operation: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class UnsupportedBudgetOperationError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly operation: string;\n    constructor(operation: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7312,7 +7312,7 @@
         },
         "UnsupportedRunOperationError": {
           "tier": "stable",
-          "declaration": "declare class UnsupportedRunOperationError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly operation: RunOperation;\n    constructor(message: string, operation: RunOperation, options?: {\n        code?: string;\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class UnsupportedRunOperationError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly operation: RunOperation;\n    constructor(message: string, operation: RunOperation, options?: {\n        code?: string;\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7320,7 +7320,7 @@
         },
         "UnsupportedTaskOperationError": {
           "tier": "stable",
-          "declaration": "declare class UnsupportedTaskOperationError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly operation: string;\n    constructor(operation: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class UnsupportedTaskOperationError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly operation: string;\n    constructor(operation: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7354,7 +7354,7 @@
         },
         "WindowBudgetExceededError": {
           "tier": "stable",
-          "declaration": "declare class BudgetExceededError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly budgetName: string;\n    readonly window: BudgetWindow;\n    readonly spentUsd: number;\n    readonly limitUsd: number;\n    readonly mode: BudgetMode;\n    constructor(args: {\n        budgetName: string;\n        window: BudgetWindow;\n        spentUsd: number;\n        limitUsd: number;\n        mode: BudgetMode;\n        cause?: unknown;\n    });\n}",
+          "declaration": "export declare class BudgetExceededError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly budgetName: string;\n    readonly window: import(\"./types/budget.js\").BudgetWindow;\n    readonly spentUsd: number;\n    readonly limitUsd: number;\n    readonly mode: import(\"./types/budget.js\").BudgetMode;\n    constructor(args: {\n        budgetName: string;\n        window: import(\"./types/budget.js\").BudgetWindow;\n        spentUsd: number;\n        limitUsd: number;\n        mode: import(\"./types/budget.js\").BudgetMode;\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -7780,7 +7780,7 @@
         },
         "coerceToKnownAgentRunErrorCode": {
           "tier": "stable",
-          "declaration": "declare function coerceToKnownAgentRunErrorCode(code: string | undefined): KnownAgentRunErrorCode;",
+          "declaration": "export declare function coerceToKnownAgentRunErrorCode(code: string | undefined): KnownAgentRunErrorCode;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -10050,7 +10050,7 @@
         },
         "isTransientError": {
           "tier": "stable",
-          "declaration": "declare function isTransientError(err: unknown): boolean;",
+          "declaration": "export declare function isTransientError(err: unknown): boolean;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -12500,7 +12500,7 @@
         },
         "LoopZeroAgentError": {
           "tier": "stable",
-          "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "declaration": "export declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -25845,7 +25845,7 @@
         },
         "KnownAgentRunErrorCode": {
           "tier": "stable",
-          "declaration": "type KnownAgentRunErrorCode = ErrorCode | \"quota_exceeded\" | \"tool_runtime_error\" | \"aborted\" | \"invalid_model\" | \"safety_blocked\" | \"provider_unreachable\";",
+          "declaration": "export type KnownAgentRunErrorCode = ErrorCode | \"quota_exceeded\" | \"tool_runtime_error\" | \"aborted\" | \"invalid_model\" | \"safety_blocked\" | \"provider_unreachable\";",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
