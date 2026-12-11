@@ -32765,6 +32765,14 @@
     },
     "./tools": {
       "names": {
+        "AT_PREFIX": {
+          "tier": "stable",
+          "declaration": "AT_PREFIX = \"@at \"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "AUTOREVIEW_TOOL": {
           "tier": "stable",
           "declaration": "AUTOREVIEW_TOOL = \"autoreview\"",
@@ -33980,7 +33988,7 @@
         },
         "CreateScheduleToolsOptions": {
           "tier": "stable",
-          "declaration": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    maxJobs?: number;\n}",
+          "declaration": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms?: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    target?: ScheduleTarget;\n    maxJobs?: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -37265,6 +37273,14 @@
           "references": [],
           "internals": {}
         },
+        "atShorthand": {
+          "tier": "stable",
+          "declaration": "declare function atShorthand(ms: number): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "buildEnvContext": {
           "tier": "stable",
           "declaration": "declare function buildEnvContext(cwd: string, opts?: EnvContextOptions): string;",
@@ -38679,7 +38695,7 @@
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
-            "dist/tools.d.ts#CreateScheduleToolsOptions": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    maxJobs?: number;\n}",
+            "dist/tools.d.ts#CreateScheduleToolsOptions": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms?: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    target?: ScheduleTarget;\n    maxJobs?: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
             "dist/tools.d.ts#ScheduledJobChanges": "interface ScheduledJobChanges {\n    readonly name?: string;\n    readonly cron?: string;\n    readonly timezone?: string | null;\n    readonly prompt?: string;\n}",
             "dist/tools.d.ts#ScheduledRun": "interface ScheduledRun {\n    readonly jobId: string;\n    readonly startedAt: number;\n    readonly endedAt: number;\n    readonly outcome: FireOutcome;\n}",
@@ -39682,6 +39698,14 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#NextRunChoice": "type NextRunChoice = {\n    kind: 'none';\n} | {\n    kind: 'delay';\n    ms: number;\n} | {\n    kind: 'invalid';\n    text: string;\n};"
           }
+        },
+        "readRunAt": {
+          "tier": "stable",
+          "declaration": "declare function readRunAt(cron: string): number | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "readXwdHeader": {
           "tier": "stable",
