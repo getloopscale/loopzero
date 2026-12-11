@@ -3,12 +3,13 @@ import { startScriptedModelServer } from 'loopzero-sdk/testing'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createSessionModelSwitch } from '../../src/chat-commands/index.js'
 
 const roots: string[] = []
 afterEach(() => {
+  vi.unstubAllEnvs()
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
@@ -115,6 +116,11 @@ describe('createSessionModelSwitch with a real SDK agent', () => {
     // The selection is what the switch owns; how each provider puts the tier on the wire is the
     // SDK's, checked there and live against OpenRouter.
     const own = { ...server.model, id: 'openrouter/vendor/own-model' }
+    // The SDK builds its OpenRouter client only when OPENROUTER_API_KEY is set, whatever `apiKey`
+    // says, so without it every turn ends in `provider_unresolved` before any request. The url above
+    // sends the requests to the scripted server, so a placeholder is enough, and a real key in the
+    // developer's shell is never sent anywhere.
+    vi.stubEnv('OPENROUTER_API_KEY', 'local')
     const agent = await Agent.create({
       agentId: `tier-switch-${String(Date.now())}`,
       apiKey: 'local',
