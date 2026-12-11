@@ -40,6 +40,11 @@ describe('the live LoopClaw jobs', () => {
     expect(setupOf(steps)?.with?.['node-version']).toBe('22')
   })
 
+  it('run the container checks on the newest Node 22, which LoopClaw requires over the 22.12 floor', () => {
+    const steps = workflow('loopclaw-container.yml').jobs['loopclaw-container'].steps
+    expect(setupOf(steps)?.with?.['node-version']).toBe('22')
+  })
+
   it('give the daemon build enough heap for the type build on a macOS runner', () => {
     const steps = workflow('loopclaw-daemon.yml').jobs['loopclaw-daemon'].steps
     const build = steps.find((step) => step.run?.includes('live-model-build.mjs loopclaw'))

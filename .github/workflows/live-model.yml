@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       # This job handles the provider key, so ADR-0021 pins the action by commit (loop-code-review #67).
-      - uses: getloopscale/shared-workflows/actions/setup@113184169882f82a786546f0fe08ce0e28f98802 # v1
+      - uses: getloopscale/shared-workflows/actions/setup@6567437a1ab37e07a2e98bacaa43272e43f38ab1 # v1
         with:
           # LoopClaw needs Node 22.18 or later and `.nvmrc` holds the framework's 22.12 floor (#1235).
           node-version: '22'
