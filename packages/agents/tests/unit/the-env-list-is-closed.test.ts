@@ -77,6 +77,64 @@ describe('the scanner sees every shape this repository actually writes', () => {
     expect(scanEnvReads(root).names).toContain('BAZ')
   })
 
+  it('test_a_read_inside_a_loop_over_a_same_file_name_list_resolves_every_name', () => {
+    // The `clientEnv` shape in `sandbox-backends/ssh-sandbox.ts`: a child process gets only the
+    // variables a literal list names, copied one by one.
+    const root = sourceTree({
+      'a.ts': [
+        "const KEYS = ['ONE', 'TWO'] as const",
+        'for (const key of KEYS) {',
+        '  const value = process.env[key]',
+        '}',
+        '',
+      ].join('\n'),
+    })
+    const result = scanEnvReads(root)
+    expect(result.unresolved).toEqual([])
+    expect(result.names).toEqual(['ONE', 'TWO'])
+  })
+
+  it('test_a_loop_over_a_list_that_is_not_all_literals_stays_unresolved', () => {
+    // A parameter or a spread can carry any name, so the read is not accounted for.
+    const root = sourceTree({
+      'a.ts': [
+        "const KEYS = ['ONE', ...extra] as const",
+        'for (const key of KEYS) {',
+        '  const value = process.env[key]',
+        '}',
+        'for (const key of extraKeys) {',
+        '  const value = process.env[key]',
+        '}',
+        '',
+      ].join('\n'),
+    })
+    const result = scanEnvReads(root)
+    expect(result.unresolved).toHaveLength(2)
+    expect(result.unresolved[0]).toContain('a.ts:3')
+    expect(result.unresolved[1]).toContain('a.ts:6')
+  })
+
+  it('test_a_read_after_the_loop_closes_is_not_resolved_through_it', () => {
+    // The loop binding is out of scope once its block ends, so the same identifier later on is a
+    // different variable and must not inherit the list.
+    const root = sourceTree({
+      'a.ts': [
+        "const KEYS = ['ONE'] as const",
+        'for (const key of KEYS) {',
+        '  void key',
+        '}',
+        'function read(key: string) {',
+        '  return process.env[key]',
+        '}',
+        '',
+      ].join('\n'),
+    })
+    const result = scanEnvReads(root)
+    expect(result.names).toEqual([])
+    expect(result.unresolved).toHaveLength(1)
+    expect(result.unresolved[0]).toContain('a.ts:6')
+  })
+
   it('test_an_unresolvable_dynamic_read_fails_naming_the_line', () => {
     // ADR-2: narrow resolution plus silent skip is how a gate rots. The next `process.env[cfg.key]`
     // would pass unnoticed and the list would quietly stop being closed.

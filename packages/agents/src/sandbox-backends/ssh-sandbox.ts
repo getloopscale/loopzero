@@ -55,6 +55,31 @@ const DEFAULT_PROBE_TIMEOUT_MS = 20_000
 /** The only variables the local `ssh` client is started with; `SendEnv` can therefore send no secret. */
 const CLIENT_ENV_KEYS = ['HOME', 'PATH', 'USER', 'LOGNAME', 'SSH_AUTH_SOCK'] as const
 
+/**
+ * Every variable a local client may be started with: `CLIENT_ENV_KEYS`, then the ones the
+ * `openshell` CLI (and its `ssh-proxy`) reads to find its gateway registration and mTLS files. A
+ * caller asks for the extra ones by name, and a name outside this list does not type-check, so the
+ * closed environment list in the README (checked by `scripts/check-env-verdicts.mjs`) can account
+ * for every read.
+ */
+const FORWARDABLE_ENV_KEYS = [
+  'HOME',
+  'PATH',
+  'USER',
+  'LOGNAME',
+  'SSH_AUTH_SOCK',
+  'XDG_CONFIG_HOME',
+  'XDG_STATE_HOME',
+  'XDG_RUNTIME_DIR',
+  'OPENSHELL_WORKSPACE',
+  'OPENSHELL_GATEWAY',
+  'OPENSHELL_GATEWAY_ENDPOINT',
+  'OPENSHELL_SANDBOX_POLICY',
+] as const
+
+/** A variable `clientEnv` can forward. */
+export type ForwardableEnvKey = (typeof FORWARDABLE_ENV_KEYS)[number]
+
 /** Enters `$1`, or exits with `REMOTE_WORKDIR_EXIT_CODE` and a message on stderr. */
 const REMOTE_ENTER_SCRIPT = `cd -- "$1" || { echo "loopzero-ssh: cannot enter the remote working directory $1" >&2; exit ${String(REMOTE_WORKDIR_EXIT_CODE)}; }`
 
@@ -257,9 +282,11 @@ export function remoteUploadCommand(remoteWorkDir: string, target: string): stri
 }
 
 /** The local client's environment: `CLIENT_ENV_KEYS` plus `extraKeys`, each only when set. */
-export function clientEnv(extraKeys: readonly string[] = []): NodeJS.ProcessEnv {
+export function clientEnv(extraKeys: readonly ForwardableEnvKey[] = []): NodeJS.ProcessEnv {
+  const wanted = new Set<string>([...CLIENT_ENV_KEYS, ...extraKeys])
   const env: NodeJS.ProcessEnv = {}
-  for (const key of [...CLIENT_ENV_KEYS, ...extraKeys]) {
+  for (const key of FORWARDABLE_ENV_KEYS) {
+    if (!wanted.has(key)) continue
     const value = process.env[key]
     if (value !== undefined) env[key] = value
   }

@@ -19,9 +19,9 @@
  *
  * ## What it deliberately does not do
  *
- * It does not resolve imported constants, computed names, or destructuring — see the ADRs in
- * `records/plans/env-vars-accepted-and-ignored-plan.md`. Measured in this repository: one
- * indirection exists and it resolves inside its own file. A read this cannot resolve FAILS the gate
+ * It does not resolve imported constants, computed names, or destructuring. It resolves two
+ * indirections, both inside their own file: a name held in a const, and the binding of a
+ * `for (const key of LIST)` loop whose `LIST` is a const array of literal names. A read this cannot resolve FAILS the gate
  * naming the `file:line`; it is never skipped, because a blind spot that passes silently is how a
  * gate stops being one.
  *
