@@ -1,5 +1,15 @@
 # loopzero
 
+## 0.7.4
+
+### Patch Changes
+
+- 2701354: In development (`NODE_ENV=development`, which `loopzero dev` sets), an agent with no usable provider credential answers with the name of the variable to set, and the `HttpTransport` error carries the server's message, so the chat page shows it. Production keeps the generic text. (#64)
+- 2701354: A fresh project starts `npm run dev` without warnings about itself. The scaffold declares its `.claude/` folder in `.loopzero/config.json` with nothing imported into the agent, and the dev server no longer reads the framework's published source maps, whose sources the packages do not ship. (#67)
+- 2701354: `loopzero doctor` checks the key of the provider each agent's model names, and fails naming the agent and the variable when it is missing. With only `ANTHROPIC_API_KEY` set it used to pass a scaffold whose agent runs on `openrouter/…`. Its advice no longer mentions `loopzero auth login`, a command the CLI does not have, and an unknown subcommand now exits 1 with a message instead of exiting 0 in silence. (#63, #65)
+- Updated dependencies [2701354]
+  - loopzero-agents@0.5.2
+
 ## 0.7.3
 
 ### Patch Changes
@@ -928,8 +938,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                        were found and every /api/agents/* route will 404.
+                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.5.2, create-loopzero 0.3.3, loopzero 0.7.4] - 2026-12-11
+
 ### Added
 
 - `create-loopzero`: the generated README and `.env.example` show how to try the app at no cost, with a key from a free OpenRouter account and `LLM_MODEL=openrouter/openrouter/free`. (#68)
@@ -18,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`, `create-loopzero`: a fresh project starts `npm run dev` without warnings about its own `.claude/` folder or about the framework's source maps. (#67)
 - `create-loopzero`: the generated README uses the package manager the project was installed with, and `pnpm-workspace.yaml` is written only for pnpm. (#66)
 
-## [lpzcode 0.29.2] - 2026-12-10
+## [lpzcode 0.29.2] - 2026-12-11
 
 ### Fixed
 

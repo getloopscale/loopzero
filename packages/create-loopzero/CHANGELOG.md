@@ -1,5 +1,12 @@
 # create-loopzero
 
+## 0.3.3
+
+### Patch Changes
+
+- 2701354: A fresh project starts `npm run dev` without warnings about itself. The scaffold declares its `.claude/` folder in `.loopzero/config.json` with nothing imported into the agent, and the dev server no longer reads the framework's published source maps, whose sources the packages do not ship. (#67)
+- 2701354: The generated README uses the package manager the project was installed with (`npm run dev` under npm), and `pnpm-workspace.yaml` is written only for pnpm. The package README shows the `src/` layout the scaffold writes, and both READMEs and `.env.example` show how to try the app at no cost with a free OpenRouter account and `LLM_MODEL=openrouter/openrouter/free`. (#66, #68)
+
 ## 0.3.2
 
 ### Patch Changes

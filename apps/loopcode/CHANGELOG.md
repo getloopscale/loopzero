@@ -16,7 +16,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
-## [0.29.2] - 2026-12-10
+## [0.29.2] - 2026-12-11
 
 ### Fixed
 
