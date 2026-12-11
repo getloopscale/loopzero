@@ -54,8 +54,7 @@
  *
  * That asymmetry is real and is not smoothed over. It is stated in the emitted
  * entry, printed by the build through
- * {@link describeDeployedSecurityHeaders}, and written down in
- * `docs/surfaces/build-adapters.md`.
+ * and {@link describeDeployedSecurityHeaders}.
  */
 import { generateNonce } from '../core/contracts/nonce.js'
 import type { SecurityHeadersConfig } from '../core/contracts/security-headers.js'
@@ -209,8 +208,7 @@ export interface DeployedSecurityHeaderLimits {
 /**
  * What the build tells the operator, once, per target.
  *
- * Silent degradation is the failure mode `docs/program/three-target-parity.md` exists
- * to prevent. Two things degrade quietly here and both are named rather than
+ * Silent degradation is the failure mode to prevent. Two things degrade quietly here and both are named rather than
  * discovered in production: a CSP that refuses inline scripts on a deploy while
  * allowing them locally, and an HTML document that never passes through the
  * handler these headers are attached to.

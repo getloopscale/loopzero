@@ -16,11 +16,6 @@ describe('npm registry install', () => {
     expect(pkg.publishConfig).toEqual({ access: 'public' })
     expect(pkg.scripts).toHaveProperty('prepublishOnly')
   })
-
-  it('leaves no parity ledger gap that points at the npm install work item', () => {
-    const ledger = JSON.stringify(read('../parity/ledger.json'))
-    expect(ledger).not.toContain('"B-691"')
-  })
 })
 
 describe('published tarball contents', () => {

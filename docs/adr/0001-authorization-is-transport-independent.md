@@ -7,7 +7,7 @@
 
 ## Context
 
-`three-target-parity.md` requires that no core capability be reachable from only one target. Access control is a core capability by any reading of that rule.
+The framework's three-target rule requires that no core capability be reachable from only one target. Access control is a core capability by any reading of that rule.
 
 Today it is reachable from one target. Measured on 2026-08-19:
 
@@ -32,7 +32,7 @@ The consequence is not hypothetical. A route that enforces access rules over HTT
 
 ## Alternatives considered
 
-**A. Status quo — each surface is responsible.** Zero work, matches tRPC, and validation is already shared so the drift is bounded. Rejected: it makes access control a per-surface re-implementation, which is exactly what `three-target-parity.md` forbids, and it scales the number of places a mistake can be made with the number of targets. The HITL advisory shows what that costs when one of those places is missed.
+**A. Status quo — each surface is responsible.** Zero work, matches tRPC, and validation is already shared so the drift is bounded. Rejected: it makes access control a per-surface re-implementation, which is exactly what the three-target rule forbids, and it scales the number of places a mistake can be made with the number of targets. The HITL advisory shows what that costs when one of those places is missed.
 
 **B. Run the whole middleware chain inside `callProcedure`.** Appealing because it reuses a mechanism that exists, and it is the shape the M1 DoD hints at. Rejected: today's middleware is transport-shaped — it reads `req`/`Request` and writes headers, cookies and status. Forcing the chain in-process would drag CORS, cookie and CSP semantics into a terminal, which is precisely the presentation-leaks-into-core failure the parity rule exists to prevent. It also cannot work without first solving #345, where the two middleware contracts already disagree with each other and with the public builder.
 
@@ -100,8 +100,8 @@ Two details this ADR did not anticipate, both learned by building it:
   leak. The reason is logged; the wire gets one fixed message naming the remedy.
 
 **Where this stops.** `requireOwner` compares a subject id to an owner id, and a tenant is a scope
-over subjects rather than an owner. The framework still has no key contract, so the isolation
-question `docs/program/journeys/j08-tenant.md` asks is answered by the application's own key
+over subjects rather than an owner. The framework still has no key contract, so the tenant isolation
+question is answered by the application's own key
 derivation and not by anything here. The approval ledger records no owner at all, so a policy asked
 about `'approve'` can decide whether a caller may touch this agent's approvals and cannot decide
 whether the approval is theirs.
@@ -133,9 +133,7 @@ than a change.
 
 ## References
 
-- `docs/program/three-target-parity.md` § Current state — the measurement this decision responds to
 - `packages/loopzero/src/server/http/in-process-caller.ts:5-6,69` — the documented no-middleware contract
 - `packages/loopzero/src/server/auth/session.ts:1,49,141` — the transport coupling to remove
-- `ROADMAP.md` § M1 — the DoD this ADR must satisfy
 - GHSA-g94h-459g-rjhj — the advisory that is the same failure one layer up
 - `BACKLOG.md` B-003 (#345), B-005 (#347) — the middleware-contract and wiring work this depends on

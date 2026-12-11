@@ -65,6 +65,6 @@ describe("the entry boundary", () => {
     expect(from.test("src/composition.ts")).toBe(true);
     expect(from.test("tests/composition.test.ts")).toBe(true);
     expect(from.test("src/channels/channel-loop.ts")).toBe(true);
-    expect(from.test("tools/check-parity-ledger.mjs")).toBe(false);
+    expect(from.test("tools/check-exact-versions.mjs")).toBe(false);
   });
 });

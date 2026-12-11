@@ -10,8 +10,7 @@ import { SSE_BASE_HEADERS } from '../../packages/loopzero/src/server/agent/durab
  * the user one block at the end. The server streams correctly and nobody
  * downstream was told.
  *
- * `docs/program/journeys/j03-streaming.md` states the bar this failed: *"A server
- * that streams into a proxy that buffers has not satisfied this journey"*. It
+ * A server that streams into a proxy that buffers has not streamed to the user. It
  * breaks exactly where it is hardest to notice — behind someone else's proxy, in
  * production, looking correct.
  *

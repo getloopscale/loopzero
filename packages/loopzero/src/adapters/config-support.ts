@@ -16,9 +16,8 @@
  *
  * It warns rather than refuses, deliberately. Refusing would break every
  * deployment that declares `rateLimit` today, and the real fix — wiring a
- * limiter that needs a per-runtime client address — is not a build away
- * (`docs/program/journeys/j07-rate-limit.md` § Correction measured what it
- * costs). Forcing an operator to delete valid configuration in order to ship
+ * limiter that needs a per-runtime client address — is not a build away.
+ * Forcing an operator to delete valid configuration in order to ship
  * would trade a silent gap for a loud one that also loses information.
  */
 import type { LoopZeroConfig } from '../config/schema.js'

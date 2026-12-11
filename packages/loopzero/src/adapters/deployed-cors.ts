@@ -19,9 +19,8 @@
  * build that baked only the serialisable shapes would produce an app whose CORS silently allowed
  * nothing, which is the exact class of failure this issue reports.
  *
- * `docs/program/three-target-parity.md` § 3 is explicit about the alternative: "a target that cannot serve
- * a capability refuses by name. Silent degradation is the failure mode this rule exists to
- * prevent." So the build throws, naming the target, the key and the two ways forward.
+ * The rule is that a target that cannot serve a capability refuses by name, because silent
+ * degradation is the failure mode to prevent. So the build throws, naming the target, the key and the two ways forward.
  */
 import type { LoopZeroConfig } from '../config/schema.js'
 

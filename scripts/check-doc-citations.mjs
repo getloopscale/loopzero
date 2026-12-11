@@ -84,16 +84,14 @@ export function isHistoricalRecord(relPath) {
 }
 
 /**
- * Documents whose citations point at a past run or at another repository.
+ * Documents whose citations point at another repository.
  *
- * `docs/acceptance/` is the evidence of one run on one day and cites the scaffold that run built.
- * The product wiki under `docs/wiki/` (references, product, decisions) describes OpenClaw, Hermes
- * and sibling packages by their own paths. These files lived under `.squad/` until 2026-11-12, and
- * the walk below skips dot-directories, so leaving them out keeps this check's scope where it was.
- * `docs/wiki/sops/` was always in scope and stays in.
+ * `docs/wiki/decisions/` describes sibling packages by their own paths. These files lived under
+ * `.squad/` until 2026-11-12, and the walk below skips dot-directories, so leaving them out keeps
+ * this check's scope where it was. `docs/wiki/sops/` was always in scope and stays in.
  */
 export function citesOutsideThisTree(relPath) {
-  return /^docs\/(acceptance|wiki\/(references|product|decisions))\//.test(relPath)
+  return /^docs\/wiki\/decisions\//.test(relPath)
 }
 
 /**

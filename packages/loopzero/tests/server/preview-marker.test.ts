@@ -10,8 +10,7 @@ import * as authBarrel from '../../src/server/auth/index.js'
  *
  * This framework has no content model, so it cannot know which document is unpublished — that is the
  * application's. What it CAN own is the credential: signed, expiring, and readable at one point that
- * runs for every response including a rendered one. `docs/surfaces/draft-preview.md` reported the
- * absence of all of it and proposed the shape; B-034 is the item that says a named surface must be
+ * runs for every response including a rendered one. a survey on 2026-08-20 reported the absence of all of it and proposed the shape; B-034 is the item that says a named surface must be
  * either built or declared absent, and this is the built answer.
  *
  * ## Built on the session machinery, not beside it

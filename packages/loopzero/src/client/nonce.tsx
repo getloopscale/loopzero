@@ -18,8 +18,7 @@
  *
  * Measured on react-dom **19.3.x**, where the reconciler reads `node.nonce`: without the prop the
  * diff appears, with it there are none. On **19.2.x** that branch is absent and the run-time result
- * is UNMEASURED — the hook works identically either way, only the warning differs. The full example,
- * the version table and the instrument are in `docs/surfaces/csp-nonce.md`.
+ * is UNMEASURED — the hook works identically either way, only the warning differs.
  */
 import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'

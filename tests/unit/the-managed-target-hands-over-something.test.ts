@@ -21,10 +21,8 @@
  *
  * ## Why this is a defect and not the documented design
  *
- * The thinness IS the design, and it is well argued: `docs/surfaces/build-adapters.md` and the
- * capability matrix both say LoopZero must not emit a proprietary platform's orchestration format. That
- * argument covers the K8s manifests. It does not cover the application, and both documents say the
- * adapter hands one over:
+ * The thinness IS the design, and it is well argued: the capability matrix says LoopZero must not emit a proprietary platform's orchestration format. That
+ * argument covers the K8s manifests. It does not cover the application, and the matrix says the adapter hands one over:
  *
  *     "The managed adapter validates a service manifest, logs the services and hands over a bundle"
  *     "Validates `.loopzero/services.json` and prepares the bundle"

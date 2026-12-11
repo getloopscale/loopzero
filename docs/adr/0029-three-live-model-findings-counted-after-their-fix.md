@@ -20,7 +20,7 @@ ids:
 `677cbda4` pins the setup action to commit `95ef5a1e` and adds a test refusing any unpinned action in
 the job (#67). The audit was rerun with `audited_head` `677cbda4` on the same database. Its report
 marks all three as fixed, but `count-blocking` does not filter on `status`, so the computed verdict
-still counts them. ADRs 0026, 0027 and 0028 record the same behaviour for other S-001 items.
+still counts them. ADR 0028 records the same behaviour for another S-001 item.
 
 Measured at `677cbda4` on 2026-10-11:
 
@@ -47,7 +47,7 @@ blocking and are not dismissed here.
 ## Considered options
 
 1. **Record the fix and read the three ids as closed** (chosen). It uses the audit's own record of the
-   fix and the tests that pin it, with the marker ADRs 0026 to 0028 use.
+   fix and the tests that pin it, with the marker ADR 0028 uses.
 2. **Run the audit again on a fresh database.** Rejected for this session: the ship session was told
    not to start auditors, and the rerun that already happened records the fix.
 3. **Edit the audit database to drop the rows.** Rejected: it rewrites another tool's evidence.

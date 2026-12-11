@@ -20,9 +20,8 @@ import type {
  * It does not need to. The agent already emits a canonical, target-agnostic wire
  * chunk stream, and every signal the milestone asks for is a chunk in it. The agent
  * emits; the framework observes. Tauri and TUI get the same spans over the same
- * events, with no second instrumenter per target — which is what
- * `three-target-parity.md` requires and what instrumenting the loop would have
- * quietly broken.
+ * events, with no second instrumenter per target — which is what instrumenting
+ * the loop would have quietly broken.
  */
 
 interface RecordedSpan {

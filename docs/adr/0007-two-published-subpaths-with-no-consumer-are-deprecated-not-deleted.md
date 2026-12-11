@@ -17,8 +17,7 @@
 Measured 2026-09-19, and the negative is controlled rather than assumed: the identical query
 over `renderToStream` returns 6 production sites, and `loopzero-http/app` returns 50 — so the
 zero is a statement about these two symbols, not about the query. The project's own
-`docs/program/capability-matrix.md:106-107` already records both as "no SSR path consumes it"
-and "test-only".
+capability matrix already recorded both as "no SSR path consumes it" and "test-only".
 
 <!-- CORRECTED 2026-09-20 by the independent audit (loop-code-review, findings LCR0205 #90 and #91) -->
 
@@ -39,7 +38,7 @@ and "test-only".
 > `./action-encryption` is a **third** published subpath with the same property —
 > `deriveActionKey`, `encryptActionArgs` and `decryptActionArgs` have zero occurrences outside
 > their own file, against one test file. It sits inside the very `tsup.config.ts:12-14` range
-> this ADR cites, and `docs/program/capability-matrix.md:105` already records it as "callable
+> this ADR cites, and the project's capability matrix already recorded it as "callable
 > directly; nothing in the action pipeline uses it". It is **not covered by the decision below**:
 > no `@deprecated` was added to it, and quietly extending an accepted decision to a symbol nobody
 > argued about would be widening it rather than applying it. Registered as its own backlog item.

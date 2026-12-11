@@ -4,7 +4,7 @@
 - **Date:** 2026-09-21
 - **Decider:** the autonomous maintenance chain, under `rules/autonomy-envelope.md`
   § *A structural decision the contract wants recorded*
-- **Relates to:** ADR 0007, B-211, `docs/program/capability-matrix.md:105`
+- **Relates to:** ADR 0007, B-211
 
 ## Context
 
@@ -14,8 +14,8 @@
 zero files outside it.** One test exercises them.
 
 That is the same property ADR 0007 measured for `./css-resource` and `./server-inserted-html`,
-and the three files sit together in the range that ADR cites. `docs/program/capability-matrix.md`
-already records this one as "callable directly; nothing in the action pipeline uses it".
+and the three files sit together in the range that ADR cites. The project's capability matrix
+already recorded this one as "callable directly; nothing in the action pipeline uses it".
 
 ADR 0007 declined to absorb it, in its own words: *"quietly extending an accepted decision to a
 symbol nobody argued about would be widening it rather than applying it."* This is the argument it
@@ -112,6 +112,6 @@ Whether the action pipeline should encrypt its payloads. See *What was rejected*
 ## Verification
 
 `tests/unit/a-zero-consumer-subpath-carries-its-deprecation.test.ts` asserts that every
-`loopzero-http/*` subpath `docs/program/capability-matrix.md` records as having no consumer carries
-a `@deprecated` in the file the matrix names. It fails on a matrix row added tomorrow and left
-undecided, which is the state this ADR and ADR 0007 both exist to end.
+`loopzero-http/*` subpath recorded as having no consumer carries a `@deprecated` in the file that
+defines it. It fails on a subpath added to that list and left undecided, which is the state this
+ADR and ADR 0007 both exist to end.

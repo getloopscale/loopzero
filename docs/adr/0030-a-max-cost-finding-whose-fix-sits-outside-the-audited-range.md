@@ -43,7 +43,7 @@ not dismissed here.
 
 1. **Record the fix and read the id as closed** (chosen). It does what the audit's remediation asks:
    the three commits are in one tree, they ship together, and the test the audit ran is green there.
-   ADRs 0026 to 0029 use the same marker.
+   ADRs 0028 and 0029 use the same marker.
 2. **Run the audit again over a range that includes `c7707cca`.** Rejected for this session: the ship
    session was told not to start auditors, and a range wide enough to hold another item's commits is
    what the item scope exists to narrow.

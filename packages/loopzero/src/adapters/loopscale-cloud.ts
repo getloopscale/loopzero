@@ -21,10 +21,8 @@
  * build empties its output first, so running this target DESTROYED whatever the previous one left and
  * reported a bundle in its place.
  *
- * Two of this repository's own documents state the contract it did not keep —
- * `docs/surfaces/build-adapters.md` ("validates a service manifest, logs the services and **hands over
- * a bundle**") and the capability matrix ("Validates `.loopzero/services.json` and **prepares the
- * bundle**"). Declared twice, implemented nowhere.
+ * The capability matrix states the contract it did not keep ("Validates
+ * `.loopzero/services.json` and **prepares the bundle**"). Declared, implemented nowhere.
  *
  * The argument for thinness is about the PLATFORM'S format. The application is not that: it is the
  * same client and server entry every other target builds, and `nodeAdapter` is what builds it — which

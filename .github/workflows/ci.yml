@@ -639,8 +639,8 @@ jobs:
         env:
           LOOPCLAW_BUNDLE: '1'
         run: pnpm --filter loopclaw exec vitest run tests/webchat-bundle.test.ts
-      # ESLint over `tools/`. The root config ignores `apps/**`, so the parity checker and its test
-      # were read by no analyzer until this step (code review #67).
+      # ESLint over `tools/`. The root config ignores `apps/**`, so the app's tool scripts and their
+      # tests were read by no analyzer until this step (code review #67).
       - name: lint
         run: pnpm --filter loopclaw run lint
       # REQ-8 (B-406): the app pins exact versions and audits what it installs. The first step refuses

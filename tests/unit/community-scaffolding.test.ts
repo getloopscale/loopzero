@@ -9,10 +9,8 @@ import { parse as parseYaml } from 'yaml'
  * External contributors should not hit a blank wall when they want to
  * report a bug, propose a feature, or open a PR. This test ensures the
  * canonical OSS scaffolding files exist with the minimum required
- * shape — content is editorial, structure is enforced.
- *
- * EC-15: SECURITY.md must list GitHub Private Security Advisory FIRST
- * (works without MX records); a security@ email is secondary.
+ * shape — content is editorial, structure is enforced. The code of conduct
+ * and the security policy come from the getloopscale/.github repository.
  */
 
 const ROOT = resolve(__dirname, '../..')
@@ -40,14 +38,6 @@ describe('file presence', () => {
 
   it('Given .github/, Then PULL_REQUEST_TEMPLATE.md exists', () => {
     expect(existsSync(r('.github/PULL_REQUEST_TEMPLATE.md'))).toBe(true)
-  })
-
-  it('Given repo root, Then SECURITY.md exists', () => {
-    expect(existsSync(r('SECURITY.md'))).toBe(true)
-  })
-
-  it('Given repo root, Then CODE_OF_CONDUCT.md exists', () => {
-    expect(existsSync(r('CODE_OF_CONDUCT.md'))).toBe(true)
   })
 })
 
@@ -109,24 +99,6 @@ describe('issue templates are valid YAML with required fields', () => {
     const yaml = readFileSync(r('.github/ISSUE_TEMPLATE/config.yml'), 'utf-8')
     const parsed = parseYaml(yaml) as { blank_issues_enabled?: boolean }
     expect(parsed.blank_issues_enabled).toBe(false)
-  })
-})
-
-describe('SECURITY.md disclosure ordering', () => {
-  it('Given SECURITY.md, Then mentions GitHub Private Security Advisory BEFORE email', () => {
-    const md = readFileSync(r('SECURITY.md'), 'utf-8')
-    const advisoryIdx = md.search(/private security advisor[yi]/i)
-    const emailIdx = md.search(/security@getloopscale\.dev|security@/i)
-    expect(advisoryIdx).toBeGreaterThanOrEqual(0)
-    if (emailIdx >= 0) {
-      // If the email is mentioned at all, the advisory must come first.
-      expect(advisoryIdx).toBeLessThan(emailIdx)
-    }
-  })
-
-  it('Given SECURITY.md, Then mentions a supported version policy', () => {
-    const md = readFileSync(r('SECURITY.md'), 'utf-8')
-    expect(md).toMatch(/Supported Versions|supported.versions/i)
   })
 })
 

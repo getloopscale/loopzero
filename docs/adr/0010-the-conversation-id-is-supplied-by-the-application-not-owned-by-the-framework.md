@@ -56,7 +56,7 @@ The cost is real and B-015 named it: *"an id accepted in `AgentClientOptions` le
 application to invent where it lives."* Every application writes that glue, and every one writes it
 slightly differently.
 
-`docs/program/journeys/j04-thread.md:220` measured it against a peer on the same journey:
+The thread journey benchmark measured it against a peer on the same journey:
 **4 files and 59 glue lines here, against 5 files and 74 lines** on the comparison. So the glue is
 real, it is smaller than the alternative's, and all five of the journey's web criteria pass on both
 sides.
@@ -68,7 +68,3 @@ sides.
 - The 59 glue lines are the standing cost, paid per application. If a future measurement shows
   applications converging on one shape, that shape is a candidate for a helper — **not** for a
   framework-owned convention, which is the thing rejected here.
-- `docs/program/journeys/j04-thread.md` § the 2026-08-21 correction is now stale on this point: it
-  states *"what changed is not the framework — `readonly #chatId = crypto.randomUUID()` is still a
-  field initializer and `AgentClientOptions` still carries only an emitter"*. True when written,
-  false since `a896e4a3c`. A dated note is added there rather than an edit.

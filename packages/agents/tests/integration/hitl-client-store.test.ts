@@ -31,7 +31,7 @@
  * `toolName`), settle with `approve(entry.approvalId, …)`. It polls nothing, it calls
  * `GET /approvals` never, and it correlates no ids. That is the measured cost this closes — the J2
  * benchmark's client paid twelve lines of `setInterval` and an out-of-band endpoint for exactly
- * this, and priced the framework's loss on it (`docs/program/journeys/j02-hitl.md`).
+ * this, and priced the framework's loss on it.
  */
 import 'reflect-metadata'
 

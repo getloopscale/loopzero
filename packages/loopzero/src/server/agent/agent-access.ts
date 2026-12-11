@@ -34,7 +34,7 @@
  *
  * `requireOwner` distinguishes `'resource has no recorded owner'` from `'subject does not own this
  * resource'`. Echoed to the wire, that pair tells an unauthenticated caller whether a conversation
- * id exists — the enumeration oracle `docs/program/journeys/j08-tenant.md` grades under criterion 2,
+ * id exists — an enumeration oracle,
  * rebuilt out of the very check added to close the leak. So the reason goes to the server log,
  * where an operator can read it, and the wire gets one fixed sentence that names what the caller
  * must do. The status stays `403`: the decision is taken before any lookup, so `403` is returned

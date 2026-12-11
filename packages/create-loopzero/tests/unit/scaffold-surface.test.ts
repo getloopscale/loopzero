@@ -396,9 +396,7 @@ describe('applySurface', () => {
  * obvious thing to try after `dev`, and on both surfaces it failed immediately.
  *
  * The existing surface tests could not catch it: they assert that scaffolded
- * files exist, which is the anti-pattern `three-target-parity.md` already
- * records about `surface-matrix.test.ts` ("asserts scaffolded files, never a
- * build or a run"). These assert the weaker but checkable property — that no
+ * files exist, never a build or a run. These assert the weaker but checkable property — that no
  * declared script names a directory the same scaffold removed.
  */
 describe('a scaffolded surface declares no script it cannot run', () => {

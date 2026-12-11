@@ -167,8 +167,8 @@ before-hook, and calling it middleware would mislead every reader who has met on
 **Keep both contracts and make the builder emit the right one per directory.** `server/middleware/`
 gets the Node shape, the Web path keeps `WebMiddleware`. Cheapest, and it closes #345 literally.
 Rejected because it makes the framework's own three-target rule false for this surface: a middleware
-authored once would not run on both, and `three-target-parity.md` calls a capability reachable from
-one target only a defect rather than a smaller feature.
+authored once would not run on both, and that rule calls a capability reachable from one target
+only a defect rather than a smaller feature.
 
 **Leave it, and keep the refusal.** The mismatch is audible, so nobody is silently broken. Rejected
 as an end state: the published builder is documented, exported and unusable, which is worse than not
@@ -208,7 +208,6 @@ Until then the refusal in `095c786d1` stands, and `#345` stays open.
 ## References
 
 - `getloopscale/loopzero#345` — the report, and the refusal that made it audible
-- `docs/program/three-target-parity.md` — why two contracts is a defect rather than a trade-off
 - `packages/loopzero/src/server/http/web-middleware-runner.ts` — where the deferral is recorded
 - `docs/adr/0001-authorization-is-transport-independent.md` — the precedent for splitting a concern
   into a transport-independent decision and a per-transport edge

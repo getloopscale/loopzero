@@ -21,8 +21,7 @@ break.
 `534e7149` rewrote both notes to name `AcpProtocolError` (code `ACP_PROTOCOL_ERROR`, carrying the
 offending `line`). The audit was rerun at `534e7149` on the same database. It set both rows to
 `status = fixed` and says so in its own report ("Status at 8b9305fe: fixed"), but `count-blocking`
-does not filter on `status`, so the computed verdict still counts them. ADRs 0026 and 0027 record the
-same behaviour for B-416 and B-404.
+does not filter on `status`, so the computed verdict still counts them.
 
 Measured at `534e7149` on 2026-10-11:
 
@@ -44,7 +43,7 @@ open medium and low findings of the same audit are not blocking and are not dism
 ## Considered options
 
 1. **Record the fix and read the two ids as closed** (chosen). It uses the audit's own record of the
-   fix and the tests that pin the documented behaviour, with the marker ADRs 0024, 0026 and 0027 use.
+   fix and the tests that pin the documented behaviour, with the marker ADR 0024 uses.
 2. **Run the audit again on a fresh database.** Rejected for this session: the ship session was told
    not to start auditors, and the rerun that already happened records the fix.
 3. **Edit the audit database to drop the rows.** Rejected: it rewrites another tool's evidence.

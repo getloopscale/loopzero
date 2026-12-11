@@ -15,8 +15,8 @@
  * `tool-output-available` / `tool-output-error` close it, `tool-approval-request`
  * is the human-in-the-loop pause, and `finish` carries the token usage.
  *
- * The agent emits; the framework observes. That split is also what keeps
- * `three-target-parity.md` intact: the same events reach Tauri and a terminal
+ * The agent emits; the framework observes. That split is also what keeps the
+ * three targets equal: the same events reach Tauri and a terminal
  * over the in-process path, so those targets get the same spans without a second
  * instrumenter each — which is exactly what instrumenting the loop would have
  * quietly broken.
@@ -153,7 +153,7 @@ const GEN_AI_REQUEST_MODEL = 'gen_ai.request.model'
  * none still runs one (the adapter's own default). And the wire is the only path
  * the in-process targets share — a value read from the compiled agent inside the
  * HTTP route would be recorded for the served path and absent for Tauri and the
- * TUI, which is the split `three-target-parity.md` exists to prevent.
+ * TUI, which is the split between targets this design exists to prevent.
  */
 function recordModel(span: SpanHandle, metadata: unknown): void {
   if (metadata === null || typeof metadata !== 'object') return

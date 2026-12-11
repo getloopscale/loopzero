@@ -7,7 +7,7 @@
  * application's to decide. What a framework can own is the CREDENTIAL: signed, expiring, and
  * readable at a point that runs for every response including a rendered one.
  *
- * `docs/surfaces/draft-preview.md` measured the absence of all of it on 2026-08-20 — `noindex`,
+ * A survey on 2026-08-20 measured the absence of all of it — `noindex`,
  * `robots`, `isPreview`, `draftMode` and `previewMode` returned zero hits across both source trees —
  * and proposed the shape. B-034 is the item saying a named surface must be either built or declared
  * absent. This is the built answer.

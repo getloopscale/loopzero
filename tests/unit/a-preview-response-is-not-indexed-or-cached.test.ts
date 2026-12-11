@@ -10,7 +10,7 @@ import {
  * A response served against a preview credential is not indexed, and not cached where others can
  * reach it (B-034).
  *
- * `docs/surfaces/draft-preview.md` measured the absence on 2026-08-20: `noindex` and `robots`
+ * A survey on 2026-08-20 measured the absence: `noindex` and `robots`
  * returned zero hits across both source trees. The credential half is `preview/preview-marker.ts`;
  * this is the response half, and the two together are what the item's first Definition-of-done
  * bullet asks for — *"an unpublished document is served only against a valid preview credential,

@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "test:live": "vitest run --config vitest.live.config.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . && knip --no-progress && node tools/check-english-only.mjs --quiet && node tools/check-doc-references.mjs --quiet && node tools/check-config-documented.mjs --quiet && node tools/check-env-knobs-documented.mjs --quiet && node tools/check-sdk-pin.mjs --quiet && node tools/check-typed-error-assertions.mjs --quiet && node tools/check-codex-parity.mjs --quiet && node tools/check-parity-ledger.mjs --quiet --run && npm run depcruise",
+    "lint": "eslint . && knip --no-progress && node tools/check-english-only.mjs --quiet && node tools/check-doc-references.mjs --quiet && node tools/check-config-documented.mjs --quiet && node tools/check-env-knobs-documented.mjs --quiet && node tools/check-sdk-pin.mjs --quiet && node tools/check-typed-error-assertions.mjs --quiet && node tools/check-codex-parity.mjs --quiet && npm run depcruise",
     "lint:deadcode": "knip --no-progress",
     "depcruise": "depcruise packages --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
@@ -24,7 +24,6 @@
     "lint:english": "node tools/check-english-only.mjs",
     "crossval": "node -e \"console.log('crossval: retired - the BACKLOG cross-validation check was removed, nothing is compared')\"",
     "test:coverage": "vitest run --coverage",
-    "parity:side-by-side": "node tools/side-by-side.mjs",
     "install:local": "npm run build && npm link",
     "uninstall:local": "npm unlink -g loopcode"
   },

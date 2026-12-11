@@ -31,8 +31,7 @@
 //                  (`allowedDomains`, `deniedDomains`, `strictAllowlist`, proxy ports, TLS
 //                  termination, Unix sockets), filesystem (`allowRead`/`denyRead`/`allowWrite`/
 //                  `denyWrite` per path), and credentials (env-var and file masking, AWS SigV4
-//                  handling). Enumerated with a per-key verdict in
-//                  `docs/surfaces/sandbox-vocabulary.md`.
+//                  handling).
 //
 // The gap that matters is NETWORK. This surface ENFORCES no network policy — no domain allowlist,
 // no proxy, no per-path read/write lists. Since `loopzero-sdk` 5.13 a backend can STATE its egress

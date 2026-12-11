@@ -241,10 +241,10 @@ say so — the failure mode is the absence of the step, not the step.
 
 ## Code of Conduct
 
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By
+This project follows the [Contributor Covenant](https://github.com/getloopscale/.github/blob/main/CODE_OF_CONDUCT.md). By
 participating, you agree to abide by its terms.
 
 ## Security
 
-Security vulnerabilities go through the process in [SECURITY.md](SECURITY.md),
+Security vulnerabilities go through the [security policy](https://github.com/getloopscale/loopzero/security/policy),
 NOT a public issue. Please respect the disclosure flow.

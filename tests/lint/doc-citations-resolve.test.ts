@@ -68,10 +68,7 @@ describe('doc citation extraction', () => {
     expect(isHistoricalRecord('README.md')).toBe(false)
   })
 
-  it('leaves out the acceptance records and the product wiki, whose citations point outside this tree', () => {
-    expect(citesOutsideThisTree('docs/acceptance/M2-2026-09-24.md')).toBe(true)
-    expect(citesOutsideThisTree('docs/wiki/references/openclaw-capability-inventory.md')).toBe(true)
-    expect(citesOutsideThisTree('docs/wiki/product/trd.md')).toBe(true)
+  it('leaves out the decision wiki, whose citations point outside this tree', () => {
     expect(
       citesOutsideThisTree('docs/wiki/decisions/knip-cannot-run-here-so-d1-asserts-nothing.md'),
     ).toBe(true)

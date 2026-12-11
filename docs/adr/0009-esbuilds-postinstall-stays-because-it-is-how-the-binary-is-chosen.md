@@ -68,7 +68,7 @@ next person to look at a postinstall in a profiler would re-derive this from scr
 ## What this ADR does NOT settle
 
 Whether a scaffolded app still installs `esbuild` **twice**. That is B-025's other bullet, it has
-its own recorded evidence (`docs/program/evidence/b025-two-vite-majors-2026-08-20.txt`), and it is
+its own recorded evidence, and it is
 about version skew rather than about install scripts. This repository currently resolves three
 esbuild versions — 0.27.7, 0.28.1 and 0.28.2 — but a monorepo's dependency graph is not a
 scaffolded app's, and no scaffold was run to check.

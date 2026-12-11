@@ -1938,7 +1938,7 @@ The credential-gated `tests/live/backup.live.test.ts` checks model recall after 
 running instance uploads and a new instance restores from offsite. It requires
 `LOOPCLAW_LIVE=1`, a named `LOOPCLAW_MODEL`, its API key, and a fresh
 `LOOPCLAW_BACKUP_TARGET` (plus its token if needed); without the target the test skips and says why. It passed on
-2026-11-30 against an HTTPS store on loopback, and the ledger row OC-99 records the model.
+2026-11-30 against an HTTPS store on loopback.
 
 Voice notes can receive spoken replies when `LOOPCLAW_VOICE_OPENAI_API_KEY` is set, on every
 platform whose adapter reads them, Telegram, Discord, Slack, Mattermost, WhatsApp, Matrix, Signal
@@ -1951,23 +1951,8 @@ apply. Audio failures fall back to text. `LOOPCLAW_TTS_OPENROUTER=on` adds OpenR
 `OPENROUTER_API_KEY`, and `LOOPCLAW_TTS_PERSONAS` holds named voices as JSON, persona id to
 `{ "provider", "voice", "fallbackPolicy", "providers": { "<provider>": { "voice", "model" } } }`, where
 `fallbackPolicy` is `preserve-persona` (default), `provider-defaults` or `fail`; a malformed value
-refuses the start. See [voice verification](parity/voice-verification.md)
-for limits and the outstanding real-account recording check. Continuous talk and
+refuses the start. The real-account recording check is still outstanding. Continuous talk and
 wake word are tracked separately in B-722.
-
-### Parity harness: Matrix and Mattermost
-
-`pnpm --filter loopclaw parity -- --id matrix-dm-pong` (or `mattermost-dm-pong`) sends a DM as a
-scripted human account and reads the bot's reply. Credentials come only from the environment, and
-the harness masks them in its output and result files. Without a platform's variables, `--all`
-skips its scenarios, names them and exits zero.
-
-- Matrix (a local Synapse; make both users with the shared-secret admin API,
-  `/_synapse/admin/v1/register`): `LOOPCLAW_PARITY_MATRIX_HOMESERVER_URL`,
-  `LOOPCLAW_PARITY_MATRIX_HUMAN_USER_ID`, `LOOPCLAW_PARITY_MATRIX_HUMAN_TOKEN`,
-  `LOOPCLAW_PARITY_MATRIX_BOT_USER_ID`, `LOOPCLAW_PARITY_MATRIX_BOT_TOKEN`. The harness joins the bot to the DM room by API.
-- Mattermost: `LOOPCLAW_PARITY_MATTERMOST_BASE_URL`, `LOOPCLAW_PARITY_MATTERMOST_HUMAN_TOKEN`
-  (a personal access token) and `LOOPCLAW_PARITY_MATTERMOST_BOT_TOKEN`.
 
 ### Answering phone calls (Twilio Voice)
 

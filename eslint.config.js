@@ -35,9 +35,6 @@ export default tseslint.config(
       // reasoning as the study zone below, with one addition: these files are invisible to CI,
       // so the failure only ever appears on a maintainer's machine.
       '.claude/**',
-      // Acceptance records: the evidence of one run on one day, kept as written. A lint finding
-      // in a harness file there names nothing anyone may change without falsifying the record.
-      'docs/acceptance/**',
       '**/dist/**',
       '**/.loopzero/**',
       '**/coverage/**',

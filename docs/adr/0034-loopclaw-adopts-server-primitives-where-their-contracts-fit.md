@@ -65,6 +65,6 @@ existing empty-stderr assertions. It does not supply either missing host capabil
 
 The daemon XML tests generate both service definitions without invoking an OS service manager.
 Existing scheduler, session, authorization, WebChat, ACP and trigger tests remain at their existing
-paths because those implementations were not replaced. No parity ledger entry is changed. Actual
+paths because those implementations were not replaced. Actual
 launchd/Task Scheduler registration, sandbox confinement, multicast delivery and live
 model/account/desktop interaction are not established by these offline tests.

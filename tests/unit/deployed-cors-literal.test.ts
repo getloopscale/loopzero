@@ -13,8 +13,8 @@
  * - a **callback** has no literal at all, and baking only the serialisable shapes would produce an
  *   app whose CORS silently allows nothing.
  *
- * The first is emitted as a regex literal. The second is REFUSED at build time, per
- * `docs/program/three-target-parity.md` § 3 — "a target that cannot serve a capability refuses by name".
+ * The first is emitted as a regex literal. The second is REFUSED at build time: a target that cannot
+ * serve a capability refuses by name.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

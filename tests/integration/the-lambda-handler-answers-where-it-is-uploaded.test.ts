@@ -193,8 +193,7 @@ describe('the Lambda handler answers where it is uploaded', () => {
     // A valid body here would try to reach a provider, fail for want of a key, and answer 5xx.
     //
     // Measured 2026-09-29 against the deployed Function URL, with a credential present and the same
-    // valid shape: 200 in 2.16s, streaming `delta:"P"` then `delta:"ONG"`. Recorded under
-    // `docs/acceptance/evidence/b347-aws-lambda-agent-after-fix.txt`.
+    // valid shape: 200 in 2.16s, streaming `delta:"P"` then `delta:"ONG"`.
     const agentOut = join(root, 'out-agent')
     mkdirSync(agentOut, { recursive: true })
 

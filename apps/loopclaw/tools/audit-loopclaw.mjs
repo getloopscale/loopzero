@@ -294,7 +294,7 @@ export function runAudit({ spawn, readFile, write, writeError }) {
   return auditExitCode(kept)
 }
 
-/** True when Node was started on this file (real paths on both sides, as check-parity-ledger.mjs does). */
+/** True when Node was started on this file (real paths on both sides). */
 function isDirectRun() {
   try {
     return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
