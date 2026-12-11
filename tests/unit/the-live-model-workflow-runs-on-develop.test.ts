@@ -51,7 +51,7 @@ function stepIndex(fragment: string): number {
   return index
 }
 
-const SUITE = STEPS[stepIndex('loopzero-agents test:live')] as Step
+const SUITE = STEPS[stepIndex('./packages/agents --fail-if-no-match test:live')] as Step
 
 const LOOPCODE = resolve(__dirname, '../../apps/loopcode')
 const A2A_LIVE_TEST = 'packages/agent/tests/live/an-a2a-call-reaches-a-real-model.test.ts'
@@ -138,13 +138,35 @@ describe('live-model.yml', () => {
   // F-2f1674cd (B-407): the A2A real-model test ran only under `pnpm --filter loopcode test` in
   // ci.yml, which holds no provider key, so it skipped green on every push.
   it('runs the A2A real-model test after the build, with the key required and redacted', () => {
-    const a2a = stepIndex('--filter loopcode test:live')
+    const a2a = stepIndex('--filter ./apps/loopcode --fail-if-no-match test:live')
     expect(a2a).toBeGreaterThan(stepIndex('live-model-build.mjs agents'))
     const A2A_SUITE = STEPS[a2a] as Step
     expect(A2A_SUITE.env?.OPENROUTER_API_KEY).toContain('secrets.OPENROUTER_API_KEY')
     expect(A2A_SUITE.env?.LOOPZERO_LIVE_REQUIRED).toBe('1')
     expect(A2A_SUITE.shell).toBe('bash')
     expect(A2A_SUITE.run?.trim()).toMatch(/2>&1 \| node scripts\/redact-key-shapes\.mjs$/)
+  })
+
+  // A filter that matches no package makes pnpm print "No projects matched" and run nothing, so the
+  // A2A step reported on a test that never ran once LoopCode's package was renamed to `lpzcode`
+  // (run 48864397601). Every pnpm filter in this workflow must name a directory that holds a
+  // package with the script it runs, and must fail when it matches nothing.
+  it('runs every filtered pnpm script in a package directory that has it, failing on no match', () => {
+    const filtered = STEPS.flatMap((step) => {
+      const m = step.run?.match(/pnpm --filter (\S+)(.*?) (test:live|test)\b/)
+      return m ? [{ target: m[1], flags: m[2], script: m[3] }] : []
+    })
+    expect(filtered.length).toBeGreaterThan(0)
+    for (const { target, flags, script } of filtered) {
+      expect(target, target).toMatch(/^\.\//)
+      expect(flags, target).toContain('--fail-if-no-match')
+      const pkg = JSON.parse(
+        readFileSync(resolve(__dirname, '../..', target, 'package.json'), 'utf8'),
+      ) as {
+        scripts?: Record<string, string>
+      }
+      expect(pkg.scripts?.[script], `${target} ${script}`).toBeDefined()
+    }
   })
 
   it('builds through the script in both live-model build steps, and no pnpm build line remains', () => {

@@ -78,7 +78,7 @@ describe('live-model.yml for LoopClaw', () => {
   // `loopclaw...` selects LoopClaw and its dependencies; the build script's case below checks that
   // by what pnpm selects (B-659).
   it('runs the LoopClaw live tests with LOOPCLAW_LIVE=1, after LoopClaw itself is built', () => {
-    const loopclaw = stepIndex('--filter loopclaw test:live')
+    const loopclaw = stepIndex('--filter ./apps/loopclaw --fail-if-no-match test:live')
     const build = stepIndex('live-model-build.mjs loopclaw')
     expect(loopclaw).toBeGreaterThan(build)
     expect(STEPS[build]?.run?.trim()).toBe('node scripts/live-model-build.mjs loopclaw')
@@ -95,7 +95,7 @@ describe('live-model.yml for LoopClaw', () => {
   // runner has none until a step installs them; OC-62's ledger check would fail on every push.
   it('installs the display tools and Chromium before the LoopClaw live tests', () => {
     const install = stepIndex('apt-get install')
-    expect(install).toBeLessThan(stepIndex('--filter loopclaw test:live'))
+    expect(install).toBeLessThan(stepIndex('--filter ./apps/loopclaw --fail-if-no-match test:live'))
     expect(install).toBeGreaterThan(stepIndex('live-model-build.mjs loopclaw'))
     const run = STEPS[install]?.run ?? ''
     for (const tool of ['xvfb', 'xdotool', 'x11-utils']) expect(run).toContain(tool)

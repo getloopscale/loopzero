@@ -53,7 +53,7 @@ jobs:
           LOOPZERO_LIVE_REQUIRED: '1'
         # bash -eo pipefail: the suite's exit code survives the pipe (D8)
         shell: bash
-        run: pnpm --filter loopzero-agents test:live 2>&1 | node scripts/redact-key-shapes.mjs
+        run: pnpm --filter ./packages/agents --fail-if-no-match test:live 2>&1 | node scripts/redact-key-shapes.mjs
       # The A2A real-model test (B-407) lives in LoopCode, whose ci.yml job holds no key, so there it
       # skipped green on every push. Run here with the key required, the same way as the suite above.
       - name: A2A live test (LOOPZERO_LIVE_REQUIRED)
@@ -62,7 +62,11 @@ jobs:
           LOOPZERO_LIVE_REQUIRED: '1'
         # bash -eo pipefail: the test's exit code survives the pipe (D8)
         shell: bash
-        run: pnpm --filter loopcode test:live 2>&1 | node scripts/redact-key-shapes.mjs
+        # By path, with --fail-if-no-match: LoopCode's package is `lpzcode` since 2026-12-08, and
+        # `--filter loopcode` matched nothing, so pnpm printed "No projects matched" and the A2A test
+        # never ran (run 48864397601). `apps/loopcode/standalone` is also named `lpzcode` and has its
+        # own test:live, so the package name alone would select two packages.
+        run: pnpm --filter ./apps/loopcode --fail-if-no-match test:live 2>&1 | node scripts/redact-key-shapes.mjs
       # LoopClaw's live tests (apps/loopclaw/tests/live) skip unless LOOPCLAW_LIVE=1, and no job set
       # it, so they skipped green on every push (S-004 loop-test-audit, TP-D2-skipped). Here they run
       # with the flag, the model and the key, so a missing one fails by name. One file at a time:
@@ -96,7 +100,7 @@ jobs:
           LOOPCLAW_MODEL: ${{ env.LIVE_MODEL }}
         # bash -eo pipefail: the suite's exit code survives the pipe (D8)
         shell: bash
-        run: XDG_RUNTIME_DIR="/run/user/$(id -u)" pnpm --filter loopclaw test:live 2>&1 | node scripts/redact-key-shapes.mjs
+        run: XDG_RUNTIME_DIR="/run/user/$(id -u)" pnpm --filter ./apps/loopclaw --fail-if-no-match test:live 2>&1 | node scripts/redact-key-shapes.mjs
 
   # B-374 (T5.2): LoopClaw's container checks, reached by `gh workflow run live-model.yml --ref <ref>
   # -f suite=loopclaw-container`. A dispatch reads the called workflow at the dispatched ref.
