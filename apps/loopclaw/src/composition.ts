@@ -445,7 +445,7 @@ export interface ComposedLoopClaw {
   readonly turns: ChatTurns
   /** Move a session back to just before one of the owner's messages: the WebChat's retry and edit (#61). */
   readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
-  /** The shell commands of the owner's WebChat chats waiting for an answer in the browser (#54). */
+  /** Added in #54: the shell commands of the owner's WebChat chats waiting for an answer in the browser. */
   readonly webApprovals: WebApprovals
   /** The permission mode the owner's composer picked for a chat (#56, #77), and the chat's last request. */
   readonly chatPermission: WebchatPermission

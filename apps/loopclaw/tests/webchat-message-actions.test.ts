@@ -6,8 +6,8 @@ import type { TurnRunner } from '../src/control-plane/turn.js'
 import { type MountedWebchat, mountWebchat } from './support/webchat-page.js'
 
 /**
- * Copy, retry and edit on the WebChat's messages (getloopscale/loopzero#61). On 2026-12-09 no
- * message had an action; OpenClaw offered copy as Markdown, rewind and reply on each.
+ * Added in getloopscale/loopzero#61: copy, retry and edit on the WebChat's messages. On 2026-12-09
+ * no message had an action; OpenClaw offered copy as Markdown, rewind and reply on each.
  */
 
 let page: MountedWebchat | undefined

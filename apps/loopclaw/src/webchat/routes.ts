@@ -84,7 +84,7 @@ export interface WebchatRoutesOptions {
    */
   readonly talk?: { readonly routes: TalkRoutes; readonly path: string }
   /**
-   * The shell commands of the owner's WebChat chats waiting for an answer (#54), served on
+   * Added in #54: the shell commands of the owner's WebChat chats waiting for an answer, served on
    * `/webchat/approvals` to an owner's browser session or the control token. Default: 404.
    */
   readonly approvals?: { readonly queue: WebApprovals; readonly controlToken: string | undefined }

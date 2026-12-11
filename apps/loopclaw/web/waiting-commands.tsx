@@ -12,8 +12,8 @@ import {
 const WAITING_MS = 1_500
 
 /**
- * The shell commands waiting for the owner's answer (getloopscale/loopzero#54), each with the three
- * answers a channel gives through `/approve`, `/approve always` and `/deny`. Shown in the chat of an
+ * Added in getloopscale/loopzero#54: the shell commands waiting for the owner's answer, each with the
+ * three answers a channel gives through `/approve`, `/approve always` and `/deny`. Shown in the chat of an
  * owner's browser and on the Approvals page; nothing is drawn while nothing waits.
  */
 export function WaitingCommands({ credential }: { readonly credential: OperatorCredential }) {

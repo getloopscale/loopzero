@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type MountedWebchat, mountWebchat } from './support/webchat-page.js'
 
 /**
- * A shell command waiting for the owner shows in the chat of the owner's browser, with the answers a
- * channel gives (getloopscale/loopzero#54). On 2026-12-09 no command could be approved from the web.
+ * Added in getloopscale/loopzero#54: a shell command waiting for the owner shows in the chat of the
+ * owner's browser, with the answers a channel gives. On 2026-12-09 no command could be approved from the web.
  */
 
 let page: MountedWebchat | undefined

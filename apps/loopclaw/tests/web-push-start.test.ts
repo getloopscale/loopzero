@@ -290,9 +290,9 @@ describe('Web Push through startLoopClaw, to a local push service', () => {
 const CHROME = findChrome()
 const BUNDLE = existsSync(fileURLToPath(new URL('../dist/web/assets/app.js', import.meta.url)))
 /**
- * Live only. A Chrome and a built page used to be enough to run it, and in a full default run it
- * failed now and then waiting on FCM, with nothing kept to say whether the push service answered
- * (getloopscale/loopzero#32).
+ * Live only since getloopscale/loopzero#32. A Chrome and a built page used to be enough to run it,
+ * and in a full default run it failed now and then waiting on FCM, with nothing kept to say whether
+ * the push service answered.
  */
 const BROWSER = process.env.LOOPCLAW_LIVE === '1'
 

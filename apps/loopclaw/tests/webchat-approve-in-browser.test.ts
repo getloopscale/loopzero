@@ -1,6 +1,6 @@
 /**
- * A shell command of the owner's WebChat chat waits for the owner's answer in the browser
- * (getloopscale/loopzero#52, #54). On 2026-12-09 the WebChat had no tool, and a command could not be
+ * Added in getloopscale/loopzero#52 and #54: a shell command of the owner's WebChat chat waits for
+ * the owner's answer in the browser. On 2026-12-09 the WebChat had no tool, and a command could not be
  * approved from the web at all; OpenClaw ran `node --version` from its web chat after "Allow once".
  *
  * Over the real SDK, a model stub that asks for `shell_exec`, and the shell in bubblewrap: what the

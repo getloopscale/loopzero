@@ -212,8 +212,8 @@ function routeInComposer(
  * is written as a list rather than derived.
  *
  * That framing is load-bearing and it is a PRECONDITION on the caller: each flag below must mean
- * the surface is on screen. This function cannot check it — a flag whose two possible meanings are
- * indistinguishable from here is exactly how #58 shipped.
+ * the surface is on screen. This function cannot check it. #58 shipped exactly that way: a flag whose
+ * two possible meanings are indistinguishable from here.
  */
 function routeEscape(state: KeyboardState): KeyAction[] {
   if (state.mode === 'progress') return [{ kind: 'close-progress' }]

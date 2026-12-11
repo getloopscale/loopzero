@@ -134,7 +134,7 @@ export async function callBrowsers<T>(
   return { ok: true, payload: (response.status === 204 ? null : await response.json()) as T }
 }
 
-/** The shell commands waiting for the owner's answer (`src/webchat/approval-routes.ts`, #54). */
+/** Added in #54: the shell commands waiting for the owner's answer (`src/webchat/approval-routes.ts`). */
 export const WEBCHAT_APPROVALS = '/webchat/approvals'
 
 /** A command waiting for the owner's answer. */

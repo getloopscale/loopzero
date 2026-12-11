@@ -13,7 +13,7 @@ export const WEBCHAT_REWIND_PATH = `${WEBCHAT_ROUTE}/rewind`
 export const WEBCHAT_MARK_PATH = `${WEBCHAT_ROUTE}/reaction`
 /** Where the page sends a recording to be transcribed into the composer (#76). */
 export const WEBCHAT_DICTATION_PATH = `${WEBCHAT_ROUTE}/dictation`
-/** `GET`: the shell commands waiting for the owner; `POST <path>/<id>`: answer one (#54). */
+/** Added in #54. `GET`: the shell commands waiting for the owner; `POST <path>/<id>`: answer one. */
 export const WEBCHAT_APPROVALS_PATH = `${WEBCHAT_ROUTE}/approvals`
 /** `GET ?chat=<id>`: what the jobs scheduled from that owner chat answered (#53). */
 export const WEBCHAT_SCHEDULED_PATH = `${WEBCHAT_ROUTE}/scheduled`
