@@ -123,7 +123,7 @@ export interface TranslateOptions {
    *
    * `ours`    this product alone. Translated and gated by fingerprint.
    * `refuse`  the SDK reads this file and runs them with no gate of ours. Running them too would
-   *           double-fire; not running them leaves shell ungated. Refused (#151).
+   *           double-fire; not running them leaves shell ungated. Refused.
    * `sdk`     the compatibility loader already runs them. Dropped and reported.
    * `inert`   nothing runs them. Dropped and reported AS SUCH — `loadHookConfig` is cwd-only, so a
    *           user-level `~/.claude/settings.json` hook has no executor at all.
@@ -272,11 +272,11 @@ function normaliseHooks(
   const declared = values['hooks']
   if (declared === undefined) return []
 
-  // #151 — the SDK reads this file and runs its `hooks` with no knowledge of our approval store.
+  // The SDK reads this file and runs its `hooks` with no knowledge of our approval store.
   // Measured with a real turn: unapproved shell ran and our refusal never appeared; approved, the
   // hook fired TWICE. Neither outcome is shippable, and there is no third one available from here —
-  // so the key is refused until `loopzero-sdk#631` lets a consumer declare which surfaces the SDK may
-  // import from its root.
+  // so the key is refused until the SDK lets a consumer declare which surfaces it may import from its
+  // own root.
   if (delivery === 'refuse') {
     throw new SettingsShapeError(
       'hooks: this file is also read by the SDK, which runs the hooks in it without this ' +

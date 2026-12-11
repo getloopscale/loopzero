@@ -27,7 +27,7 @@ import type { ToastPayload } from '../screen-types.js'
  *
  * Both notices exist for one reason: the condition they describe is otherwise silent. A missing
  * credential surfaces only when a turn fails; an unreadable `settings.json` used to surface only in
- * the turn trust was granted (#827), leaving later sessions on defaults that look like a choice.
+ * the turn trust was granted, leaving later sessions on defaults that look like a choice.
  *
  * Extracted together rather than inlined because they are one idea, and because two more ternaries
  * took `ConversationRegion` past its complexity ceiling — the gate pointing at a seam that was

@@ -51,7 +51,7 @@ export interface SessionOptions {
   readonly loadConfig?: typeof resolveEffectiveConfig
 }
 
-/** The initial config load: a file that cannot be read yields the confined posture (#827). */
+/** The initial config load: a file that cannot be read yields the confined posture. */
 function loadConfigOrConfined(
   loadConfig: typeof resolveEffectiveConfig,
   cwd: string,

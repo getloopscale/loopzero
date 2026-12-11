@@ -55,7 +55,7 @@ describe('display tiers in the reply path', () => {
 
   it('an override turns Telegram progress on, and reasoning display on', async () => {
     const sent = await turn('telegram', { platforms: { telegram: { tool_progress: 'new', show_reasoning: true } } })
-    // One progress line per event: a reasoning line held back until the next event shares its message (loopzero-gateways#712).
+    // One progress line per event: a reasoning line held back until the next event shares its message.
     expect(sent).toEqual(['hmm\nread {"path":"/a"}', 'Done.'])
   })
 

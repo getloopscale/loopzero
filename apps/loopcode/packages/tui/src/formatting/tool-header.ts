@@ -79,7 +79,7 @@ type Header = { name?: string; summary?: string }
  * they alias. What the toolkit does not do and LoopCode keeps: flatten a multi-line command to one
  * line (`⏎`), fall back to `file` / `files` when the target is missing, and append the +/- counts
  * of a patch. The adapter that turns a presentation into the `formatToolHeader` /
- * `formatToolResult` pair is still missing from `loopzero-tui` (loopzero-tui#295), so this reads
+ * `formatToolResult` pair is still missing from `loopzero-tui`, so this reads
  * `header` from the map directly.
  */
 const PRESENTATION = toolPresentation(

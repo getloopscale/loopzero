@@ -15,7 +15,7 @@
  * as `orphan` — a report that looked like an explanation and was an artefact.
  *
  * Expected filenames are computed with the SAME forward mapping production uses. The inverse cannot
- * exist over a hash (getloopscale/loopzero-sdk#577) and is not needed: the id is in hand, so ask what it
+ * exist over a hash and is not needed: the id is in hand, so ask what it
  * is called.
  */
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'

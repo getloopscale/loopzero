@@ -1,4 +1,4 @@
-/** Why the live backup test cannot run here, or undefined when it can (#1416). */
+/** Why the live backup test cannot run here, or undefined when it can. */
 export function backupSkipReason(env: NodeJS.ProcessEnv): string | undefined {
   return env.LOOPCLAW_BACKUP_TARGET
     ? undefined

@@ -96,7 +96,7 @@ describe('a real Claude Code file', () => {
 
   it('test_their_nested_hooks_arrive_in_our_shape_with_the_unit_converted', () => {
     // `.loopcode/`, not `.loopzero/`: the SDK's filebase is `.loopzero/`, so a `hooks` key there is
-    // read and run by the SDK too — refused since #151. This is the root only this product reads.
+    // read and run by the SDK too, so it is refused there. This is the root only this product reads.
     write(project, LEGACY_HOME_DIR, 'settings.json', {
       hooks: {
         PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'guard.sh', timeout: 10 }] }],
@@ -256,7 +256,7 @@ describe('hooks under the foreign root are left to the loader that already runs 
 
   it('test_the_same_hooks_under_OUR_root_are_translated', () => {
     // Negative control on the provenance rule: a loader that simply dropped every nested hook block
-    // would pass both arms above. `.loopcode/` because `.loopzero/` is refused since #151.
+    // would pass both arms above. `.loopcode/` because a `hooks` key in `.loopzero/` is refused.
     write(project, LEGACY_HOME_DIR, 'settings.json', {
       hooks: { Stop: [{ hooks: [{ type: 'command', command: 'check.sh' }] }] },
     })
