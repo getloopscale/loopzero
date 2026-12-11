@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- `create-loopzero`: requires `cross-spawn` 7.1.2 or later, outside the versions affected by GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (command and argument injection when spawning on Windows).
+
 ## [lpzcode 0.29.3] - 2026-12-11
 
 ### Fixed
