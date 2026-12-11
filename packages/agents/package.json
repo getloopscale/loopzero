@@ -184,7 +184,7 @@
   },
   "peerDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "better-sqlite3": ">=11",
+    "better-sqlite3": ">=11 <13",
     "pg": ">=8",
     "loopzero-http": ">=0.1.0 <1.0.0",
     "quickjs-emscripten-core": "0.32.0",
@@ -217,7 +217,7 @@
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@types/ws": "8.18.1",
     "ai": "7.0.14",
-    "better-sqlite3": "^13.2.0",
+    "better-sqlite3": "^12.10.0",
     "loopzero-acp": "^0.1.0",
     "loopzero-http": "workspace:*",
     "quickjs-emscripten-core": "0.32.0",

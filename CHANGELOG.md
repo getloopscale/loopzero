@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `loopzero-agents`: the optional `better-sqlite3` peer range is `>=11 <13`. better-sqlite3 13 ships binaries that need N-API 10, and on Node 22.12, the lowest Node the framework supports, opening a database with it crashed the process with no error. (getloopscale/loopzero-sdk#17)
+- `loopclaw`: the optional `better-sqlite3` goes back to 12.11.1, the release line `loopzero-sdk` and `loopzero-agents` accept, so the workspace keeps one copy of the SDK. 12.11.1 declares Node 20 to 26, so on Node 27 and later npm prints `EBADENGINE` again. (#37)
+
 ### Security
 
 - `create-loopzero`: requires `cross-spawn` 7.1.2 or later, outside the versions affected by GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (command and argument injection when spawning on Windows).
