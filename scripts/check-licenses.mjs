@@ -85,6 +85,20 @@ const ALLOWED_WITH_REASON = new Map([
     'qrcode-terminal@0.12.0. A non-SPDX spelling of Apache-2.0: the tarball LICENSE was read and is the ' +
       'unmodified Apache License, Version 2.0 (attribution and notice retention, patent grant).',
   ],
+  [
+    'Apache 2',
+    'tiny-queue@0.2.1 (via loopclaw -> indexeddbshim -> websql-configurable, an optional dependency ' +
+      'for the Matrix encryption store). Another non-SPDX spelling of Apache-2.0: the tarball LICENSE ' +
+      'was read and is the unmodified Apache License, Version 2.0 (attribution and notice retention, ' +
+      'patent grant).',
+  ],
+  [
+    'WTFPL',
+    'argsarray@0.0.1 (via loopclaw -> indexeddbshim -> websql-configurable, an optional dependency ' +
+      'for the Matrix encryption store). The tarball license.md was read: one clause granting every ' +
+      'use, with no condition, so there is no obligation to discharge. It is not OSI-approved and ' +
+      'some corporate policies refuse it; replacing indexeddbshim is the way out if that matters.',
+  ],
 ])
 
 /**
