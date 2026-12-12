@@ -437,7 +437,15 @@ describe('/allowlist --resolve against the platform', () => {
 })
 
 describe('/loop over the real scheduler', () => {
-  it('runs the prompt on the next minute and delivers the answer to the chat that started it', { timeout: 90_000 }, async () => {
+  /** How far before a minute boundary the clock is set: room for the `/loop` reply to land first. */
+  const LEAD_MS = 5_000
+
+  // The clock is moved, not waited for. `/loop 1m` is the cron `* * * * *` on the SDK's croner timer,
+  // so over the wall clock this test waited up to a whole minute for the boundary and then for the
+  // run, against a 75 s bound it overran under load (CI run 48888892561). `Date` alone is faked and
+  // keeps running at real speed from LEAD_MS before a boundary: croner reads that clock and arms a
+  // real timer for the rest, the run and its delivery are the real ones, and the test lasts seconds.
+  it('runs the prompt on the next minute and delivers the answer to the chat that started it', { timeout: 60_000 }, async () => {
     const { workspace, state } = freshRoot()
     const { stub, telegram } = await startOverStub({
       LOOPCLAW_WORKSPACE: workspace,
@@ -446,15 +454,26 @@ describe('/loop over the real scheduler', () => {
       LOOPCLAW_DM_POLICY: 'allowlist',
     })
 
-    const started = await say(telegram, '/loop 1m say the time', 'looper')
-    const before = telegram.sent.length
-    await waitFor(() => telegram.sent.length > before, 75_000, 'the scheduled answer')
-    const stopped = await say(telegram, '/loop stop all', 'looper')
+    const boundary = (Math.floor(Date.now() / 60_000) + 2) * 60_000
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+    try {
+      vi.setSystemTime(boundary - LEAD_MS)
+      const started = await say(telegram, '/loop 1m say the time', 'looper')
+      const before = telegram.sent.length
+      const startedAt = Date.now()
+      await waitFor(() => telegram.sent.length > before, LEAD_MS + 20_000, 'the scheduled answer')
+      const answeredAt = Date.now()
+      const stopped = await say(telegram, '/loop stop all', 'looper')
 
-    expect(started).toMatch(/^Started loop loop-[0-9a-f]{6}: every 1m I will answer "say the time" here\./)
-    expect(telegram.sent[before]!.text).toBe('reply 1')
-    expect(telegram.sent[before]!.channel.id).toBe(messageEvent('telegram', '', 'looper').channel.id)
-    expect(stub.userTexts(stub.requests[0]!).at(-1)).toContain('say the time')
-    expect(stopped).toBe('Stopped 1 loop.')
+      expect(startedAt, 'the loop started before the boundary it is due at').toBeLessThan(boundary)
+      expect(answeredAt, 'the answer came at the minute, not before it').toBeGreaterThanOrEqual(boundary)
+      expect(started).toMatch(/^Started loop loop-[0-9a-f]{6}: every 1m I will answer "say the time" here\./)
+      expect(telegram.sent[before]!.text).toBe('reply 1')
+      expect(telegram.sent[before]!.channel.id).toBe(messageEvent('telegram', '', 'looper').channel.id)
+      expect(stub.userTexts(stub.requests[0]!).at(-1)).toContain('say the time')
+      expect(stopped).toBe('Stopped 1 loop.')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
