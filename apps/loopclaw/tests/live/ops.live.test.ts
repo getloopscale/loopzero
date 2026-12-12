@@ -63,9 +63,10 @@ describe.skipIf(!LIVE)('operating a running instance', () => {
         LOOPCLAW_LOG_FILE: log,
         LOOPCLAW_OWNERS: 'telegram:1',
       }
+      const home = temp('home')
       const instance = await startInstance({
         profile: PROFILE,
-        home: temp('home'),
+        home,
         cwd: temp('cwd'),
         env: modelEnv,
       })
@@ -73,9 +74,14 @@ describe.skipIf(!LIVE)('operating a running instance', () => {
       await waitForStartLine(instance, PROFILE)
       await waitForListener(instance.child, instance.port, PROFILE)
 
+      // The operator's shell of this instance: its profile and home, so the doctor reads the settings
+      // the start read. Without the profile the doctor rightly refused a pairing policy with no state
+      // directory, a configuration this instance never ran (live-model run 48960872077).
       const cli = (): ReturnType<typeof harness> => {
         const h = harness()
+        Object.assign(h.io, { homeDir: home })
         Object.assign(h.io.env, modelEnv, {
+          LOOPCLAW_PROFILE: PROFILE,
           LOOPCLAW_PORT: String(instance.port),
           LOOPCLAW_CONTROL_TOKEN: instance.token,
         })
@@ -87,7 +93,8 @@ describe.skipIf(!LIVE)('operating a running instance', () => {
       expect(healthy.stdout()).toBe(`ok: http://127.0.0.1:${instance.port}/health\n`)
 
       const doctor = cli()
-      expect(await runCli(['doctor'], doctor.io)).toBe(0)
+      const doctorCode = await runCli(['doctor'], doctor.io)
+      expect(doctorCode, doctor.stdout()).toBe(0)
       expect(doctor.stdout()).not.toContain(key)
 
       // The follow starts on a log that already holds the start line, and must print what comes after it.

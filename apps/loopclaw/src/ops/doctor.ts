@@ -111,9 +111,14 @@ export function doctorChecks(io: DoctorIo): Check[] {
       readControlPlaneSettings(env)
       // The owners, the DM policy and the chat workspace, read the way the start reads them: under
       // the profile's own targets, so a file the start refuses on any of them is not reported healthy.
-      const started = { ...env, ...resolveInstance(env, { homeDir: io.homeDir }).overrides }
+      const instance = resolveInstance(env, { homeDir: io.homeDir })
+      const started = { ...env, ...instance.overrides }
       parseAuthorizationPolicy(started)
-      readSessionSettings(started, statSync)
+      // A profile's own workspace is made by the start (`claimInstance`), so its absence is not a
+      // refusal here, as in onboarding; an explicit LOOPCLAW_WORKSPACE must still exist.
+      readSessionSettings(started, (path) =>
+        path === instance.workspace && !existsSync(path) ? { isDirectory: () => true } : statSync(path),
+      )
       checks.push({ name: 'settings', status: 'ok', detail: 'the start accepts the listener, owner and workspace settings' })
     } catch (error) {
       if (!(error instanceof LoopClawConfigError || error instanceof LoopClawBindError)) throw error

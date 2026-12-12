@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopclaw doctor` no longer fails a fresh profile with "LOOPCLAW_WORKSPACE must be an existing directory". The start creates a profile's workspace, so the doctor now accepts it before the first start, as onboarding does. A `LOOPCLAW_WORKSPACE` set by hand must still exist.
+
 ### Changed
 
 - The optional `better-sqlite3` goes back to 12.11.1. `loopzero-sdk` and `loopzero-agents` now accept only better-sqlite3 12, because 13 crashes the process on Node 22.12, the framework's lowest Node (getloopscale/loopzero-sdk#17), and a LoopClaw on 13 would get a second copy of the SDK, the defect #37 fixed. 12.11.1 declares Node 20 to 26, so npm prints `EBADENGINE` on Node 27 and later until better-sqlite3 12 widens its range or the framework's Node floor rises. ([#37](https://github.com/getloopscale/loopzero/issues/37))

@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -58,6 +58,31 @@ describe('a configuration split over included files', () => {
     expect(await runCli(['doctor', '--offline'], h.io)).toBe(0)
     expect(h.stdout()).toContain(`✓ include: ${join(dir, 'conf.d', 'model.env')}`)
     expect(h.stdout()).not.toContain(KEY)
+  })
+
+  // A profile's workspace is made by the start (`claimInstance`), so a fresh profile has none yet. The
+  // doctor read it as missing and failed a configuration the start accepts (live-model run
+  // 48960872077, ops-config.live.test.ts).
+  it('doctor passes a fresh profile whose workspace the start has not made yet', async () => {
+    const { h, dir } = split('include "conf.d/model.env"\nLOOPCLAW_PORT="0"\nLOOPCLAW_OWNERS="telegram:1"\n', {
+      'model.env': `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`,
+    })
+    h.io.env.LOOPCLAW_PROFILE = 'fresh'
+    const workspace = join(dir, '.loopzero', 'profiles', 'fresh', 'workspace')
+
+    expect(await runCli(['doctor', '--offline'], h.io), h.stdout()).toBe(0)
+    expect(h.stdout()).toContain('✓ settings:')
+    expect(existsSync(workspace), 'the doctor does not create it').toBe(false)
+  })
+
+  it('doctor still fails an explicit workspace that does not exist', async () => {
+    const { h, dir } = split('include "conf.d/model.env"\nLOOPCLAW_PORT="0"\nLOOPCLAW_OWNERS="telegram:1"\n', {
+      'model.env': `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`,
+    })
+    Object.assign(h.io.env, { LOOPCLAW_DM_POLICY: 'allowlist', LOOPCLAW_WORKSPACE: join(dir, 'no-such-workspace') })
+
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
+    expect(h.stdout()).toContain('✗ settings: LOOPCLAW_WORKSPACE must be an existing directory')
   })
 
   it('doctor fails on a missing included file, naming the file and line of the include', async () => {

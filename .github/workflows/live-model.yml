@@ -114,10 +114,12 @@ jobs:
             || { echo "the systemd user manager did not start within 20 s" >&2; exit 1; }
       # computer.live.test.ts (B-676, OC-62) drives a virtual display: Xvfb, xdotool and x11-utils from
       # apt, and the Chromium the browser live test also needs. Without them it fails naming the gap.
-      - name: Install the display tools and Chromium for the computer and browser live tests
+      # poppler-utils brings `pdftotext`, without which the bundled `pdf-text` skill is not offered and
+      # bundled-skills.live.test.ts asks about a skill the agent does not have (run 48960872077).
+      - name: Install the display tools, pdftotext and Chromium for the live tests
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xdotool x11-utils
+          sudo apt-get install -y --no-install-recommends xvfb xdotool x11-utils poppler-utils
           pnpm --filter loopclaw run browser:install
       - name: LoopClaw live tests (LOOPCLAW_LIVE)
         env:

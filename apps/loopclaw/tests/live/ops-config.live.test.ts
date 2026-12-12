@@ -112,7 +112,7 @@ describe.skipIf(!LIVE)('the configuration of a running instance through the loop
       expect(healthy.code, healthy.stdout).toBe(0)
       expect(healthy.stdout).toContain(`✓ config: ${config}`)
       expect(healthy.stdout).toContain(`✓ include: ${modelFile}`)
-      expect(healthy.stdout).toContain('✓ settings: the start accepts the listener settings')
+      expect(healthy.stdout).toContain('✓ settings: the start accepts the listener, owner and workspace settings')
       expect(healthy.stdout).not.toContain(key)
       const broken = join(root, 'broken.env')
       writeFileSync(broken, `${settings()}LOOPCLAW_THINKING="loud"\n`, { mode: 0o600 })

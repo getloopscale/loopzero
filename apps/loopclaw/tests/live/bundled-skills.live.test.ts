@@ -28,6 +28,9 @@ describe.skipIf(!LIVE)('bundled skills against a real model', () => {
       // The check needs both sides: a machine with every program, or with none, proves less.
       expect(offered.length).toBeGreaterThanOrEqual(4)
       expect(withheld.length).toBeGreaterThanOrEqual(1)
+      // The second question reads `pdf-text`, which is offered only with `pdftotext` on PATH. Without
+      // it the model was right to say it had no such skill, and the failure named the wrong thing.
+      expect(offered, 'pdf-text needs pdftotext on PATH (poppler-utils)').toContain('pdf-text')
 
       const replies = await processes.chat({
         sender: 'live-bundled-skills',
