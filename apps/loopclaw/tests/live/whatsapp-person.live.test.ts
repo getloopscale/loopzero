@@ -31,7 +31,7 @@ const configured = SETTINGS.every((name) => (process.env[name] ?? '').trim() !==
 const OWNER = (process.env.LOOPCLAW_LIVE_WHATSAPP_OWNER ?? '').trim()
 const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const PORT = Number(process.env.LOOPCLAW_LIVE_WHATSAPP_PORT ?? 8787)
-const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-3.1-flash-lite').trim()
+const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/mistralai/mistral-small-3.2-24b-instruct').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_WHATSAPP_LOG
 const PERSON_TIMEOUT_MS = 10 * 60_000

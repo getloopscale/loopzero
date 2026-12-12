@@ -25,7 +25,7 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_TELE
 const TOKEN = (process.env.LOOPCLAW_TELEGRAM_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_TELEGRAM_OWNER ?? '').trim()
 const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
-const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-3.1-flash-lite').trim()
+const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/mistralai/mistral-small-3.2-24b-instruct').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_TELEGRAM_LOG
 const PERSON_TIMEOUT_MS = 10 * 60_000

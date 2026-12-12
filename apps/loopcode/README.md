@@ -188,7 +188,7 @@ not that every knob is.
 | `LOOPZERO_SEARCH_API_URL` | — | The generic web-search provider endpoint (needs `LOOPZERO_SEARCH_API_KEY` too; `BRAVE_API_KEY`, `TAVILY_API_KEY` and `LOOPZERO_SEARCH=searxng:<url>` also work, `LOOPZERO_SEARCH=off` disables). With no provider, `web_search` is **not declared to the model at all** — the capability disappears in a way that looks exactly like a model choosing not to search. |
 | `OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | — | Provider keys, in that precedence order. |
 | `SHELL` | `/bin/sh` | The shell used to expand a custom command in the TUI. |
-| `LIVE_MODEL` | `google/gemini-3.1-flash-lite` | Used by the live test harnesses only. Does not affect the product runtime. |
+| `LIVE_MODEL` | `mistralai/mistral-small-3.2-24b-instruct` | Used by the live test harnesses only. Does not affect the product runtime. |
 
 ## Output styles
 

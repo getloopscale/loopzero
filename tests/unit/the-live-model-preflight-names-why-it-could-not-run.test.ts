@@ -165,7 +165,7 @@ describe('runPreflight', () => {
       LIVE_MODEL: '  ',
     })
     await run
-    expect(requestBody(fetchImpl).model).toBe('google/gemini-3.1-flash-lite')
+    expect(requestBody(fetchImpl).model).toBe('mistralai/mistral-small-3.2-24b-instruct')
   })
 
   it('asks for 16 output tokens with a 30 s default', async () => {

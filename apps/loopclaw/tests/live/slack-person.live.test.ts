@@ -24,7 +24,7 @@ const BOT_TOKEN = (process.env.LOOPCLAW_SLACK_BOT_TOKEN ?? '').trim()
 const APP_TOKEN = (process.env.LOOPCLAW_SLACK_APP_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_SLACK_OWNER ?? '').trim()
 const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
-const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-3.1-flash-lite').trim()
+const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/mistralai/mistral-small-3.2-24b-instruct').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_SLACK_LOG
 /** How long a case waits for the person to send the message it asked for. */

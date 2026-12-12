@@ -26,7 +26,7 @@ const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const DEEPGRAM = (process.env.LOOPCLAW_VOICE_DEEPGRAM_API_KEY ?? '').trim()
 /** Spoken code words: each is one plain English word a transcriber writes the same way every time. */
 const CODE_WORDS = ['lantern', 'volcano', 'pineapple', 'harbor', 'meadow', 'compass', 'glacier', 'orchard']
-const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-3.1-flash-lite').trim()
+const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/mistralai/mistral-small-3.2-24b-instruct').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_TELEGRAM_LOG
 /** How long a case waits for the person to send the message it asked for. */
