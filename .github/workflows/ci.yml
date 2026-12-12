@@ -758,7 +758,7 @@ jobs:
           persist-credentials: false
       # SHA-pinned, unlike the tag references elsewhere in this file. A supply-chain gate that
       # resolves its own tooling through a movable tag can be silenced by whoever moves the tag.
-      - uses: getloopscale/shared-workflows/actions/setup@6567437a1ab37e07a2e98bacaa43272e43f38ab1 # v1
+      - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
         with:
           install-args: --ignore-scripts
       # `--ignore-scripts`: this job never builds or runs the tree, it only reads it. Executing
