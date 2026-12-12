@@ -94,7 +94,13 @@ describe.skipIf(!LIVE || !dockerUp)('cloud worker on a remote host over ssh agai
     const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
     if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
     const repo = join(workspace.path, 'files')
+    // The workspace is made once for the file and `test:live` retries a failed test, so a retry finds
+    // the repository the failed attempt left: start from none. Without this the retry failed on
+    // `mkdir` with EEXIST and hid what failed the first attempt (live-model run 48922498059).
+    rmSync(repo, { recursive: true, force: true })
     mkdirSync(repo, { mode: 0o700 })
+    // The same for the remote side, whose emptiness the test checks at the end.
+    run('docker', ['exec', container, 'find', '/home/agent/tasks', '-mindepth', '1', '-delete'])
     const git = (...args: string[]) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' })
     git('init', '-q')
     writeFileSync(join(repo, 'README.md'), 'project\n')

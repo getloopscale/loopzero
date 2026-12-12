@@ -21,7 +21,6 @@ import { throwUnlessFinished } from "./support/turn-failed.js";
 const LIVE = process.env.LOOPCLAW_LIVE === "1";
 const APP_DIR = fileURLToPath(new URL("../..", import.meta.url));
 const OWNER_TOKEN = `live-owner-token-${randomBytes(16).toString("hex")}`;
-const DEVICE_TOKEN = `live-device-token-${randomBytes(16).toString("hex")}`;
 
 let child: ChildProcess | undefined;
 let output = "";
@@ -106,6 +105,10 @@ describe.skipIf(!LIVE)("device pairing against a real model", () => {
   }, 15_000);
 
   it("a device is refused until the owner approves it, then runs a real-model turn", { timeout: 120_000 }, async () => {
+    // A token of this attempt's own: `test:live` retries a failed test against the same instance,
+    // and a retry with the token the failed attempt paired got 101 where an unpaired one must get
+    // 401 (live-model run 48922498059), hiding the first attempt's failure.
+    const DEVICE_TOKEN = `live-device-token-${randomBytes(16).toString("hex")}`;
     expect(await upgradeStatus(DEVICE_TOKEN), "a token nobody paired").toBe(401);
 
     const owner = new WebSocket(`ws://127.0.0.1:${port}/control`, { headers: { Authorization: `Bearer ${OWNER_TOKEN}` } });

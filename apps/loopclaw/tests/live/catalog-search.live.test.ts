@@ -37,9 +37,19 @@ function calledTools(paths: ChatPaths): string[] {
   return [...new Set([...all.matchAll(/"type":"tool_use"[^}]*?"name":"([a-z_]+)"/g)].map((match) => match[1] ?? ''))]
 }
 
+/**
+ * A GitHub token when the environment has one. Without it the API allows 60 requests an hour per
+ * address, and a hosted runner shares its address, so this test and LoopClaw's GitHub tools got 403
+ * in live-model run 48922498059. CI hands the job's read-only token in; locally the test still runs
+ * without one, at the anonymous limit.
+ */
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
+
 async function newestCommits(): Promise<string[]> {
-  const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/commits?per_page=5`, { headers: { 'user-agent': 'loopclaw-live-test' } })
-  if (!response.ok) throw new Error(`GitHub answered ${String(response.status)}`)
+  const headers: Record<string, string> = { 'user-agent': 'loopclaw-live-test' }
+  if (GITHUB_TOKEN) headers.authorization = `Bearer ${GITHUB_TOKEN}`
+  const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/commits?per_page=5`, { headers })
+  if (!response.ok) throw new Error(`GitHub answered ${String(response.status)}, rate limit remaining ${response.headers.get('x-ratelimit-remaining') ?? 'unknown'}`)
   return ((await response.json()) as { sha: string }[]).map((commit) => commit.sha.slice(0, 7))
 }
 
@@ -53,7 +63,7 @@ describe.skipIf(!LIVE)('tool search and skill search against a real model (OC-14
       texts: [
         `Use your GitHub tools to look up the newest commit on the default branch of ${GITHUB_REPO}. Reply with the first 7 characters of its SHA and nothing else.`,
       ],
-      env: { LOOPCLAW_GITHUB: 'on', LOOPCLAW_TOOL_SEARCH: 'always', LOOPCLAW_TRANSCRIPTS: 'on' },
+      env: { LOOPCLAW_GITHUB: 'on', LOOPCLAW_TOOL_SEARCH: 'always', LOOPCLAW_TRANSCRIPTS: 'on', ...(GITHUB_TOKEN ? { GITHUB_TOKEN } : {}) },
       prepare: (paths) => {
         seen = paths
       },
