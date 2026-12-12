@@ -25,7 +25,7 @@ permissions:
 # One model for every preflight and live step of both jobs. The default must equal DEFAULT_LIVE_MODEL
 # in scripts/live-model.mjs, which the preflight re-exports; the workflow test pins that.
 env:
-  LIVE_MODEL: ${{ vars.LIVE_MODEL || 'mistralai/mistral-small-3.2-24b-instruct' }}
+  LIVE_MODEL: ${{ vars.LIVE_MODEL || 'openai/gpt-5-mini' }}
 
 jobs:
   live-model:

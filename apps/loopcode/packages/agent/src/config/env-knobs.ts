@@ -213,7 +213,7 @@ export const ENV_KNOBS: readonly EnvKnob[] = [
   {
     name: ENV_LIVE_MODEL,
     reader: 'packages/agent/src/delegation/roles.ts:resolveEffort',
-    default: 'mistralai/mistral-small-3.2-24b-instruct',
+    default: 'openai/gpt-5-mini',
     effect: 'The model used by the live test harnesses. It does not affect the product runtime.',
   },
   {

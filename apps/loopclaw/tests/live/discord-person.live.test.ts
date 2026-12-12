@@ -21,7 +21,7 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_DISC
 const TOKEN = (process.env.LOOPCLAW_DISCORD_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_DISCORD_OWNER ?? '').trim()
 const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
-const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/mistralai/mistral-small-3.2-24b-instruct').trim()
+const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_DISCORD_LOG
 const API = 'https://discord.com/api/v10'

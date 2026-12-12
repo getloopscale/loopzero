@@ -5,7 +5,7 @@
  * loopzero only through published entry points, so the rule is restated here; a root loopzero test
  * (`tests/unit/every-live-step-resolves-the-same-model.test.ts`) pins the two equal, case for case.
  */
-export const DEFAULT_LIVE_MODEL = 'mistralai/mistral-small-3.2-24b-instruct'
+export const DEFAULT_LIVE_MODEL = 'openai/gpt-5-mini'
 
 export function resolveLiveModel(env: Record<string, string | undefined>): string {
   const configured = (env.LIVE_MODEL ?? '').trim()

@@ -165,7 +165,7 @@ describe('runPreflight', () => {
       LIVE_MODEL: '  ',
     })
     await run
-    expect(requestBody(fetchImpl).model).toBe('mistralai/mistral-small-3.2-24b-instruct')
+    expect(requestBody(fetchImpl).model).toBe('openai/gpt-5-mini')
   })
 
   it('asks for 16 output tokens with a 30 s default', async () => {

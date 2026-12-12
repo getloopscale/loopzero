@@ -5,7 +5,7 @@
  * every step. LoopCode restates it beside its own live test, and a root test pins the two equal.
  */
 
-export const DEFAULT_LIVE_MODEL = 'mistralai/mistral-small-3.2-24b-instruct'
+export const DEFAULT_LIVE_MODEL = 'openai/gpt-5-mini'
 
 /**
  * @param {Record<string, string | undefined>} env

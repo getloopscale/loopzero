@@ -29,7 +29,7 @@ import { stopProcessGroup } from '../stop-process-group.js'
  * which is then transcribed again to show it says what the turn answered.
  *
  * Runs only with LOOPCLAW_LIVE=1 and OPENROUTER_API_KEY. The model is LOOPCLAW_MODEL or
- * `openrouter/mistralai/mistral-small-3.2-24b-instruct`, with `openrouter/anthropic/claude-sonnet-4.5` as the
+ * `openrouter/openai/gpt-5-mini`, with `openrouter/anthropic/claude-sonnet-4.5` as the
  * fallback a provider 5xx moves to. Build first: `pnpm --filter loopclaw run build` and, for the
  * browser case, `pnpm --filter loopclaw run build:web` (it also needs Chromium under
  * ~/.cache/ms-playwright, which the browser:install script puts there).
@@ -43,7 +43,7 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const APP_DIR = fileURLToPath(new URL('../..', import.meta.url))
 const FIXTURES = fileURLToPath(new URL('./fixtures/talk-speech-2026-12-01/', import.meta.url))
 const TOKEN = `live-talk-token-${randomBytes(16).toString('hex')}`
-const MODEL = process.env.LOOPCLAW_MODEL ?? 'openrouter/mistralai/mistral-small-3.2-24b-instruct'
+const MODEL = process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini'
 const FALLBACK_MODEL = 'openrouter/anthropic/claude-sonnet-4.5'
 const CHUNK_MS = 250
 const WAKE_ENGINE_DIR = process.env.LOOPCLAW_TALK_WAKE_ENGINE_DIR ?? defaultWakeEngineDir()
