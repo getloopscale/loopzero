@@ -148,15 +148,16 @@ jobs:
   # (CI run 48888892561). The legs and what each runs are unchanged; the floor leg's shards each
   # write a blob report with their coverage, and `coverage` merges them and applies the thresholds
   # to the whole suite. `fail-fast: false` so one red shard does not cancel the others' verdicts.
+  # The shards leave out `tests/integration/typecheck-clean-gate.test.ts`, which the `typecheck-gate` job runs.
   test:
-    name: Unit tests (${{ matrix.node-version }}, ${{ matrix.shard }}/10)
+    name: Unit tests (${{ matrix.node-version }}, ${{ matrix.shard }}/14)
     needs: typecheck-build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
         # Node 20 was dropped (backlog B-M67-19).
         #
         # Every manifest here declares `engines.node: ">=22.12.0"`, and the CLI does not merely warn —
@@ -172,7 +173,7 @@ jobs:
         # Restoring a second version means first deciding to support it: lower the floor in `engines`,
         # or the leg is theatre.
         node-version: ['22.12', '22']
-        # `include` adds a key to every EXISTING combination it matches (here, all ten floor shards);
+        # `include` adds a key to every EXISTING combination it matches (here, every floor shard);
         # a second matrix dimension would double the legs instead. The floor version carries it, because
         # that is the configuration `engines` promises, so the percentage describes what consumers run.
         include:
@@ -234,15 +235,15 @@ jobs:
       # The Node 22 leg leaves LoopClaw's project out (`--project '!loopclaw'`): the `loopclaw-test`
       # job runs that same suite on the same Node, with the sandbox required. The floor leg never had
       # it, since `vitest.config.ts` omits it below LoopClaw's engines range.
-      - name: Tests, shard ${{ matrix.shard }} of 10${{ matrix.coverage && ' (coverage blob)' || '' }}
+      - name: Tests, shard ${{ matrix.shard }} of 14${{ matrix.coverage && ' (coverage blob)' || '' }}
         env:
           SHARD: ${{ matrix.shard }}
           COVERAGE: ${{ matrix.coverage && '1' || '' }}
         run: |
           if [ "$COVERAGE" = 1 ]; then
-            pnpm test --shard="${SHARD}/10" --coverage --reporter=default --reporter=hanging-process --reporter=blob
+            pnpm test --shard="${SHARD}/14" --exclude tests/integration/typecheck-clean-gate.test.ts --coverage --reporter=default --reporter=hanging-process --reporter=blob
           else
-            pnpm test --shard="${SHARD}/10" --project '!loopclaw'
+            pnpm test --shard="${SHARD}/14" --exclude tests/integration/typecheck-clean-gate.test.ts --project '!loopclaw'
           fi
       - name: Upload the shard's blob report
         if: ${{ matrix.coverage && always() }}
@@ -252,6 +253,33 @@ jobs:
           path: .vitest-reports/
           include-hidden-files: true
           retention-days: 1
+
+  # `tests/integration/typecheck-clean-gate.test.ts` on both unit legs, out of the shards. The file runs `pnpm typecheck`, a
+  # full package build and then `tsc`, which took 133 s of one shard's 265 s in CI run 48922463984;
+  # in a shard it held that shard 2 minutes behind the rest. It adds nothing to the coverage map:
+  # the file imports only Node built-ins and checks the subprocesses it starts. It waits for
+  # `package-dist` like the shards, because `pnpm test` first checks `packages/loopzero/dist`.
+  typecheck-gate:
+    name: Typecheck gate test (${{ matrix.node-version }})
+    needs: typecheck-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22.12', '22']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: package-dist
+          path: packages
+      - run: pnpm test tests/integration/typecheck-clean-gate.test.ts
 
   # The floor leg's coverage, over the whole suite: the shards' blob reports merged, the thresholds
   # in `vitest.config.ts` applied to the merged map, and the report uploaded for Sonar and the PR
@@ -812,6 +840,7 @@ jobs:
       - typecheck
       - test
       - coverage
+      - typecheck-gate
       - type-tests
       - scaffold-typecheck
       - dead-code
@@ -961,6 +990,7 @@ jobs:
       - typecheck
       - test
       - coverage
+      - typecheck-gate
       - type-tests
       - scaffold-typecheck
       - dead-code
