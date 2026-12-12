@@ -37,7 +37,8 @@ interface Workflow {
 const RAW = readFileSync(resolve(__dirname, '../../.github/workflows/live-model.yml'), 'utf8')
 const WORKFLOW = parse(RAW) as Workflow
 const JOB = WORKFLOW.jobs['live-model'] as Job
-const STEPS = JOB.steps
+// The LoopClaw live suite runs in its own sharded job, beside the framework's live tests.
+const STEPS = (WORKFLOW.jobs['loopclaw-live'] as Job).steps
 
 function stepIndex(fragment: string): number {
   const index = STEPS.findIndex((step) => step.run?.includes(fragment) ?? false)
