@@ -17,9 +17,18 @@ const HUB_MODEL = 'openai-community/gpt2'
 const processes = chatProcesses('hub')
 afterAll(() => processes.cleanup())
 
+/**
+ * A GitHub token when the environment has one: the anonymous API allows 60 requests an hour per
+ * address, which a hosted runner shares, and both this test and LoopClaw's GitHub tools got 403 in
+ * live-model run 48960872077. CI hands the job's read-only token in.
+ */
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN
+
 async function json(url: string): Promise<unknown> {
-  const response = await fetch(url, { headers: { 'user-agent': 'loopclaw-live-test' } })
-  if (!response.ok) throw new Error(`${url} answered ${String(response.status)}`)
+  const headers: Record<string, string> = { 'user-agent': 'loopclaw-live-test' }
+  if (GITHUB_TOKEN && url.startsWith('https://api.github.com/')) headers.authorization = `Bearer ${GITHUB_TOKEN}`
+  const response = await fetch(url, { headers })
+  if (!response.ok) throw new Error(`${url} answered ${String(response.status)}, rate limit remaining ${response.headers.get('x-ratelimit-remaining') ?? 'unknown'}`)
   return response.json()
 }
 
@@ -38,7 +47,7 @@ describe.skipIf(!LIVE)('GitHub and Hugging Face tools against a real model and t
       texts: [
         `Use your GitHub tools to look up the newest commit on the default branch of ${GITHUB_REPO}. Reply with the first 7 characters of its SHA and nothing else.`,
       ],
-      env: { LOOPCLAW_GITHUB: 'on' },
+      env: { LOOPCLAW_GITHUB: 'on', ...(GITHUB_TOKEN ? { GITHUB_TOKEN } : {}) },
     })
     const after = await newestCommits()
     const known = new Set([...before, ...after])

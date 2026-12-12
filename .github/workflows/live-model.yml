@@ -125,7 +125,7 @@ jobs:
           LOOPCLAW_LIVE: '1'
           LOOPCLAW_HOST_TOOLS: 'on'
           LOOPCLAW_MODEL: ${{ env.LIVE_MODEL }}
-          # The job's read-only token, for the GitHub calls of catalog-search.live.test.ts: anonymous
+          # The job's read-only token, for the GitHub calls of the catalog-search and hub-tools live tests: anonymous
           # calls share the runner address's 60 an hour and got 403 (run 48922498059).
           GITHUB_TOKEN: ${{ github.token }}
           SHARD: ${{ matrix.shard }}
