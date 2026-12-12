@@ -31,10 +31,13 @@ describe('a delegated run is cancelled when its cap elapses', () => {
       (e: unknown) => e as Error & { code?: string },
     )
     // The cap clock starts when the squad runs; let the explorer be in flight before advancing it.
-    for (let i = 0; i < 50 && explorer.send.mock.calls.length === 0; i += 1) {
-      await vi.advanceTimersByTimeAsync(0)
-    }
-    expect(explorer.send).toHaveBeenCalled()
+    // `vi.waitFor` polls on the real clock, so the wait ends when the send happens rather than
+    // after a fixed number of flushed ticks: 50 ticks fell short once in CI (run 48923796069).
+    // Under fake timers it also moves the fake clock by its 50 ms interval per poll, far below
+    // the cap, so the cap still fires only in the advance below.
+    await vi.waitFor(() => {
+      expect(explorer.send).toHaveBeenCalled()
+    })
     await vi.advanceTimersByTimeAsync(DELEGATION_CAP_MS)
     const error = await outcome
 
