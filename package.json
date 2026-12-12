@@ -68,8 +68,6 @@
     "@opentelemetry/sdk-logs": "3.0.0",
     "@opentelemetry/sdk-metrics": "3.0.0",
     "@opentelemetry/sdk-trace-base": "2.12.1",
-    "loopzero-presenter": "workspace:*",
-    "loopzero-sdk": ">=0.4.1 <1.0.0",
     "@types/cross-spawn": "^6.0.6",
     "@types/node": "^25.9.3",
     "@types/pg": "^8.21.0",
@@ -98,6 +96,8 @@
     "happy-dom": "^21.0.4",
     "knip": "^6.53.0",
     "lint-staged": "^15.5.2",
+    "loopzero-presenter": "workspace:*",
+    "loopzero-sdk": ">=0.4.1 <1.0.0",
     "npm-run-all2": "9.0.3",
     "pg": "^8.23.0",
     "pg-mem": "^3.0.14",
@@ -158,7 +158,8 @@
       "picomatch@>=4.0.0 <=4.0.7": "file:./vendor/picomatch"
     },
     "patchedDependencies": {
-      "@vitest/utils@4.1.12": "patches/@vitest__utils@4.1.12.patch"
+      "@vitest/utils@4.1.12": "patches/@vitest__utils@4.1.12.patch",
+      "eslint-plugin-sonarjs@3.0.7": "patches/eslint-plugin-sonarjs@3.0.7.patch"
     }
   },
   "engines": {

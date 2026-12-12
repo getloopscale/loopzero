@@ -37,6 +37,9 @@ patchedDependencies:
   '@vitest/utils@4.1.12':
     hash: 6936c325f606bc6110eea7301acef094a9704b0074b4b853f00d643725535ed7
     path: patches/@vitest__utils@4.1.12.patch
+  eslint-plugin-sonarjs@3.0.7:
+    hash: 23d4883eeaba74f71c3ee99b5d96b7a4c1e11f1b94064c378e3a6acac9cee05a
+    path: patches/eslint-plugin-sonarjs@3.0.7.patch
 
 importers:
 
@@ -143,7 +146,7 @@ importers:
         version: 3.0.1
       eslint-plugin-sonarjs:
         specifier: ^3.0.7
-        version: 3.0.7(eslint@9.39.4(jiti@2.7.0))
+        version: 3.0.7(patch_hash=23d4883eeaba74f71c3ee99b5d96b7a4c1e11f1b94064c378e3a6acac9cee05a)(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-unicorn:
         specifier: ^56.0.1
         version: 56.0.1(eslint@9.39.4(jiti@2.7.0))
@@ -342,7 +345,7 @@ importers:
         version: 9.39.4(jiti@2.7.0)
       eslint-plugin-sonarjs:
         specifier: 3.0.7
-        version: 3.0.7(eslint@9.39.4(jiti@2.7.0))
+        version: 3.0.7(patch_hash=23d4883eeaba74f71c3ee99b5d96b7a4c1e11f1b94064c378e3a6acac9cee05a)(eslint@9.39.4(jiti@2.7.0))
       express:
         specifier: 5.3.0
         version: 5.3.0
@@ -13828,7 +13831,7 @@ snapshots:
     dependencies:
       safe-regex: 2.1.1
 
-  eslint-plugin-sonarjs@3.0.7(eslint@9.39.4(jiti@2.7.0)):
+  eslint-plugin-sonarjs@3.0.7(patch_hash=23d4883eeaba74f71c3ee99b5d96b7a4c1e11f1b94064c378e3a6acac9cee05a)(eslint@9.39.4(jiti@2.7.0)):
     dependencies:
       '@eslint-community/regexpp': 4.12.2
       builtin-modules: 3.3.0

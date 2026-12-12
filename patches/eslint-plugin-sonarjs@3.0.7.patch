@@ -1,0 +1,14 @@
+diff --git a/cjs/S125/rule.js b/cjs/S125/rule.js
+index 627b7f0592b43aba3e7774545bb7a98fd2e78945..6ca546301200a9229307ebd9ab984b2a0d9c86b8 100644
+--- a/cjs/S125/rule.js
++++ b/cjs/S125/rule.js
+@@ -169,6 +169,9 @@ function containsCode(value, context) {
+             filePath: `placeholder${node_path_1.default.extname(context.filename)}`,
+             programs: undefined,
+             project: undefined,
++            // Backport of eslint-plugin-sonarjs 4.2.1: without it each comment is parsed through the
++            // project service, which made this rule 95% of the lint time in this repository.
++            projectService: undefined,
+         };
+         //In case of Vue parser: we will use the JS/TS parser instead of the Vue parser
+         const parser = context.languageOptions?.parserOptions?.parser ?? context.languageOptions?.parser;
