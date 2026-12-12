@@ -72,6 +72,15 @@ export function isTypecheckOnlyRun(argv: readonly string[] = process.argv): bool
   return argv.some((arg) => arg === '--typecheck.only' || arg === '--typecheck.only=true')
 }
 
+/**
+ * Whether this run was started with `--typecheck.enabled=false`. The unit shards in CI pass it: the
+ * `Type tests` job checks the same `.test-d.ts` files once, so each shard checking its share again
+ * repeated that work (up to 55 s of a shard in CI run 48925073376).
+ */
+export function isTypecheckOffRun(argv: readonly string[] = process.argv): boolean {
+  return argv.includes('--typecheck.enabled=false')
+}
+
 /** Whether this run is one slice of the suite (`vitest --shard=<index>/<count>`). */
 export function isShardRun(argv: readonly string[] = process.argv): boolean {
   return argv.some((arg) => arg === '--shard' || arg.startsWith('--shard='))
@@ -99,6 +108,26 @@ export function typecheckOnlyWhenAsked(typecheckOnly: boolean, projects: Project
   })
 }
 
+/**
+ * The projects as given, or, on a `--typecheck.enabled=false` run, each with its typechecker off.
+ * Vitest 4 does not hand that flag down to the projects either. A project file is extended, so it
+ * keeps its own name and every other setting.
+ */
+export function typecheckOffWhenAsked(typecheckOff: boolean, projects: Project[]): Project[] {
+  if (!typecheckOff) return projects
+  return projects.map((project): TestProjectInlineConfiguration => {
+    if (typeof project === 'string') {
+      return {
+        extends: project,
+        root: path.dirname(project),
+        test: { typecheck: { enabled: false } },
+      }
+    }
+    const typecheck = project.test?.typecheck
+    return { ...project, test: { ...project.test, typecheck: { ...typecheck, enabled: false } } }
+  })
+}
+
 export default defineConfig({
   test: {
     globals: true,
@@ -112,63 +141,66 @@ export default defineConfig({
     // Each project brings its own config (aliases, environment, setup); listing them here
     // aggregates them into a single run and coverage adds up. The upgrade to vitest 4 unblocked
     // this: until then the packages ran 3.2.6 and the 4.x provider broke on them.
-    projects: typecheckOnlyWhenAsked(isTypecheckOnlyRun(), [
-      {
-        extends: true,
-        test: {
-          name: 'root',
-          // Everything under `tests/` EXCEPT integration and smoke, which the sibling project below
-          // serializes. Stated as an exclusion rather than a list of directories on purpose: a list
-          // fails by omission — add a directory and it silently never runs. The floor that proves
-          // this reaches every file is `tests/unit/vitest-projects-cover-every-test.test.ts`, which
-          // caught exactly that gap (plus a double-claim) on this split's first attempt.
-          include: ['tests/**/*.test.ts', 'tests/**/*.test-d.ts'],
-          exclude: [
-            '**/node_modules/**',
-            'tests/integration/**',
-            'tests/smoke/**',
-            'tests/fixtures/**',
-          ],
-          fileParallelism: true,
+    projects: typecheckOffWhenAsked(
+      isTypecheckOffRun(),
+      typecheckOnlyWhenAsked(isTypecheckOnlyRun(), [
+        {
+          extends: true,
+          test: {
+            name: 'root',
+            // Everything under `tests/` EXCEPT integration and smoke, which the sibling project below
+            // serializes. Stated as an exclusion rather than a list of directories on purpose: a list
+            // fails by omission — add a directory and it silently never runs. The floor that proves
+            // this reaches every file is `tests/unit/vitest-projects-cover-every-test.test.ts`, which
+            // caught exactly that gap (plus a double-claim) on this split's first attempt.
+            include: ['tests/**/*.test.ts', 'tests/**/*.test-d.ts'],
+            exclude: [
+              '**/node_modules/**',
+              'tests/integration/**',
+              'tests/smoke/**',
+              'tests/fixtures/**',
+            ],
+            fileParallelism: true,
+          },
         },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'root-serial',
-          // The files that genuinely contend: they bind ports (`loopzero dev`), run the real build,
-          // or drive a scaffolded app end to end. Serialized among THEMSELVES — which is the
-          // guarantee the original setting was written for.
-          // `tests/integration/typecheck-clean-gate.test.ts` is one of them: it runs
-          // `pnpm typecheck`, which is `pnpm build:packages && tsc --noEmit`, and every package's
-          // tsup config cleans its dist before writing it. Serialized here, no other file of this
-          // group reads dist while it rebuilds (B-700). This removes contention within the group
-          // only: files of the parallel `root` project and the package projects run beside it and
-          // can still read a dist it is rebuilding.
-          include: ['tests/integration/**/*.test.ts', 'tests/smoke/**/*.test.ts'],
-          // The type-test suite belongs to `root` alone. Without this, both projects inherit the
-          // top-level `typecheck.include` and 22 `.test-d.ts` files are checked TWICE — measured,
-          // and the reason the first attempt at this split reported more green tests than exist.
-          typecheck: { enabled: false },
-          fileParallelism: false,
+        {
+          extends: true,
+          test: {
+            name: 'root-serial',
+            // The files that genuinely contend: they bind ports (`loopzero dev`), run the real build,
+            // or drive a scaffolded app end to end. Serialized among THEMSELVES — which is the
+            // guarantee the original setting was written for.
+            // `tests/integration/typecheck-clean-gate.test.ts` is one of them: it runs
+            // `pnpm typecheck`, which is `pnpm build:packages && tsc --noEmit`, and every package's
+            // tsup config cleans its dist before writing it. Serialized here, no other file of this
+            // group reads dist while it rebuilds (B-700). This removes contention within the group
+            // only: files of the parallel `root` project and the package projects run beside it and
+            // can still read a dist it is rebuilding.
+            include: ['tests/integration/**/*.test.ts', 'tests/smoke/**/*.test.ts'],
+            // The type-test suite belongs to `root` alone. Without this, both projects inherit the
+            // top-level `typecheck.include` and 22 `.test-d.ts` files are checked TWICE — measured,
+            // and the reason the first attempt at this split reported more green tests than exist.
+            typecheck: { enabled: false },
+            fileParallelism: false,
+          },
         },
-      },
-      // Every package that owns tests is listed. A package whose config exists but
-      // is missing here runs nowhere and reports nothing — which is how 18 files
-      // in `loopzero`, `create-loopzero` and `tauri` typechecked without ever executing
-      // (getloopscale/loopzero#357). `tests/unit/vitest-projects-cover-every-test.test.ts`
-      // is what keeps this list honest; it sweeps `packages/*/tests` too.
-      './packages/agents/vitest.config.ts',
-      './packages/agents-pty/vitest.config.ts',
-      './packages/host/vitest.config.ts',
-      './packages/http/vitest.config.ts',
-      './packages/presenter/vitest.config.ts',
-      './packages/remote/vitest.config.ts',
-      './packages/loopzero/vitest.config.ts',
-      './packages/create-loopzero/vitest.config.ts',
-      './packages/tauri/vitest.config.ts',
-      ...(nodeSupportsLoopClaw() ? ['./apps/loopclaw/vitest.config.ts'] : []),
-    ]),
+        // Every package that owns tests is listed. A package whose config exists but
+        // is missing here runs nowhere and reports nothing — which is how 18 files
+        // in `loopzero`, `create-loopzero` and `tauri` typechecked without ever executing
+        // (getloopscale/loopzero#357). `tests/unit/vitest-projects-cover-every-test.test.ts`
+        // is what keeps this list honest; it sweeps `packages/*/tests` too.
+        './packages/agents/vitest.config.ts',
+        './packages/agents-pty/vitest.config.ts',
+        './packages/host/vitest.config.ts',
+        './packages/http/vitest.config.ts',
+        './packages/presenter/vitest.config.ts',
+        './packages/remote/vitest.config.ts',
+        './packages/loopzero/vitest.config.ts',
+        './packages/create-loopzero/vitest.config.ts',
+        './packages/tauri/vitest.config.ts',
+        ...(nodeSupportsLoopClaw() ? ['./apps/loopclaw/vitest.config.ts'] : []),
+      ]),
+    ),
     // A better-sqlite3 NODE_MODULE_VERSION mismatch surfaces as a raw test failure. Run
     // `pnpm rebuild better-sqlite3` when it does.
     // loopzero-test-suite-cleanup followup 2026-06-05 — register `tsx/esm`
