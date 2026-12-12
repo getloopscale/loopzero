@@ -22,16 +22,17 @@ on:
 permissions:
   contents: read
 
+# One model for every preflight and live step of both jobs. The default must equal DEFAULT_LIVE_MODEL
+# in scripts/live-model.mjs, which the preflight re-exports; the workflow test pins that.
+env:
+  LIVE_MODEL: ${{ vars.LIVE_MODEL || 'google/gemini-2.5-flash-lite' }}
+
 jobs:
   live-model:
     name: Live model (real provider)
     if: inputs.suite != 'loopclaw-container' && inputs.suite != 'loopclaw-daemon'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # One model for the preflight and both live steps. The default must equal DEFAULT_LIVE_MODEL in
-    # scripts/live-model.mjs, which the preflight re-exports; the workflow test pins that.
-    env:
-      LIVE_MODEL: ${{ vars.LIVE_MODEL || 'google/gemini-2.5-flash-lite' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,6 +68,32 @@ jobs:
         # never ran (run 48864397601). `apps/loopcode/standalone` is also named `lpzcode` and has its
         # own test:live, so the package name alone would select two packages.
         run: pnpm --filter ./apps/loopcode --fail-if-no-match test:live 2>&1 | node scripts/redact-key-shapes.mjs
+
+  # LoopClaw's live suite, in 12 shards (`vitest --shard`, by file). It ran as the last step of
+  # `live-model` and could not fit that job's 10 minutes: about 110 files, one at a time, one of them
+  # 182 s alone, and the job was cancelled 408 s into the step (run 48864397601). Each shard keeps the
+  # same 10-minute bound and builds what its tests need itself.
+  loopclaw-live:
+    name: LoopClaw live (real provider, ${{ matrix.shard }}/12)
+    if: inputs.suite != 'loopclaw-container' && inputs.suite != 'loopclaw-daemon'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Each shard's verdict is its own: a red one must not cancel the others mid-turn.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@6567437a1ab37e07a2e98bacaa43272e43f38ab1 # v1
+        with:
+          node-version: '22'
+      - name: Preflight (reach the provider)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node scripts/live-model-preflight.mjs
       # LoopClaw's live tests (apps/loopclaw/tests/live) skip unless LOOPCLAW_LIVE=1, and no job set
       # it, so they skipped green on every push (S-004 loop-test-audit, TP-D2-skipped). Here they run
       # with the flag, the model and the key, so a missing one fails by name. One file at a time:
@@ -98,9 +125,10 @@ jobs:
           LOOPCLAW_LIVE: '1'
           LOOPCLAW_HOST_TOOLS: 'on'
           LOOPCLAW_MODEL: ${{ env.LIVE_MODEL }}
+          SHARD: ${{ matrix.shard }}
         # bash -eo pipefail: the suite's exit code survives the pipe (D8)
         shell: bash
-        run: XDG_RUNTIME_DIR="/run/user/$(id -u)" pnpm --filter ./apps/loopclaw --fail-if-no-match test:live 2>&1 | node scripts/redact-key-shapes.mjs
+        run: XDG_RUNTIME_DIR="/run/user/$(id -u)" pnpm --filter ./apps/loopclaw --fail-if-no-match test:live "--shard=${SHARD}/12" 2>&1 | node scripts/redact-key-shapes.mjs
 
   # B-374 (T5.2): LoopClaw's container checks, reached by `gh workflow run live-model.yml --ref <ref>
   # -f suite=loopclaw-container`. A dispatch reads the called workflow at the dispatched ref.

@@ -21,7 +21,9 @@ interface Step {
 }
 
 interface Job {
+  name?: string
   'timeout-minutes'?: number
+  strategy?: { 'fail-fast'?: boolean; matrix: { shard: number[] } }
   needs?: string[]
   env?: Record<string, string>
   if?: string
@@ -33,6 +35,7 @@ interface Job {
 interface Workflow {
   on: Record<string, unknown>
   permissions: unknown
+  env?: Record<string, string>
   jobs: Record<string, Job>
 }
 
@@ -44,6 +47,11 @@ const JOBS = Object.values(WORKFLOW.jobs)
 // is pinned on the live-model job by name.
 const JOB = WORKFLOW.jobs['live-model'] as Job
 const STEPS = JOB.steps
+// LoopClaw's live suite, sharded into its own job: it could not fit the live-model job's 10 minutes
+// (run 48864397601 was cancelled 408 s into it).
+const LOOPCLAW = WORKFLOW.jobs['loopclaw-live'] as Job
+const LOOPCLAW_STEPS = LOOPCLAW.steps
+const ALL_STEPS = [...STEPS, ...LOOPCLAW_STEPS]
 
 function stepIndex(fragment: string): number {
   const index = STEPS.findIndex((step) => step.run?.includes(fragment) ?? false)
@@ -69,34 +77,61 @@ describe('live-model.yml', () => {
     expect(WORKFLOW.permissions).toEqual({ contents: 'read' })
   })
 
-  it('stops the job after 10 minutes', () => {
+  it('stops each job, and each LoopClaw shard, after 10 minutes', () => {
     expect(Object.keys(WORKFLOW.jobs).sort((a, b) => a.localeCompare(b))).toEqual([
       'live-model',
       'loopclaw-container',
       'loopclaw-daemon',
+      'loopclaw-live',
     ])
-    expect(JOBS).toHaveLength(3)
+    expect(JOBS).toHaveLength(4)
     expect(JOB['timeout-minutes']).toBe(10)
+    expect(LOOPCLAW['timeout-minutes']).toBe(10)
+  })
+
+  it('runs the LoopClaw live suite in every shard of its matrix, on the same triggers', () => {
+    const shards = LOOPCLAW.strategy?.matrix.shard ?? []
+    expect(shards.length).toBeGreaterThan(1)
+    expect(shards).toEqual(Array.from({ length: shards.length }, (_, i) => i + 1))
+    expect(LOOPCLAW.strategy?.['fail-fast']).toBe(false)
+    expect(LOOPCLAW.if).toBe(JOB.if)
+    const live = LOOPCLAW_STEPS.find((step) => step.run?.includes('--filter ./apps/loopclaw'))
+    expect(live?.run).toContain(`"--shard=\${SHARD}/${String(shards.length)}"`)
+    expect(live?.env?.SHARD).toBe('${{ matrix.shard }}')
+    expect(live?.env?.LOOPCLAW_LIVE).toBe('1')
+    expect(live?.shell).toBe('bash')
+    expect(live?.run?.trim()).toMatch(/2>&1 \| node scripts\/redact-key-shapes\.mjs$/)
+  })
+
+  it('reaches the provider and builds LoopClaw before each shard runs its tests', () => {
+    const at = (fragment: string) =>
+      LOOPCLAW_STEPS.findIndex((step) => step.run?.includes(fragment) ?? false)
+    expect(at('live-model-preflight.mjs')).toBeGreaterThanOrEqual(0)
+    expect(at('live-model-preflight.mjs')).toBeLessThan(at('live-model-build.mjs loopclaw'))
+    expect(at('live-model-build.mjs loopclaw')).toBeLessThan(at('test:live'))
   })
 
   it('hands the key only through step env and never names it in a run line', () => {
-    // 4 step envs here, plus the one secret each called LoopClaw workflow declares (#1395).
-    expect(RAW.match(/secrets\.OPENROUTER_API_KEY/g)).toHaveLength(6)
+    // 3 step envs in live-model and 2 in loopclaw-live, plus the one secret each called LoopClaw
+    // workflow declares (#1395).
+    expect(RAW.match(/secrets\.OPENROUTER_API_KEY/g)).toHaveLength(7)
     for (const called of ['loopclaw-container', 'loopclaw-daemon']) {
       expect(WORKFLOW.jobs[called].secrets).toEqual({
         OPENROUTER_API_KEY: '${{ secrets.OPENROUTER_API_KEY }}',
       })
     }
-    const fromEnv = STEPS.filter((step) =>
+    const fromEnv = ALL_STEPS.filter((step) =>
       (step.env?.OPENROUTER_API_KEY ?? '').includes('secrets.OPENROUTER_API_KEY'),
     )
-    expect(fromEnv).toHaveLength(4)
-    for (const step of STEPS) expect(step.run ?? '').not.toContain('OPENROUTER_API_KEY')
+    expect(fromEnv).toHaveLength(5)
+    for (const step of ALL_STEPS) expect(step.run ?? '').not.toContain('OPENROUTER_API_KEY')
   })
 
   it('leaves no git credential in the checkout', () => {
-    const checkout = STEPS.find((step) => step.uses?.startsWith('actions/checkout@'))
-    expect(checkout?.with?.['persist-credentials']).toBe(false)
+    for (const steps of [STEPS, LOOPCLAW_STEPS]) {
+      const checkout = steps.find((step) => step.uses?.startsWith('actions/checkout@'))
+      expect(checkout?.with?.['persist-credentials']).toBe(false)
+    }
   })
 
   it('runs the preflight before the build and the build before the suite', () => {
@@ -112,13 +147,13 @@ describe('live-model.yml', () => {
   })
 
   it('swallows no test failure', () => {
-    for (const step of STEPS) expect(step.run ?? '').not.toMatch(/\|\|\s*(true|exit\s+0)\b/)
+    for (const step of ALL_STEPS) expect(step.run ?? '').not.toMatch(/\|\|\s*(true|exit\s+0)\b/)
   })
 
   // ADR-0021: a job that handles a credential pins every action by commit, never a moving tag
   // (loop-code-review #67).
   it('pins every action the key-bearing job uses to a 40-character commit', () => {
-    const unpinned = STEPS.flatMap((s) => (s.uses === undefined ? [] : [s.uses])).filter(
+    const unpinned = ALL_STEPS.flatMap((s) => (s.uses === undefined ? [] : [s.uses])).filter(
       (uses) => !/@[0-9a-f]{40}$/.test(uses),
     )
     expect(unpinned).toEqual([])
@@ -128,6 +163,7 @@ describe('live-model.yml', () => {
   it('gives every push its own run, so no pending push is cancelled', () => {
     expect('concurrency' in WORKFLOW).toBe(false)
     expect('concurrency' in JOB).toBe(false)
+    expect('concurrency' in LOOPCLAW).toBe(false)
   })
 
   it('pipes the suite output through the key-shape redactor under pipefail', () => {
@@ -152,7 +188,7 @@ describe('live-model.yml', () => {
   // (run 48864397601). Every pnpm filter in this workflow must name a directory that holds a
   // package with the script it runs, and must fail when it matches nothing.
   it('runs every filtered pnpm script in a package directory that has it, failing on no match', () => {
-    const filtered = STEPS.flatMap((step) => {
+    const filtered = ALL_STEPS.flatMap((step) => {
       const m = step.run?.match(/pnpm --filter (\S+)(.*?) (test:live|test)\b/)
       return m ? [{ target: m[1], flags: m[2], script: m[3] }] : []
     })
@@ -170,7 +206,7 @@ describe('live-model.yml', () => {
   })
 
   it('builds through the script in both live-model build steps, and no pnpm build line remains', () => {
-    expect(STEPS.filter((step) => step.run?.includes('live-model-build.mjs'))).toHaveLength(2)
+    expect(ALL_STEPS.filter((step) => step.run?.includes('live-model-build.mjs'))).toHaveLength(2)
     expect(RAW).not.toMatch(/pnpm --filter .* build/)
   })
 
@@ -188,12 +224,13 @@ describe('live-model.yml', () => {
     expect(source).toContain('assertProviderKeyWhenRequired(process.env)')
   })
 
-  // One job-level LIVE_MODEL feeds the preflight and both live steps, and its default is the
-  // preflight's own DEFAULT_LIVE_MODEL, so the default is spelled once in the job and cannot drift
-  // from the code (review F-arch-5, F-dom-1).
+  // One workflow-level LIVE_MODEL feeds the preflights and the live steps of both jobs, and its
+  // default is the preflight's own DEFAULT_LIVE_MODEL, so the default is spelled once and cannot
+  // drift from the code (review F-arch-5, F-dom-1).
   it('feeds every step one model, defaulting to DEFAULT_LIVE_MODEL', () => {
-    expect(JOB.env?.LIVE_MODEL).toBe(`\${{ vars.LIVE_MODEL || '${DEFAULT_LIVE_MODEL}' }}`)
-    for (const step of STEPS) expect(step.env?.LIVE_MODEL).toBeUndefined()
+    expect(WORKFLOW.env?.LIVE_MODEL).toBe(`\${{ vars.LIVE_MODEL || '${DEFAULT_LIVE_MODEL}' }}`)
+    for (const job of [JOB, LOOPCLAW]) expect(job.env?.LIVE_MODEL).toBeUndefined()
+    for (const step of ALL_STEPS) expect(step.env?.LIVE_MODEL).toBeUndefined()
     expect(RAW.split(DEFAULT_LIVE_MODEL)).toHaveLength(2)
   })
 })
