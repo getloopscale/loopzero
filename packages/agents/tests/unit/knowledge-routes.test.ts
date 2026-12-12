@@ -1,12 +1,14 @@
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  createKnowledgeCheckpoints,
-  type KnowledgeCheckpoints,
+import type {
+  KnowledgeCheckpoint,
+  KnowledgeCheckpoints,
 } from '../../src/knowledge/knowledge-checkpoints.js'
 import type { KnowledgeExtractor } from '../../src/knowledge/knowledge-extractor.js'
 import {
@@ -39,11 +41,47 @@ const idleExtractor: KnowledgeExtractor = {
     }),
 }
 
+/**
+ * The checkpoints in memory, held to the `KnowledgeCheckpoints` contract. These routes only list
+ * what the history returns; Git itself is tested in `knowledge-checkpoints.test.ts`. With the real
+ * one, each `seed()` spawned Git about twenty times, and under a loaded CI runner one case here
+ * passed the 5 s test timeout (CI run 48923796069, 17.7 s for the file against under 1 s locally).
+ */
+function checkpointsInMemory(file: string): KnowledgeCheckpoints {
+  const commits: (KnowledgeCheckpoint & { text: string })[] = []
+  return {
+    file,
+    commit: (message) => {
+      const text = existsSync(file) ? readFileSync(file, 'utf8') : undefined
+      if (text === undefined || text === commits[0]?.text) return Promise.resolve(undefined)
+      const commit = createHash('sha256')
+        .update(`${String(commits.length)}\n${text}`)
+        .digest('hex')
+        .slice(0, 40)
+      const checkpoint = { commit, at: Date.now(), message }
+      commits.unshift({ ...checkpoint, text })
+      return Promise.resolve(checkpoint)
+    },
+    list: (limit) =>
+      Promise.resolve(
+        commits
+          .slice(0, limit ?? commits.length)
+          .map(({ commit, at, message }) => ({ commit, at, message })),
+      ),
+    read: (commit) => {
+      const found = commits.find((entry) => entry.commit.startsWith(commit))
+      return found === undefined
+        ? Promise.reject(new Error(`no checkpoint ${commit}`))
+        : Promise.resolve(found.text)
+    },
+  }
+}
+
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'knowledge-routes-'))
   const file = join(dir, 'knowledge', 'knowledge.json')
   let clock = Date.parse('2026-12-02T10:00:00Z')
-  checkpoints = createKnowledgeCheckpoints(file)
+  checkpoints = checkpointsInMemory(file)
   store = createKnowledgeStore(file, {
     now: () => (clock += 60_000),
     vault: {
@@ -233,7 +271,7 @@ describe('the knowledge explorer routes', () => {
     ])
   })
 
-  it('lists the Git checkpoints newest first', async () => {
+  it('lists the checkpoints newest first', async () => {
     await seed()
 
     const listed = await body('/control/knowledge/api/checkpoints?limit=2')
