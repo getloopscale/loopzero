@@ -40,11 +40,21 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 jobs:
-  lint-and-format:
-    name: Lint + Format
+  # ESLint over the whole tree, split across 6 jobs (`scripts/lint-sharded.mjs --part`). One job ran
+  # the fifteen shards in series for 23 minutes in CI run 48888892561: at the script's 1536 MiB heap
+  # the `packages/loopzero` shards spent most of it collecting garbage, and one aborted out of memory
+  # four times before it fit. A runner has 16 GB to itself, so each ESLint process here gets 6 GiB,
+  # and the shards go round robin across the parts so the two `packages/loopzero` ones run apart.
+  # The parts together lint every file `pnpm lint` lints, each once.
+  lint:
+    name: Lint (${{ matrix.part }}/6)
     needs: typecheck-build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,13 +69,23 @@ jobs:
       # does not exist, every type crossing the package boundary resolves to an
       # `error` type, and the rules report it as `acts as 'any'` — a red job whose
       # message points at application code that is not wrong.
-      #
-      # It passed locally because `dist/` was left over from an earlier build, so
-      # the local lint gate had been giving false assurance for as long as this job
-      # had been red. Proven by removing `packages/agents/dist` locally: the exact
-      # CI errors appear, and restoring it returns exit 0.
-      - name: ESLint (strict — zero warnings)
-        run: pnpm lint
+      - name: ESLint (strict, zero warnings), part ${{ matrix.part }} of 6
+        env:
+          LINT_HEAP_MB: '6144'
+          PART: ${{ matrix.part }}
+        run: pnpm lint "--part=${PART}/6"
+
+  # Formatting and the published-manifest contract read the sources alone, so this job waits on
+  # nothing: it used to run after the build and after ESLint, inside the lint job.
+  format:
+    name: Format + manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
       - name: Prettier (format check)
         run: pnpm format:check
       # The published-manifest contract, checked instead of remembered. Audited across 50
@@ -79,7 +99,7 @@ jobs:
         uses: getloopscale/shared-workflows/actions/manifest-check@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
 
   typecheck-build:
-    name: Typecheck + Build
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -95,26 +115,48 @@ jobs:
       # but the binstub points to dist/cli/index.js which doesn't exist
       # until the loopzero package finishes building → ordering blow-up).
       - run: pnpm build:packages
-      # `typecheck:only`, not `typecheck`: the latter is `pnpm build:packages && tsc --noEmit`,
-      # and the step above already built. Measured on run 33179795266 — build:packages 51s, then
-      # typecheck 67s, of which ~50s was that build running a second time.
-      - run: pnpm typecheck:only
-      # The committed public-surface baselines must match the declarations just built. The gate ran
-      # nowhere before, and both baselines drifted until it failed on a clean checkout (#14).
-      - run: pnpm check:public-surface
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: package-dist
           path: packages/*/dist
           retention-days: 1
 
-  test:
-    name: Unit + Type tests
+  # Out of the build job so every job waiting on `package-dist` starts about 30 s sooner: the build
+  # is the head of the critical path, and these two steps only read what it built.
+  typecheck:
+    name: Typecheck + public surface
     needs: typecheck-build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: package-dist
+          path: packages
+      # `typecheck:only`, not `typecheck`: the latter is `pnpm build:packages && tsc --noEmit`,
+      # and the build job already built.
+      - run: pnpm typecheck:only
+      # The committed public-surface baselines must match the declarations just built. The gate ran
+      # nowhere before, and both baselines drifted until it failed on a clean checkout (#14).
+      - run: pnpm check:public-surface
+
+  # Sharded (`vitest --shard`, by file) since 2026-12-11: each leg ran 15 to 18 minutes as one job
+  # (CI run 48888892561). The legs and what each runs are unchanged; the floor leg's shards each
+  # write a blob report with their coverage, and `coverage` merges them and applies the thresholds
+  # to the whole suite. `fail-fast: false` so one red shard does not cancel the others' verdicts.
+  test:
+    name: Unit tests (${{ matrix.node-version }}, ${{ matrix.shard }}/10)
+    needs: typecheck-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         # Node 20 was dropped (backlog B-M67-19).
         #
         # Every manifest here declares `engines.node: ">=22.12.0"`, and the CLI does not merely warn —
@@ -130,9 +172,9 @@ jobs:
         # Restoring a second version means first deciding to support it: lower the floor in `engines`,
         # or the leg is theatre.
         node-version: ['22.12', '22']
-        # `include` adds a key to an EXISTING leg; a second matrix dimension would double the
-        # legs instead of annotating one. The floor version carries it, because that is the
-        # configuration `engines` promises — so the percentage describes what consumers run.
+        # `include` adds a key to every EXISTING combination it matches (here, all ten floor shards);
+        # a second matrix dimension would double the legs instead. The floor version carries it, because
+        # that is the configuration `engines` promises, so the percentage describes what consumers run.
         include:
           - node-version: '22.12'
             coverage: true
@@ -189,35 +231,53 @@ jobs:
       #
       # On the coverage leg alone, because that is the leg it happens on, and because a second
       # reporter on the leg that already passes buys nothing.
-      - name: Tests${{ matrix.coverage && ' + coverage thresholds' || '' }}
-        # zizmor: ignore[template-injection] — `matrix.coverage` is a boolean this workflow sets in
-        # its own `strategy.matrix`, a few lines up. It is not reachable by anyone opening a pull
-        # request, so the expression selects between two literals written here and cannot carry an
-        # attacker-supplied string into the shell. Passing it through `env:` would not make it
-        # safer; it would only move a constant.
-        run: ${{ matrix.coverage && 'pnpm test:coverage --reporter=default --reporter=hanging-process' || 'pnpm test' }}
-      # Once, not once per leg. `vitest --typecheck.only` runs TypeScript over the `.test-d.ts`
-      # files, and its diagnostics come from the TS version, the tsconfig and the sources — all
-      # pinned by the lockfile, none varying with the node runtime that executes tsc. The second
-      # run recomputed a result guaranteed to be identical. Measured at 283s and 316s on the two
-      # legs of one run.
-      #
-      # The same argument the coverage comment above makes, and the same waste it removed; it
-      # simply had not been applied here.
-      #
-      # WHICH leg matters, and the obvious answer is wrong. Putting it beside coverage on the
-      # floor leg saves nothing, because that leg is already the critical path. Measured on run
-      # 33179795266: today max(743s, 876s) = 14.6 min; beside coverage max(460s, 876s) = 14.6 min;
-      # here max(743s, 560s) = 12.4 min. The lighter leg is what balances them.
-      #
-      # `!matrix.coverage` rather than a new matrix key on purpose: coverage is already confined to
-      # exactly one leg, and that confinement is ENFORCED — two legs uploading under one artifact
-      # name is an upload conflict, which fails loudly. Borrowing an invariant something already
-      # checks means this condition cannot silently select no leg. A new key would be one nobody
-      # verifies, and a type gate that quietly stops running is the failure this repo keeps paying
-      # for. Both legs remain required contexts, so the check keeps blocking either way.
-      - name: Upload coverage report
+      # The Node 22 leg leaves LoopClaw's project out (`--project '!loopclaw'`): the `loopclaw-test`
+      # job runs that same suite on the same Node, with the sandbox required. The floor leg never had
+      # it, since `vitest.config.ts` omits it below LoopClaw's engines range.
+      - name: Tests, shard ${{ matrix.shard }} of 10${{ matrix.coverage && ' (coverage blob)' || '' }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          COVERAGE: ${{ matrix.coverage && '1' || '' }}
+        run: |
+          if [ "$COVERAGE" = 1 ]; then
+            pnpm test --shard="${SHARD}/10" --coverage --reporter=default --reporter=hanging-process --reporter=blob
+          else
+            pnpm test --shard="${SHARD}/10" --project '!loopclaw'
+          fi
+      - name: Upload the shard's blob report
         if: ${{ matrix.coverage && always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-blob-${{ matrix.shard }}
+          path: .vitest-reports/
+          include-hidden-files: true
+          retention-days: 1
+
+  # The floor leg's coverage, over the whole suite: the shards' blob reports merged, the thresholds
+  # in `vitest.config.ts` applied to the merged map, and the report uploaded for Sonar and the PR
+  # comment. A shard that failed leaves its tests failed in the merge, so this job is red with it.
+  coverage:
+    name: Coverage thresholds (22.12)
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+        with:
+          node-version: '22.12'
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          pattern: unit-blob-*
+          path: .vitest-reports
+          merge-multiple: true
+      - name: Merge the shards and apply the coverage thresholds
+        run: pnpm exec vitest run --merge-reports=.vitest-reports --coverage --reporter=default
+      - name: Upload coverage report
+        if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: coverage-report
@@ -234,7 +294,7 @@ jobs:
     name: Type tests
     needs: typecheck-build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -246,16 +306,8 @@ jobs:
         with:
           name: package-dist
           path: packages
-      # dogfood-regressions-fix-plan v1.1 T4.2 — defense in depth against
-      # NODE_MODULE_VERSION mismatch. CRITICAL here because the matrix runs
-      # both Node 20 and Node 22 against the same pnpm store (cache); the
-      # binding installed under one Node version cannot dlopen under the
-      # other. Without this step the matrix would silently break.
-      - name: Rebuild native bindings (better-sqlite3 ABI guard)
-        run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed — preflight will surface details at test time"
-      # Build packages before running tests so the integration tests that
-      # exercise `loopzero build` (cron/job manifest tests, scaffold-build-start
-      # E2E) find the bin at `packages/loopzero/dist/cli/index.js`.
+      # Type checking alone: `vitest.config.ts` applies `--typecheck.only` to every project, which
+      # vitest 4 does not do on its own. Before that this ran the whole suite, 18391 tests.
       - run: pnpm test:types
 
   scaffold-typecheck:
@@ -359,6 +411,23 @@ jobs:
       - run: pnpm validate:publint
       - run: pnpm validate:attw
       - run: npx vitest run tests/smoke/
+
+  # The two tarball gates, split from `package-validation` so they run beside it: the entry-point
+  # load alone took 56 s of that job in CI run 48888892561.
+  package-tarballs:
+    name: Package tarballs (exports resolve, entry points load)
+    needs: typecheck-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: package-dist
+          path: packages
       # The two tarball gates, moved here from release-only on 2026-09-16.
       #
       # They ran ONLY in `release.yml`, which is why a release died at them instead of a PR: the
@@ -408,129 +477,11 @@ jobs:
         with:
           name: package-dist
           path: packages
-      # The language gate needs a dictionary, and the runner does not ship the Portuguese half.
-      #
-      # Brought over verbatim from `apps/loopcode`'s own workflow, whose six jobs became inert
-      # files under `apps/loopcode/.github/` when the subtree moved in on 2026-09-16. I rebuilt
-      # the job from its package scripts and did not rebuild this, so `pnpm --filter loopcode
-      # test` went red on four `check-english-only` assertions that read `expected [] to include
-      # 'desligado'` — the detector finding NOTHING, which is what a missing lexicon looks like
-      # from inside a unit test.
-      #
-      # Restored rather than rewritten. Both steps carry measurements this session did not make:
-      # the retry exists because a mirror stalled silently three runs in a row, and the floor
-      # check exists because "the package installed" and "the lexicon loaded" once disagreed by a
-      # quarter of the English vocabulary while the install step reported success.
-      - name: Provide word lists (skip apt when the image already has them)
-        run: |
-          set -u
-          # B-073 — ASK BEFORE INSTALLING. `check-english-only.mjs` accepts any of these paths, and
-          # the runner image may already carry one; three consecutive runs on 2026-08-19 exhausted
-          # every apt retry against a mirror that stalls with zero output, so an install we do not
-          # need is an outage we do not need to survive. This also prints what IS present, which is
-          # the measurement the workflow never made.
-          echo "--- dictionaries present before any install:"
-          ls -1 /usr/share/dict/ 2>/dev/null || echo "  (no /usr/share/dict)"
-          ls -1 /usr/share/hunspell/ 2>/dev/null || echo "  (no /usr/share/hunspell)"
-
-          have_en=0; have_pt=0
-          for f in /usr/share/dict/american-english /usr/share/dict/words /usr/share/hunspell/en_US.dic; do
-            [ -s "$f" ] && have_en=1
-          done
-          for f in /usr/share/dict/brazilian /usr/share/dict/portuguese /usr/share/hunspell/pt_BR.dic; do
-            [ -s "$f" ] && have_pt=1
-          done
-          if [ "$have_en" = 1 ] && [ "$have_pt" = 1 ]; then
-            echo "both dictionaries already present — apt not needed"
-            exit 0
-          fi
-          # B-073 bullet 3 — BOTH packages, always, and the reason is a mistake worth keeping.
-          #
-          # This step briefly installed only what `have_en`/`have_pt` reported missing. On
-          # `ubuntu-24.04` that meant `wbrazilian` alone, because `/usr/share/hunspell/en_US.dic`
-          # ships with the image and `LEXICONS.en` lists that path. The install SUCCEEDED —
-          # "missing (en=1 pt=0) — installing: wbrazilian", "word lists installed on attempt 1" —
-          # and five `check-english-only` tests went RED that had been green on the parent commit.
-          #
-          # THE MEASUREMENT WAS TRUE AND ABOUT THE WRONG PROPERTY. `check-english-only.mjs`
-          # ACCEPTS `en_US.dic`, which is what was measured. It does not produce the same LEXICON
-          # from it: `loadLexicon` unions every path that exists, so dropping `wamerican` also
-          # dropped `/usr/share/dict/american-english` AND `/usr/share/dict/words` (a
-          # dictionaries-common symlink that `wamerican` owns) — 102,485 forms down to 75,798.
-          # Path acceptance is not lexicon equivalence, and a gate whose verdict is a set
-          # difference is decided by exactly that.
-          #
-          # So: install both. The download saved was real and small; the property it traded away
-          # was the gate's correctness, which is not a trade. The `have_*` probe stays because
-          # printing what the image carries is worth having on its own.
-          # Named literally at the apt call below, not expanded from here: an unquoted `$pkgs`
-          # is how this list word-splits into two arguments, and shellcheck reads that as the
-          # SC2086 bug it usually is. The variable survives for the operator-facing messages,
-          # which is the only job left now that the list is fixed at two.
-          pkgs="wamerican wbrazilian"
-          echo "missing (en=$have_en pt=$have_pt) — installing:$pkgs"
-
-          for attempt in 1 2 3; do
-            # `timeout` per ATTEMPT, not per step: the failure is a silent stall with zero output,
-            # so a whole-step ceiling can only report the death, never recover from it.
-            if timeout 90 sudo apt-get update -qq \
-               && timeout 90 sudo apt-get install -y -qq wamerican wbrazilian; then
-              echo "word lists installed on attempt ${attempt}"
-              exit 0
-            fi
-            echo "attempt ${attempt} failed or stalled; backing off" >&2
-            sleep $((attempt * 15))
-          done
-          echo "::error::apt could not provide$pkgs after 3 attempts." >&2
-          echo "check-english-only.mjs needs a dictionary and fails closed without one, so this" >&2
-          echo "job is RED rather than silently skipping the language gate." >&2
-          exit 1
-
-      # B-073 — VERIFY THE LEXICON, not the package. Added because the step above once reported
-      # "word lists installed on attempt 1" while the gate it feeds had lost a quarter of its
-      # English vocabulary, and five tests went red before anyone connected the two.
-      #
-      # "The package installed" and "the tool can build the lexicon it needs" are different
-      # claims, and only the second one is the reason this step exists. Asserting a FLOOR rather
-      # than an exact count: the numbers move with distro versions, and a gate that fails on a
-      # dictionary getting bigger would be worse than no gate.
-      - name: Verify the lexicons actually load
-        run: |
-          # shellcheck disable=SC2016  # the `${...}` below are JS template literals inside a
-          # node program; shell expansion is the thing the single quotes exist to prevent.
-          node -e '
-            const { readFileSync, existsSync } = require("node:fs")
-            const load = (paths) => {
-              const words = new Set()
-              let files = 0
-              for (const p of paths) {
-                if (!existsSync(p)) continue
-                files++
-                for (const line of readFileSync(p, "latin1").split("\n")) {
-                  const w = (line.split("/")[0] ?? "").trim().toLowerCase()
-                  if (w.length >= 3 && /^[a-z\u00e0-\u00ff]+$/.test(w)) words.add(w)
-                }
-              }
-              return { files, size: words.size }
-            }
-            const en = load(["/usr/share/dict/american-english", "/usr/share/dict/words", "/usr/share/hunspell/en_US.dic"])
-            const pt = load(["/usr/share/dict/brazilian", "/usr/share/dict/portuguese", "/usr/share/hunspell/pt_BR.dic"])
-            console.log(`en: ${en.files} file(s), ${en.size} forms`)
-            console.log(`pt: ${pt.files} file(s), ${pt.size} forms`)
-            const FLOOR_EN = 90000, FLOOR_PT = 150000
-            if (en.size < FLOOR_EN || pt.size < FLOOR_PT) {
-              console.error(`::error::lexicon too small — en ${en.size} (floor ${FLOOR_EN}), pt ${pt.size} (floor ${FLOOR_PT}).`)
-              console.error("The packages may have installed while the vocabulary the gate needs did not.")
-              console.error("Measured 2026-08-20 on ubuntu-24.04: en 102485 with wamerican, 75798 without.")
-              process.exit(1)
-            }
-          '
-        timeout-minutes: 2
-
+      # The language gate needs a dictionary, and the runner does not ship the Portuguese half; the
+      # local action installs both word lists and verifies the lexicons load (B-073).
+      - uses: ./.github/actions/loopcode-word-lists
       - name: typecheck
         run: pnpm --filter lpzcode run typecheck
-      - name: test
-        run: pnpm --filter lpzcode test
       - name: lint
         run: pnpm --filter lpzcode run lint
       - name: depcruise
@@ -539,6 +490,98 @@ jobs:
         run: pnpm --filter lpzcode run crossval
       - name: build
         run: pnpm --filter lpzcode run build
+
+  # LoopCode's unit suite, in 2 shards beside the `loopcode` job (119 s as one step in CI run
+  # 48888892561). Its coverage floor is read only by a `--coverage` run, which CI has never made, so
+  # sharding changes no verdict.
+  loopcode-test:
+    name: LoopCode tests (${{ matrix.shard }}/2)
+    needs: typecheck-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: package-dist
+          path: packages
+      - uses: ./.github/actions/loopcode-word-lists
+      - name: test, shard ${{ matrix.shard }} of 2
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --filter lpzcode test "--shard=${SHARD}/2"
+
+  # LoopClaw's suite in 6 shards, split out of the `loopclaw` job, whose 8-minute bound the suite
+  # alone outran (426 s for the step in CI run 48888892561, then the job was cancelled).
+  loopclaw-test:
+    name: LoopClaw tests (${{ matrix.shard }}/6)
+    needs: typecheck-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+        # `.nvmrc` pins the framework's floor (22.12), below LoopClaw's own engines range
+        # (^22.18.0 || >=24.11.0, set by indexeddbshim; #36), so this job asks for the latest 22.
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: package-dist
+          path: packages
+
+      # B-392: the sandbox-confinement tests run LoopClaw's shell through a real bubblewrap and fail,
+      # never skip, without one. The same step as the `test` job's (see its comment there for the
+      # Ubuntu 24.04 AppArmor sysctl); the smoke check fails the step while user namespaces stay blocked.
+      # Its own 1-minute bound, like the audit step's, so a slow mirror times out this named step and
+      # the job's 3 minutes are not spent waiting on apt.
+      - name: Install bubblewrap + enable unprivileged userns (sandbox-confinement tests)
+        timeout-minutes: 1
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: user namespaces enabled"
+      - name: test, shard ${{ matrix.shard }} of 6
+        # B-624: the sandbox-confinement tests fail, never skip, when bubblewrap is not enforced here.
+        env:
+          LOOPCLAW_REQUIRE_SANDBOX: '1'
+          SHARD: ${{ matrix.shard }}
+        run: pnpm --filter loopclaw test "--shard=${SHARD}/6"
+
+  # LoopClaw's two static gates, in their own job beside the suite's shards.
+  loopclaw-typecheck:
+    name: LoopClaw typecheck + boundaries
+    needs: typecheck-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: package-dist
+          path: packages
+      - name: typecheck
+        run: pnpm --filter loopclaw run typecheck
+      - name: boundaries
+        run: pnpm --filter loopclaw run boundaries
 
   loopclaw:
     name: LoopClaw (the assistant assembled on this framework)
@@ -572,29 +615,6 @@ jobs:
           name: package-dist
           path: packages
 
-      # B-392: the sandbox-confinement tests run LoopClaw's shell through a real bubblewrap and fail,
-      # never skip, without one. The same step as the `test` job's (see its comment there for the
-      # Ubuntu 24.04 AppArmor sysctl); the smoke check fails the step while user namespaces stay blocked.
-      # Its own 1-minute bound, like the audit step's, so a slow mirror times out this named step and
-      # the job's 3 minutes are not spent waiting on apt.
-      - name: Install bubblewrap + enable unprivileged userns (sandbox-confinement tests)
-        timeout-minutes: 1
-        run: |
-          sudo apt-get update && sudo apt-get install -y bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          bwrap --unshare-user --unshare-net --ro-bind / / /bin/true && echo "bwrap OK: user namespaces enabled"
-      # The three gates this package declares, each as its own step so a red run names which one
-      # failed rather than reporting "the job failed". They were verified by hand in the session
-      # that wrote them (B-004) and by nothing since — which is the item this job closes.
-      - name: test
-        # B-624: the sandbox-confinement tests fail, never skip, when bubblewrap is not enforced here.
-        env:
-          LOOPCLAW_REQUIRE_SANDBOX: '1'
-        run: pnpm --filter loopclaw test
-      - name: typecheck
-        run: pnpm --filter loopclaw run typecheck
-      - name: boundaries
-        run: pnpm --filter loopclaw run boundaries
       # AC-005 (B-368): the WebChat page bundle builds within its byte budget (build-web.mjs fails
       # past it) and loads in a DOM. The bundle test runs only with LOOPCLAW_BUNDLE=1, after
       # build:web, so until this step no job ran it (gateway-webchat review F-tests-2).
@@ -786,13 +806,17 @@ jobs:
       always() && github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository
     needs:
-      - lint-and-format
+      - lint
+      - format
       - typecheck-build
+      - typecheck
       - test
+      - coverage
       - type-tests
       - scaffold-typecheck
       - dead-code
       - package-validation
+      - package-tarballs
       - dependency-audit
       - doc-citations
       - license-compliance
@@ -894,7 +918,7 @@ jobs:
   # Automatic Analysis is OFF for this project; the scanner refuses to run beside it with
   # "You are running CI analysis while Automatic Analysis is enabled."
   sonar:
-    needs: test
+    needs: coverage
     # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
     # caller without eleven pull requests, which is the reason that repository exists.
     uses: getloopscale/shared-workflows/.github/workflows/sonar.yml@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
@@ -903,7 +927,7 @@ jobs:
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
-      # Not re-run here: the `test` job above rebuilds native bindings and installs bubblewrap —
+      # Not re-run here: the `test` shards above rebuild native bindings and install bubblewrap —
       # 89 suites fail to load without that, which is exactly what the first scan hit while still
       # reporting green. (The sibling loopzero-sdk checkout used to be in this list and was removed:
       # the lockfile never referenced it and the suite is identical with and without it — #551.)
@@ -931,14 +955,20 @@ jobs:
     timeout-minutes: 5
     if: always()
     needs:
-      - lint-and-format
+      - lint
+      - format
       - typecheck-build
+      - typecheck
       - test
+      - coverage
       - type-tests
       - scaffold-typecheck
       - dead-code
       - package-validation
+      - package-tarballs
       - loopclaw
+      - loopclaw-test
+      - loopclaw-typecheck
       - live-model-build
       - changeset-coverage
       # `loopcode` and `env-verdicts` were outside this list until 2026-09-18 (B-183). A job
@@ -947,6 +977,7 @@ jobs:
       # deliberately and is explained at its own definition: it runs on `always()`, so it
       # reports success when everything under it failed.
       - loopcode
+      - loopcode-test
       - env-verdicts
       - dependency-audit
       - doc-citations
