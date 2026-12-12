@@ -2,7 +2,7 @@ import { cpus, freemem, totalmem } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type TestProjectInlineConfiguration } from 'vitest/config'
 
 const MAX_WORKERS = Math.max(2, cpus().length - 4)
 
@@ -61,6 +61,39 @@ export function nodeSupportsLoopClaw(version = process.versions.node): boolean {
   return (major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 25
 }
 
+/**
+ * Whether this run was started with `--typecheck.only`.
+ *
+ * Vitest 4 hands a short list of CLI options down to each project, and `typecheck` is not on it, so
+ * `vitest --typecheck.only --run` over the `projects` list below executed the whole suite: 18391
+ * tests in the `Type tests` job of CI run 48888892561, the same work as the unit job.
+ */
+export function isTypecheckOnlyRun(argv: readonly string[] = process.argv): boolean {
+  return argv.some((arg) => arg === '--typecheck.only' || arg === '--typecheck.only=true')
+}
+
+/** A project as this file lists one: a config file's path, or an inline config. */
+type Project = string | TestProjectInlineConfiguration
+
+/**
+ * The projects as given, or, on a `--typecheck.only` run, each told so itself. A project file is
+ * extended rather than listed, so it keeps its own `typecheck.include` and `tsconfig`; an inline
+ * project with its typechecker turned off owns no type test and is left out.
+ */
+export function typecheckOnlyWhenAsked(typecheckOnly: boolean, projects: Project[]): Project[] {
+  if (!typecheckOnly) return projects
+  const typesOnly = { enabled: true, only: true }
+  return projects.flatMap((project): Project[] => {
+    if (typeof project === 'string') {
+      const root = path.dirname(project)
+      return [{ extends: project, root, test: { name: path.basename(root), typecheck: typesOnly } }]
+    }
+    const typecheck = project.test?.typecheck
+    if (typecheck?.enabled === false) return []
+    return [{ ...project, test: { ...project.test, typecheck: { ...typecheck, ...typesOnly } } }]
+  })
+}
+
 export default defineConfig({
   test: {
     globals: true,
@@ -74,7 +107,7 @@ export default defineConfig({
     // Each project brings its own config (aliases, environment, setup); listing them here
     // aggregates them into a single run and coverage adds up. The upgrade to vitest 4 unblocked
     // this: until then the packages ran 3.2.6 and the 4.x provider broke on them.
-    projects: [
+    projects: typecheckOnlyWhenAsked(isTypecheckOnlyRun(), [
       {
         extends: true,
         test: {
@@ -130,7 +163,7 @@ export default defineConfig({
       './packages/create-loopzero/vitest.config.ts',
       './packages/tauri/vitest.config.ts',
       ...(nodeSupportsLoopClaw() ? ['./apps/loopclaw/vitest.config.ts'] : []),
-    ],
+    ]),
     // A better-sqlite3 NODE_MODULE_VERSION mismatch surfaces as a raw test failure. Run
     // `pnpm rebuild better-sqlite3` when it does.
     // loopzero-test-suite-cleanup followup 2026-06-05 — register `tsx/esm`
