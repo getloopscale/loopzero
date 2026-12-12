@@ -72,6 +72,11 @@ export function isTypecheckOnlyRun(argv: readonly string[] = process.argv): bool
   return argv.some((arg) => arg === '--typecheck.only' || arg === '--typecheck.only=true')
 }
 
+/** Whether this run is one slice of the suite (`vitest --shard=<index>/<count>`). */
+export function isShardRun(argv: readonly string[] = process.argv): boolean {
+  return argv.some((arg) => arg === '--shard' || arg.startsWith('--shard='))
+}
+
 /** A project as this file lists one: a config file's path, or an inline config. */
 type Project = string | TestProjectInlineConfiguration
 
@@ -302,12 +307,17 @@ export default defineConfig({
         'packages/create-loopzero/src/cli.ts',
         'packages/create-loopzero/src/install.ts',
       ],
-      thresholds: {
-        lines: 80,
-        functions: 80,
-        branches: 75,
-        statements: 80,
-      },
+      // On the whole suite only. A `--shard` run covers a slice of the files, so a floor over its
+      // map would fail every shard; CI merges the shards' blob reports with `--merge-reports
+      // --coverage`, which is no shard run, and the floor applies to that merged map.
+      thresholds: isShardRun()
+        ? undefined
+        : {
+            lines: 80,
+            functions: 80,
+            branches: 75,
+            statements: 80,
+          },
       // Vitest 4 removed `all: true` — coverage now reports for all included
       // files by default via the `include` field above. See
       // https://vitest.dev/guide/migration.html#removed-options-from-coverage-1

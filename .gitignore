@@ -41,6 +41,7 @@ Thumbs.db
 coverage/
 test-results/
 .vitest/
+.vitest-reports/
 
 # Logs
 *.log
