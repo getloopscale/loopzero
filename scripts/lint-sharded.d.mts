@@ -7,3 +7,9 @@ export function lintShard(
   shard: string[],
   run: (files: string[]) => { status: number | null; signal: string | null },
 ): boolean
+export function selectPart<T>(shards: T[], index: number, count: number): T[]
+export function readPart(argv: readonly string[]): {
+  part: { index: number; count: number }
+  rest: string[]
+}
+export function heapMb(env: Record<string, string | undefined>): number

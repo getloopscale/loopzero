@@ -4,8 +4,11 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import {
+  heapMb,
   lintableFiles,
   planShards,
+  readPart,
+  selectPart,
   lintShard,
   MAX_FILES_PER_SHARD,
   LINTABLE,
@@ -103,5 +106,47 @@ describe('lint-sharded lintableFiles', () => {
     const listed = 'src/kept.ts\0src/deleted.ts\0README.md\0'
     const exists = (path: string) => path !== 'src/deleted.ts'
     expect(lintableFiles(listed, exists)).toEqual(['src/kept.ts'])
+  })
+})
+
+describe('lint-sharded parts, for a lint split across CI jobs', () => {
+  const shards = [['a'], ['b'], ['c'], ['d'], ['e']]
+
+  it('takes every shard exactly once across the parts, neighbours in different parts', () => {
+    const parts = [1, 2, 3].map((index) => selectPart(shards, index, 3))
+    expect(parts).toEqual([[['a'], ['d']], [['b'], ['e']], [['c']]])
+    expect(
+      parts
+        .flat()
+        .flat()
+        .sort((x, y) => x.localeCompare(y)),
+    ).toEqual(['a', 'b', 'c', 'd', 'e'])
+  })
+
+  it('is the whole run when there is one part', () => {
+    expect(selectPart(shards, 1, 1)).toEqual(shards)
+  })
+
+  it.each([
+    [0, 3],
+    [4, 3],
+    [1, 0],
+  ])('refuses part %i/%i', (index, count) => {
+    expect(() => selectPart(shards, index, count)).toThrow(RangeError)
+  })
+
+  it('reads --part and hands every other argument to ESLint', () => {
+    expect(readPart(['--part=2/4', '--max-warnings=0'])).toEqual({
+      part: { index: 2, count: 4 },
+      rest: ['--max-warnings=0'],
+    })
+    expect(readPart(['--fix'])).toEqual({ part: { index: 1, count: 1 }, rest: ['--fix'] })
+    expect(() => readPart(['--part', '2/4'])).toThrow(RangeError)
+  })
+
+  it('keeps the 1536 MiB ceiling unless LINT_HEAP_MB names another', () => {
+    expect(heapMb({})).toBe(1536)
+    expect(heapMb({ LINT_HEAP_MB: '6144' })).toBe(6144)
+    expect(() => heapMb({ LINT_HEAP_MB: 'lots' })).toThrow(RangeError)
   })
 })

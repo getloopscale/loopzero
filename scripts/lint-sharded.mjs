@@ -43,6 +43,55 @@ export function planShards(files, max = MAX_FILES_PER_SHARD) {
   return shards
 }
 
+/**
+ * The shards one CI job lints when the lint is split across `count` jobs: every `count`-th shard,
+ * starting at `index` (1-based). Round robin, so the neighbouring shards of one large directory land
+ * in different jobs. Across the `count` parts every shard is taken exactly once.
+ */
+export function selectPart(shards, index, count) {
+  if (
+    !Number.isInteger(count) ||
+    count < 1 ||
+    !Number.isInteger(index) ||
+    index < 1 ||
+    index > count
+  ) {
+    throw new RangeError(
+      `lint part ${String(index)}/${String(count)} is not one of 1/${String(count)} to ${String(count)}/${String(count)}`,
+    )
+  }
+  return shards.filter((_, i) => i % count === index - 1)
+}
+
+/** `--part=<index>/<count>` split off ESLint's own arguments; absent, the whole run is one part. */
+export function readPart(argv) {
+  const rest = []
+  let part = { index: 1, count: 1 }
+  for (const arg of argv) {
+    const m = /^--part=(\d+)\/(\d+)$/.exec(arg)
+    if (m) part = { index: Number(m[1]), count: Number(m[2]) }
+    else if (arg.startsWith('--part'))
+      throw new RangeError(`lint part not understood: ${arg}; use --part=<index>/<count>`)
+    else rest.push(arg)
+  }
+  return { part, rest }
+}
+
+/**
+ * The old-space ceiling of each ESLint process, in MiB. 1536 keeps several shards under a shared
+ * developer machine's memory killer; a CI runner with 16 GB to itself sets `LINT_HEAP_MB` higher,
+ * because at 1536 the `packages/loopzero` shards spent minutes collecting garbage near the ceiling
+ * and one aborted four times (CI run 48888892561).
+ */
+export function heapMb(env) {
+  const raw = env.LINT_HEAP_MB
+  if (raw === undefined || raw === '') return 1536
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value < 256)
+    throw new RangeError(`LINT_HEAP_MB must be a whole number of MiB from 256 up, not ${raw}`)
+  return value
+}
+
 function trackedFiles() {
   // `git` is resolved from PATH on purpose: it is the developer's/CI's own tool, not user input.
   const out = execFileSync(
@@ -98,16 +147,19 @@ export function lintShard(shard, run) {
 }
 
 function main() {
-  const extra = process.argv.slice(2)
-  const shards = planShards(trackedFiles())
+  const { part, rest: extra } = readPart(process.argv.slice(2))
+  const heap = heapMb(process.env)
+  const shards = selectPart(planShards(trackedFiles()), part.index, part.count)
   let failed = false
   shards.forEach((shard, i) => {
-    console.error(`lint shard ${i + 1}/${shards.length} (${shard.length} files)`)
+    console.error(
+      `lint part ${part.index}/${part.count}, shard ${i + 1}/${shards.length} (${shard.length} files)`,
+    )
     const ok = lintShard(shard, (files) =>
       spawnSync(
         process.execPath,
         [
-          '--max-old-space-size=1536',
+          `--max-old-space-size=${String(heap)}`,
           join(dirname(require.resolve('eslint/package.json')), 'bin', 'eslint.js'),
           '--no-warn-ignored',
           ...extra,
