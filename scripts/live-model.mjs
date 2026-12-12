@@ -5,7 +5,7 @@
  * every step. LoopCode restates it beside its own live test, and a root test pins the two equal.
  */
 
-export const DEFAULT_LIVE_MODEL = 'google/gemini-2.5-flash-lite'
+export const DEFAULT_LIVE_MODEL = 'google/gemini-3.1-flash-lite'
 
 /**
  * @param {Record<string, string | undefined>} env
@@ -18,7 +18,7 @@ export function resolveLiveModel(env) {
 
 /**
  * The model id the SDK routes to OpenRouter. The job's `LIVE_MODEL` is an OpenRouter API id
- * (`google/gemini-2.5-flash-lite`), and the SDK reads a bare `google/` prefix as the Google
+ * (`google/gemini-3.1-flash-lite`), and the SDK reads a bare `google/` prefix as the Google
  * provider, which refuses the OpenRouter key with HTTP 400. The explicit `openrouter/` prefix
  * routes it. An id that already carries it is kept. The preflight talks to OpenRouter directly, so
  * it keeps `resolveLiveModel`.

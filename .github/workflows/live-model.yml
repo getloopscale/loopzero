@@ -25,7 +25,7 @@ permissions:
 # One model for every preflight and live step of both jobs. The default must equal DEFAULT_LIVE_MODEL
 # in scripts/live-model.mjs, which the preflight re-exports; the workflow test pins that.
 env:
-  LIVE_MODEL: ${{ vars.LIVE_MODEL || 'google/gemini-2.5-flash-lite' }}
+  LIVE_MODEL: ${{ vars.LIVE_MODEL || 'google/gemini-3.1-flash-lite' }}
 
 jobs:
   live-model:

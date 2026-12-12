@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 
+import { DEFAULT_LIVE_MODEL } from '../../scripts/live-model.mjs'
+
 /**
  * The jobs that build and run LoopClaw against a real model (#1235, #1273). A dispatch on 2026-11-09
  * failed on all three runners before any test ran: Linux on Node 22.12 (`.nvmrc`, the framework's
@@ -19,7 +21,7 @@ interface Step {
 }
 
 interface Workflow {
-  jobs: Record<string, { steps: Step[] }>
+  jobs: Record<string, { env?: Record<string, string>; steps: Step[] }>
 }
 
 const ROOT = resolve(__dirname, '../..')
@@ -55,6 +57,17 @@ describe('the live LoopClaw jobs', () => {
     const script = readFileSync(resolve(ROOT, 'scripts/live-model-build.mjs'), 'utf8')
     expect(script).toMatch(
       /spawnSync\('pnpm', args, \{[\s\S]*?shell: process\.platform === 'win32',\n\s*\}\)/,
+    )
+  })
+
+  // The container and daemon workflows run on their own dispatch, so each names the default model
+  // itself; it must be the one `live-model.yml` and the preflight use.
+  it.each([
+    ['loopclaw-container.yml', 'loopclaw-container'],
+    ['loopclaw-daemon.yml', 'loopclaw-daemon'],
+  ])('%s defaults to DEFAULT_LIVE_MODEL', (file, job) => {
+    expect(workflow(file).jobs[job]?.env?.LOOPCLAW_MODEL).toBe(
+      `\${{ vars.LIVE_MODEL || '${DEFAULT_LIVE_MODEL}' }}`,
     )
   })
 })

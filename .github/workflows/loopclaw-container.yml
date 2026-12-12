@@ -27,7 +27,7 @@ jobs:
     # Two 900 s tests, plus the checkout, the install and the image pulls.
     timeout-minutes: 45
     env:
-      LOOPCLAW_MODEL: ${{ vars.LIVE_MODEL || 'google/gemini-2.5-flash-lite' }}
+      LOOPCLAW_MODEL: ${{ vars.LIVE_MODEL || 'google/gemini-3.1-flash-lite' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -21,7 +21,7 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_DISC
 const TOKEN = (process.env.LOOPCLAW_DISCORD_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_DISCORD_OWNER ?? '').trim()
 const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
-const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-2.5-flash-lite').trim()
+const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-3.1-flash-lite').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_DISCORD_LOG
 const API = 'https://discord.com/api/v10'
