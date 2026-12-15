@@ -9,7 +9,7 @@ import { backup } from '../../src/backup/index.js'
 import { BackupError } from '../../src/backup/errors.js'
 import { loadSqliteBackup } from '../../src/backup/sqlite.js'
 
-/** The WAL cases need the `node:sqlite` backup API (Node 22.16+); CI also runs the 22.12 floor. */
+/** The WAL cases need the `node:sqlite` backup API (Node 22.16+), which Node 23 has only since 23.8. */
 function hasSqliteBackup(): boolean {
   try {
     loadSqliteBackup('probe')

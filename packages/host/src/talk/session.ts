@@ -1,4 +1,6 @@
-import { requirePositive, TalkError, type TalkErrorCode } from './talk-error.js'
+import { createRealtimeSession, type RealtimeTalkSessionOptions } from './realtime-session.js'
+import { requirePositive, type TalkError, type TalkErrorCode } from './talk-error.js'
+import { talkFailure } from './talk-failure.js'
 import { matchWakeWord } from './wake-word.js'
 import type { PcmAudio } from './wav.js'
 
@@ -21,7 +23,13 @@ export type TalkEvent =
       readonly wakeWord?: string
     }
   | { readonly type: 'reply'; readonly text: string }
-  | { readonly type: 'speech'; readonly audio: Uint8Array; readonly mediaType: string }
+  /** Speech to play. With `continues` it is the next piece of the answer already playing. */
+  | {
+      readonly type: 'speech'
+      readonly audio: Uint8Array
+      readonly mediaType: string
+      readonly continues?: true
+    }
   /** The reply in flight was abandoned because the speaker started talking again. */
   | { readonly type: 'interrupted' }
   /**
@@ -69,27 +77,23 @@ export interface TalkSession {
   close(): void
 }
 
-const FAILURE_MESSAGES: Readonly<Record<TalkErrorCode, string>> = {
-  invalid_option: 'The talk session is misconfigured.',
-  invalid_wav: 'The audio could not be read.',
-  unsupported_wav: 'The audio format is not supported.',
-  transcription_failed: 'The speech could not be transcribed.',
-  reply_failed: 'The assistant could not answer.',
-  speech_failed: 'The answer could not be spoken.',
-  wake_engine_missing: 'The wake detector is not installed.',
-  wake_model_missing: 'The wake detector is not installed.',
-  wake_file_mismatch: 'The wake detector is not installed.',
-  wake_fetch_failed: 'The wake detector is not installed.',
-  wake_build_failed: 'The wake detector is not installed.',
-}
-
 /**
  * Continuous talk mode: each utterance the capture side segments is transcribed, gated by the wake
  * word while the session sleeps, answered by an agent turn and spoken back, with no send between
  * turns. Transcription, the turn and speech are injected, so the session runs the same for a
  * browser microphone, a desktop node or a recorded file.
+ *
+ * With `realtime` one voice model hears, answers and speaks instead of the three steps
+ * ({@link RealtimeTalkSessionOptions}).
  */
-export function createTalkSession(options: TalkSessionOptions): TalkSession {
+export function createTalkSession(
+  options: TalkSessionOptions | RealtimeTalkSessionOptions,
+): TalkSession {
+  return 'realtime' in options ? createRealtimeSession(options) : createCascadeSession(options)
+}
+
+// eslint-disable-next-line max-lines-per-function -- one closure over the turn in flight
+function createCascadeSession(options: TalkSessionOptions): TalkSession {
   const now = options.now ?? Date.now
   const awakeMs = requirePositive('awakeMs', options.awakeMs ?? 30_000)
   const wakeWords = options.wakeWords?.filter((word) => word.trim() !== '') ?? []
@@ -124,9 +128,9 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
   }
 
   const fail = (code: TalkErrorCode, step: string, cause: unknown): TalkOutcome => {
-    const error = new TalkError(code, `talk: ${step} failed: ${describe(cause)}`, { cause })
-    options.onError?.(error)
-    emit({ type: 'error', code, message: FAILURE_MESSAGES[code] })
+    const failure = talkFailure(code, step, cause)
+    options.onError?.(failure.error)
+    emit(failure.event)
     return 'failed'
   }
 
@@ -222,8 +226,4 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
       replying?.abort(new Error('talk: session closed'))
     },
   }
-}
-
-function describe(cause: unknown): string {
-  return cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause)
 }

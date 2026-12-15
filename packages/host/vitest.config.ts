@@ -11,5 +11,8 @@ export default defineConfig({
     maxWorkers: Math.max(2, cpus().length - 4),
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // The backup and browser proxy suites start servers and child processes: some pass the 5 s default
+    // when the whole workspace runs at once.
+    testTimeout: 30_000,
   },
 })

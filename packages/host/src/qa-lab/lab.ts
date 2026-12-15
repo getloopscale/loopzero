@@ -4,7 +4,13 @@ import type { SyntheticChannel, SyntheticInbound } from '../synthetic-channel/ch
 import { SyntheticChannelError } from '../synthetic-channel/errors.js'
 
 import { LAB_CSS, LAB_JS, labHtml, SIGN_IN_JS, signInHtml } from './page.js'
-import { localScenarioDriver, type QaRunReport, runScenarios } from './runner.js'
+import {
+  localScenarioDriver,
+  type QaRunReport,
+  requireJudge,
+  runScenarios,
+  type ScenarioJudge,
+} from './runner.js'
 import { QaLabError, type ScenarioFile } from './scenario-file.js'
 
 export interface QaLabOptions {
@@ -23,6 +29,8 @@ export interface QaLabOptions {
   readonly access?: BrowserAccess
   /** The scenarios the lab lists and runs, read on every listing so an edited file is picked up. */
   readonly scenarios?: () => ScenarioFile | Promise<ScenarioFile>
+  /** Answers the `judge` steps. Without it a run that has one is refused with a 400. */
+  readonly judge?: ScenarioJudge
   /** The prefix of every route. Default: `/qa-lab`. */
   readonly basePath?: string
   /** The page title. Default: `QA Lab`. */
@@ -70,6 +78,7 @@ const asset = (body: string, type: string): Response =>
  * `GET /api/scenarios`, `POST /api/run {"scenarios": [...]}` (202; 409 while a run is going),
  * `GET /api/run` (the latest run's state and report).
  */
+// eslint-disable-next-line max-lines-per-function -- one closure over the run in progress
 export function createQaLab(options: QaLabOptions): QaLab {
   const base = options.basePath ?? '/qa-lab'
   if (!/^\/[A-Za-z0-9/_-]*[A-Za-z0-9_-]$/.test(base))
@@ -98,6 +107,7 @@ export function createQaLab(options: QaLabOptions): QaLab {
     }
   }
 
+  // eslint-disable-next-line complexity -- each field of the request is checked and refused on its own
   async function startRun(request: Request): Promise<Response> {
     if (state.state === 'running')
       return json(409, { error: 'run_in_progress', runId: state.runId })
@@ -130,10 +140,20 @@ export function createQaLab(options: QaLabOptions): QaLab {
         error: 'scenario_not_found',
         message: `no scenario with id ${unknown.join(', ')}`,
       })
+    const selected = only === undefined || only.length === 0 ? undefined : new Set<string>(only)
+    try {
+      requireJudge(
+        file.scenarios.filter((scenario) => selected?.has(scenario.id) ?? true),
+        options.judge,
+      )
+    } catch (error) {
+      return json(400, { error: 'judge_missing', message: (error as Error).message })
+    }
     state = { state: 'running', runId }
     void runScenarios(file, localScenarioDriver(options.channel), {
       runId,
-      ...(only === undefined || only.length === 0 ? {} : { only }),
+      ...(selected === undefined ? {} : { only: [...selected] }),
+      ...(options.judge === undefined ? {} : { judge: options.judge }),
     }).then(
       (done) => (state = { state: 'idle', report: done }),
       (error: unknown) => {
@@ -144,6 +164,7 @@ export function createQaLab(options: QaLabOptions): QaLab {
     return json(202, { runId })
   }
 
+  // eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- a route table, one branch per route
   async function api(request: Request, route: string): Promise<Response> {
     const url = new URL(request.url)
     const method = request.method.toUpperCase()
@@ -192,6 +213,7 @@ export function createQaLab(options: QaLabOptions): QaLab {
     return json(404, { error: 'not_found' })
   }
 
+  // eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- the gates of a request in order, each an early response
   async function handle(request: Request): Promise<Response | undefined> {
     const { pathname } = new URL(request.url)
     if (pathname !== base && !pathname.startsWith(`${base}/`)) return undefined

@@ -7,6 +7,22 @@ import type { McpServerConfig } from 'loopzero-sdk'
 
 import { HostError } from '../host-error.js'
 
+export type {
+  BrowserInput,
+  BrowserKeyInput,
+  BrowserMouseInput,
+  BrowserTextInput,
+  InputModifiers,
+} from './browser-input.js'
+export { listBrowserTabs } from './cdp-session.js'
+export type { BrowserTab } from './cdp-session.js'
+export { startBrowserScreencast } from './screencast.js'
+export type {
+  BrowserScreencast,
+  BrowserScreencastOptions,
+  ScreencastFrame,
+  ScreencastMetadata,
+} from './screencast.js'
 export { createSharedBrowser, launchChromium } from './shared-browser.js'
 export type {
   BrowserConnection,

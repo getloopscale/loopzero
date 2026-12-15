@@ -15,6 +15,8 @@
 
 import { CAPTURE_PROCESSOR_NAME, CAPTURE_WORKLET_FILE } from '../talk/capture-worklet.js'
 import type { TalkWireEvent } from '../talk/routes.js'
+
+import { createPlayer } from './player.js'
 import { createWakeGate, type WakeGateState } from './wake-gate.js'
 
 export type { TalkWireEvent } from '../talk/routes.js'
@@ -101,7 +103,7 @@ function resampleToInt16(input: Float32Array, fromRate: number, toRate: number):
   return out
 }
 
-function base64Bytes(value: string): Uint8Array {
+function base64Bytes(value: string): Uint8Array<ArrayBuffer> {
   const binary = atob(value)
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
@@ -166,33 +168,6 @@ async function openMicrophone(): Promise<MediaStream> {
   }
 }
 
-/** Plays one answer at a time through the context; `stop` cuts it off (barge-in). */
-function createPlayer(context: AudioContext): {
-  play(audio: string): Promise<void>
-  stop(): void
-} {
-  let playing: AudioBufferSourceNode | undefined
-  const stop = (): void => {
-    playing?.stop()
-    playing = undefined
-  }
-  return {
-    async play(audio) {
-      const decoded = await context.decodeAudioData(base64Bytes(audio).buffer as ArrayBuffer)
-      stop()
-      const node = context.createBufferSource()
-      node.buffer = decoded
-      node.connect(context.destination)
-      node.onended = () => {
-        if (playing === node) playing = undefined
-      }
-      playing = node
-      node.start()
-    },
-    stop,
-  }
-}
-
 const asCaptureError = (
   error: unknown,
   code: TalkCaptureError['code'],
@@ -246,6 +221,7 @@ function createUploader(
  * with `microphone_unavailable` when the page has no microphone, the person refuses it, or the page
  * is not a secure context (HTTPS or localhost).
  */
+// eslint-disable-next-line max-lines-per-function -- one closure over the microphone, the detector and the upload
 export async function startTalkCapture(options: TalkCaptureOptions): Promise<TalkCapture> {
   const targetRate = options.sampleRate ?? 16_000
   const chunkSamples = Math.round((targetRate * (options.chunkMs ?? 250)) / 1000)
@@ -316,7 +292,7 @@ export async function startTalkCapture(options: TalkCaptureOptions): Promise<Tal
     if (event.type === 'asleep' || (event.type === 'transcript' && !event.accepted)) closeGate()
     if (event.type === 'speech_start') player.stop()
     if (event.type === 'speech') {
-      player.play(event.audio).catch((cause: unknown) => {
+      player.play(base64Bytes(event.audio), event.continues).catch((cause: unknown) => {
         options.onError?.(
           new TalkCaptureError('playback_failed', 'the answer could not be played', { cause }),
         )

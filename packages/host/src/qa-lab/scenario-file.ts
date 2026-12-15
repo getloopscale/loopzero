@@ -8,6 +8,7 @@ export type QaLabErrorCode =
   | 'driver_failed'
   | 'run_in_progress'
   | 'invalid_option'
+  | 'judge_missing'
 
 /** A QA Lab refusal. A file error's message names the field: `scenarios[0].steps[2].expect.timeoutMs ...`. */
 export class QaLabError extends HostError {
@@ -62,7 +63,19 @@ export interface ExpectSilenceStep {
   readonly expectSilence: { readonly forMs: number; readonly chat?: string }
 }
 
-export type ScenarioStep = SendStep | ExpectStep | ExpectSilenceStep
+/** Have the run's judge score the chat so far against `criteria`, and pass from `min` up. */
+export interface JudgeStep {
+  readonly judge: {
+    /** What the bot must have done across the conversation, in one sentence. */
+    readonly criteria: string
+    /** The lowest score that passes, from 0 to 1. Default: 0.5. */
+    readonly min?: number
+    /** The chat key. Default: `main`. */
+    readonly chat?: string
+  }
+}
+
+export type ScenarioStep = SendStep | ExpectStep | ExpectSilenceStep | JudgeStep
 
 export interface Scenario {
   readonly id: string
@@ -86,7 +99,8 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 const KEY = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/
 const MAX_TIMEOUT_MS = 600_000
 const KINDS = ['message', 'sent', 'edited', 'reaction', 'typing'] as const
-const CHAT_TYPES: readonly SyntheticChatType[] = ['dm', 'group', 'thread']
+const NOT_AN_OBJECT = 'must be an object'
+const CHAT_TYPES: ReadonlySet<SyntheticChatType> = new Set(['dm', 'group', 'thread'])
 
 type Json = Readonly<Record<string, unknown>>
 
@@ -129,10 +143,31 @@ function chatKey(value: unknown, path: string, chats: ReadonlySet<string>): void
     fail(path, `must name a declared chat (${[...chats].join(', ')})`)
 }
 
+function checkJudgeStep(step: Json, path: string, chats: ReadonlySet<string>): void {
+  only(step, path, ['judge'])
+  const at = `${path}.judge`
+  const judge = step.judge
+  if (!isObject(judge)) fail(at, NOT_AN_OBJECT)
+  only(judge, at, ['criteria', 'min', 'chat'])
+  text(judge.criteria, `${at}.criteria`)
+  if (
+    judge.min !== undefined &&
+    !(typeof judge.min === 'number' && judge.min >= 0 && judge.min <= 1)
+  )
+    fail(`${at}.min`, 'must be a number from 0 to 1')
+  if (judge.chat !== undefined) chatKey(judge.chat, `${at}.chat`, chats)
+}
+
+// eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- one branch per kind of step
 function checkStep(step: unknown, path: string, chats: ReadonlySet<string>): void {
-  if (!isObject(step)) fail(path, 'must be an object')
-  const kinds = ['send', 'expect', 'expectSilence'].filter((key) => key in step)
-  if (kinds.length !== 1) fail(path, 'must hold exactly one of send, expect or expectSilence')
+  if (!isObject(step)) fail(path, NOT_AN_OBJECT)
+  const kinds = ['send', 'expect', 'expectSilence', 'judge'].filter((key) => key in step)
+  if (kinds.length !== 1)
+    fail(path, 'must hold exactly one of send, expect, expectSilence or judge')
+  if ('judge' in step) {
+    checkJudgeStep(step, path, chats)
+    return
+  }
   if ('send' in step) {
     only(step, path, ['send', 'as', 'chat'])
     text(step.send, `${path}.send`)
@@ -144,7 +179,7 @@ function checkStep(step: unknown, path: string, chats: ReadonlySet<string>): voi
   if ('expectSilence' in step) {
     only(step, path, ['expectSilence'])
     const silence = step.expectSilence
-    if (!isObject(silence)) fail(`${path}.expectSilence`, 'must be an object')
+    if (!isObject(silence)) fail(`${path}.expectSilence`, NOT_AN_OBJECT)
     only(silence, `${path}.expectSilence`, ['forMs', 'chat'])
     duration(silence.forMs, `${path}.expectSilence.forMs`)
     if (silence.chat !== undefined) chatKey(silence.chat, `${path}.expectSilence.chat`, chats)
@@ -153,7 +188,7 @@ function checkStep(step: unknown, path: string, chats: ReadonlySet<string>): voi
   only(step, path, ['expect'])
   const expect = step.expect
   const at = `${path}.expect`
-  if (!isObject(expect)) fail(at, 'must be an object')
+  if (!isObject(expect)) fail(at, NOT_AN_OBJECT)
   only(expect, at, [
     'kind',
     'contains',
@@ -181,6 +216,7 @@ function checkStep(step: unknown, path: string, chats: ReadonlySet<string>): voi
   if (expect.matches !== undefined) {
     text(expect.matches, `${at}.matches`)
     try {
+      // eslint-disable-next-line security/detect-non-literal-regexp -- compiled here to refuse a scenario file with an invalid pattern
       new RegExp(expect.matches as string, expect.flags ?? '')
     } catch (error) {
       fail(`${at}.matches`, `is not a valid regular expression: ${(error as Error).message}`)
@@ -200,8 +236,9 @@ function checkStep(step: unknown, path: string, chats: ReadonlySet<string>): voi
     fail(`${at}.emoji`, 'applies to kind "reaction" only')
 }
 
+// eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- one check per field of a scenario
 function checkScenario(value: unknown, path: string, seen: Set<string>): void {
-  if (!isObject(value)) fail(path, 'must be an object')
+  if (!isObject(value)) fail(path, NOT_AN_OBJECT)
   only(value, path, ['id', 'title', 'sender', 'chats', 'stepTimeoutMs', 'steps'])
   if (typeof value.id !== 'string' || !ID.test(value.id))
     fail(`${path}.id`, 'must be 1 to 64 letters, digits, "_" or "-"')
@@ -217,9 +254,9 @@ function checkScenario(value: unknown, path: string, seen: Set<string>): void {
     for (const [key, chat] of Object.entries(value.chats)) {
       const at = `${path}.chats.${key}`
       if (!KEY.test(key)) fail(at, 'is not a chat key of letters, digits, "_" or "-"')
-      if (!isObject(chat)) fail(at, 'must be an object')
+      if (!isObject(chat)) fail(at, NOT_AN_OBJECT)
       only(chat, at, ['type'])
-      if (!CHAT_TYPES.includes(chat.type as SyntheticChatType))
+      if (!CHAT_TYPES.has(chat.type as SyntheticChatType))
         fail(`${at}.type`, 'must be dm, group or thread')
       chats.add(key)
     }

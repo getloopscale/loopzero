@@ -502,4 +502,15 @@ const attached = browserMcpServer({ mode: 'shared', cdpEndpoint })
 await shared.close()
 ```
 
+`startBrowserScreencast(connection, options)` shows a tab while the agent works in it, and lets a person take over for a captcha or a login. It uses the CDP endpoint you already have, so it needs no container:
+
+```ts
+import { startBrowserScreencast } from 'loopzero-host/browser'
+
+const cast = await startBrowserScreencast(await shared.connect(), { control: true })
+for await (const { data, metadata } of cast) show(data, metadata) // JPEG bytes
+```
+
+From another handler, `await cast.input({ type: 'mouse', action: 'down', x, y })` replays an event in the tab. `x` and `y` are in the space of `metadata.deviceWidth` by `metadata.deviceHeight`, not of the picture, which may be scaled down. Without `control` the viewer can only watch. Chromium sends a picture when the page changes, and waits for yours to be used before it sends more. `listBrowserTabs(connection)` gives the `targetId` of each tab. Authenticate whoever you send the pictures to: they see what the agent sees.
+
 It needs a Chromium headless shell (`npx playwright-core install chromium-headless-shell`). This is Playwright's output-directory control plus a proxy, not an operating-system sandbox: tools such as `browser_evaluate` still run page-side JavaScript and the browser reaches the network.

@@ -3,7 +3,7 @@
  * gate, independent of where the audio comes from.
  *
  * - {@link createTalkSession}: transcript → wake-word gate → agent turn → speech, one utterance at a
- *   time, with barge-in.
+ *   time, with barge-in. With `realtime`, one voice model hears, answers and speaks instead.
  * - {@link createUtteranceSegmenter}: server-side voice-activity detection and end of utterance.
  * - {@link createTalkRoutes}: the HTTP routes a browser streams its microphone to.
  * - `loopzero-host/talk-capture`: the browser side of those routes.
@@ -11,6 +11,11 @@
  *   whose browser side is `loopzero-host/talk-wake`; the CLI is `loopzero-talk-wake`.
  */
 
+export type {
+  RealtimeTalkSessionOptions,
+  TalkRealtimeEvent,
+  TalkRealtimeVoice,
+} from './realtime-session.js'
 export {
   createTalkRoutes,
   type TalkRoutes,

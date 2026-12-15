@@ -10,6 +10,7 @@ import type {
 
 import {
   type Expectation,
+  type JudgeStep,
   QaLabError,
   type Scenario,
   type ScenarioFile,
@@ -124,10 +125,27 @@ export function httpScenarioDriver(options: HttpScenarioDriverOptions): Scenario
   }
 }
 
+/** One message of a chat, as a {@link ScenarioJudge} reads it. An edited message has its last text. */
+export interface ChatMessage {
+  readonly role: 'user' | 'assistant'
+  readonly text: string
+  /** Who wrote a `user` message. */
+  readonly senderId?: string
+}
+
+/**
+ * Scores a conversation from 0 to 1 against a criterion. `Scorers.judgedConversation` from
+ * `loopzero-sdk/eval` is one: pass it the criterion, and the conversation in its score context.
+ */
+export type ScenarioJudge = (request: {
+  readonly criteria: string
+  readonly conversation: readonly ChatMessage[]
+}) => Promise<{ readonly score: number; readonly reason?: string }>
+
 /** The outcome of one step. */
 export interface StepReport {
   readonly index: number
-  readonly type: 'send' | 'expect' | 'expectSilence'
+  readonly type: 'send' | 'expect' | 'expectSilence' | 'judge'
   readonly ok: boolean
   readonly durationMs: number
   /** The chat id the step used, run prefix included. */
@@ -135,6 +153,8 @@ export interface StepReport {
   /** For `expect`: the entry that matched. For `send`: the inbound entry's `seq`. */
   readonly matched?: SyntheticEntry
   readonly seq?: number
+  /** For `judge`: what the judge gave the conversation. */
+  readonly score?: number
   /** Why the step failed, in one sentence. */
   readonly error?: string
 }
@@ -167,6 +187,8 @@ export interface RunScenariosOptions {
   readonly runId?: string
   /** Stop after the first failed scenario. Default: false. */
   readonly failFast?: boolean
+  /** Answers the `judge` steps. A file that has one and no judge here throws `judge_missing`. */
+  readonly judge?: ScenarioJudge
   /** Told when each scenario finishes. */
   readonly onScenario?: (report: ScenarioReport) => void
   readonly now?: () => number
@@ -182,6 +204,7 @@ const MESSAGE_KINDS: Readonly<
   typing: ['typing'],
 }
 const DEFAULT_STEP_TIMEOUT_MS = 60_000
+const DEFAULT_JUDGE_MIN = 0.5
 
 function list(value: string | readonly string[] | undefined): readonly string[] {
   if (value === undefined) return []
@@ -201,6 +224,7 @@ export function entryMatches(entry: SyntheticEntry, expectation: Expectation): b
     return false
   if (
     expectation.matches !== undefined &&
+    // eslint-disable-next-line security/detect-non-literal-regexp -- the pattern comes from the operator's own scenario file
     !new RegExp(expectation.matches, expectation.flags ?? '').test(entry.text ?? '')
   )
     return false
@@ -219,11 +243,63 @@ function describeExpectation(expectation: Expectation): string {
   return parts.join(' ')
 }
 
+/** What was said in a chat, in order: an edit replaces the text of the message it edits. */
+function conversationOf(entries: readonly SyntheticEntry[]): ChatMessage[] {
+  const messages = new Map<string, ChatMessage>()
+  for (const entry of entries) {
+    const text = entry.text ?? ''
+    if (entry.kind === 'inbound')
+      messages.set(`in:${entry.messageId}`, { role: 'user', text, senderId: entry.senderId })
+    else if (entry.kind === 'sent' || entry.kind === 'edited')
+      messages.set(`out:${entry.messageId}`, { role: 'assistant', text })
+  }
+  return [...messages.values()]
+}
+
+/** Have `judge` score the chat, and hold the score to the step's limit. */
+async function judgeChat(
+  judge: ScenarioJudge | undefined,
+  step: JudgeStep['judge'],
+  entries: readonly SyntheticEntry[],
+): Promise<Pick<StepReport, 'ok' | 'score' | 'error'>> {
+  if (judge === undefined) return { ok: false, error: 'the run has no judge' }
+  const min = step.min ?? DEFAULT_JUDGE_MIN
+  try {
+    const { score, reason } = await judge({
+      criteria: step.criteria,
+      conversation: conversationOf(entries),
+    })
+    if (!(score >= 0 && score <= 1))
+      return { ok: false, error: `the judge gave ${score}, which is not a score from 0 to 1` }
+    if (score >= min) return { ok: true, score }
+    const because = reason === undefined ? '' : `: ${reason}`
+    return { ok: false, score, error: `the judge scored ${score}, below ${min}${because}` }
+  } catch (error) {
+    return { ok: false, error: `the judge failed: ${(error as Error).message}` }
+  }
+}
+
+/** Refuse scenarios that have a `judge` step when nothing can answer it. */
+export function requireJudge(
+  scenarios: readonly Scenario[],
+  judge: ScenarioJudge | undefined,
+): void {
+  if (judge !== undefined) return
+  const judged = scenarios.find((scenario) => scenario.steps.some((step) => 'judge' in step))
+  if (judged !== undefined)
+    throw new QaLabError(
+      'judge_missing',
+      `scenario "${judged.id}" has a judge step and the run has no judge`,
+    )
+}
+
+// eslint-disable-next-line max-lines-per-function -- the life of one scenario, from its chats to its report
 async function runScenario(
   scenario: Scenario,
   driver: ScenarioDriver,
   runId: string,
   now: () => number,
+  judge: ScenarioJudge | undefined,
 ): Promise<ScenarioReport> {
   const began = now()
   const chatType = (key: string): SyntheticChatType => scenario.chats?.[key]?.type ?? 'dm'
@@ -254,6 +330,7 @@ async function runScenario(
     transcript,
   }
 
+  // eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- one branch per kind of step
   async function runStep(
     step: ScenarioStep,
     index: number,
@@ -297,6 +374,11 @@ async function runScenario(
             error: `the bot ${spoken.kind} a message within ${step.expectSilence.forMs} ms: ${JSON.stringify(spoken.text ?? '')}`,
           }
       }
+    }
+    if ('judge' in step) {
+      const chatId = chatIdOf(step.judge.chat ?? 'main')
+      const judged = await judgeChat(judge, step.judge, await driver.transcript(chatId))
+      return { index, type: 'judge', chatId, ...judged }
     }
     const expectation = step.expect
     const chatId = chatIdOf(expectation.chat ?? 'main')
@@ -367,14 +449,16 @@ export async function runScenarios(
       'scenario_not_found',
       `no scenario with id ${missing.map((id) => JSON.stringify(id)).join(', ')}`,
     )
+  const { only } = options
   const selected =
-    options.only === undefined
+    only === undefined
       ? file.scenarios
-      : file.scenarios.filter((scenario) => options.only!.includes(scenario.id))
+      : file.scenarios.filter((scenario) => only.includes(scenario.id))
+  requireJudge(selected, options.judge)
   const began = now()
   const reports: ScenarioReport[] = []
   for (const scenario of selected) {
-    const report = await runScenario(scenario, driver, runId, now)
+    const report = await runScenario(scenario, driver, runId, now, options.judge)
     reports.push(report)
     options.onScenario?.(report)
     if (!report.ok && options.failFast === true) break

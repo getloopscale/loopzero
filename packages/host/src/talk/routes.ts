@@ -1,4 +1,5 @@
 import { CAPTURE_WORKLET_FILE, CAPTURE_WORKLET_JS } from './capture-worklet.js'
+import type { RealtimeTalkSessionOptions } from './realtime-session.js'
 import {
   createUtteranceSegmenter,
   type UtteranceSegmenter,
@@ -24,7 +25,9 @@ export interface TalkRoutesOptions {
   /** Where the routes live, such as `/webchat/talk`. No trailing slash. */
   readonly basePath: string
   /** The session of one conversation, built when its first audio arrives. */
-  readonly sessionFor: (chatId: string) => Omit<TalkSessionOptions, 'onEvent'>
+  readonly sessionFor: (
+    chatId: string,
+  ) => Omit<TalkSessionOptions, 'onEvent'> | Omit<RealtimeTalkSessionOptions, 'onEvent'>
   readonly segmenter?: TalkSegmenterTuning
   /** What `GET <basePath>` answers, as JSON: what a client needs to know before it captures. */
   readonly describe?: () => Readonly<Record<string, unknown>>
@@ -61,15 +64,16 @@ const WAKE_PREFIX = 'wake/'
 /** An event as the wire carries it: speech audio as base64. */
 export type TalkWireEvent =
   | Exclude<TalkEvent, { type: 'speech' }>
-  | { readonly type: 'speech'; readonly audio: string; readonly mediaType: string }
+  | {
+      readonly type: 'speech'
+      readonly audio: string
+      readonly mediaType: string
+      readonly continues?: true
+    }
 
 function toWire(event: TalkEvent): TalkWireEvent {
   if (event.type !== 'speech') return event
-  return {
-    type: 'speech',
-    audio: Buffer.from(event.audio).toString('base64'),
-    mediaType: event.mediaType,
-  }
+  return { ...event, audio: Buffer.from(event.audio).toString('base64') }
 }
 
 interface Conversation {
@@ -140,6 +144,7 @@ function eventStream(conversation: Conversation, gone: AbortSignal): ReadableStr
  * mount behind its own auth, and a streamed request body needs HTTP/2, which a loopback listener
  * does not speak.
  */
+// eslint-disable-next-line max-lines-per-function -- one closure over the open conversations
 export function createTalkRoutes(options: TalkRoutesOptions): TalkRoutes {
   if (!options.basePath.startsWith('/') || options.basePath.endsWith('/')) {
     throw new TalkError(
@@ -282,6 +287,7 @@ export function createTalkRoutes(options: TalkRoutesOptions): TalkRoutes {
   }
 
   return {
+    // eslint-disable-next-line complexity -- a route table, one branch per route
     async handle(request) {
       const url = new URL(request.url)
       const { pathname } = url
