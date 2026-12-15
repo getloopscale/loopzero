@@ -88,7 +88,8 @@ describe('/reset and the memory reviewer', () => {
       const turn = async (text: string): Promise<string> => {
         let agentId = ''
         await withAgent(dm('telegram', 'owner'), async (lease) => {
-          agentId = lease.agent.agentId
+          // The port hides the id; the agent behind it is the SDK's, which has one.
+          agentId = (lease.agent as typeof lease.agent & { agentId: string }).agentId
           const run = await lease.agent.send(text)
           await run.wait()
           lease.release()
