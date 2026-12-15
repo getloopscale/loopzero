@@ -1,7 +1,7 @@
 /**
  * Node version preflight for `create-loopzero`.
  *
- * `loopzero-sdk` declares `engines.node: ">=22.12.0"`. Users on older Node
+ * `loopzero-sdk` declares `engines.node: ">=22.19.0"`. Users on older Node
  * hit cryptic `node:sqlite` / `better-sqlite3` ABI errors mid-chat without
  * any actionable diagnostic. This preflight runs at scaffold start, prints
  * a clear error, and exits before any FS write (ADR D4 of the plan).
@@ -10,7 +10,7 @@
  */
 
 /** Minimum Node version required by `loopzero-sdk`. */
-export const MIN_NODE_VERSION = '22.12.0'
+export const MIN_NODE_VERSION = '22.19.0'
 
 /**
  * Compare two semver strings (major.minor.patch). Strips leading `v` from
@@ -38,7 +38,7 @@ export function compareSemver(a: string, b: string): number {
 
 /**
  * Throw with an actionable message if `currentRaw` is below `minimum`.
- * Default minimum is `MIN_NODE_VERSION` (22.12.0).
+ * Default minimum is `MIN_NODE_VERSION` (22.19.0).
  *
  * Called as the first line of `create-loopzero`'s `main` so the preflight
  * fires before any directory is written.

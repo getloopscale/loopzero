@@ -12,7 +12,7 @@ npm run dev
 The project installs with the package manager that ran the command (`--use-pnpm`, `--use-yarn` or
 `--use-bun` picks another), and its README uses the same one.
 
-Node `>= 22.12.0` is required; the CLI checks before it writes anything.
+Node `>= 22.19.0` is required; the CLI checks before it writes anything.
 
 ## What you get
 

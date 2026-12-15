@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path'
 const execFileAsync = promisify(execFile)
 /**
  * The runner stands in for Deno's import map with synchronous module hooks (`registerHooks`, Node 22.15+).
- * On the 22.12 floor the harness cannot run, so these cases run on the newer legs only.
+ * Without them these cases skip.
  */
 const describeWithHooks = describe.skipIf(!('registerHooks' in nodeModule))
 const RUNNER = `

@@ -11,6 +11,8 @@ pnpm-workspace.yaml.bak
 # Build output
 dist/
 .loopzero/
+# Sessions an agent app keeps on disk; the suites that run a fixture app write them too
+.data/
 .next/
 .output/
 .cache/

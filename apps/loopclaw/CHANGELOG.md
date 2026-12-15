@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Runs on `loopzero-sdk` 0.7.1. On an Anthropic model, an image an MCP tool returns now reaches the model. (getloopscale/loopzero-sdk#24, getloopscale/loopzero-sdk#38)
+
 ## [0.6.6] - 2026-12-13
 
 ### Fixed

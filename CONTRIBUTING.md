@@ -19,7 +19,7 @@ cd my-test && pnpm dev
 ```
 
 If `pnpm try:scaffold` fails, you're missing a dependency or your Node
-version is too old. Every manifest declares `engines.node >= 22.12.0`, and the
+version is too old. Every manifest declares `engines.node >= 22.19.0`, and the
 CLI refuses to run below it rather than failing later in an unrelated place.
 
 ## Local testing — before every PR

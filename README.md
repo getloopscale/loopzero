@@ -56,7 +56,7 @@ cd my-app
 npm run dev
 ```
 
-Node `>= 22.12.0` is required. The dev server prints the address when it is ready:
+Node `>= 22.19.0` is required. The dev server prints the address when it is ready:
 
 ```text
   ➜  Local:   http://localhost:3000/
@@ -267,7 +267,7 @@ Each layer works alone. Use the SDK in a script, the terminal components in your
 
 | Repository | What it gives you | Packages |
 |---|---|---|
-| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopClaw products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-http`, `loopzero-host`, `loopzero-presenter`, `loopzero-remote`, `loopzero-tauri`, `lpzcode`, `loopclaw` |
+| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopClaw products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-http`, `loopzero-express`, `loopzero-fastify`, `loopzero-next`, `loopzero-agent-store`, `loopzero-connect`, `loopzero-board`, `loopzero-host`, `loopzero-presenter`, `loopzero-remote`, `loopzero-tauri`, `lpzcode`, `loopclaw` |
 | [**loopzero-sdk**](https://github.com/getloopscale/loopzero-sdk) | The agent runtime you own end to end: `Agent.create`, `prompt`, `stream`, `resume`, 43 providers, MCP, subagents, workflows | `loopzero-sdk` and add-ons for memory, cache, budget, handoff, tools, PTY, ACP, the CLI, Postgres storage and a skills registry |
 | [**loopzero-ui**](https://github.com/getloopscale/loopzero-ui) | React components for agent interfaces: chat threads, streaming messages, tool-call cards, permission dialogs, token and cost meters, model pickers | `loopzero-ui` |
 | [**loopzero-tui**](https://github.com/getloopscale/loopzero-tui) | The same for the terminal, on React and Ink: streaming chat, tool cards, diffs, agent timeline, cost metrics | `loopzero-tui` |

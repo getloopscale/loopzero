@@ -3,7 +3,7 @@
  *
  * Verifies:
  *   1. preflightNodeAndBindings does NOT throw under the test runner's
- *      Node (which we already pin to >=22.12 in CI).
+ *      Node (which we already pin to >=22.19 in CI).
  *   2. The exported function exists + is callable.
  *
  * Why no Node-floor failure simulation: we'd have to mock process.versions
@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest'
 import { preflightNodeAndBindings } from '../../packages/loopzero/src/cli/preflight-node-version.js'
 
 describe('preflightNodeAndBindings (CLI preflight)', () => {
-  it('does not throw under the test runner Node (CI pins >= 22.12) when ABI check is skipped', () => {
+  it('does not throw under the test runner Node (CI pins >= 22.19) when ABI check is skipped', () => {
     // Use a tmpdir with no package.json/node_modules. Pre-T5a.2-prerequisite,
     // this test depended on vitest NODE_PATH transitively resolving
     // better-sqlite3 — fragile across vitest versions. Updated to use the
@@ -85,13 +85,13 @@ describe('preflightNodeAndBindings (CLI preflight)', () => {
 
     it('still enforces Node-floor version when LOOPZERO_SKIP_NATIVE_PREFLIGHT=1 (only ABI is skipped)', () => {
       // The escape hatch is scoped to the NATIVE BINDING check — Node-floor
-      // version enforcement (engines.node >= 22.12.0) MUST stay active because
+      // version enforcement (engines.node >= 22.19.0) MUST stay active because
       // an old Node simply won't load the framework's own dist/ chunks.
       // We can't mock process.versions.node to simulate an old Node, but we
       // CAN verify the env var doesn't accidentally bypass the Node check
       // by reading the function source for the precedence order.
       //
-      // Currently we're on Node 22.22.2 (above floor 22.12.0), so the call
+      // Currently we're on Node 22.22.2 (above floor 22.19.0), so the call
       // is a no-op either way; this test is a SPEC of the precedence intent
       // rather than a behavior probe. If the impl were to skip Node check too,
       // a future Node-floor regression test would catch it via mock injection.

@@ -14,10 +14,8 @@
  * alternative was adding a native driver to a framework whose install weight is itself an open
  * issue (#460).
  *
- * It is NOT available at this package's engine floor. `engines.node` says `>=22.12` and the module
- * arrived unflagged later in 22.x, so these SKIP there rather than fail — the adapter is opt-in
- * behind its own subpath, and a deployment on 22.12 uses a different one. The first version of this
- * file assumed otherwise and CI's `22.12` leg said `No such built-in module: node:sqlite`.
+ * Node 22.19, the floor, has the module. A Node built without SQLite does not, so these SKIP there
+ * rather than fail: the adapter is opt-in behind its own subpath.
  *
  * The skip is deliberately narrow: only the availability of the module is conditional. If it IS
  * present, every assertion runs — a skip that swallowed a real failure would be worse than the
@@ -27,11 +25,10 @@
  * fires only where the module is absent, which is exactly where these skip. An attempt to simulate
  * the floor by intercepting module resolution did not work — `createRequire` does not route
  * builtins through the hook — and a test that appeared to prove it while proving nothing is worse
- * than this paragraph. What CI's `22.12` leg does verify is the regression that mattered: importing
- * this file no longer crashes on a runtime without `node:sqlite`.
+ * than this paragraph.
  */
 
-/** Does this runtime have the module at all? The floor `22.12` does not. */
+/** Does this runtime have the module at all? */
 const HAS_SQLITE = (() => {
   try {
     createRequire(import.meta.url)('node:sqlite')

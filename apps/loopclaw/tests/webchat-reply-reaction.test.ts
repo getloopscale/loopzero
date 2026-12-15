@@ -121,7 +121,10 @@ describe('marking a WebChat reply', () => {
     await page!.send('third')
     await vi.waitFor(() => expect(page!.container.textContent).toContain('answer 3'))
 
-    expect(JSON.stringify(page!.posted)).not.toMatch(/bad|reaction|mark/i)
+    // The ids are random hex, which can spell "bad".
+    const posted = JSON.stringify(page!.posted).replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '<id>')
+    expect(posted).toContain('"message":"third"')
+    expect(posted).not.toMatch(/bad|reaction|mark/i)
   })
 })
 

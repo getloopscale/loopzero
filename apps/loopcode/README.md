@@ -19,7 +19,7 @@ mapping without ever consulting `exports`.
 
 ## Running it
 
-From npm (Node 22.12 or newer):
+From npm (Node 22.19 or newer):
 
 ```bash
 npm install -g lpzcode  # the npm package is lpzcode; the commands are loopcode and lpzcode

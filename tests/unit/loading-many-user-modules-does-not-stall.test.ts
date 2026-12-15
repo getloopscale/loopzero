@@ -9,7 +9,7 @@ import { importUserModule } from '../../packages/loopzero/src/config/import-user
 /**
  * `importUserModule` falls back to tsx when Node cannot load a `.ts` file itself. `tsImport()`
  * registers a fresh loader namespace on every call and never removes it, so the hooks pile up.
- * On Node 22.12 (the `engines.node` floor) the fourth or fifth load in one process stalled until
+ * On Node 22.12 (the `engines.node` floor then) the fourth or fifth load in one process stalled until
  * the test timed out, which is how every `loopzero generate schedule` test failed in CI while
  * passing on Node 22.23, whose built-in type stripping never reaches the fallback.
  *

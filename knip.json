@@ -29,6 +29,9 @@
     "packages/host": {
       "ignoreDependencies": ["@playwright/mcp"]
     },
+    "packages/connect": {
+      "ignoreDependencies": ["loopzero-agents"]
+    },
     "packages/agents": {
       "entry": ["src/loopzero-plugin.ts"],
       "project": ["src/**/*.{ts,tsx}"]

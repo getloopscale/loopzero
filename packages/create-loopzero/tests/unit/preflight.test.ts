@@ -4,7 +4,7 @@ import { assertNodeVersion, compareSemver, MIN_NODE_VERSION } from '../../src/pr
 
 describe('compareSemver', () => {
   it('should return 0 for identical versions', () => {
-    expect(compareSemver('22.12.0', '22.12.0')).toBe(0)
+    expect(compareSemver('22.19.0', '22.19.0')).toBe(0)
   })
 
   it('should return negative when a < b (major)', () => {
@@ -16,30 +16,30 @@ describe('compareSemver', () => {
   })
 
   it('should compare minor versions correctly', () => {
-    expect(compareSemver('22.10.0', '22.12.0')).toBeLessThan(0)
-    expect(compareSemver('22.14.0', '22.12.0')).toBeGreaterThan(0)
+    expect(compareSemver('22.10.0', '22.19.0')).toBeLessThan(0)
+    expect(compareSemver('22.20.0', '22.19.0')).toBeGreaterThan(0)
   })
 
   it('should compare patch versions correctly', () => {
-    expect(compareSemver('22.12.0', '22.12.5')).toBeLessThan(0)
-    expect(compareSemver('22.12.9', '22.12.5')).toBeGreaterThan(0)
+    expect(compareSemver('22.19.0', '22.19.5')).toBeLessThan(0)
+    expect(compareSemver('22.19.9', '22.19.5')).toBeGreaterThan(0)
   })
 
   it('should strip leading v prefix', () => {
-    expect(compareSemver('v22.12.0', '22.12.0')).toBe(0)
-    expect(compareSemver('22.12.0', 'v22.12.0')).toBe(0)
-    expect(compareSemver('v22.12.0', 'v22.12.0')).toBe(0)
+    expect(compareSemver('v22.19.0', '22.19.0')).toBe(0)
+    expect(compareSemver('22.19.0', 'v22.19.0')).toBe(0)
+    expect(compareSemver('v22.19.0', 'v22.19.0')).toBe(0)
   })
 
   it('should strip pre-release suffixes and compare base version', () => {
-    expect(compareSemver('22.12.0-rc.1', '22.12.0')).toBe(0)
-    expect(compareSemver('v23.0.0-nightly.20260101', '22.12.0')).toBeGreaterThan(0)
+    expect(compareSemver('22.19.0-rc.1', '22.19.0')).toBe(0)
+    expect(compareSemver('v23.0.0-nightly.20260101', '22.19.0')).toBeGreaterThan(0)
   })
 })
 
 describe('assertNodeVersion', () => {
   it('should not throw when current version meets minimum', () => {
-    expect(() => assertNodeVersion('v22.12.0')).not.toThrow()
+    expect(() => assertNodeVersion('v22.19.0')).not.toThrow()
   })
 
   it('should not throw when current version exceeds minimum', () => {

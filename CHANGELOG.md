@@ -6,15 +6,74 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero`: `setRunEventStore` and `setThreadRunStore` let another server instance resume an agent run's stream, with in-memory and PostgreSQL stores. (#112)
+- `loopzero`: `export const mcpOAuth` publishes the protected resource metadata of an agent's MCP route and answers an anonymous caller with 401 and `WWW-Authenticate`. (#113)
+- `loopzero`: `defineWorkflowJob` runs a workflow as a job that another worker continues after a deploy, and `handOffOnShutdown` hands any job over when its worker stops. `ctx.jobId` is the job's id. (#117)
+- `loopzero`: the MCP server answers clients of revision `2026-07-28`, which never send `initialize`, over HTTP and stdio. (#119)
+- `loopzero`: `export const mcpTasks` lets a long MCP `tools/call` answer with a task that the client polls, answers and cancels, kept in memory or in PostgreSQL. `askMcpClient` asks the person behind the client. (#120)
+- `loopzero`: `export const mcpSkills` publishes skills of an agent to MCP clients through the Skills extension. (#121)
+- `loopzero`: `createWorkflowTool` takes `whenSuspended`, which continues a run that suspended. (#120)
+- `loopzero`: `export const feedback` lets people rate the runs of an agent and scores a share of them with scorers, kept in memory or in PostgreSQL. `loopzero feedback <agent>` lists it. (#124)
+- `loopzero`: `createLoopZeroHandler` in `loopzero/server/agent` serves an app's agents from a server that already exists, under a prefix of its choice. (#126)
+- `loopzero-express`, `loopzero-fastify`, `loopzero-next`: new packages that do it as an Express middleware, a Fastify plugin and a Next.js route handler. (#126)
+- `loopzero-agent-store`: new package. Instructions, model and tools of an agent are saved as versions, the next run gets the active one, and activating an earlier version is the rollback, in memory or in PostgreSQL. (#128)
+- `loopzero-agents`: `defineAgentSource` lets a file in `agents/` look its definition up when a run starts. (#128)
+- `loopzero`: a devtools tab lists the versions of the stored agents and activates them. (#128)
+- `loopzero-connect`: new package. Each user connects their own accounts, with OAuth or through Composio, and the agent's MCP tools run with the access of the user who is asking. (#129)
+- `loopzero-board`: new package. Agents work on cards, phase by phase, and a card goes only where its phase allows. Cards enter by hand or from a webhook, once for each GitHub issue. (#130)
+- `loopzero-agents`: `HttpTransport.sendFeedback` rates a run, the last one unless `traceId` names another. (#124)
+- `loopzero-agents`: `createQuickJsSandbox({ isolation: 'worker' })` runs code-mode scripts on a worker thread, with a stack limit and the script's `console` output. (#111)
+- `loopzero-agents`: `createNotificationCenter` delivers an event from outside into the session that owns the conversation, with retries and in-memory and PostgreSQL stores. (#114)
+- `loopzero-agents`: a notification `policy` chooses between delivering, queuing, deferring, summarizing, storing and discarding by priority and session state; `SessionStore` gains `isBusy`. (#116)
+- `loopzero-agents`: `createSharedKnowledge` shares knowledge stores between principals with a role per scope, a write may carry an `expectedVersion`, and `store.activity` lists what happened in order. (#122)
+- `loopzero-host`: a QA Lab scenario takes a `judge` step, which scores the conversation so far against a criterion with the judge the host supplies. (#123)
+- `loopzero-host`: `createTalkSession({ realtime })` runs talk mode on one voice model that hears, answers and speaks, in place of the transcribe, respond and speak steps. (#125)
+- `loopzero-host`: `startBrowserScreencast` shows a tab of the agent's browser over CDP and lets a person use the mouse and the keyboard in it, with no Docker. (#127)
+- `loopzero-agents`: `forkBeforeUserTurn` and `listUserTurns` work on a `SessionStore` through the `store` option. (getloopscale/loopzero-sdk#35)
+
+### Changed
+
+- The oldest supported Node is 22.19 for every package, and for LoopClaw and LoopCode. It was 22.12 (22.18 for LoopClaw). The `loopzero` and `create-loopzero` commands refuse to run on an older one.
+- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.7.1 or later. An app that pins an older version has to move the pin. (getloopscale/loopzero-sdk#36, getloopscale/loopzero-sdk#38)
+- `loopzero`: a worker that stops gives back the jobs it had leased and not started, instead of running them all before it ends. (#117)
+- `loopzero-host`: a `speech` event of a talk session may carry `continues`, for the next piece of the answer already playing. `loopzero-host/talk-capture` plays the pieces back to back; a client with a player of its own has to queue them when the session runs on a realtime voice. (#125)
+- `loopzero-agents`: a knowledge search hit has a `snippet`, and the `knowledge_search` tool answers with it instead of the whole body. (#122)
+- `create-loopzero`: a new project installs `loopzero-sdk` 0.7.1 or later.
+
+### Fixed
+
+- The devtools open again on the Agents or Actions tab after a reload. Both were dropped for the default tab.
+- `loopzero`: a `createWorkflowTool` tool whose run suspends fails with an error that says so, instead of answering with nothing. (#120)
+- `loopzero`: an approval raised by an agent in a subdirectory, such as `agents/team/support.ts`, is judged by that agent's policy. (#126)
+
+### Security
+
+- `loopzero`: an approval is settled only through the path of the agent that raised it. The approve endpoint read the policy of the agent named in the path, so the person who started a run could approve its gated tool through another agent's path, even when the policy of the agent that asked refused them. (#126)
+
 ## [create-loopzero 0.3.6, loopzero-host 0.6.0, loopzero 0.8.0] - 2026-12-14
 
-Released with no entry under `[Unreleased]`. Per-package detail is in each package's
-own `CHANGELOG.md`.
+### Added
+
+- `loopzero`: `createACPTool({ persistSession: true })` keeps one coding agent process and one ACP session across the tool's calls. (#105)
+- `loopzero`: an agent that opts into MCP can publish an MCP Server Card with `export const mcpServerCard`. (#104)
+- `loopzero`: `otlpAdapter({ endpoint, headers })` exports the server's spans to an OpenTelemetry collector over OTLP/HTTP JSON. (#107)
+- `loopzero-host`: `browserMcpServer({ mode: 'isolated', storageState })` starts each session from a Playwright storage state file. (#106)
+
+### Changed
+
+- `loopzero`: the MCP server answers `initialize` with the app's version, or the loopzero version when there is none, instead of `"1.0"`. (#101)
+
+### Fixed
+
+- `loopzero`: a tool served over MCP that returns image blocks answers with MCP `image` parts instead of JSON text. (#99)
 
 ## [loopzero-agents 0.7.0, create-loopzero 0.3.5, loopzero 0.7.6] - 2026-12-14
 
-Released with no entry under `[Unreleased]`. Per-package detail is in each package's
-own `CHANGELOG.md`.
+### Added
+
+- `loopzero-agents`: `AgentRunner.run` and `AgentRunner.stream` take `images`, sent with the first round. (#92)
 
 ## [loopclaw 0.6.6] - 2026-12-13
 

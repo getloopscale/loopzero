@@ -147,7 +147,7 @@ async function probeAllPortsFree(): Promise<boolean> {
  * Does the pnpm 11 this test exists to exercise actually RUN on the Node it is running on? (#418)
  *
  * Measured, not compared against a hardcoded version. pnpm **11** requires Node >= 22.13, and this
- * repository declares `engines.node: ">=22.12.0"`. On the floor the product supports, pnpm 11 exits
+ * repository declared `engines.node: ">=22.12.0"` then. On that Node pnpm 11 exits
  * before installing anything, and this test reported
  * `pnpm install did not produce node_modules/loopzero` — a message about loopzero, for a limit that
  * has nothing to do with loopzero. (The repository's own pinned pnpm 10.34 runs fine at 22.12;

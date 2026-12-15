@@ -36,8 +36,8 @@ describe('CI Workflow', () => {
 
   it('tests only Node versions the product actually supports', () => {
     // This used to assert the literal `[20, 22]`. Node 20 was then removed (backlog B-M67-19),
-    // because every manifest declares `engines.node: ">=22.12.0"` and the CLI does not merely warn —
-    // it REFUSES: `[loopzero preflight] loopzero requires node >= 22.12.0`. The leg was exercising a
+    // because every manifest declares `engines.node: ">=22.19.0"` and the CLI does not merely warn —
+    // it REFUSES: `[loopzero preflight] loopzero requires node >= 22.19.0`. The leg was exercising a
     // configuration the product does not support, so every test that shells out to the CLI failed
     // there by design.
     //
@@ -45,7 +45,7 @@ describe('CI Workflow', () => {
     // no matrix entry may sit below the floor the package itself declares. Adding Node 24 needs no
     // edit here; lowering the floor legitimately would let an older version back in on its own.
     const workflow = loadWorkflow('ci.yml')
-    // Entries may be numbers (`22`) or strings (`'22.12'`). They became strings when the matrix
+    // Entries may be numbers (`22`) or strings (`'22.19'`). They became strings when the matrix
     // started pinning a minor, and this guard read them as numbers, so `toBeGreaterThanOrEqual`
     // received a string and threw `TypeError` instead of grading anything — a guard that fails for
     // a reason unrelated to the property it protects, which is the same failure as freezing the
@@ -61,7 +61,7 @@ describe('CI Workflow', () => {
       }
     ).engines.node
 
-    /** `'22.12'` → `[22, 12]`; `'22'` → `[22, undefined]` — an absent minor is absent, not zero. */
+    /** `'22.19'` → `[22, 19]`; `'22'` → `[22, undefined]` — an absent minor is absent, not zero. */
     const parts = (value: number | string): [number, number | undefined] => {
       const [major, minor] = String(value).split('.')
       return [Number(major), minor === undefined ? undefined : Number(minor)]
@@ -76,10 +76,10 @@ describe('CI Workflow', () => {
       const below = `the matrix tests Node ${String(version)}, below the floor \`${engines}\` that the CLI enforces at runtime — every test that invokes it fails there by design`
 
       // How an entry is graded depends on what it declares, because that is what setup-node
-      // resolves it to. A bare major (`'22'`) means "the newest 22.x", so it clears a `>=22.12.0`
+      // resolves it to. A bare major (`'22'`) means "the newest 22.x", so it clears a `>=22.19.0`
       // floor whenever its major does — reading it as `22.0` would fail a configuration that is
       // correct, and a guard that fails correct configuration gets weakened rather than heeded.
-      // An entry that pins a minor (`'22.12'`) resolves to that line, so both parts are compared:
+      // An entry that pins a minor (`'22.19'`) resolves to that line, so both parts are compared:
       // `'22.0'` sits below the floor and must be caught, which grading by major alone would miss.
       if (minor === undefined) {
         expect(major, below).toBeGreaterThanOrEqual(floorMajor)

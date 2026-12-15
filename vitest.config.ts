@@ -52,13 +52,13 @@ if (
 }
 
 /**
- * LoopClaw refuses to load outside `^22.18.0 || >=24.11.0` (`apps/loopclaw/package.json` engines,
- * set by its narrowest dependency, getloopscale/loopzero#36), so on the framework's 22.12 floor leg its project would only fail at import. It runs
- * in its own CI job on a Node that meets its range; here it is left out below that range.
+ * LoopClaw refuses to load outside `^22.19.0 || >=24.11.0` (`apps/loopclaw/package.json` engines,
+ * set by its narrowest dependency, getloopscale/loopzero#36), so on an older Node its
+ * project would only fail at import, and it is left out there.
  */
 export function nodeSupportsLoopClaw(version = process.versions.node): boolean {
   const [major = 0, minor = 0] = version.split('.').map(Number)
-  return (major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 25
+  return (major === 22 && minor >= 19) || (major === 24 && minor >= 11) || major >= 25
 }
 
 /**
@@ -191,8 +191,14 @@ export default defineConfig({
         // is what keeps this list honest; it sweeps `packages/*/tests` too.
         './packages/agents/vitest.config.ts',
         './packages/agents-pty/vitest.config.ts',
+        './packages/agent-store/vitest.config.ts',
+        './packages/board/vitest.config.ts',
+        './packages/connect/vitest.config.ts',
+        './packages/express/vitest.config.ts',
+        './packages/fastify/vitest.config.ts',
         './packages/host/vitest.config.ts',
         './packages/http/vitest.config.ts',
+        './packages/next/vitest.config.ts',
         './packages/presenter/vitest.config.ts',
         './packages/remote/vitest.config.ts',
         './packages/loopzero/vitest.config.ts',

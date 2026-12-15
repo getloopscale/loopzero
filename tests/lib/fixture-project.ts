@@ -17,7 +17,7 @@ import { join } from 'node:path'
  *
  * Above Node 22.18 none of this happens: native type stripping loads the `.ts` directly and the
  * fallback never runs. So a fixture missing this file passes on a developer's machine and fails on
- * the version `engines.node` DECLARES — which is how `>=22.12.0` came to be a promise nobody had
+ * the version `engines.node` DECLARES — which is how `>=22.12.0`, the floor then, came to be a promise nobody had
  * executed.
  *
  * Every real loopzero project has it: `create-loopzero`'s template declares `"type": "module"`. A

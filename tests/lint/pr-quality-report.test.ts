@@ -102,11 +102,11 @@ describe('renderReport — it prints what it read, and says when it read nothing
 
   it('Given a failing check, Then its name appears in the report body', () => {
     const md = renderReport({
-      checkRuns: [passing('Lint'), failing('Unit + Type tests (22.12)')],
+      checkRuns: [passing('Lint'), failing('Unit + Type tests (22.19)')],
       coverage: COVERAGE,
       sha: 'abc123def',
     })
-    expect(md).toContain('Unit + Type tests (22.12)')
+    expect(md).toContain('Unit + Type tests (22.19)')
   })
 
   it('Given a pending check, Then the report does not claim everything is green', () => {
@@ -409,7 +409,7 @@ const RUN_35820666635 = [
     'SonarCloud Code Analysis',
     'sonar / SonarQube Cloud',
     'Unit + Type tests (22)',
-    'Unit + Type tests (22.12)',
+    'Unit + Type tests (22.19)',
     'Typecheck + Build',
     'Lint + Format',
     'Package validation (publint + ATTW + smoke)',

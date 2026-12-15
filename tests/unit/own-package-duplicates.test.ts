@@ -91,7 +91,7 @@ function workspacePackageNames(): Set<string> {
  *
  * Returns `null` when the tree cannot be enumerated because an optional dependency was
  * legitimately skipped. `rollup` carries `@napi-rs/lzma-linux-x64-gnu`, which declares
- * `engines: node ^22.20 || ^24.12 || >=25`; on the 22.12.0 floor pnpm correctly does not
+ * `engines: node ^22.20 || ^24.12 || >=25`; on the 22.19.0 floor pnpm correctly does not
  * fetch it, and `pnpm licenses list` then fails reading an index for a package it knows
  * about but never downloaded.
  *

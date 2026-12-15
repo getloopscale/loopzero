@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 /**
  * T1.3 — every workspace package.json must declare the documented Node floor.
- * "Native bindings discipline" claims engines.node ">=22.12.0" but no
+ * "Native bindings discipline" claims engines.node ">=22.19.0" but no
  * manifest declared it; pnpm warns consumers on mismatch (Next.js pins the same way:
  * packages/next/package.json engines.node ">=20.9.0"). Aligns with .nvmrc (22).
  */
@@ -16,7 +16,7 @@ const MANIFESTS = [
   'packages/http/package.json',
   'packages/create-loopzero/package.json',
 ]
-const EXPECTED = '>=22.12.0'
+const EXPECTED = '>=22.19.0'
 
 describe('engines.node floor', () => {
   for (const rel of MANIFESTS) {

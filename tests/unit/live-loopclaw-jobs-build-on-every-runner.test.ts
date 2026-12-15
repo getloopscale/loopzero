@@ -32,7 +32,7 @@ const setupOf = (steps: Step[]) =>
   steps.find((step) => step.uses?.startsWith('getloopscale/shared-workflows/actions/setup@'))
 
 describe('the live LoopClaw jobs', () => {
-  it('run the live-model job on the newest Node 22, which LoopClaw requires over the 22.12 floor', () => {
+  it('run the live-model job on the newest Node 22', () => {
     const steps = workflow('live-model.yml').jobs['live-model'].steps
     expect(setupOf(steps)?.with?.['node-version']).toBe('22')
   })
@@ -42,7 +42,7 @@ describe('the live LoopClaw jobs', () => {
     expect(setupOf(steps)?.with?.['node-version']).toBe('22')
   })
 
-  it('run the container checks on the newest Node 22, which LoopClaw requires over the 22.12 floor', () => {
+  it('run the container checks on the newest Node 22', () => {
     const steps = workflow('loopclaw-container.yml').jobs['loopclaw-container'].steps
     expect(setupOf(steps)?.with?.['node-version']).toBe('22')
   })
