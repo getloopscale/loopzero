@@ -1,0 +1,68 @@
+{
+  "name": "loopzero-connect",
+  "version": "0.0.0",
+  "description": "Connected accounts for LoopZero agents: each user signs in to a provider with OAuth, and the agent's MCP tools run with that user's token.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "packages/connect"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/packages/connect#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./postgres": {
+      "types": "./dist/postgres.d.ts",
+      "default": "./dist/postgres.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+  },
+  "peerDependencies": {
+    "loopzero": ">=0.9.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.21.0",
+    "loopzero": "workspace:*",
+    "loopzero-agents": "workspace:*",
+    "pg": "^8.23.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "loopzero",
+    "agents",
+    "oauth",
+    "mcp",
+    "composio"
+  ]
+}
