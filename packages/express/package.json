@@ -1,0 +1,63 @@
+{
+  "name": "loopzero-express",
+  "version": "0.0.0",
+  "description": "An Express app that serves its LoopZero agents: a middleware over the same routes, CSRF check and policies as `loopzero start`.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "packages/express"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/packages/express#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+  },
+  "peerDependencies": {
+    "express": ">=4.18.0 <6.0.0",
+    "loopzero": ">=0.9.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0",
+    "loopzero": "workspace:*",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "loopzero",
+    "agents",
+    "express",
+    "middleware"
+  ]
+}

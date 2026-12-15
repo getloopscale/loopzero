@@ -1,0 +1,62 @@
+{
+  "name": "loopzero-fastify",
+  "version": "0.0.0",
+  "description": "A Fastify app that serves its LoopZero agents: a plugin over the same routes, CSRF check and policies as `loopzero start`.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "packages/fastify"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/packages/fastify#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+  },
+  "peerDependencies": {
+    "fastify": ">=5.0.0 <6.0.0",
+    "loopzero": ">=0.9.0 <1.0.0"
+  },
+  "devDependencies": {
+    "fastify": "^5.12.9",
+    "loopzero": "workspace:*",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "loopzero",
+    "agents",
+    "fastify",
+    "plugin"
+  ]
+}
