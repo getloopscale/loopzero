@@ -11,16 +11,19 @@
  */
 import {
   compileLoadedAgentModule,
+  resolveAgentModule,
   resolveSkillsSettings,
   streamAgentUIMessages,
 } from 'loopzero-agents'
 
 import type { RoutePolicy } from '../../core/contracts/route-policy.js'
+import { requestTrace } from '../observability/request-trace.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
 import {
   admitAgentRequest,
   agentAccessDenied,
+  memoizeSubject,
   readAgentPolicy,
   type AgentSubjectResolver,
 } from './agent-access.js'
@@ -28,8 +31,10 @@ import type { ApiKeyResolver } from './api-key-resolver.js'
 import type { ResumeApproval } from './approve-agent.js'
 import { buildAgentHitl } from './build-agent-streamer.js'
 import { durableUiMessageStreamResponse } from './durable-ui-message-stream-response.js'
+import { readAgentFeedback } from './feedback.js'
 import { observeServedRun } from './observe-served-run.js'
 import { getRunEventCache, mintRunId } from './run-event-cache.js'
+import { scoreServedRun } from './score-served-run.js'
 
 // Re-exported so existing importers keep working. It is declared in its own module because
 // `build-agent-streamer.ts` needs it too and this file already imports from there (no-circular).
@@ -147,24 +152,6 @@ interface MountAgentOptions {
  *
  * @returns the parsed input, or the `Response` that refuses the request.
  */
-/**
- * Wrap a subject resolver so one request resolves at most once (B-016).
- *
- * The gate needs the caller's identity, and so does the approval ledger when the run pauses on a
- * gated tool. Resolving twice would double whatever the application's `server/context.ts` does — a
- * session lookup, a token verification, a query — for a value that cannot change inside one request.
- */
-function memoizeSubject(
-  resolveSubject: AgentSubjectResolver | undefined,
-): AgentSubjectResolver | undefined {
-  if (resolveSubject === undefined) return undefined
-  let resolved: { subject: Awaited<ReturnType<AgentSubjectResolver>> } | undefined
-  return async () => {
-    resolved ??= { subject: await resolveSubject() }
-    return resolved.subject
-  }
-}
-
 /**
  * Who owns the approvals this run raises, or `undefined` (B-016).
  *
@@ -317,7 +304,14 @@ export async function mountAgent(
   // The in-process sibling is deliberately different: `streamAgentTurnInProcess` takes `AgentModule`
   // because its consumers COMPOSE the module in code, where a type can catch the mistake before it
   // ships (getloopscale/loopzero#663).
-  const compiled = compileLoadedAgentModule(mod, source)
+  const compiled = compileLoadedAgentModule(
+    await resolveAgentModule(mod, {
+      sessionId: input.sessionId,
+      subject: async () => (await resolveOnce?.()) ?? null,
+    }),
+    source,
+  )
+  const feedback = readAgentFeedback(mod)
 
   // Now that the model is known, let the caller pick the credential for THAT provider.
   // `compiled.plugins` reaches the resolver so a provider the agent DECLARED can serve the model
@@ -339,16 +333,19 @@ export async function mountAgent(
   // registers a pending approval in the shared registry (the Promise that PAUSES the run); the
   // approve route (`handleAgentApproval`) resolves it. No gated tools ⇒ the M2 stream path unchanged.
   // Extracted to `build-agent-streamer.ts` (M39 / DRY — the thread routes reuse the same wiring).
-  const hitl = buildAgentHitl(compiled, await resolveApprovalOwner(declaredPolicy, resolveOnce), {
-    agentName: identity,
-    sessionId: input.sessionId,
-  })
+  const hitl = buildAgentHitl(
+    compiled,
+    await resolveApprovalOwner(declaredPolicy, resolveOnce),
+    { agentName: identity, sessionId: input.sessionId },
+    agentName,
+  )
 
   // M37 (ADR-0046) — mint a transport runId + stream through the durable layer:
   // each SSE frame is cached + `id:`-tagged so a dropped client can reconnect
   // (or a second client observe) via `GET /api/agents/<name>/runs/<runId>/stream`.
   // The runId is surfaced in the `x-loopzero-run-id` response header.
   const runId = mintRunId()
+  const { traceId } = requestTrace(request)
   const stream = streamAgentUIMessages(compiled, resolvedApiKey, {
     ...input,
     hitl,
@@ -373,8 +370,14 @@ export async function mountAgent(
   // span of every run on this route carried the module's absolute path
   // (getloopscale/loopzero#406).
   return durableUiMessageStreamResponse(
-    observeServedRun(stream, { agentName: identity, request }),
-    { runId, cache: getRunEventCache() },
+    scoreServedRun(observeServedRun(stream, { agentName: identity, request }), {
+      // A continuation carries no question, and a score of an answer alone would mislead.
+      feedback: continuation === undefined ? feedback : undefined,
+      agentName: identity,
+      input: input.message,
+      traceId,
+    }),
+    { runId, traceId, cache: getRunEventCache() },
   )
 }
 

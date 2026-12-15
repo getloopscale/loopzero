@@ -182,6 +182,34 @@ describe('HttpTransport', () => {
     expect(Object.keys(body)).not.toContain('0')
   })
 
+  it('rates the last run by the trace the server named, and says why it was refused', async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) =>
+      sseResponse([{ type: 'finish' }], { 'x-loopzero-trace-id': 'a'.repeat(32) }),
+    )
+    const transport = new HttpTransport({
+      api: '/api/agents/chat',
+      fetch: fetchImpl as unknown as typeof fetch,
+    })
+    await expect(transport.sendFeedback({ value: 1 })).rejects.toThrow(/No run to rate/)
+    await transport.sendMessages(sendOpts())
+    expect(transport.lastTraceId).toBe('a'.repeat(32))
+
+    fetchImpl.mockResolvedValueOnce(Response.json({ id: 'f1' }, { status: 201 }))
+    expect(await transport.sendFeedback({ value: 0, comment: 'wrong' })).toEqual({ id: 'f1' })
+    const [url, init] = fetchImpl.mock.calls[1]
+    expect(url).toBe('/api/agents/chat/feedback')
+    expect(new Headers(init?.headers).get('x-loopzero-action')).toBe('1')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      value: 0,
+      comment: 'wrong',
+      traceId: 'a'.repeat(32),
+    })
+
+    const refusal = { error: { code: 'BAD_REQUEST', message: 'value must be a number' } }
+    fetchImpl.mockResolvedValueOnce(Response.json(refusal, { status: 400 }))
+    await expect(transport.sendFeedback({ value: 9 })).rejects.toThrow(/400. value must be/)
+  })
+
   it('test_approve_404_throws', async () => {
     const fetchImpl = (async () =>
       new Response('{}', { status: 404, statusText: 'Not Found' })) as unknown as typeof fetch

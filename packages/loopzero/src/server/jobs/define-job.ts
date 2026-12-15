@@ -57,6 +57,7 @@ export function defineJob<TInput = unknown>(
     maxAttempts: options.maxAttempts ?? 1,
     batch: options.batch,
     maxRunSeconds: options.maxRunSeconds,
+    handOffOnShutdown: options.handOffOnShutdown,
     hasInputSchema: options.input !== undefined,
     handler: options.handler,
     inputSchema: options.input,

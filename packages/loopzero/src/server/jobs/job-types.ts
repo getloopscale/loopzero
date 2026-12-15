@@ -106,6 +106,8 @@ export interface QueueClient {
 }
 
 export interface JobContext<TInput = unknown> {
+  /** The job's id, the same on every attempt: a key for side effects that must not repeat. */
+  readonly jobId: string
   /**
    * Enqueue follow-up jobs from this handler. Jobs buffered with `enqueue` are dispatched after the
    * handler returns and dropped if it throws; they carry this job's trace. Use
@@ -121,7 +123,10 @@ export interface JobContext<TInput = unknown> {
    * `batch` and was enqueued with a `concurrencyKey`. Finishing the run finishes all of them.
    */
   readonly inputs: readonly TInput[]
-  /** Abort signal triggered when the worker stops or lease times out. */
+  /**
+   * Aborts when the lease runs out, past `maxRunSeconds`, and, for a job with `handOffOnShutdown`,
+   * when the worker stops (the reason is then a `JobWorkerStoppingError`).
+   */
   readonly signal: AbortSignal
   /** Attempt number (1-indexed). */
   readonly attempt: number
@@ -152,6 +157,13 @@ export interface JobOptions<TInput = unknown> {
    * the lease ends after `lockSeconds` unless the handler calls `ctx.extendLease`.
    */
   maxRunSeconds?: number
+  /**
+   * Hand a run in progress to another worker when this one stops, instead of waiting for it to
+   * finish. `ctx.signal` aborts, and if the handler then throws, the job is available again at once
+   * and the attempt is not counted. The next run starts the handler from the beginning, so it has to
+   * know what was already done. Default false: `stop()` waits for the handler.
+   */
+  handOffOnShutdown?: boolean
   /** Handler. Returns `void`: there is no workflow API. */
   handler: (ctx: JobContext<TInput>) => Promise<void> | void
 }
@@ -161,6 +173,7 @@ export interface JobDefinition<TInput = unknown> {
   readonly maxAttempts: number
   readonly batch?: { readonly max: number }
   readonly maxRunSeconds?: number
+  readonly handOffOnShutdown?: boolean
   readonly hasInputSchema: boolean
   readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void
   readonly inputSchema?: { parse: (value: unknown) => TInput }

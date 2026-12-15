@@ -163,3 +163,40 @@ describe('the approve endpoint refuses a caller who does not own the approval', 
     expect(res.status).toBe(403)
   })
 })
+
+/**
+ * The policy read is the one of the agent the PATH names, so the approval has to be that agent's.
+ */
+describe('an approval is settled only through its own agent', () => {
+  const asker = { id: 'user-7' }
+
+  async function approveThrough(agent: string, policy?: 'public'): Promise<[number, boolean]> {
+    const registry = createInProcessApprovalRegistry()
+    void registry.register('gated-1', { ...OPTS, owner: asker.id, agentName: 'payments' })
+    const path = `/api/agents/${agent}/approve/gated-1`
+    const res = await handleAgentApproval(
+      new Request(`https://app.example${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-loopzero-action': '1' },
+        body: JSON.stringify({ approved: true }),
+      }),
+      path,
+      registry,
+      'strict',
+      { policy, resolveSubject: () => asker },
+    )
+    return [res.status, registry.list().length === 1]
+  }
+
+  it('test_naming_an_agent_that_does_not_exist_does_not_skip_the_policy', async () => {
+    expect(await approveThrough('nobody')).toEqual([404, true])
+  })
+
+  it('test_naming_a_public_agent_does_not_skip_the_policy', async () => {
+    expect(await approveThrough('greeter', 'public')).toEqual([404, true])
+  })
+
+  it('test_its_own_agent_settles_it', async () => {
+    expect(await approveThrough('payments', 'public')).toEqual([200, false])
+  })
+})

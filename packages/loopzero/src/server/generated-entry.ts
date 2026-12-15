@@ -24,7 +24,9 @@
  * So this is a named, intentional subpath for emitted code, not a widening of the app-facing API.
  * The ADR's boundary is unchanged: `loopzero/server` still does not export `mountAgent`, and an
  * application importing from here is importing something whose documentation says it is for
- * generated entries.
+ * generated entries. An application that serves its agents from a server of its own has
+ * `createLoopZeroHandler` (getloopscale/loopzero#126), which keeps the routing, the approve endpoint
+ * and the CSRF check on this side.
  *
  * ## What it does NOT solve
  *

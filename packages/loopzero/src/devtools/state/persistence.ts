@@ -72,6 +72,9 @@ const VALID_THEMES = new Set<DevtoolsTheme>(['light', 'dark', 'system'])
 const VALID_TABS = new Set<DevtoolsTab>([
   'requests',
   'routes',
+  'agents',
+  'stored-agents',
+  'actions',
   'errors',
   'csrf-readiness',
   'settings',

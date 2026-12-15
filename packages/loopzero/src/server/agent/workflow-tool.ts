@@ -16,7 +16,15 @@ import { defineAgentTool, type CustomTool } from '../define/define-agent-tool.js
  * SDK an optional peer). Any object with a `run(input)` resolving to `{ status, output }` matches.
  */
 export interface WorkflowLike {
-  run(input: unknown): Promise<{ status: string; output: unknown; runId?: string }>
+  run(input: unknown): Promise<WorkflowToolRun>
+}
+
+/** What a run of the workflow, or a resume of it, resolves to. `id` is how an SDK run names itself. */
+export interface WorkflowToolRun {
+  readonly status: string
+  readonly output?: unknown
+  readonly runId?: string
+  readonly id?: string
 }
 
 /** Config for {@link createWorkflowTool}. `inputSchema` defaults to an open object. */
@@ -27,10 +35,16 @@ export interface WorkflowToolConfig {
   description: string
   /** Zod schema for the workflow input (defaults to `z.object({}).passthrough()`). */
   inputSchema?: z.ZodType
+  /**
+   * Continues a run that suspended, and resolves to the run after it. Called again while the run
+   * suspends. In a tool served as an MCP task, ask the person with `askMcpClient` and resume the
+   * workflow with the answer. Without it, a run that suspends fails the call.
+   */
+  whenSuspended?: (run: WorkflowToolRun) => Promise<WorkflowToolRun>
 }
 
-/** Statuses `Workflow.run` reports as a non-success terminal state. */
-const FAILURE_STATUSES = new Set(['failed', 'error', 'cancelled', 'canceled'])
+/** Statuses of a run that has no output to give. */
+const FAILURE_STATUSES = new Set(['failed', 'error', 'cancelled', 'canceled', 'suspended'])
 
 /**
  * Wrap an SDK `Workflow` as a {@link CustomTool}. Fails fast if `workflow` does not expose a
@@ -53,11 +67,15 @@ export function createWorkflowTool(workflow: WorkflowLike, config: WorkflowToolC
     description: config.description,
     inputSchema: inputSchema as z.ZodObject<z.ZodRawShape>,
     handler: async (input: unknown): Promise<string> => {
-      const run = await workflow.run(input)
+      let run = await workflow.run(input)
+      while (run.status === 'suspended' && config.whenSuspended !== undefined) {
+        run = await config.whenSuspended(run)
+      }
       if (FAILURE_STATUSES.has(run.status)) {
+        const runId = run.runId ?? run.id
         throw new Error(
           `createWorkflowTool(${JSON.stringify(config.name)}): workflow run ${
-            run.runId ? `'${run.runId}' ` : ''
+            runId ? `'${runId}' ` : ''
           }failed with status '${run.status}'.`,
         )
       }

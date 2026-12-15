@@ -93,13 +93,14 @@ function withoutTrailingSlashes(url: string): string {
 }
 
 /** Where the card points clients: the agent's MCP route under `baseUrl`, else under the request's origin. */
-function mcpUrlOf(agentName: string, baseUrl: string, request: Request): string {
+function mcpUrlOf(agentPath: string, baseUrl: string, request: Request): string {
   const origin = baseUrl === '' ? new URL(request.url).origin : withoutTrailingSlashes(baseUrl)
-  return `${origin}/api/agents/${encodeURIComponent(agentName)}/mcp`
+  return `${origin}${encodeURI(agentPath)}/mcp`
 }
 
 export interface McpServerCardContext {
-  readonly agentName: string
+  /** The path the agent is served on. */
+  readonly agentPath: string
   readonly baseUrl: string
   /** The app's version; the loopzero version when the app has none. */
   readonly appVersion?: string
@@ -131,7 +132,7 @@ export async function handleMcpServerCard(
     ...declared,
     version: context.appVersion ?? LOOPZERO_VERSION,
     remotes: [
-      { type: 'streamable-http', url: mcpUrlOf(context.agentName, context.baseUrl, request) },
+      { type: 'streamable-http', url: mcpUrlOf(context.agentPath, context.baseUrl, request) },
     ],
   })
   const etag = await etagOf(body)

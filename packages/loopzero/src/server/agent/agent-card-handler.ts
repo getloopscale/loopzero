@@ -5,7 +5,12 @@
  * module to its tools + streaming capability, builds the card, and returns it as a Web-Standard
  * JSON `Response` (G8). The dev middleware + prod handler branch to this before the agent POST route.
  */
-import { type AgentManifestEntry, buildAgentCard, compileLoadedAgentModule } from 'loopzero-agents'
+import {
+  type AgentManifestEntry,
+  buildAgentCard,
+  compileLoadedAgentModule,
+  resolveAgentModule,
+} from 'loopzero-agents'
 
 const WELL_KNOWN = /^\/\.well-known\/([^/]+)\/agent-card\.json$/
 
@@ -40,14 +45,16 @@ function toManifestEntry(name: string, route: string, mod: unknown): AgentManife
  * Serve the A2A card for a loaded agent module. Returns 200 with the card JSON, or 500 with an
  * error body if the module is not a valid agent (fail-clear, not a silent empty card).
  */
-export function handleAgentCard(
+export async function handleAgentCard(
   mod: unknown,
   name: string,
   route: string,
   baseUrl: string,
-): Response {
+): Promise<Response> {
   try {
-    const card = buildAgentCard(toManifestEntry(name, route, mod), { baseUrl })
+    const card = buildAgentCard(toManifestEntry(name, route, await resolveAgentModule(mod)), {
+      baseUrl,
+    })
     return new Response(JSON.stringify(card), {
       status: 200,
       headers: { 'content-type': 'application/json; charset=utf-8' },

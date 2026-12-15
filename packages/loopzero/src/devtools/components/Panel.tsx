@@ -17,11 +17,13 @@ import { ErrorsTab } from './Tabs/ErrorsTab.js'
 import { RequestsTab } from './Tabs/RequestsTab.js'
 import { RoutesTab } from './Tabs/RoutesTab.js'
 import { SettingsTab } from './Tabs/SettingsTab.js'
+import { StoredAgentsTab } from './Tabs/StoredAgentsTab.js'
 
 const TABS: DevtoolsTab[] = [
   'requests',
   'routes',
   'agents',
+  'stored-agents',
   'actions',
   'errors',
   'csrf-readiness',
@@ -156,7 +158,7 @@ export function Panel() {
                 dispatch({ type: 'SET_TAB', tab: t })
               }}
             >
-              {t}
+              {t.replace('-', ' ')}
             </button>
           ))}
         </div>
@@ -175,6 +177,7 @@ export function Panel() {
         {state.activeTab === 'requests' && <RequestsTab />}
         {state.activeTab === 'routes' && <RoutesTab />}
         {state.activeTab === 'agents' && <AgentsTab />}
+        {state.activeTab === 'stored-agents' && <StoredAgentsTab />}
         {state.activeTab === 'actions' && <ActionsTab />}
         {state.activeTab === 'errors' && <ErrorsTab />}
         {state.activeTab === 'csrf-readiness' && <CsrfReadinessTab />}

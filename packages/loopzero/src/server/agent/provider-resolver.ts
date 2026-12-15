@@ -557,3 +557,11 @@ export function tryResolveProvider(modelId?: string): ResolvedProvider | null {
     return null
   }
 }
+
+/** {@link resolveProvider} as the `ApiKeyResolver` every route that drives an agent is given. */
+export function resolveModelApiKey(
+  modelId: string | undefined,
+  plugins?: readonly unknown[],
+): string {
+  return resolveProvider(modelId, { plugins }).apiKey
+}

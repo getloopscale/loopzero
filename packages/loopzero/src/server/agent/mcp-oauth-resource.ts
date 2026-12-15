@@ -12,6 +12,9 @@
  * Web-standard only: this runs where `node:*` does not exist.
  */
 
+/** RFC 9728 puts the metadata under this prefix, followed by the path of the resource. */
+export const OAUTH_METADATA_PREFIX = '/.well-known/oauth-protected-resource'
+
 const METADATA_PATH = /^\/\.well-known\/oauth-protected-resource\/api\/agents\/([^/]+)\/mcp$/
 
 const CORS_HEADERS = {
@@ -78,6 +81,8 @@ function withoutTrailingSlashes(url: string): string {
 /** Where the agent's MCP route and its metadata live. */
 export interface McpOAuthContext {
   readonly agentName: string
+  /** The path the agent is served on. */
+  readonly agentPath: string
   /** The app's public origin; the request's origin when empty. */
   readonly baseUrl: string
 }
@@ -88,10 +93,10 @@ function urlsOf(
 ): { resource: string; metadata: string } {
   const origin =
     context.baseUrl === '' ? new URL(request.url).origin : withoutTrailingSlashes(context.baseUrl)
-  const path = `/api/agents/${encodeURIComponent(context.agentName)}/mcp`
+  const path = `${encodeURI(context.agentPath)}/mcp`
   return {
     resource: `${origin}${path}`,
-    metadata: `${origin}/.well-known/oauth-protected-resource${path}`,
+    metadata: `${origin}${OAUTH_METADATA_PREFIX}${path}`,
   }
 }
 

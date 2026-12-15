@@ -9,6 +9,7 @@ export type DevtoolsTab =
   | 'requests'
   | 'routes'
   | 'agents'
+  | 'stored-agents'
   | 'actions'
   | 'errors'
   | 'csrf-readiness'

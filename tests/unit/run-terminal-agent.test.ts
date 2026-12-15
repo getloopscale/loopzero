@@ -19,6 +19,7 @@ interface Chunk {
 const hoisted = vi.hoisted(() => ({ chunks: [] as Chunk[], lastStreamInput: null as unknown }))
 
 vi.mock('loopzero-agents', () => ({
+  resolveAgentModule: (mod: unknown) => Promise.resolve(mod),
   // Pass a pre-built compiled agent through the mod wrapper (avoids the decorator compile path here).
   compileAgentModule: (mod: { __compiled: unknown }) => mod.__compiled,
   // loopzero#663 — `runAgentInTerminal` receives a module loaded from a path, so it calls the

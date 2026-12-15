@@ -22,7 +22,7 @@ cd my-app
 pnpm dev
 ```
 
-Node `>= 22.12.0`. Peers: `react`, `react-dom`, `react-router`, `zod`, and — where you use them —
+Node `>= 22.19.0`. Peers: `react`, `react-dom`, `react-router`, `zod`, and — where you use them —
 `loopzero-sdk`, `loopzero-ui`, `loopzero-studio`, `ws`, `db0`, `unstorage`.
 
 ## The conventions
@@ -294,6 +294,32 @@ signal) if another worker holds the job by then. `PostgresJobBackend` and `InMem
 extend a lease; a custom backend opts in with `extendLease`, and without it the call rejects with
 `JobLeaseExtensionUnsupportedError`.
 
+A job too long to wait for on shutdown declares `handOffOnShutdown: true`. When the worker stops,
+`ctx.signal` aborts with a `JobWorkerStoppingError`; if the handler then throws (`ctx.signal.throwIfAborted()`
+does), another worker can take the job at once, and the interrupted attempt is not counted. The next
+run starts the handler from the beginning. Jobs the worker had leased and not started always go back
+to the queue. A custom backend opts in with `release`; without it the attempt is counted.
+
+`defineWorkflowJob` is that for a `loopzero-sdk` workflow, whose steps can be agent turns:
+
+```typescript
+// server/jobs/publish-report.ts
+import { defineWorkflowJob } from 'loopzero/server/jobs'
+
+import { publishReport } from '../workflows/publish-report.js'
+
+export default defineWorkflowJob('publish-report', { workflow: publishReport })
+```
+
+Give the workflow `persistence: { backend: 'store', store, durability: 'step' }` with a store every
+worker shares, such as `PostgresWorkflowSnapshotStore` from `loopzero-storage-postgres`. The job id is
+the run id: the first attempt starts the run and a later one, after a deploy, a crash or a failed
+step, continues after the last completed step. The step that was interrupted runs again, and so does
+the whole workflow if the process dies between the end of the run and the job being marked done, so
+give side effects an idempotency key such as `ctx.runId` with the step id. A run that suspends ends
+the job; continue it with `Workflow.resume()`. Defaults: 5 attempts and a limit of one hour per
+attempt (`maxAttempts`, `maxRunSeconds`).
+
 Jobs that answer a conversation take three options on enqueue. `concurrencyKey` (the chat id)
 runs the jobs of one key one at a time, oldest first. A job declared with `batch: { max }` gets the
 pending jobs of its key in `ctx.inputs`, so messages sent while one is being answered are answered
@@ -419,6 +445,7 @@ loopzero agent <name> [message]       # run an agent in the terminal, approvals 
 loopzero routes | check | doctor | info
 loopzero openapi | db <action> | migrate <kind> | docker | add <package>
 loopzero mcp <agent>                  # serve an agent as an MCP server over stdio
+loopzero feedback <agent>             # what people and scorers said about the runs of a running app
 ```
 
 ## Deploy
@@ -452,12 +479,130 @@ Cloudflare Workers, step by step: [`docs/wiki/sops/cloudflare-deploy.md`](https:
 
 Apache-2.0 — see `LICENSE`.
 
+## Agents inside a server you already have
+
+`createLoopZeroHandler` serves the agents of a directory from a Web `Request` to a `Response`, with the
+routes, the CSRF check, the policies and the streaming of `loopzero start`:
+
+```ts
+import { createLoopZeroHandler } from 'loopzero/server/agent'
+
+const agents = createLoopZeroHandler({
+  projectRoot: process.cwd(),
+  prefix: '/ai', // `agents/support.ts` answers on /ai/support
+  subject: (request) => userOf(request), // { id } or null, for the policy an agent exports
+})
+
+// Hono
+app.use(async (c, next) => (agents.owns(c.req.path) ? agents(c.req.raw) : next()))
+```
+
+Elysia and any other server built on `Request` use it the same way. `agents.serveNode(req, res)` does the
+same over `node:http`. For the rest there are packages: [`loopzero-express`](../express),
+[`loopzero-fastify`](../fastify) and [`loopzero-next`](../next).
+
+On the client, pass the path instead of the agent's name: `useAgent('/ai/support')`.
+
+The directory is read once, when the handler is made. `loopzero.config.ts`, `server/context.ts`, plugins
+and rate limits are not read: the host has its own. Without `subject` everybody is anonymous, so an agent
+whose policy is not `'public'` refuses them.
+
 ## Serving tools over MCP (HTTP)
 
 `loopzero/server/agent` exports two helpers for serving a list of `CustomTool`s as an MCP server:
 
-- `handleMcpToolsHttp(tools, name, request, options?)` handles a whole HTTP request: 405 with `allow: POST` for other methods, 400 with `-32700` for bad JSON, 400 with `-32600` for a batch, and 202 with an empty body for a notification such as `notifications/initialized`. `initialize` echoes the client's `protocolVersion` when it is in `options.protocolVersions` (default `2025-06-18`, `2025-03-26`, `2024-11-05`), else the newest.
+- `handleMcpToolsHttp(tools, name, request, options?)` handles a whole HTTP request: 405 with `allow: POST` for other methods, 400 with `-32700` for bad JSON, 400 with `-32600` for a batch, and 202 with an empty body for a notification such as `notifications/initialized`. `initialize` echoes the client's `protocolVersion` when it is in `options.protocolVersions` (default `2026-07-28`, `2025-06-18`, `2025-03-26`, `2024-11-05`), else the newest that has `initialize`.
 - `handleMcpToolsJsonRpc(tools, name, body)` takes an already parsed body. A message without `id` (notification) gets a 202 with an empty body, `ping` returns `{}`, and a successful `tools/call` carries `isError: false`. The agent MCP route and stdio (which writes no line for a notification) behave the same.
+
+A client of revision `2026-07-28` is served without `initialize`, over HTTP and stdio, with the same tools, resources, approval rule and plugins. Its requests go through the official `@modelcontextprotocol/server`, which checks the headers that revision asks for and answers some errors with a 4xx status. The server sends no notifications, so `subscriptions/listen` gets `-32601`. Leave `2026-07-28` out of `protocolVersions` to serve the older revisions only.
+
+### Long calls as tasks
+
+A tool that takes minutes outlives the client's request. With `export const mcpTasks = {}` next to `export const mcp = true`, or `tasks: {}` in the options of the helpers above, a `tools/call` whose tool still runs after 2 seconds answers with a task. The client polls it with `tasks/get` and can cancel it, which aborts `ctx.signal` of the handler. Only a client of `2026-07-28` that declares the Tasks extension gets one; the others wait for the tool as before.
+
+```ts
+export const mcp = true
+export const mcpTasks: McpTasksOptions = {
+  tools: { transcode: 'always', lookup: 'off' }, // the others: 'auto'
+  syncWindowMs: 5_000,
+  ttlMs: 60 * 60_000, // a tool still running then is aborted; default 24 hours
+}
+```
+
+A tool can ask the person behind the client, and its task is `input_required` until the answer comes:
+
+```ts
+const { action, content } = await askMcpClient({
+  message: 'Which environment?',
+  requestedSchema: { type: 'object', properties: { env: { type: 'string' } }, required: ['env'] },
+})
+```
+
+`content` comes from the client unchecked, so parse it. `canAskMcpClient()` is `false` where nobody can answer, and there `askMcpClient` rejects with `McpClientInputUnavailableError`. For a workflow that suspends, give `createWorkflowTool` a `whenSuspended` that asks and resumes the run.
+
+Tasks live in the memory of the process. To let any instance answer the polls, set a shared store at startup:
+
+```ts
+import { createPostgresMcpTaskStore, setMcpTaskStore } from 'loopzero/server/agent'
+
+setMcpTaskStore(createPostgresMcpTaskStore({ pool }))
+```
+
+The tool itself runs in the instance that took the call. When that instance stops, the task ends as `failed` within a minute and the tool is not run again. Only the caller that started a task, by the id `server/context.ts` gives it, can see it. A process runs up to 100 tools as tasks; past that, a call waits for its tool.
+
+### Publishing skills
+
+`export const mcpSkills` next to `export const mcp = true`, or `skills` in the options of the helpers above, publishes skills through the Skills extension of MCP. A client of `2026-07-28` that has the extension lists them and reads their files as `skill://` resources.
+
+```ts
+export const mcp = true
+export const mcpSkills: McpSkillsDeclaration = {
+  dirs: ['.loopzero/skills'], // each skill is a folder with a SKILL.md
+  inline: [Skill.create({ name: 'release', description: 'How we ship', instructions: '...' })],
+}
+```
+
+Every file in a published folder can be read by whoever reaches the route, scripts and references included, so name only folders meant for that. An inline skill wins over a folder of the same name, and the first folder over the later ones. A skill with an invalid `SKILL.md`, a name that differs from its folder, or a symlink inside is left out with a line on stderr. The folders are read once, so an edited skill is served after a restart.
+
+## Feedback on the runs of an agent
+
+`export const feedback = {}` in an agent lets a person rate its runs and scores them in production. The server exports spans and keeps none, so each rating names the trace of its run, which the run returns in `x-loopzero-trace-id`.
+
+```ts
+import { Scorers } from 'loopzero-sdk/eval'
+import type { AgentFeedback } from 'loopzero/server/agent'
+
+const polite = Scorers.llmJudge({
+  model: { id: 'anthropic/claude-haiku-5-5' },
+  apiKey: process.env.ANTHROPIC_API_KEY!,
+  criteria: 'polite and correct',
+})
+
+export const feedback: AgentFeedback = {
+  canReadAll: (subject) => subject.id === 'support-lead',
+  scorers: [{ scorer: polite, sampleRate: 0.1 }],
+}
+```
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/agents/<name>/feedback` | Stores `{ traceId, value, comment?, name?, spanId? }`, with `value` from 0 to 1 |
+| `GET /api/agents/<name>/feedback?traceId=<id>` | Lists what the caller wrote; a caller that `canReadAll` accepts sees everybody's and the scores, and may leave `traceId` out |
+| `PUT /api/agents/<name>/feedback/<id>` | Replaces the `value` and `comment` the caller wrote |
+
+The agent's `policy` covers the three routes, as the `feedback` endpoint. The author is the subject that `server/context.ts` resolves, never something in the body. An anonymous rating cannot be changed, and on an agent without a policy anyone who reaches the app can post one.
+
+In the browser, `HttpTransport` does it: `await transport.sendFeedback({ value: 0, comment: 'wrong price' })` rates the last run, and `transport.lastTraceId` keeps the id of a run to rate later. From a terminal, `loopzero feedback <agent> --url https://app.example --trace <id>` lists it.
+
+A scorer runs on the share of runs its `sampleRate` says, after the answer is out, and one that throws is logged and leaves the run alone. Runs that failed, were cancelled or said nothing are not scored, nor is the turn that continues a run after a durable approval. A platform that stops the process when the response ends can lose a score that asks a model.
+
+Feedback lives in the memory of the process until a store is set at startup. Each entry is also exported as an `agent.feedback` span of the run's trace.
+
+```ts
+import { createPostgresFeedbackStore, setFeedbackStore } from 'loopzero/server/agent'
+
+setFeedbackStore(createPostgresFeedbackStore({ pool }))
+```
 
 ## Durable human-in-the-loop approvals
 

@@ -10,6 +10,7 @@
  *  - **M14** `GET /api/agents/<name>/approvals`        → {@link handleListApprovals}
  *  - **M16** `POST /api/agents/<name>/mcp`             → {@link handleMcpJsonRpc}
  *  - **M37** `GET /api/agents/<name>/runs/<id>/stream` → {@link handleAgentRunReconnect}
+ *  - `POST`, `GET`, `PUT` on `/api/agents/<name>/feedback` → {@link handleFeedback}
  *  - **M39** the two thread routes                     → {@link handleThreadMessage} / {@link handleThreadStream}
  *
  * Channels (M27) are NOT here: a channel webhook needs app-supplied `validators` + `onMessage`, so
@@ -38,6 +39,7 @@ import {
   AgentIdentityUnavailableError,
   admitAgentRequest,
   agentAccessDenied,
+  memoizeSubject,
   readAgentPolicy,
   type AgentAccessParams,
   type AgentSubjectResolver,
@@ -45,6 +47,12 @@ import {
 import { isAgentCardPath, handleAgentCard } from './agent-card-handler.js'
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import { getApprovalRegistry } from './approval-registry.js'
+import {
+  type AgentFeedback,
+  handleFeedback,
+  matchFeedbackPath,
+  readAgentFeedback,
+} from './feedback.js'
 import {
   handleAgentRunReconnectShared,
   isAgentRunStreamPath,
@@ -61,6 +69,7 @@ import {
   handleListDurableApprovals,
 } from './list-approvals-handler.js'
 import { extractAppResources } from './mcp-app-resources.js'
+import { readMcpExtensions } from './mcp-extensions.js'
 import { isMcpPath, handleMcpJsonRpc, parseMcpHttpBody } from './mcp-handler.js'
 import {
   handleMcpOAuthMetadata,
@@ -130,6 +139,12 @@ export type AgentAuxRoute =
   | { readonly kind: 'thread-stream'; readonly agent: AgentNode; readonly sessionId: string }
   | { readonly kind: 'thread-message'; readonly agent: AgentNode; readonly sessionId: string }
   | { readonly kind: 'mcp'; readonly agent: AgentNode; readonly mod: unknown }
+  | {
+      readonly kind: 'feedback'
+      readonly agent: AgentNode
+      readonly feedback: AgentFeedback
+      readonly feedbackId?: string
+    }
   | { readonly kind: 'mcp-server-card'; readonly agent: AgentNode; readonly card: unknown }
   | { readonly kind: 'mcp-oauth-metadata'; readonly agent: AgentNode; readonly declared: unknown }
 
@@ -257,6 +272,21 @@ async function matchMcpOAuthMetadataRoute(
     : null
 }
 
+/** The feedback routes, owned only when the agent exports `feedback`. */
+async function matchFeedbackRoute(
+  verb: string,
+  urlPath: string,
+  deps: AuxRouteDeps,
+): Promise<AgentAuxRoute | null> {
+  const path = matchFeedbackPath(verb, urlPath)
+  const agent = routeFor(deps, path?.name ?? null, (found) => found)
+  if (path === null || agent === null) return null
+  const feedback = readAgentFeedback(await deps.loadModule(agent.filePath))
+  if (feedback === undefined) return null
+  const { feedbackId } = path
+  return { kind: 'feedback', agent, feedback, ...(feedbackId === undefined ? {} : { feedbackId }) }
+}
+
 /**
  * Does this dispatcher own `urlPath`? Returns the matched route, or `null` to fall through (not an
  * aux path, wrong method, unknown agent, or an agent that did not opt into MCP).
@@ -282,6 +312,7 @@ export async function matchAgentAuxRoute(
     matchGetAuxRoute(verb, urlPath, deps) ??
     (await matchServerCardRoute(verb, urlPath, deps)) ??
     (await matchMcpOAuthMetadataRoute(verb, urlPath, deps)) ??
+    (await matchFeedbackRoute(verb, urlPath, deps)) ??
     (await matchPostAuxRoute(verb, urlPath, deps))
   )
 }
@@ -404,13 +435,14 @@ export async function serveMatchedAuxRoute(
   }
 
   if (route.kind === 'mcp') return serveMcpRoute(route, request, deps)
+  if (route.kind === 'feedback') return serveFeedbackRoute(route, request, deps)
 
   // Public on purpose: the extension requires any origin to read it, and the agent asked for it by
   // declaring `mcpServerCard`. It carries no tools and reaches nothing; the MCP route keeps the policy.
   if (route.kind === 'mcp-server-card') {
     return handleMcpServerCard(
       route.card,
-      { agentName: route.agent.name, baseUrl: deps.baseUrl, appVersion: deps.appVersion },
+      { agentPath: route.agent.agentPath, baseUrl: deps.baseUrl, appVersion: deps.appVersion },
       request,
     )
   }
@@ -419,7 +451,11 @@ export async function serveMatchedAuxRoute(
   if (route.kind === 'mcp-oauth-metadata') {
     return handleMcpOAuthMetadata(
       route.declared,
-      { agentName: route.agent.name, baseUrl: deps.baseUrl },
+      {
+        agentName: route.agent.name,
+        agentPath: route.agent.agentPath,
+        baseUrl: deps.baseUrl,
+      },
       request,
     )
   }
@@ -519,7 +555,11 @@ async function serveMcpRoute(
     // in (401 + WWW-Authenticate); a caller the policy refuses by identity keeps the 403.
     const oauth = readMcpOAuth(mod)
     if (oauth !== undefined && ((await deps.resolveSubject?.()) ?? null) === null) {
-      return mcpOAuthChallenge(oauth, { agentName: agent.name, baseUrl: deps.baseUrl }, request)
+      return mcpOAuthChallenge(
+        oauth,
+        { agentName: agent.name, agentPath: agent.agentPath, baseUrl: deps.baseUrl },
+        request,
+      )
     }
     return agentAccessDenied(mcpDecision, mcpParams)
   }
@@ -537,13 +577,36 @@ async function serveMcpRoute(
   const body = parsed.body
   // M30 — pass the agent's declared `ui://` App resources (named `appResources` export) so the MCP
   // server advertises + serves them via resources/list + resources/read.
-  return handleMcpJsonRpc(
-    mod,
-    agent.name,
-    body,
-    extractAppResources(mod),
-    deps.appVersion === undefined ? undefined : { serverInfo: { version: deps.appVersion } },
-  )
+  const extensions = readMcpExtensions(mod)
+  const subject = extensions.tasks === undefined ? null : await deps.resolveSubject?.()
+  return handleMcpJsonRpc(mod, agent.name, body, extractAppResources(mod), {
+    request,
+    ...extensions,
+    ...(subject ? { subject: subject.id } : {}),
+    ...(deps.appVersion === undefined ? {} : { serverInfo: { version: deps.appVersion } }),
+  })
+}
+
+/** Serve a feedback route: the agent's policy first, then the caller's own feedback. */
+async function serveFeedbackRoute(
+  { agent, feedback, feedbackId }: Extract<AgentAuxRoute, { kind: 'feedback' }>,
+  request: Request,
+  deps: AuxRouteDeps,
+): Promise<Response> {
+  const resolveSubject = memoizeSubject(deps.resolveSubject)
+  const { refusal } = await admitAux({ ...deps, resolveSubject }, agent, {
+    agent: agent.name,
+    endpoint: 'feedback',
+  })
+  if (refusal !== null) return refusal
+  return handleFeedback(request, {
+    agentName: agent.name,
+    feedback,
+    ...(feedbackId === undefined ? {} : { feedbackId }),
+    // Asked again here because an agent with no policy admits without resolving anybody.
+    subject: (await resolveSubject?.()) ?? null,
+    csrfMode: deps.csrfMode ?? 'strict',
+  })
 }
 
 /**

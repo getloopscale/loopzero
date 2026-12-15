@@ -87,7 +87,8 @@ export { injectModulePreloads } from '../core/contracts/module-preloads.js'
 // Subdomain sub-barrels (consumers can also import direct: loopzero/server/<sub>)
 // (server/agent had only the proprietary surface — removed in the M3 clean break.
 // M79 / ADR 0041: `provider-resolver` is no longer among the internal survivors — it is published
-// through `./agent/index.js` below. `mount-agent` and `configure-agent-registry` remain internal.)
+// through `./agent/index.js` below, and so is `createLoopZeroHandler`, which an app mounts in a
+// server of its own. `mount-agent` and `configure-agent-registry` remain internal.)
 export * from './agent/index.js'
 export * from './auth/index.js'
 export * from './cost/index.js'

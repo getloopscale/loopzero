@@ -10,7 +10,7 @@
 
 // Agent-tool adapters — wrap an external runtime (coding agent, SDK workflow) as a `CustomTool`.
 export { createWorkflowTool } from './workflow-tool.js'
-export type { WorkflowLike, WorkflowToolConfig } from './workflow-tool.js'
+export type { WorkflowLike, WorkflowToolConfig, WorkflowToolRun } from './workflow-tool.js'
 export {
   createACPTool,
   NodeAcpTransport,
@@ -32,6 +32,15 @@ export type { Sandbox, CodeModeApi, CodeModeConfig, CodeModePermission } from '.
 // Channel webhook routes (Slack / Telegram / Discord) with per-platform signature validation.
 export { handleChannelWebhook, parseChannelPath, isChannelPath } from './channel-webhook.js'
 export type { ChannelEnqueue, ChannelMessage, ChannelWebhookConfig } from './channel-webhook.js'
+
+// The app's agents as one `Request` to `Response` function, for a server that already exists.
+export { createLoopZeroHandler } from './loopzero-handler.js'
+export type {
+  LoopZeroCallOptions,
+  LoopZeroHandler,
+  LoopZeroHandlerOptions,
+  LoopZeroNodeCallOptions,
+} from './loopzero-handler.js'
 
 // In-process agent-turn seam (M35, Model A): drive an agent turn in one process with inline HITL.
 // M84 — the transport LIVES in `loopzero-agents`. A pass-through, not a copy (ADR-2).
@@ -69,6 +78,25 @@ export type {
   McpResourceContents,
 } from './mcp-app-resources.js'
 export type { McpServerCardDeclaration } from './mcp-server-card.js'
+export type { McpSkillsDeclaration } from './mcp-skills.js'
+export { askMcpClient, canAskMcpClient, McpClientInputUnavailableError } from './mcp-tasks.js'
+export type {
+  McpClientAnswer,
+  McpClientQuestion,
+  McpTaskMode,
+  McpTasksOptions,
+} from './mcp-tasks.js'
+export { createInMemoryMcpTaskStore, setMcpTaskStore } from './mcp-task-store.js'
+export type { McpTaskChange, McpTaskStatus, McpTaskStore, StoredMcpTask } from './mcp-task-store.js'
+export { createPostgresMcpTaskStore } from './mcp-task-store-postgres.js'
+export type { PostgresMcpTaskStoreOptions } from './mcp-task-store-postgres.js'
+
+// Feedback on an agent's runs, from people and from scorers: `export const feedback = {}`.
+export type { AgentFeedback, RunScorer, ScoredRun } from './feedback.js'
+export { createInMemoryFeedbackStore, setFeedbackStore } from './feedback-store.js'
+export type { Feedback, FeedbackChange, FeedbackQuery, FeedbackStore } from './feedback-store.js'
+export { createPostgresFeedbackStore } from './feedback-store-postgres.js'
+export type { PostgresFeedbackStoreOptions } from './feedback-store-postgres.js'
 
 /**
  * M79 / ADR 0041 — the provider resolver becomes REACHABLE.

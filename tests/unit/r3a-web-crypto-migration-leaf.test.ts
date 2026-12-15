@@ -383,6 +383,15 @@ describe('T5a.1a — leaf-file Web Crypto migration (node:crypto → globalThis.
       // with node:fs/promises and node:path. A store is pluggable (`ApprovalStore`), so a runtime
       // without a filesystem passes its own; this file is the Node implementation, a leaf.
       'packages/loopzero/src/server/agent/approval-store.ts',
+      // An app's agents inside a Node server that already exists: `agents/` is a directory on disk,
+      // and node:path resolves it.
+      'packages/loopzero/src/server/agent/loopzero-handler.ts',
+      // Skills served from folders on disk, the only ones that need node:path; skills given inline
+      // take no path.
+      'packages/loopzero/src/server/agent/mcp-skills.ts',
+      // The question a tool asks belongs to the call it runs in. AsyncLocalStorage has no
+      // Web-Standards equivalent yet; Workers, Deno and Bun serve `node:async_hooks`.
+      'packages/loopzero/src/server/agent/mcp-tasks.ts',
       // Node-adapter scope (#122): decorator-controller dispatch. Scans
       // `<serverDir>/controllers/**` from disk (node:fs/node:path) and writes
       // a Web Response into a Node ServerResponse — the same dev-server /

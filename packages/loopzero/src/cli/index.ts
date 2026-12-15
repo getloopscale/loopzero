@@ -1,5 +1,6 @@
 import cac from 'cac'
 
+import type { FeedbackCommandOptions } from './commands/feedback.js'
 import { useToolchain } from './require-toolchain.js'
 import { cliVersion } from './version.js'
 
@@ -16,6 +17,14 @@ interface CliOptions {
 }
 
 const cli = cac('loopzero')
+
+/** An option's value as it was typed. The parser makes a number of one that looks like it. */
+function rawOption(name: string): string | undefined {
+  const index = process.argv.findIndex((arg) => arg === name || arg.startsWith(`${name}=`))
+  const arg = process.argv.at(index)
+  if (index === -1 || arg === undefined) return undefined
+  return arg === name ? process.argv.at(index + 1) : arg.slice(name.length + 1)
+}
 
 cli
   .command('dev', 'Start development server')
@@ -153,6 +162,31 @@ cli
       }
     },
   )
+
+cli
+  .command('feedback <agent>', 'List what people and scorers said about the runs of a running app')
+  .option('--url <url>', 'Where the app answers', { default: 'http://localhost:3000' })
+  .option('--trace <id>', 'Only one run, by its trace id')
+  .option('--limit <n>', 'How many to list, the latest first')
+  .option('--header <header>', 'A "Name: value" header, to pass the policy of the agent')
+  .option('--json', 'Print the feedback as one JSON line')
+  .action(async (agent: string, options: Omit<FeedbackCommandOptions, 'agent'>) => {
+    try {
+      const { feedbackCommand } = await import('./commands/feedback.js')
+      // The parser turns digits into a number, and a trace id can be all digits.
+      const trace = rawOption('--trace')
+      const lines = await feedbackCommand({
+        ...options,
+        agent,
+        ...(trace === undefined ? {} : { trace }),
+      })
+      for (const line of lines) console.log(line)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      console.error(`\n  ✗ ${msg}\n`)
+      process.exit(1)
+    }
+  })
 
 cli
   .command('mcp <agent>', 'Serve an agent as an MCP server over stdio (for desktop MCP clients)')

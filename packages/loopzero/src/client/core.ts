@@ -19,7 +19,7 @@ export { AgentStreamInterruptedError } from 'loopzero-agents/client'
 // The transport seam + the three shipped transports (identical to the React entry's exports).
 export type { AgentTransport, ApprovalDecision, RequestContext } from 'loopzero-agents/client'
 export { HttpTransport } from 'loopzero-agents/client'
-export type { HttpTransportOptions, HeadersResolver } from 'loopzero-agents/client'
+export type { HttpTransportOptions, HeadersResolver, RunRating } from 'loopzero-agents/client'
 export { InProcessTransport } from 'loopzero-agents/client'
 export type {
   InProcessTransportOptions,

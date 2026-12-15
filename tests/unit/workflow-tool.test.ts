@@ -50,6 +50,12 @@ describe('createWorkflowTool', () => {
     await expect(tool.handler({})).rejects.toThrow(/workflow.*failed/i)
   })
 
+  it('fails the call when the run suspends and nothing continues it', async () => {
+    const wf = fakeWorkflow(() => ({ status: 'suspended', output: undefined }))
+    const tool = createWorkflowTool(wf, { name: 'w', description: 'd' })
+    await expect(tool.handler({})).rejects.toThrow(/status 'suspended'/)
+  })
+
   it('validates input against the schema before running (bad input never reaches the workflow)', async () => {
     const wf = fakeWorkflow(() => ({ status: 'completed', output: 'ok' }))
     const tool = createWorkflowTool(wf, {

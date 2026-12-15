@@ -39,7 +39,12 @@ describe('isAgentCardPath', () => {
 
 describe('handleAgentCard', () => {
   it('returns a 200 JSON A2A card built from the agent module', async () => {
-    const res = handleAgentCard(mod, 'support', '/api/agents/support', 'https://app.example.com')
+    const res = await handleAgentCard(
+      mod,
+      'support',
+      '/api/agents/support',
+      'https://app.example.com',
+    )
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toMatch(/application\/json/)
 
@@ -55,8 +60,13 @@ describe('handleAgentCard', () => {
     expect(card.capabilities.streaming).toBe(true)
   })
 
-  it('returns 500 JSON when the module is not a valid agent', () => {
-    const res = handleAgentCard({ default: {} }, 'x', '/api/agents/x', 'https://app.example.com')
+  it('returns 500 JSON when the module is not a valid agent', async () => {
+    const res = await handleAgentCard(
+      { default: {} },
+      'x',
+      '/api/agents/x',
+      'https://app.example.com',
+    )
     expect(res.status).toBe(500)
   })
 })

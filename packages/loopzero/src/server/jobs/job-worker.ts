@@ -14,7 +14,8 @@ import type { JobRunner } from './job-runner.js'
  * - an empty tick waits `pollIntervalMs` before asking again;
  * - a tick that throws (the database is down) is logged and retried with exponential backoff
  *   capped at `maxErrorBackoffMs`, so an outage neither kills the process nor spins;
- * - `stop()` lets the tick in progress finish (its jobs are acked or nacked) and resolves after it.
+ * - `stop()` lets the job in progress finish (it is acked or nacked), or hands it to another worker
+ *   when it declares `handOffOnShutdown`, gives back the ones leased and not started, and resolves.
  *   A wait in progress is cut short.
  */
 export interface JobWorkerOptions {
@@ -43,6 +44,7 @@ export function createJobWorker(runner: JobRunner, options: JobWorkerOptions = {
   const tickOptions = { batchSize: options.batchSize ?? 10, lockSeconds: options.lockSeconds ?? 30 }
 
   let running = false
+  let stopping = new AbortController()
   let loop: Promise<void> | undefined
   let wake: (() => void) | undefined
 
@@ -61,7 +63,7 @@ export function createJobWorker(runner: JobRunner, options: JobWorkerOptions = {
     let failures = 0
     while (running) {
       try {
-        const leased = await runner.tick(tickOptions)
+        const leased = await runner.tick({ ...tickOptions, stopping: stopping.signal })
         failures = 0
         if (leased > 0) continue
         await wait(pollIntervalMs)
@@ -82,10 +84,12 @@ export function createJobWorker(runner: JobRunner, options: JobWorkerOptions = {
     start() {
       if (running) return
       running = true
+      stopping = new AbortController()
       loop = run()
     },
     async stop() {
       running = false
+      stopping.abort()
       wake?.()
       await loop
       loop = undefined

@@ -69,6 +69,15 @@ export function leaseSql(table: string, expiredLastLease: string): string {
                    concurrency_key`
 }
 
+/** Undoes the lease of the rows `held` selects, as if it had not been taken. */
+export function releaseSql(table: string, held: string): string {
+  return `UPDATE ${table}
+    SET attempts = attempts - 1, locked_until = NULL, lease_token = NULL, running_key = NULL,
+        batch_leader = NULL
+    WHERE (${held}) AND locked_until IS NOT NULL
+    RETURNING id`
+}
+
 /**
  * Takes, under the leader's lease, the free jobs of name `$1` and key `$2` other than the leader
  * `$3`: lock until `$4`, token `$5`, at most `$6` of them.

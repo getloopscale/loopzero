@@ -63,6 +63,7 @@ export type AgentEndpoint =
   | 'approvals'
   | 'approve'
   | 'mcp'
+  | 'feedback'
 
 /** The path-derived facts a policy is given, alongside the parsed body where one exists. */
 export interface AgentAccessParams {
@@ -202,4 +203,22 @@ export function agentAccessDenied(decision: AccessDecision, params: AgentAccessP
     }),
     { status: 403, headers: { 'content-type': 'application/json; charset=utf-8' } },
   )
+}
+
+/**
+ * Wrap a subject resolver so one request resolves at most once (B-016).
+ *
+ * The gate needs the caller's identity, and so does the approval ledger when the run pauses on a
+ * gated tool. Resolving twice would double whatever the application's `server/context.ts` does — a
+ * session lookup, a token verification, a query — for a value that cannot change inside one request.
+ */
+export function memoizeSubject(
+  resolveSubject: AgentSubjectResolver | undefined,
+): AgentSubjectResolver | undefined {
+  if (resolveSubject === undefined) return undefined
+  let resolved: { subject: Awaited<ReturnType<AgentSubjectResolver>> } | undefined
+  return async () => {
+    resolved ??= { subject: await resolveSubject() }
+    return resolved.subject
+  }
 }

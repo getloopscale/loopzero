@@ -10,6 +10,8 @@
 
 // Definition
 export { defineJob } from './define-job.js'
+export { defineWorkflowJob, WorkflowJobFailedError } from './workflow-job.js'
+export type { WorkflowJobOptions } from './workflow-job.js'
 export type { JobOptions, JobContext, JobDefinition, JobRegistry } from './job-types.js'
 
 // Errors
@@ -17,6 +19,7 @@ export {
   InvalidSettleError,
   JobLeaseExtensionUnsupportedError,
   JobLeaseLostError,
+  JobWorkerStoppingError,
   NonRetryableError,
   RetryLaterError,
 } from './job-backend.js'

@@ -10,6 +10,7 @@ import { createInterface } from 'node:readline'
 
 import { appVersionOf } from '../../config/app-version.js'
 import { extractAppResources } from '../../server/agent/mcp-app-resources.js'
+import { readMcpExtensions } from '../../server/agent/mcp-extensions.js'
 import { type StdioStreams, serveMcpStdio } from '../../server/agent/mcp-stdio.js'
 import { scanAgents } from '../../server/scan/agent-scan.js'
 
@@ -59,13 +60,10 @@ export async function mcpCommand(name: string, deps: McpCommandDeps = {}): Promi
   try {
     const mod = await loadModule(agent.filePath)
     const appVersion = appVersionOf(projectRoot)
-    await serveMcpStdio(
-      mod,
-      agent.name,
-      extractAppResources(mod),
-      streams,
-      appVersion === undefined ? undefined : { serverInfo: { version: appVersion } },
-    )
+    await serveMcpStdio(mod, agent.name, extractAppResources(mod), streams, {
+      ...(appVersion === undefined ? {} : { serverInfo: { version: appVersion } }),
+      ...readMcpExtensions(mod),
+    })
   } finally {
     if (dispose) await dispose()
   }

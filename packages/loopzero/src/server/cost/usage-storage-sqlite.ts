@@ -24,17 +24,11 @@ import type {
  * framework's install weight is itself an open issue (#460). A deployment that wants Postgres
  * implements the same two-method interface; this is the durable DEFAULT, not the only shape.
  *
- * ## It is NOT available at this package's engine floor
+ * ## A runtime may not have `node:sqlite`
  *
- * `engines.node` says `>=22.12`, and `node:sqlite` is not a built-in module there — it became
- * available unflagged later in the 22.x line. The first version of this file asserted the opposite
- * ("the engine is already >=22.12 and the module is built in"), which was true on the machine that
- * wrote it and false on the floor the package promises. CI caught it on the `22.12` leg with
- * `No such built-in module: node:sqlite`.
- *
- * So the module is loaded LAZILY, and a runtime without it gets a refusal that names the reason
- * rather than an import crash. That is the honest shape for an opt-in adapter behind its own
- * subpath: a deployment on 22.12 simply does not use this one.
+ * Node 22.19, the floor in `engines.node`, has it. Node built without SQLite and other runtimes may
+ * not, so the module is loaded LAZILY, and a runtime without it gets a refusal that names the reason
+ * rather than an import crash.
  *
  * Node reports SQLite as experimental. That is a stability warning about the module's API, not
  * about the database, and the surface used here is `exec` / `prepare` / `run` / `get` — the part
@@ -74,8 +68,8 @@ function loadSqlite(): new (filename: string) => SqliteDatabase {
   } catch {
     throw new Error(
       'SqliteUsageStorage needs `node:sqlite`, which this Node does not provide ' +
-        `(running ${process.version}). It is not available at this package's engine floor of ` +
-        '22.12 — upgrade Node, or use a different UsageStorageAdapter: the interface is two ' +
+        `(running ${process.version}). Use Node 22.19 or newer, or a different ` +
+        'UsageStorageAdapter: the interface is two ' +
         'methods and `InMemoryUsageStorage` shows the shape.',
     )
   }
@@ -84,8 +78,8 @@ function loadSqlite(): new (filename: string) => SqliteDatabase {
 /**
  * Durable usage storage on Node's `node:sqlite`.
  *
- * @experimental Node still reports `node:sqlite` as experimental and it is missing at this package's
- * engine floor, so this adapter's constructor and options may change.
+ * @experimental Node still reports `node:sqlite` as experimental and it some runtimes lack
+ * it, so this adapter's constructor and options may change.
  */
 export class SqliteUsageStorage implements UsageStorageAdapter, StorageAdapter {
   readonly name = 'sqlite'

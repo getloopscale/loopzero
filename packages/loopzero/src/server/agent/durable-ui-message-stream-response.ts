@@ -44,6 +44,9 @@ export const SSE_BASE_HEADERS = {
 /** Header the client reads to obtain the reconnect key. */
 export const RUN_ID_HEADER = 'x-loopzero-run-id'
 
+/** Header with the trace the run belongs to, which feedback on the run names. */
+export const TRACE_ID_HEADER = 'x-loopzero-trace-id'
+
 export const SSE_DONE_FRAME = 'data: [DONE]\n\n'
 
 /** Format one SSE frame with its sequence id (shared by the encoder + reconnect replay). */
@@ -59,6 +62,7 @@ export function encodeSse(text: string): Uint8Array {
 interface DurableStreamDeps {
   readonly runId: string
   readonly cache: RunEventCache
+  readonly traceId?: string
 }
 
 /**
@@ -92,7 +96,7 @@ export function durableUiMessageStreamResponse(
   chunks: AsyncIterable<UIMessageChunk>,
   deps: DurableStreamDeps,
 ): Response {
-  const { runId, cache } = deps
+  const { runId, cache, traceId } = deps
   const iterator = chunks[Symbol.asyncIterator]()
   let finished = false
 
@@ -184,6 +188,10 @@ export function durableUiMessageStreamResponse(
   })
 
   return new Response(stream, {
-    headers: { ...SSE_BASE_HEADERS, [RUN_ID_HEADER]: runId },
+    headers: {
+      ...SSE_BASE_HEADERS,
+      [RUN_ID_HEADER]: runId,
+      ...(traceId === undefined ? {} : { [TRACE_ID_HEADER]: traceId }),
+    },
   })
 }

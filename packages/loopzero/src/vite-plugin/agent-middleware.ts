@@ -16,16 +16,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { ViteDevServer, Connect } from 'vite'
 
 import { appVersionOf } from '../config/app-version.js'
-import { readAgentPolicy } from '../server/agent/agent-access.js'
 import { isAgentCardPath } from '../server/agent/agent-card-handler.js'
-import { getApprovalRegistry } from '../server/agent/approval-registry.js'
-import {
-  handleAgentApproval,
-  isApprovalPath,
-  parseApprovalAgentName,
-} from '../server/agent/approve-agent.js'
-import { makeApprovalResume, mountAgent } from '../server/agent/mount-agent.js'
+import { isApprovalPath } from '../server/agent/approve-agent.js'
+import { mountAgent } from '../server/agent/mount-agent.js'
 import { resolveProvider } from '../server/agent/provider-resolver.js'
+import { serveApproval } from '../server/agent/serve-approval.js'
 import { matchAgentAuxRoute, serveMatchedAuxRoute } from '../server/agent/serve-aux-routes.js'
 import { createWebRequestSource } from '../server/http/node-request.js'
 import { writeWebResponseToServerResponse } from '../server/http/node-web-adapter.js'
@@ -102,42 +97,19 @@ async function serveApprove(
     async (request) => {
       // getloopscale/loopzero#365 — parity with `loopzero start`: the approve route settles a paused
       // tool, so it answers to the named agent's declared policy.
-      const agent = scanAgents(deps.projectRoot, deps.agentsDir).find(
-        (a) => a.name === parseApprovalAgentName(urlPath),
-      )
-      const resolveSubject = createAgentSubjectResolver({
-        req,
-        res,
+      const response = await serveApproval(request, urlPath, {
+        agents: scanAgents(deps.projectRoot, deps.agentsDir),
         loadModule: deps.loadModule,
-        serverDir: deps.serverDir,
-        pluginRunner: deps.pluginRunner,
+        csrfMode: deps.csrfMode,
+        projectRoot: deps.projectRoot,
+        resolveSubject: createAgentSubjectResolver({
+          req,
+          res,
+          loadModule: deps.loadModule,
+          serverDir: deps.serverDir,
+          pluginRunner: deps.pluginRunner,
+        }),
       })
-      const mod = agent === undefined ? undefined : await deps.loadModule(agent.filePath)
-      const policy = agent === undefined ? undefined : readAgentPolicy(mod, agent.filePath)
-      // A durable approval is answered by a continuation turn of the agent (#1960).
-      const resume =
-        agent === undefined
-          ? undefined
-          : makeApprovalResume(
-              mod,
-              request,
-              (model: string | undefined, plugins?: readonly unknown[]): string =>
-                resolveProvider(model, { plugins }).apiKey,
-              {
-                source: agent.filePath,
-                csrfMode: deps.csrfMode,
-                projectRoot: deps.projectRoot,
-                agentName: agent.name,
-                resolveSubject,
-              },
-            )
-      const response = await handleAgentApproval(
-        request,
-        urlPath,
-        getApprovalRegistry(),
-        deps.csrfMode,
-        { policy, resolveSubject, resume },
-      )
       await writeWebResponseToServerResponse(response, res)
     },
   )

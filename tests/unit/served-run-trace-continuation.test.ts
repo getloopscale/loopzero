@@ -38,6 +38,7 @@ async function* scriptedRun(): AsyncGenerator {
 }
 
 vi.mock('loopzero-agents', () => ({
+  resolveAgentModule: (mod: unknown) => Promise.resolve(mod),
   compileAgentModule: () => ({ tools: [], agents: {}, model: 'anthropic/claude-sonnet-4-6' }),
   // loopzero#663 — the served route compiles a module it loaded from disk.
   compileLoadedAgentModule: () => ({

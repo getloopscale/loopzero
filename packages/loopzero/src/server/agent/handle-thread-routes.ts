@@ -12,6 +12,7 @@
  * These DRIVE the SDK run (via `makeThreadStartRun`) + the M37 cache — no new loop.
  */
 
+import { requestTrace } from '../observability/request-trace.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
 import type { ApiKeyResolver } from './api-key-resolver.js'
@@ -22,6 +23,7 @@ import {
   RUN_ID_HEADER,
   SSE_BASE_HEADERS,
   SSE_DONE_FRAME,
+  TRACE_ID_HEADER,
 } from './durable-ui-message-stream-response.js'
 import {
   handleAgentRunReconnect,
@@ -103,7 +105,10 @@ export async function handleThreadMessage(args: ThreadMessageArgs): Promise<Resp
     input.message,
   )
   const headers: Record<string, string> = { 'content-type': 'application/json; charset=utf-8' }
-  if ('runId' in result) headers[RUN_ID_HEADER] = result.runId
+  if ('runId' in result) {
+    headers[RUN_ID_HEADER] = result.runId
+    headers[TRACE_ID_HEADER] = requestTrace(request).traceId
+  }
   return new Response(JSON.stringify(result), { status: 202, headers })
 }
 

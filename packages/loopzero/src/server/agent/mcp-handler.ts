@@ -1,36 +1,40 @@
 /**
  * M16 (loopzero-ai-first) — serve an agent as an MCP server over HTTP at `/api/agents/<name>/mcp`.
  *
- * Answers the two core MCP methods over JSON-RPC 2.0: `initialize` (server info + capabilities) and
- * `tools/list` (the agent's tools as MCP descriptors, via `buildMcpToolDescriptors`). M30 adds
- * `resources/list` + `resources/read` for `ui://` App resources. Unknown methods return `-32601`
- * (method not found). Web Standards Response (G8). The stdio transport + full method set stay
- * SDK-side (sdk-runtime.md); this exposes the agent over the app's own HTTP route.
+ * Answers `tools/list`, `tools/call` and, for `ui://` App resources (M30), `resources/list` and
+ * `resources/read`, to clients of the 2025 revisions (which open with `initialize`) and of
+ * 2026-07-28 (which do not). Unknown methods return `-32601`. Web Standards Response (G8).
  */
-import { type CompiledTool, compileLoadedAgentModule } from 'loopzero-agents'
+import { type CompiledTool, compileLoadedAgentModule, resolveAgentModule } from 'loopzero-agents'
 import { runPreToolCall } from 'loopzero-sdk'
 import type { CustomTool, Plugin, PreToolCallContext } from 'loopzero-sdk'
 
 import { version as LOOPZERO_VERSION } from '../../../package.json'
 
 import { type AppResource, buildResourceDescriptors, readAppResource } from './mcp-app-resources.js'
+import {
+  answerModernRequest,
+  isModernRequest,
+  McpMethodError,
+  type McpMethods,
+  MODERN_PROTOCOL_VERSION,
+} from './mcp-modern-revision.js'
+import { type McpSkillsDeclaration, mcpSkillCatalog } from './mcp-skills.js'
+import { type McpTasksOptions, withTasks } from './mcp-tasks.js'
 
 const MCP_PATH = /^\/api\/agents\/([^/]+)\/mcp$/
 
-/**
- * The MCP protocol revision THIS server transport implements (M34). The protocol version is a
- * property of the server that speaks it (this handler), not of the manifest data generator — so the
- * handler owns it. Current MCP revision (`2025-06-18`); replaces the stale `2024-11-05` the manifest
- * generator carried.
- */
-const MCP_PROTOCOL_VERSION = '2025-06-18'
-
-/** Revisions negotiated by default, newest first. */
-const DEFAULT_PROTOCOL_VERSIONS: readonly string[] = ['2025-06-18', '2025-03-26', '2024-11-05']
+/** Revisions served by default, newest first. `2026-07-28` goes through `mcp-modern-revision.ts`. */
+const DEFAULT_PROTOCOL_VERSIONS: readonly string[] = [
+  MODERN_PROTOCOL_VERSION,
+  '2025-06-18',
+  '2025-03-26',
+  '2024-11-05',
+]
 
 /** Options for {@link handleMcpToolsHttp}. */
 export interface McpHttpOptions extends McpToolsOptions {
-  /** Supported revisions, newest first. Default ['2025-06-18', '2025-03-26', '2024-11-05']. */
+  /** Supported revisions, newest first. Default ['2026-07-28', '2025-06-18', '2025-03-26', '2024-11-05']. */
   readonly protocolVersions?: readonly string[]
 }
 
@@ -66,6 +70,12 @@ export interface McpToolsOptions {
    * version, and `title` (a display name) is sent only when given.
    */
   serverInfo?: { version?: string; title?: string }
+  /** Lets a long `tools/call` answer with a task, to clients of 2026-07-28 that have the Tasks extension. */
+  tasks?: McpTasksOptions
+  /** Skills to publish, to clients of 2026-07-28 that have the Skills extension. */
+  skills?: McpSkillsDeclaration
+  /** Who is calling, once authenticated. Only the same caller can read or change a task. */
+  subject?: string
 }
 
 /** Run the plugins' `pre_tool_call` hooks; the refusal text, or `undefined` to allow. A throwing hook refuses (fail closed). */
@@ -180,8 +190,11 @@ async function callTool(
   tools: readonly CompiledTool[],
   toolName: unknown,
   args: unknown,
-  hitl?: ReadonlyMap<string, unknown>,
-  guard?: (toolName: string, args: unknown) => Promise<string | undefined>,
+  gates: {
+    hitl?: ReadonlyMap<string, unknown>
+    guard?: (toolName: string, args: unknown) => Promise<string | undefined>
+  },
+  signal?: AbortSignal,
 ): Promise<CallToolResult> {
   if (typeof toolName !== 'string') {
     return {
@@ -197,7 +210,7 @@ async function callTool(
   // not in the raw tool handler; executing the handler here would BYPASS the human approval the web/
   // TUI surfaces enforce. Over MCP there is no approval mechanism, so a gated tool is not callable —
   // return an error result instead of running it unguarded (fail-closed, Rule 8).
-  if (hitl?.has(toolName)) {
+  if (gates.hitl?.has(toolName)) {
     return {
       content: [
         {
@@ -208,12 +221,12 @@ async function callTool(
       isError: true,
     }
   }
-  const refusal = await guard?.(toolName, args)
+  const refusal = await gates.guard?.(toolName, args)
   if (refusal !== undefined) {
     return { content: [{ type: 'text', text: refusal }], isError: true }
   }
   try {
-    const result = await tool.handler(args)
+    const result = await tool.handler(args, signal === undefined ? undefined : { signal })
     return { content: toMcpContent(result), isError: false }
   } catch (err) {
     return {
@@ -225,29 +238,15 @@ async function callTool(
   }
 }
 
-/** `resources/read` (M30) — extracted to keep `handleMcpJsonRpc` within the complexity budget. */
-function handleResourcesRead(
-  id: JsonRpcId,
-  params: unknown,
-  appResources: readonly AppResource[],
-): Response {
+/** `resources/read` (M30). */
+function readResource(params: unknown, appResources: readonly AppResource[]): unknown {
   const uri = (params as { uri?: unknown } | undefined)?.uri
   if (typeof uri !== 'string') {
-    return jsonResponse({
-      jsonrpc: '2.0',
-      id,
-      error: { code: -32602, message: 'resources/read requires a string `uri` param.' },
-    })
+    throw new McpMethodError(-32602, 'resources/read requires a string `uri` param.')
   }
   const contents = readAppResource(appResources, uri)
-  if (contents === null) {
-    return jsonResponse({
-      jsonrpc: '2.0',
-      id,
-      error: { code: -32602, message: `Resource not found: ${uri}` },
-    })
-  }
-  return jsonResponse({ jsonrpc: '2.0', id, result: contents })
+  if (contents === null) throw new McpMethodError(-32602, `Resource not found: ${uri}`)
+  return contents
 }
 
 /** What a JSON-RPC dispatch serves: compiled tools, their approval gate, and any App resources. */
@@ -256,46 +255,40 @@ interface McpServed {
   hitl?: ReadonlyMap<string, unknown>
   appResources: readonly AppResource[]
   options?: McpToolsOptions
-  protocolVersions?: readonly string[]
+  protocolVersions: readonly string[]
 }
 
 function rpcResult(id: JsonRpcId, result: unknown): Response {
   return jsonResponse({ jsonrpc: '2.0', id, result })
 }
 
-/** The client's requested revision when supported, else the newest supported one. */
-function negotiateVersion(params: unknown, supported: readonly string[]): string {
-  const versions = supported.length > 0 ? supported : DEFAULT_PROTOCOL_VERSIONS
+/** The client's requested revision when supported, else the newest one that has `initialize`. */
+function negotiateVersion(params: unknown, served: readonly string[]): string {
+  const versions = served.filter((version) => version !== MODERN_PROTOCOL_VERSION)
   const asked = (params as { protocolVersion?: unknown } | null | undefined)?.protocolVersion
-  return typeof asked === 'string' && versions.includes(asked) ? asked : versions[0]
+  if (typeof asked === 'string' && versions.includes(asked)) return asked
+  if (versions.length === 0) {
+    throw new McpMethodError(-32022, `This server speaks only MCP ${MODERN_PROTOCOL_VERSION}.`)
+  }
+  return versions[0]
 }
 
-function initializeResult(
-  name: string,
-  appResources: readonly AppResource[],
-  protocolVersion: string,
-  serverInfo: McpToolsOptions['serverInfo'],
-): unknown {
-  const capabilities: Record<string, unknown> = { tools: {} }
-  if (appResources.length > 0) capabilities.resources = {}
+/** Who this server is and what it has, the same for every revision. */
+function describeServer({ appResources, options }: McpServed, name: string) {
+  const { version = LOOPZERO_VERSION, title } = options?.serverInfo ?? {}
   return {
-    protocolVersion,
-    capabilities,
-    serverInfo: {
-      name,
-      version: serverInfo?.version ?? LOOPZERO_VERSION,
-      ...(serverInfo?.title === undefined ? {} : { title: serverInfo.title }),
-    },
+    capabilities: { tools: {}, ...(appResources.length > 0 ? { resources: {} } : {}) },
+    serverInfo: { name, version, ...(title === undefined ? {} : { title }) },
   }
 }
 
 /** `tools/call`: run the named tool behind the plugins' pre-call guard, if any. */
-async function handleToolsCall(
+function handleToolsCall(
   served: McpServed,
   name: string,
-  id: JsonRpcRequest['id'],
-  params: JsonRpcRequest['params'],
-): Promise<Response> {
+  params: unknown,
+  signal?: AbortSignal,
+): Promise<CallToolResult> {
   const p = params as { name?: unknown; arguments?: unknown } | undefined
   const plugins = served.options?.plugins
   const agentId = served.options?.hookContext?.agentId ?? name
@@ -309,46 +302,52 @@ async function handleToolsCall(
             runId: globalThis.crypto.randomUUID(),
           })
       : undefined
-  return rpcResult(
-    id,
-    await callTool(served.tools, p?.name, p?.arguments ?? {}, served.hitl, guard),
-  )
+  return callTool(served.tools, p?.name, p?.arguments ?? {}, { hitl: served.hitl, guard }, signal)
 }
 
-/** Dispatch one validated request over the served tools. Shared by the agent and tool-list entry points. */
+/** The methods every revision has. Shared by the agent and tool-list entry points. */
+function methodsOf(served: McpServed, name: string): McpMethods {
+  return {
+    'tools/list': () => ({ tools: toolDescriptors(served.tools) }),
+    'tools/call': (params, signal) => handleToolsCall(served, name, params, signal),
+    'resources/list': () => ({ resources: buildResourceDescriptors(served.appResources) }),
+    'resources/read': (params) => readResource(params, served.appResources),
+  }
+}
+
+/** Answer one validated request, in the revision it came in. */
 async function dispatchMcp(
   served: McpServed,
   name: string,
-  { id, method, params }: JsonRpcRequest,
+  body: JsonRpcRequest,
+  request?: Request,
 ): Promise<Response> {
-  switch (method) {
-    case 'initialize':
-      return rpcResult(
-        id,
-        initializeResult(
-          name,
-          served.appResources,
-          negotiateVersion(params, served.protocolVersions ?? [MCP_PROTOCOL_VERSION]),
-          served.options?.serverInfo,
-        ),
-      )
-    case 'ping':
-      return rpcResult(id, {})
-    case 'tools/list':
-      return rpcResult(id, { tools: toolDescriptors(served.tools) })
-    case 'tools/call':
-      return handleToolsCall(served, name, id, params)
-    case 'resources/list':
-      return rpcResult(id, { resources: buildResourceDescriptors(served.appResources) })
-    case 'resources/read':
-      return handleResourcesRead(id, params, served.appResources)
-    default:
-      return jsonResponse({
-        jsonrpc: '2.0',
-        id,
-        error: { code: -32601, message: `Method not found: ${method}` },
-      })
+  const described = describeServer(served, name)
+  const methods = methodsOf(served, name)
+  if (
+    served.protocolVersions.includes(MODERN_PROTOCOL_VERSION) &&
+    (await isModernRequest(body, request))
+  ) {
+    const skills = served.options?.skills
+    const server = {
+      ...described,
+      methods,
+      ...(skills === undefined ? {} : { skills: await mcpSkillCatalog(skills) }),
+    }
+    return answerModernRequest(withTasks(server, served.options, { name, body }), body, request)
   }
+  const legacyMethods: McpMethods = {
+    ...methods,
+    initialize: (params) => ({
+      protocolVersion: negotiateVersion(params, served.protocolVersions),
+      ...described,
+    }),
+    ping: () => ({}),
+  }
+  const { id, method, params } = body
+  const answer = Object.hasOwn(legacyMethods, method) ? legacyMethods[method] : undefined
+  if (answer === undefined) throw new McpMethodError(-32601, `Method not found: ${method}`)
+  return rpcResult(id, await answer(params))
 }
 
 /** Validate the envelope, then run `serve` and map any throw to a `-32603` error envelope. */
@@ -371,13 +370,18 @@ async function runMcp(
     return jsonResponse({
       jsonrpc: '2.0',
       id: body.id,
-      error: { code: -32603, message: err instanceof Error ? err.message : 'Internal error' },
+      error: {
+        code: err instanceof McpMethodError ? err.code : -32603,
+        message: err instanceof Error ? err.message : 'Internal error',
+      },
     })
   }
 }
 
 /**
- * Handle one MCP JSON-RPC request for an agent module. Always returns a 200 JSON-RPC envelope.
+ * Handle one MCP JSON-RPC request for an agent module. A 2025 request always gets a 200 JSON-RPC
+ * envelope; a 2026-07-28 one gets the status that revision gives its errors. Pass the HTTP
+ * `request` the body came in, so the headers that revision asks for are checked against it.
  *
  * M30 — `appResources` (optional) are the agent's declared `ui://` App resources; when present the
  * server advertises `capabilities.resources` and answers `resources/list` + `resources/read`.
@@ -387,10 +391,13 @@ export function handleMcpJsonRpc(
   name: string,
   body: unknown,
   appResources: readonly AppResource[] = [],
-  options?: McpToolsOptions,
+  options?: McpToolsOptions & { readonly request?: Request },
 ): Promise<Response> {
-  return runMcp(body, (req) => {
-    const compiled = compileLoadedAgentModule(mod, `mcp server for "${name}"`)
+  return runMcp(body, async (req) => {
+    const compiled = compileLoadedAgentModule(
+      await resolveAgentModule(mod),
+      `mcp server for "${name}"`,
+    )
     return dispatchMcp(
       {
         tools: compiled.tools,
@@ -401,6 +408,7 @@ export function handleMcpJsonRpc(
       },
       name,
       req,
+      options?.request,
     )
   })
 }
@@ -490,5 +498,5 @@ export async function handleMcpToolsHttp(
     protocolVersions: options.protocolVersions ?? DEFAULT_PROTOCOL_VERSIONS,
     options,
   }
-  return runMcp(parsed.body, (req) => dispatchMcp(served, name, req))
+  return runMcp(parsed.body, (req) => dispatchMcp(served, name, req, request))
 }

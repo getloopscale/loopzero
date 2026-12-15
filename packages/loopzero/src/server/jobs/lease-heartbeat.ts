@@ -9,7 +9,8 @@ export interface LeaseWatch {
   readonly signal: AbortSignal
   /** The lease now holds until `until`: move the deadline of `signal` with it. */
   rearm(until: Date): void
-  abort(): void
+  /** Abort `signal`; `reason` says why when it is not the lease. */
+  abort(reason?: Error): void
   /** The run ended: clear every timer. */
   stop(): void
 }
@@ -42,18 +43,25 @@ export function watchLease(opts: {
     clearInterval(timers.renewal)
     clearTimeout(timers.deadline)
   }
-  const abort = (): void => {
+  const abort = (reason?: Error): void => {
     stop()
-    controller.abort()
+    controller.abort(reason)
   }
   const rearm = (until: Date): void => {
     clearTimeout(timers.lock)
     if (controller.signal.aborted) return
-    timers.lock = setTimeout(abort, Math.max(0, until.getTime() - Date.now()))
+    timers.lock = setTimeout(
+      () => {
+        abort()
+      },
+      Math.max(0, until.getTime() - Date.now()),
+    )
   }
   rearm(lease.lockExpiresAt)
   if (maxRunSeconds !== undefined) {
-    timers.deadline = setTimeout(abort, maxRunSeconds * 1000)
+    timers.deadline = setTimeout(() => {
+      abort()
+    }, maxRunSeconds * 1000)
     timers.renewal = renewEvery(backend, lease, lockSeconds, { rearm, abort })
   }
   return { signal: controller.signal, rearm, abort, stop }

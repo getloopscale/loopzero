@@ -9,12 +9,13 @@ import {
   type JobBackend,
   JobLeaseExtensionUnsupportedError,
   type JobLease,
+  JobWorkerStoppingError,
   JobLeaseLostError,
   isNonRetryable,
   retryAfterSecondsOf,
 } from './job-backend.js'
 import type { JobContext, JobDefinition } from './job-types.js'
-import { watchLease } from './lease-heartbeat.js'
+import { type LeaseWatch, watchLease } from './lease-heartbeat.js'
 import { createHandlerQueue } from './queue-client.js'
 
 /**
@@ -45,7 +46,7 @@ const runnerLogger = createLogger({ context: { component: 'loopzero:jobs:runner'
  */
 async function finish(
   lease: JobLease,
-  outcome: 'ack' | 'nack',
+  outcome: 'ack' | 'nack' | 'release',
   write: () => Promise<void>,
 ): Promise<void> {
   try {
@@ -60,6 +61,37 @@ async function finish(
       code: err.code,
     })
   }
+}
+
+/** Give the job back so another worker runs it; a backend that cannot retries it as a failure. */
+async function handBack(
+  backend: JobBackend,
+  lease: JobLease,
+  def: JobDefinition | undefined,
+): Promise<void> {
+  await finish(lease, 'release', () => {
+    const { leaseToken } = lease
+    if (backend.release !== undefined) return backend.release(lease.jobId, { leaseToken })
+    return backend.nack(lease.jobId, {
+      error: new JobWorkerStoppingError(lease.jobId).message,
+      retryAfterSeconds: 0,
+      leaseToken,
+      maxAttempts: def?.maxAttempts,
+    })
+  })
+}
+
+/** Abort the run with a `JobWorkerStoppingError` once the worker stops; returns how to stop watching. */
+function abortWhenStopping(
+  stopping: AbortSignal | undefined,
+  jobId: string,
+  watch: LeaseWatch,
+): () => void {
+  const onStop = (): void => {
+    watch.abort(new JobWorkerStoppingError(jobId))
+  }
+  stopping?.addEventListener('abort', onStop, { once: true })
+  return () => stopping?.removeEventListener('abort', onStop)
 }
 
 /**
@@ -103,8 +135,11 @@ function parseInputs(
 }
 
 export interface JobRunner {
-  /** Run one dequeue+dispatch cycle. */
-  tick(opts?: { batchSize?: number; lockSeconds?: number }): Promise<number>
+  /**
+   * Run one dequeue+dispatch cycle. Once `stopping` aborts, a job with `handOffOnShutdown` is
+   * aborted and handed to another worker, and jobs leased and not started are given back.
+   */
+  tick(opts?: { batchSize?: number; lockSeconds?: number; stopping?: AbortSignal }): Promise<number>
 }
 
 export function createJobRunner(
@@ -114,7 +149,11 @@ export function createJobRunner(
   const { byName, maxAttemptsByName, batchByName } = indexDefinitions(definitions)
   const batching = Object.keys(batchByName).length > 0
 
-  const runOne = async (lease: JobLease, lockSeconds: number): Promise<void> => {
+  const runOne = async (
+    lease: JobLease,
+    lockSeconds: number,
+    stopping: AbortSignal | undefined,
+  ): Promise<void> => {
     const def = byName.get(lease.name)
     if (!def) {
       // Job name not registered in this runner's definition set. Nack
@@ -155,7 +194,11 @@ export function createJobRunner(
     const handlerQueue = createHandlerQueue(backend, {
       traceparent: `00-${traceId}-${newSpanId()}-${parent?.flags ?? '01'}`,
     })
+    const unwatchStop = def.handOffOnShutdown
+      ? abortWhenStopping(stopping, lease.jobId, watch)
+      : undefined
     const jobCtx: JobContext = {
+      jobId: lease.jobId,
       traceId,
       queue: handlerQueue.queue,
       input: parsedInputs[0],
@@ -191,11 +234,16 @@ export function createJobRunner(
       handlerQueue.discard()
     } finally {
       watch.stop()
+      unwatchStop?.()
     }
     // The outcome is written outside the handler's try, so a failed ack is never mistaken for a
     // failed handler and nacked.
     if (!failed) {
       await finish(lease, 'ack', () => backend.ack(lease.jobId, { leaseToken: lease.leaseToken }))
+      return
+    }
+    if (watch.signal.reason instanceof JobWorkerStoppingError) {
+      await handBack(backend, lease, def)
       return
     }
     await finish(lease, 'nack', () =>
@@ -223,7 +271,8 @@ export function createJobRunner(
       // Process leases sequentially — caller controls concurrency via
       // batchSize and tick frequency.
       for (const lease of leases) {
-        await runOne(lease, lockSeconds)
+        if (opts?.stopping?.aborted) await handBack(backend, lease, byName.get(lease.name))
+        else await runOne(lease, lockSeconds, opts?.stopping)
       }
       return leases.length
     },

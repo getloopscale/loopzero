@@ -53,6 +53,14 @@ afterEach(() => {
 })
 
 describe('writeToStorage + loadFromStorage round-trip', () => {
+  it.each(['agents', 'stored-agents', 'actions'] as const)(
+    'opens again on the %s tab',
+    (activeTab) => {
+      writeToStorage({ position: 'top-left', theme: 'dark', open: true, visible: true, activeTab })
+      expect(loadFromStorage().activeTab).toBe(activeTab)
+    },
+  )
+
   it('writes all 5 preference keys + version key', () => {
     writeToStorage({
       position: 'top-left',

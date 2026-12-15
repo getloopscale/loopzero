@@ -31,6 +31,8 @@ export interface RegisterOptions {
    * Deliberately NOT surfaced by `list()`: that listing feeds a UI, and owner ids are identity.
    */
   owner?: string
+  /** The name the agent that raised it is served under. Absent when the host gave it none. */
+  agentName?: string
   /**
    * M20 — an optional JSON-schema descriptor of the custom payload the approver may attach. Carried
    * verbatim into `list()` + the `approval_required` event so the UI knows what to collect. Kept as
@@ -99,6 +101,12 @@ export interface ApprovalRegistry {
    * caller against.
    */
   ownerOf(approvalId: string): string | undefined
+  /**
+   * The agent whose run raised the pending approval, or `undefined` when it is unknown or was
+   * registered without one. The approve route refuses an approval named through another agent,
+   * whose policy says nothing about it. Optional for an implementation written before it existed.
+   */
+  agentOf?(approvalId: string): string | undefined
   /**
    * How far this registry's answers reach — B-236.
    *

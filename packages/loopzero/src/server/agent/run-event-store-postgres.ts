@@ -2,52 +2,13 @@
  * The shared run event store and thread run store on PostgreSQL, through any `pg.Pool`-compatible
  * pool. Each creates its tables on first use.
  */
-import { isConcurrentDdlRace } from '../storage/concurrent-ddl.js'
 import type { PoolLike } from '../storage/storage-types.js'
 
+import { checkedPrefix, once } from './postgres-migration.js'
 import type { RunEventStore, StoredFrame, StoredRun } from './run-event-store.js'
 import type { ThreadRunStore } from './thread-run-store.js'
 
 const DEFAULT_RETAIN_ENDED_RUNS_MS = 5 * 60_000
-const IDENTIFIER = /^[a-z_][a-z0-9_]{0,40}$/
-
-function checkedPrefix(prefix: string): string {
-  if (!IDENTIFIER.test(prefix)) {
-    throw new Error(
-      `run event store: tablePrefix must be a lowercase SQL identifier of at most 41 characters (letters, digits, _), got "${prefix}"`,
-    )
-  }
-  return prefix
-}
-
-const MAX_MIGRATE_ATTEMPTS = 3
-
-/**
- * Instances booting together create the same tables at once, and the losers of that race fail with
- * a unique violation; they run the migration again and find the tables the winner made.
- */
-async function migrateRacing(migrate: () => Promise<void>): Promise<void> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await migrate()
-      return
-    } catch (error) {
-      if (attempt >= MAX_MIGRATE_ATTEMPTS || !isConcurrentDdlRace(error)) throw error
-    }
-  }
-}
-
-/** Run a migration once per store; a failed one is retried on the next call. */
-function once(migrate: () => Promise<void>): () => Promise<void> {
-  let done: Promise<void> | undefined
-  return () => {
-    done ??= migrateRacing(migrate).catch((error: unknown) => {
-      done = undefined
-      throw error
-    })
-    return done
-  }
-}
 
 export interface PostgresRunEventStoreOptions {
   readonly pool: PoolLike
@@ -58,7 +19,7 @@ export interface PostgresRunEventStoreOptions {
 }
 
 export function createPostgresRunEventStore(options: PostgresRunEventStoreOptions): RunEventStore {
-  const prefix = checkedPrefix(options.tablePrefix ?? 'loopzero')
+  const prefix = checkedPrefix('run event store', options.tablePrefix ?? 'loopzero')
   const runs = `${prefix}_runs`
   const events = `${prefix}_run_events`
   const retainMs = options.retainEndedRunsMs ?? DEFAULT_RETAIN_ENDED_RUNS_MS
@@ -123,7 +84,7 @@ export interface PostgresThreadRunStoreOptions {
 export function createPostgresThreadRunStore(
   options: PostgresThreadRunStoreOptions,
 ): ThreadRunStore {
-  const table = `${checkedPrefix(options.tablePrefix ?? 'loopzero')}_thread_runs`
+  const table = `${checkedPrefix('run event store', options.tablePrefix ?? 'loopzero')}_thread_runs`
   const { pool } = options
   const ready = once(async () => {
     await pool.query(

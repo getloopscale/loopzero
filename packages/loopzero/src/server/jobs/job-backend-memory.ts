@@ -351,6 +351,19 @@ export class InMemoryJobBackend implements JobBackend {
     return Promise.resolve()
   }
 
+  async release(jobId: string, fence?: JobLeaseFence): Promise<void> {
+    const entry = this.#pending.get(jobId)
+    this.#assertHeld(jobId, entry, fence, 'release')
+    if (!entry) return Promise.resolve()
+    for (const released of this.#group(jobId, entry)) {
+      released.lockExpiresAt = null
+      released.leaseToken = null
+      released.batchLeader = null
+      released.attempts -= 1
+    }
+    return Promise.resolve()
+  }
+
   /**
    * Fail a job for good. This backend keeps no failed jobs; it says so instead of dropping one
    * silently (getloopscale/loopzero#1014). PostgresJobBackend keeps them with `last_error`.
@@ -404,7 +417,7 @@ export class InMemoryJobBackend implements JobBackend {
     jobId: string,
     entry: PendingEntry | undefined,
     fence: JobLeaseFence | undefined,
-    operation: 'ack' | 'nack' | 'extend',
+    operation: 'ack' | 'nack' | 'extend' | 'release',
   ): void {
     if (fence?.leaseToken === undefined) return
     if (entry?.leaseToken !== fence.leaseToken) throw new JobLeaseLostError(jobId, operation)

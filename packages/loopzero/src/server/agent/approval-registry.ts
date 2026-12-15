@@ -23,6 +23,7 @@ interface Pending {
   info: PendingApproval
   /** Held beside `info` rather than inside it, so `list()` cannot leak it (B-016). */
   owner?: string
+  agentName?: string
 }
 
 const CONFIGURED_SLOT = Symbol.for('loopzero.singleton.approval-registry.configured')
@@ -99,6 +100,7 @@ export function createInProcessApprovalRegistry(): ApprovalRegistry {
           timer,
           info,
           ...(opts.owner !== undefined ? { owner: opts.owner } : {}),
+          ...(opts.agentName !== undefined ? { agentName: opts.agentName } : {}),
         })
       })
     },
@@ -116,6 +118,9 @@ export function createInProcessApprovalRegistry(): ApprovalRegistry {
       // `settle` deletes the entry, so an approval that has been answered or timed out reports no
       // owner — which is what stops a later registration of the same id from inheriting one.
       return pending.get(approvalId)?.owner
+    },
+    agentOf(approvalId) {
+      return pending.get(approvalId)?.agentName
     },
   }
 }

@@ -18,6 +18,7 @@ import {
   concurrencyAndKeptKeyMigrations,
   leaseSql,
   oldestFirst,
+  releaseSql,
 } from './job-backend-postgres-sql.js'
 import {
   type JobBackend,
@@ -676,6 +677,15 @@ export class PostgresJobBackend implements JobBackend {
         ]
     const w = await this.#pool.query(write, values)
     if (fenced && w.rows.length === 0) throw new JobLeaseLostError(jobId, 'nack')
+  }
+
+  /** Give a leased job and its batch back, available at once and without counting the attempt. */
+  async release(jobId: string, fence?: JobLeaseFence): Promise<void> {
+    const { clause, params } = this.#heldGroup(jobId, fence)
+    const r = await this.#pool.query(releaseSql(this.#table, clause), params)
+    if (fence?.leaseToken !== undefined && r.rows.length === 0) {
+      throw new JobLeaseLostError(jobId, 'release')
+    }
   }
 
   #retryDelay(attempts: number): number {

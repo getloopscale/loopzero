@@ -10,6 +10,7 @@
  */
 import {
   compileLoadedAgentModule,
+  resolveAgentModule,
   streamAgentUIMessages,
   type HumanInTheLoopOptions,
 } from 'loopzero-agents'
@@ -45,10 +46,13 @@ export async function runAgentInTerminal(
   apiKey: string,
   input: RunTerminalAgentInput,
 ): Promise<{ sawError: boolean }> {
-  const compiled = compileLoadedAgentModule(mod, input.source)
   const stdout = input.stdout ?? process.stdout
   const registry = input.registry ?? getApprovalRegistry()
   const sessionId = input.sessionId ?? crypto.randomUUID()
+  const compiled = compileLoadedAgentModule(
+    await resolveAgentModule(mod, { sessionId }),
+    input.source,
+  )
   const promptApproval =
     input.promptApproval ??
     ((req: { toolName: string; timeoutMs?: number }) =>

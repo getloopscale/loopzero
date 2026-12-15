@@ -224,6 +224,15 @@ export interface JobBackend {
   nack(jobId: string, opts: JobNackOptions): Promise<void>
 
   /**
+   * Optional: give a leased job (and the batch its lease holds) back to the queue as if it had not
+   * been leased: available at once, and the attempt not counted. A worker that is stopping calls it
+   * so another worker continues without waiting for the lease to expire. With `leaseToken`, rejects
+   * with `JobLeaseLostError` when that lease no longer holds the job. Without this method the worker
+   * nacks the job instead, which counts the attempt.
+   */
+  release?(jobId: string, fence?: JobLeaseFence): Promise<void>
+
+  /**
    * Optional: keep a lease for `lockSeconds` more, counted from now, and return the new deadline.
    * A handler that is still making progress calls it (through `ctx.extendLease`) so a job that may
    * run for a long time does not need a long lock for every job. Rejects with `JobLeaseLostError`
@@ -339,6 +348,21 @@ export class RetryLaterError extends Error {
 }
 
 /**
+ * The reason of `ctx.signal` when the worker running a job with `handOffOnShutdown` stops. A handler
+ * that stops unfinished throws it (`ctx.signal.throwIfAborted()` does), and the job goes to another
+ * worker.
+ */
+export class JobWorkerStoppingError extends Error {
+  readonly code = 'JOB_WORKER_STOPPING'
+  readonly jobId: string
+  constructor(jobId: string) {
+    super(`The worker running job "${jobId}" is stopping; another worker will continue it.`)
+    this.name = 'JobWorkerStoppingError'
+    this.jobId = jobId
+  }
+}
+
+/**
  * `ack`/`nack` was called with a lease token that no longer holds the job: the lease expired and
  * another worker leased the job again (or the job is gone). The job is left untouched, because the
  * current holder owns its outcome. The runner logs it and moves on; a direct caller decides.
@@ -346,8 +370,8 @@ export class RetryLaterError extends Error {
 export class JobLeaseLostError extends Error {
   readonly code = 'JOB_LEASE_LOST'
   readonly jobId: string
-  readonly operation: 'ack' | 'nack' | 'extend'
-  constructor(jobId: string, operation: 'ack' | 'nack' | 'extend') {
+  readonly operation: 'ack' | 'nack' | 'extend' | 'release'
+  constructor(jobId: string, operation: 'ack' | 'nack' | 'extend' | 'release') {
     super(
       `Cannot ${operation} job "${jobId}": its lease expired and another worker holds it now, ` +
         'or the job no longer exists. The current holder decides its outcome.',

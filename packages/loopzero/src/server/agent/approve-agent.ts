@@ -21,7 +21,7 @@ import { closePauseSpan } from './hitl-pause-spans.js'
 /** The path segment separating the agent name from the approval id. */
 const APPROVE_SEGMENT = '/approve/'
 
-const APPROVE_PATH = /^\/api\/agents\/([^/]+)\/approve\/([^/]+)$/
+const APPROVE_PATH = /^\/api\/agents\/(.+)\/approve\/[^/]+$/
 
 /**
  * The agent named by a `/api/agents/<name>/approve/<id>` path, or `null`.
@@ -118,7 +118,8 @@ export function parseApprovalBody(body: unknown): ApprovalDecision | null {
  *   200 { resolved:true } — the approval was settled by this call
  */
 /**
- * Refuse a caller who does not own this approval, where the ledger knows the owner (B-016).
+ * Refuse an approval reached through another agent's path, and a caller who does not own it, where
+ * the ledger knows the agent and the owner (B-016).
  *
  * The agent's policy answers "may this subject touch this agent's approvals". It cannot answer "is
  * this approval theirs", because it is never told — which is why an authenticated tenant could
@@ -129,12 +130,18 @@ export function parseApprovalBody(body: unknown): ApprovalDecision | null {
  * already settled, and registered with no owner — and in all three there is nothing to compare a
  * caller against, so the endpoint behaves exactly as it did. The check only ever narrows.
  */
-async function refuseIfNotOwner(
+async function refuseIfNotTheirs(
   registry: ApprovalRegistry,
   approvalId: string,
   resolveSubject: AgentSubjectResolver | undefined,
   params: Parameters<typeof agentAccessDenied>[1],
 ): Promise<Response | undefined> {
+  // Another agent's id answers exactly like an unknown one: the policy just read is not its own.
+  const raisedBy = registry.agentOf?.(approvalId)
+  if (raisedBy !== undefined && raisedBy !== params.agent) {
+    return jsonError(404, 'NOT_PENDING', `No pending approval for id '${approvalId}'.`)
+  }
+
   const owner = registry.ownerOf(approvalId)
   if (owner === undefined) return undefined
 
@@ -254,8 +261,8 @@ export async function handleAgentApproval(
     return handleDurableApproval(request, registry.store, approvalId, params.agent, access)
   }
 
-  const notOwner = await refuseIfNotOwner(registry, approvalId, access.resolveSubject, params)
-  if (notOwner !== undefined) return notOwner
+  const refusal = await refuseIfNotTheirs(registry, approvalId, access.resolveSubject, params)
+  if (refusal !== undefined) return refusal
 
   let body: unknown = null
   try {

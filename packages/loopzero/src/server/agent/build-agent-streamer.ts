@@ -7,6 +7,7 @@
 
 import {
   compileLoadedAgentModule,
+  resolveAgentModule,
   type DeferredApproval,
   type HumanInTheLoopOptions,
   resolveSkillsSettings,
@@ -14,9 +15,13 @@ import {
 } from 'loopzero-agents'
 import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
+import { requestTrace } from '../observability/request-trace.js'
+
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import { getApprovalRegistry } from './approval-registry.js'
+import { readAgentFeedback } from './feedback.js'
 import { observeServedRun } from './observe-served-run.js'
+import { scoreServedRun } from './score-served-run.js'
 
 type Compiled = ReturnType<typeof compileLoadedAgentModule>
 
@@ -30,6 +35,8 @@ export function buildAgentHitl(
   compiled: Compiled,
   owner?: string,
   durable?: { agentName: string; sessionId: string },
+  /** The name the agent is served under; its approvals are then settled only through that name. */
+  servedAs?: string,
 ) {
   const gated = compiled.hitl
   if (gated === undefined || gated.size === 0) return undefined
@@ -62,6 +69,7 @@ export function buildAgentHitl(
     awaitApproval: (approvalId: string, opts: HumanInTheLoopOptions, toolName: string) =>
       registry.register(approvalId, {
         ...(owner !== undefined ? { owner } : {}),
+        ...(servedAs !== undefined ? { agentName: servedAs } : {}),
         timeoutMs: opts.timeout ?? 300_000,
         onTimeout: opts.onTimeout ?? 'abort',
         toolName,
@@ -106,7 +114,10 @@ export function makeThreadStartRun(
 ): (sessionId: string, message: string) => AsyncIterable<UIMessageChunk> {
   return (sessionId, message) =>
     (async function* () {
-      const compiled = compileLoadedAgentModule(mod, source)
+      const compiled = compileLoadedAgentModule(
+        await resolveAgentModule(mod, { sessionId }),
+        source,
+      )
       if (compiled.skillsResolver) {
         const settings = await resolveSkillsSettings(
           compiled.skillsResolver,
@@ -117,7 +128,7 @@ export function makeThreadStartRun(
       // No owner on this path, and that is a stated limit rather than an oversight (B-016). A thread
       // continuation runs headless — there is no request whose identity could be resolved — so an
       // approval it raises records nobody, and the approve route treats it exactly as it did before.
-      const hitl = buildAgentHitl(compiled, undefined, { agentName, sessionId })
+      const hitl = buildAgentHitl(compiled, undefined, { agentName, sessionId }, agentName)
       // Now that the model is known, let the caller pick the credential for THAT provider.
       const resolvedApiKey = typeof apiKey === 'function' ? apiKey(compiled.model) : apiKey
       const stream = streamAgentUIMessages(compiled, resolvedApiKey, { message, sessionId, hitl })
@@ -131,6 +142,11 @@ export function makeThreadStartRun(
       // attribute took a second pass to converge (getloopscale/loopzero#406): it was
       // `source`, so this route labelled every span `agent "chat"` while the plain
       // route labelled its own with a file path.
-      yield* observeServedRun(stream, { agentName, sessionId, request })
+      yield* scoreServedRun(observeServedRun(stream, { agentName, sessionId, request }), {
+        feedback: readAgentFeedback(mod),
+        agentName,
+        input: message,
+        traceId: requestTrace(request).traceId,
+      })
     })()
 }

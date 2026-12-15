@@ -40,7 +40,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 const NODE_MIN_MAJOR = 22
-const NODE_MIN_FULL = '22.12.0'
+const NODE_MIN_FULL = '22.19.0'
 
 interface BindingProbe {
   pkg: string
@@ -67,7 +67,7 @@ function checkNodeFloor(): { ok: true } | { ok: false; reason: string } {
       `loopzero requires Node >= ${NODE_MIN_FULL} (you are running v${process.versions.node}).\n\n` +
       'Quick fix:\n' +
       '  nvm use 22                    # switch to a Node 22.x already installed\n' +
-      "  nvm install 22.12             # install + switch if you don't have it\n\n" +
+      "  nvm install 22.19             # install + switch if you don't have it\n\n" +
       'Why this matters:\n' +
       '  loopzero ships AsyncLocalStorage + native fetch + structured WHATWG\n' +
       '  Streams optimizations that depend on Node 22 internals. Older Node\n' +
@@ -125,7 +125,7 @@ function checkBindingAbi(cwd: string): { ok: true } | { ok: false; reason: strin
       'Permanent fix:\n' +
       '  Prefix your dev/start command with the absolute Node 22 path:\n' +
       '    PATH="$(nvm which 22 | xargs dirname):$PATH" loopzero dev\n' +
-      '  Or use direnv with `.envrc` containing `use node 22.12.0`.',
+      '  Or use direnv with `.envrc` containing `use node 22.19.0`.',
   }
 }
 
