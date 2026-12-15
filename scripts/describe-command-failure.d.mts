@@ -29,3 +29,8 @@ export function specForMissing(
   manifest: PeerManifest,
   tarballs: ReadonlyMap<string, string>,
 ): string | undefined
+export function siblingPeerOverrides(
+  name: string,
+  manifests: ReadonlyMap<string, object>,
+  tarballs: ReadonlyMap<string, string>,
+): Record<string, string>

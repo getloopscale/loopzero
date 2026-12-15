@@ -47,6 +47,7 @@ import {
   missingPackage,
   peerSpecs,
   runWithOneRetry,
+  siblingPeerOverrides,
   specForMissing,
 } from './describe-command-failure.mjs'
 
@@ -81,9 +82,11 @@ const pkgs = readdirSync('packages', { withFileTypes: true })
  * an ordering the workflow cannot satisfy.
  */
 const siblingTarballs = new Map()
+const siblingManifests = new Map()
 const packDir = mkdtempSync(join(tmpdir(), 'load-siblings-'))
 for (const dir of pkgs) {
-  const name = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).name
+  const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+  const { name } = manifest
   const before = new Set(readdirSync(packDir))
   // eslint-disable-next-line sonarjs/no-os-command-from-path -- toolchain binary, fixed argv
   execFileSync('pnpm', ['pack', '--pack-destination', packDir], {
@@ -91,7 +94,10 @@ for (const dir of pkgs) {
     stdio: ['ignore', 'ignore', 'pipe'],
   })
   const made = readdirSync(packDir).find((f) => f.endsWith('.tgz') && !before.has(f))
-  if (made !== undefined) siblingTarballs.set(name, join(packDir, made))
+  if (made !== undefined) {
+    siblingTarballs.set(name, join(packDir, made))
+    siblingManifests.set(name, manifest)
+  }
 }
 
 let bad = 0,
@@ -108,7 +114,13 @@ for (const dir of pkgs) {
     const tgz = readdirSync(out).find((f) => f.endsWith('.tgz'))
     writeFileSync(
       join(out, 'package.json'),
-      JSON.stringify({ name: 'probe', private: true, type: 'module', version: '1.0.0' }),
+      JSON.stringify({
+        name: 'probe',
+        private: true,
+        type: 'module',
+        version: '1.0.0',
+        overrides: siblingPeerOverrides(manifest.name, siblingManifests, siblingTarballs),
+      }),
     )
     // PEERS TOO. `loopzero-agents/client/react` declares `react: >=18` as a peer, and without it
     // the import fails for something the CONSUMER owes, not the package. Probing without peers

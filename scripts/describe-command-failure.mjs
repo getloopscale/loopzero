@@ -68,17 +68,51 @@ function indent(text) {
  * that this run does not pack (`loopzero-sdk`) installs at its declared range: left to npm it
  * resolves to whatever an OPTIONAL peer's range drags in (`loopzero-host` -> `loopzero-gateway`
  * -> sdk 9.x), which conflicts with the host's own `>=12 <14` and fails the install with ERESOLVE.
- * Optional `loopzero-*` peers and packed siblings are not installed here; see `specForMissing`.
+ * Optional `loopzero-*` peers and packed siblings are not installed here; see `specForMissing` and
+ * `siblingPeerOverrides`.
  * @param {{ peerDependencies?: Record<string, string>, peerDependenciesMeta?: Record<string, { optional?: boolean }> }} manifest
  * @param {ReadonlySet<string>} siblings names packed by this run
  * @returns {string[]}
  */
 export function peerSpecs(manifest, siblings) {
   return Object.entries(manifest.peerDependencies ?? {}).flatMap(([n, r]) => {
-    if (!n.startsWith('loopzero-')) return [`${n}@${String(r).replace(/^>=/, '')}`]
+    if (n !== 'loopzero' && !n.startsWith('loopzero-'))
+      return [`${n}@${String(r).replace(/^>=/, '')}`]
     if (siblings.has(n) || manifest.peerDependenciesMeta?.[n]?.optional === true) return []
     return [`${n}@${String(r)}`]
   })
+}
+
+/**
+ * The packed siblings a package gets through a required peer, with their own packed dependencies, as
+ * npm `overrides`. The range of such a peer may start at the version the pending changesets will
+ * give the sibling, which its tarball does not carry yet and the registry does not have.
+ * @param {string} name the package under probe
+ * @param {ReadonlyMap<string, object>} manifests of the packages this run packs, by name
+ * @param {ReadonlyMap<string, string>} tarballs of the same packages
+ * @returns {Record<string, string>}
+ */
+export function siblingPeerOverrides(name, manifests, tarballs) {
+  const overrides = {}
+  const requiredPeers = (manifest) =>
+    Object.keys(manifest.peerDependencies ?? {}).filter(
+      (peer) => manifest.peerDependenciesMeta?.[peer]?.optional !== true,
+    )
+  const add = (names) => {
+    for (const sibling of names) {
+      const manifest = manifests.get(sibling)
+      if (manifest === undefined || overrides[sibling] !== undefined) continue
+      overrides[sibling] = `file:${tarballs.get(sibling)}`
+      add([...Object.keys(manifest.dependencies ?? {}), ...requiredPeers(manifest)])
+    }
+  }
+  const probed = manifests.get(name)
+  add(requiredPeers(probed))
+  // Those the package depends on itself are installed by path, and npm refuses an override of them.
+  const direct = Object.keys(probed.dependencies ?? {})
+  return Object.fromEntries(
+    Object.entries(overrides).filter(([sibling]) => !direct.includes(sibling)),
+  )
 }
 
 /**

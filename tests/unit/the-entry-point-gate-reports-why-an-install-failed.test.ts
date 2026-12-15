@@ -17,6 +17,7 @@ import {
   describeCommandFailure,
   missingPackage,
   peerSpecs,
+  siblingPeerOverrides,
   specForMissing,
   runWithOneRetry,
 } from '../../scripts/describe-command-failure.mjs'
@@ -102,8 +103,8 @@ describe('the entry-point gate installs the peers a consumer owes', () => {
 
   it('test_a_packed_sibling_peer_is_left_to_its_tarball', () => {
     const specs = peerSpecs(
-      { peerDependencies: { 'loopzero-agents': '^1.0.0' } },
-      new Set(['loopzero-agents']),
+      { peerDependencies: { loopzero: '>=0.9.0 <1.0.0', 'loopzero-agents': '^1.0.0' } },
+      new Set(['loopzero', 'loopzero-agents']),
     )
 
     expect(specs).toEqual([])
@@ -136,5 +137,39 @@ describe('the entry-point gate supplies what an entry imports and the consumer o
   it('test_an_undeclared_dependency_is_not_supplied', () => {
     expect(specForMissing('left-pad', manifest, tarballs)).toBeUndefined()
     expect(specForMissing('loopzero-sdk', manifest, tarballs)).toBeUndefined()
+  })
+})
+
+describe('a required peer this run also packs', () => {
+  const manifests = new Map<string, object>([
+    ['loopzero-next', { peerDependencies: { loopzero: '>=0.9.0 <1.0.0', next: '^16' } }],
+    [
+      'loopzero',
+      {
+        dependencies: { 'loopzero-http': '^0.1.0', zod: '^4' },
+        peerDependencies: { 'loopzero-agents': '>=0.8.0' },
+        peerDependenciesMeta: { 'loopzero-agents': { optional: true } },
+      },
+    ],
+    ['loopzero-http', {}],
+    ['loopzero-agents', {}],
+    [
+      'loopzero-host',
+      { dependencies: { loopzero: '^0.8.0' }, peerDependencies: { loopzero: '*' } },
+    ],
+  ])
+  const tarballs = new Map([...manifests.keys()].map((name) => [name, `/tmp/${name}.tgz`]))
+
+  it('comes from its tarball, with the siblings it depends on', () => {
+    expect(siblingPeerOverrides('loopzero-next', manifests, tarballs)).toEqual({
+      loopzero: 'file:/tmp/loopzero.tgz',
+      'loopzero-http': 'file:/tmp/loopzero-http.tgz',
+    })
+  })
+
+  it('is left to the install when the package also depends on it', () => {
+    expect(siblingPeerOverrides('loopzero-host', manifests, tarballs)).toEqual({
+      'loopzero-http': 'file:/tmp/loopzero-http.tgz',
+    })
   })
 })

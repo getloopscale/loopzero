@@ -14,6 +14,9 @@ import { describe, expect, it } from 'vitest'
  * fail, which is how the gap shipped. Nothing in the repository changes when a sibling repository
  * publishes a new minor, so the only place to see the drift is the registry.
  *
+ * A range may also start at a version of this repository that the pending changesets will publish:
+ * the two packages go out in the same release, so nobody can install the one without the other.
+ *
  * Without network the case is skipped and says why: an offline run proves nothing about the
  * registry, and failing it would teach people to ignore the gate.
  */
@@ -24,6 +27,7 @@ const FIRST_PARTY = (name: string): boolean =>
 
 interface Manifest {
   name: string
+  version: string
   private?: boolean
   peerDependencies?: Record<string, string>
 }
@@ -38,6 +42,30 @@ function publishedManifests(): Manifest[] {
 }
 
 type Version = [number, number, number]
+
+const BUMPS = ['patch', 'minor', 'major']
+
+/** The version the pending changesets give a package of this repository; its current one without any. */
+function versionAfterChangesets({ name, version }: Manifest): Version {
+  const [major, minor, patch] = parseVersion(version)
+  const bumps = readdirSync(join(root, '.changeset'))
+    .filter((file) => file.endsWith('.md'))
+    .flatMap((file) => {
+      const text = readFileSync(join(root, '.changeset', file), 'utf8')
+      const line = text.split('\n').find((l) => /^['"]?([\w-]+)['"]?:/.exec(l)?.[1] === name)
+      return line === undefined ? [] : [BUMPS.indexOf(line.split(':')[1]?.trim() ?? '')]
+    })
+  switch (Math.max(-1, ...bumps)) {
+    case 2:
+      return [major + 1, 0, 0]
+    case 1:
+      return [major, minor + 1, 0]
+    case 0:
+      return [major, minor, patch + 1]
+    default:
+      return [major, minor, patch]
+  }
+}
 
 function parseVersion(text: string): Version {
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(text.trim())
@@ -121,7 +149,8 @@ function latestOnNpm(name: string): string | undefined {
   }
 }
 
-const peers = publishedManifests().flatMap((m) =>
+const manifests = publishedManifests()
+const peers = manifests.flatMap((m) =>
   Object.entries(m.peerDependencies ?? {})
     .filter(([name]) => FIRST_PARTY(name))
     .map(([name, range]) => ({ owner: m.name, name, range })),
@@ -150,8 +179,12 @@ describe('first-party peer ranges against npm', () => {
         ctx.skip(`the npm registry could not be reached, so the latest ${name} is unknown`)
         return
       }
+      const sibling = manifests.find((m) => m.name === name)
+      const next = sibling && versionAfterChangesets(sibling)
+      const releasedTogether =
+        next !== undefined && compare(next, parseVersion(latest)) > 0 && rangeAdmits(range, next)
       expect(
-        rangeAdmits(range, parseVersion(latest)),
+        releasedTogether || rangeAdmits(range, parseVersion(latest)),
         `npm has ${name}@${latest}, outside "${range}": an npm install of the latest of both fails with ERESOLVE`,
       ).toBe(true)
     },
