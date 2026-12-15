@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one tool definition after another */
 /**
  * The agent-facing side of the knowledge store: the `knowledge_*` tools through which the agent
  * records what it learns about people, commitments and how they connect, reads it back with where
@@ -335,8 +336,9 @@ function searchTool(store: KnowledgeStore, index: KnowledgeIndex): CustomTool {
     name: 'knowledge_search',
     description:
       'Search every remembered record (entities, claims, commitments, connections) by words, best match first. Every word is tried first, then any word. ' +
+      'A hit has the part of the record around the words found; knowledge_lookup gives it whole. ' +
       'A claim later replaced answers with the claim that replaced it (via names the old one). ' +
-      'Returns JSON: { ok: true, queryMode, hits: [{ recordKind, id, entityId, title, body, state, via }] } or { ok: false, error, message }.',
+      'Returns JSON: { ok: true, queryMode, hits: [{ recordKind, id, entityId, title, snippet, state, via }] } or { ok: false, error, message }.',
     inputSchema: SearchInput,
     handler: (raw: unknown): Promise<string> =>
       answer(store, () => {
@@ -356,7 +358,7 @@ function searchTool(store: KnowledgeStore, index: KnowledgeIndex): CustomTool {
             id: hit.id,
             entityId: hit.entityId,
             title: hit.title,
-            body: hit.body,
+            snippet: hit.snippet,
             state: hit.state,
             ...(hit.via === undefined ? {} : { via: hit.via }),
           })),
@@ -632,6 +634,7 @@ function claimKindOfEntry(entry: KnowledgeTimelineEntry): string | undefined {
 }
 
 /** One timeline entry as the model (and the explorer) reads it. */
+// eslint-disable-next-line complexity -- one optional field after another
 export function timelineEntryView(entry: KnowledgeTimelineEntry): Answer {
   const at = iso(entry.at)
   switch (entry.type) {

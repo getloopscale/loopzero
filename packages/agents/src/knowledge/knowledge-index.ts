@@ -107,6 +107,8 @@ export interface KnowledgeSearchHit {
   readonly entityId: string
   readonly title: string
   readonly body: string
+  /** The part of `body` around the words that matched, or its beginning when they are elsewhere. */
+  readonly snippet: string
   /** BM25: lower is better. */
   readonly score: number
   readonly matched: KnowledgeMatchCounts
@@ -138,6 +140,8 @@ const MAX_OFFSET = 500
 const MAX_QUERY_TERMS = 32
 const HIT_OPEN = '\u0001'
 const HIT_CLOSE = '\u0002'
+/** How many words a snippet has, at most. SQLite takes up to 64. */
+const SNIPPET_WORDS = 32
 
 /** Common words left out of an any-word search, Portuguese and English. */
 const STOPWORDS = new Set(
@@ -267,6 +271,7 @@ function sync(db: SqliteDatabase, documents: readonly IndexedDocument[]): number
       seen.add(document.id)
       const hash = hashText(JSON.stringify(document))
       const row = held.get(document.id)
+      // eslint-disable-next-line security/detect-possible-timing-attacks -- a content hash, not a secret
       if (row?.hash === hash) continue
       if (row !== undefined) deleteFts.run(row.fts_rowid)
       const inserted = insertFts.run(
@@ -375,8 +380,10 @@ interface Row {
   readonly title_hl: string
   readonly aliases_hl: string
   readonly body_hl: string
+  readonly snippet: string
 }
 
+// eslint-disable-next-line complexity -- each filter of a query is optional
 function search(
   db: SqliteDatabase,
   state: KnowledgeState,
@@ -403,7 +410,8 @@ function search(
        bm25(docs_fts, 0, 0, 0, 0, 0, 8, 6, 1) AS score,
        highlight(docs_fts, 5, '${HIT_OPEN}', '${HIT_CLOSE}') AS title_hl,
        highlight(docs_fts, 6, '${HIT_OPEN}', '${HIT_CLOSE}') AS aliases_hl,
-       highlight(docs_fts, 7, '${HIT_OPEN}', '${HIT_CLOSE}') AS body_hl
+       highlight(docs_fts, 7, '${HIT_OPEN}', '${HIT_CLOSE}') AS body_hl,
+       snippet(docs_fts, 7, '', '', '…', ${String(SNIPPET_WORDS)}) AS snippet
      FROM docs_fts WHERE docs_fts MATCH ? AND ${filters.join(' AND ')}
      ORDER BY score, id LIMIT ?`,
   )
@@ -440,7 +448,9 @@ function search(
     const entity = survivorOf(state, current.entityId)
     if (entity === undefined) continue
     taken.add(current.id)
-    later.push({ ...hit, id: current.id, body: current.statement, state: 'current', via: row.id })
+    const body = current.statement
+    const snippet = beginningOf(body)
+    later.push({ ...hit, id: current.id, body, snippet, state: 'current', via: row.id })
   }
   return { hits: [...direct, ...later].slice(offset, offset + limit), queryMode }
 }
@@ -452,6 +462,7 @@ function hitOf(row: Row): KnowledgeSearchHit {
     entityId: row.entity_id,
     title: row.title,
     body: row.body,
+    snippet: row.snippet,
     score: row.score,
     matched: {
       title: countHits(row.title_hl),
@@ -460,6 +471,12 @@ function hitOf(row: Row): KnowledgeSearchHit {
     },
     state: row.state,
   }
+}
+
+/** As much of `text` as a snippet holds: the words that matched are not in it. */
+function beginningOf(text: string): string {
+  const words = text.split(/\s+/)
+  return words.length <= SNIPPET_WORDS ? text : `${words.slice(0, SNIPPET_WORDS).join(' ')}…`
 }
 
 /** The current claim that replaced `id`, following replacements to the end; none when it was withdrawn. */

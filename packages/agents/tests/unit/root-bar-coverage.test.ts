@@ -293,6 +293,9 @@ const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
   SqliteSessionStore: { verdict: 'out', reason: R.SESSION_LIFECYCLE },
   RetentionPolicyError: { verdict: 'out', reason: R.SESSION_LIFECYCLE },
   LiveSessionError: { verdict: 'out', reason: R.SESSION_LIFECYCLE },
+  selectForkedRecords: { verdict: 'out', reason: R.SESSION_LIFECYCLE },
+  transferSession: { verdict: 'out', reason: R.SESSION_LIFECYCLE },
+  SessionOwnerError: { verdict: 'out', reason: R.SESSION_LIFECYCLE },
   scopedConversationId: { verdict: 'out', reason: R.SCOPING_IS_FRAMEWORK },
   sessionScopePrefix: { verdict: 'out', reason: R.SCOPING_IS_FRAMEWORK },
 
@@ -323,6 +326,8 @@ const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
   GenerateObjectError: { verdict: 'in', via: 'M67 root-bar typed-errors block' },
   StreamObjectError: { verdict: 'in', via: 'M67 root-bar typed-errors block' },
   ToolError: { verdict: 'in', via: 'M67 root-bar typed-errors block' },
+  // `forkBeforeUserTurn` throws it when the store refuses the destination.
+  SessionForkError: { verdict: 'in', via: 'M67 root-bar typed-errors block' },
 }
 
 const rootBarValues = (): string[] =>

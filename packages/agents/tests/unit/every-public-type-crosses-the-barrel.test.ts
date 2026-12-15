@@ -217,5 +217,6 @@ describe('every type an exported signature names crosses the barrel', () => {
       'these types appear in an exported signature and a consumer cannot name them — the shape ' +
         'bridge/index.ts enumerates five times by issue number',
     ).toEqual([])
-  })
+    // Parses every declaration file of the build: past the 5 s default beside a loaded suite.
+  }, 60_000)
 })

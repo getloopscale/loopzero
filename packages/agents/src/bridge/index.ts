@@ -186,6 +186,12 @@ export {
 // functions with the SDK's `X.create()` shape. A plain re-export carries both spaces.
 export { AgentBuilder, ContextualTool } from './agent-builder.js'
 export {
+  defineAgentSource,
+  resolveAgentModule,
+  type AgentSource,
+  type AgentSourceRun,
+} from './agent-source.js'
+export {
   compileAgentModule,
   compileLoadedAgentModule,
   streamAgentUIMessages,

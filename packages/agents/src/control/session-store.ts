@@ -28,6 +28,8 @@ export interface SessionStore {
   interrupt(session: string): 'cancelled' | 'no_turn'
   /** Inject `message` into the session's running turn (`queueMode: 'steer'`). */
   steer(session: string, message: string): Promise<'steered' | 'no_turn'>
+  /** Whether a turn is running on `session`, or waiting for the one before it to unwind. */
+  isBusy(session: string): boolean
   /** Stop every turn `owner` started. */
   cancelOwnedBy(owner: object): void
   /** Stop every turn, wait for them (up to `drainMs`), and dispose every agent. */
@@ -82,7 +84,8 @@ const DEFAULT_MAX = 16
 const DEFAULT_DRAIN_MS = 5000
 /** How long a turn on a running, not yet cancelled session waits for a close or interrupt in flight. */
 const GRACE_MS = 250
-const SESSION_ID = /^[A-Za-z0-9_-]{1,64}$/
+/** A session id the store takes; any other answers `badSessionCode`. */
+export const SESSION_ID = /^[A-Za-z0-9_-]{1,64}$/
 
 const DEFAULT_REDIRECT_NOTE =
   '[The owner stopped your previous answer and withdrew that request. Do not continue it. Answer only the message below.]\n\n'
@@ -471,6 +474,7 @@ export function createSessionStore<A = SdkAgentHandle<SdkMessage>>(
       return turn === undefined ? 'no_turn' : stop(state, turn)
     },
     steer: (session, message) => steer(state, session, message),
+    isBusy: (session) => stoppable(state, session) !== undefined,
     cancelOwnedBy: (owner) => {
       cancelOwnedBy(state, owner)
     },

@@ -217,7 +217,48 @@ describe('the knowledge search index', () => {
     expect(answer).toMatchObject({
       ok: true,
       queryMode: 'all',
-      hits: [{ recordKind: 'fact', body: 'Ana likes tea.' }],
+      hits: [{ recordKind: 'fact', snippet: 'Ana likes tea.' }],
     })
+  })
+})
+
+describe('a search hit', () => {
+  const filler = (word: string) =>
+    Array.from({ length: 60 }, (_, n) => `${word}${String(n)}`).join(' ')
+
+  it('has the words around the match and not the whole body', async () => {
+    const statement = `${filler('before')} the boiler leaks ${filler('after')}`
+    await store.recordFact({ entity: { name: 'House' }, statement, source: said })
+
+    const [hit] = index.search('boiler').hits
+
+    expect(hit?.snippet).toContain('the boiler leaks')
+    expect(hit?.snippet.split(' ').length).toBeLessThanOrEqual(32)
+    expect(hit?.snippet).not.toContain('before0 ')
+  })
+
+  it('gives an agent the snippet, through the tool', async () => {
+    const statement = `${filler('before')} the boiler leaks ${filler('after')}`
+    await store.recordFact({ entity: { name: 'House' }, statement, source: said })
+    const tools = createKnowledgeTools({ store, index, conversationId: () => 'c-1' })
+    const tool = tools.find(({ name }) => name === 'knowledge_search')
+
+    const answer = String(await tool?.handler({ query: 'boiler' }, {} as never))
+
+    expect(JSON.parse(answer).hits[0].snippet).toContain('the boiler leaks')
+    expect(answer).not.toContain('before0 ')
+  })
+
+  it('has the beginning of the claim that replaced the one found', async () => {
+    const entity = { name: 'House' }
+    const old = await store.recordFact({ entity, statement: 'The boiler is old', source: said })
+    const statement = filler('new')
+    await store.recordFact({ entity, statement, source: said, supersedes: old.fact.id })
+
+    const [hit] = index.search('boiler').hits
+
+    expect(hit?.via).toBe(old.fact.id)
+    expect(hit?.snippet.startsWith('new0 new1')).toBe(true)
+    expect(hit?.snippet.endsWith('new31…')).toBe(true)
   })
 })

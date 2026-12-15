@@ -159,8 +159,11 @@ describe('the infra subpath surface is locked', () => {
     // `web_fetch` extraction engine's: `WebFetchContentExtractor`, `WebFetchExtractFormat`,
     // `WebFetchExtractMode`, `WebFetchExtractionErrorCode`, `WebFetchExtractionRequest` and
     // `WebFetchExtractionResult`.
+    //
+    // 265 since the floor moved to `loopzero-sdk` 0.7.1: +4 in `sandbox`, nothing removed. They are
+    // `SandboxReattachError` and the types `E2BConnectOptions`, `E2BSandboxClass`, `SandboxStartResult`.
     const total = Object.values(SNAPSHOT).reduce((n, s) => n + s.values.length + s.types.length, 0)
-    expect(total).toBe(261)
+    expect(total).toBe(265)
   })
 
   /**

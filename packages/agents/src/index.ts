@@ -354,6 +354,7 @@ export type { ToolResultContentBlock, WiredEntity } from 'loopzero-sdk'
 export {
   GenerateObjectError,
   LayerOrderError,
+  SessionForkError,
   StreamObjectError,
   ToolError,
   UngatedCapabilityError,

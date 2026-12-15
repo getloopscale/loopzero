@@ -103,6 +103,7 @@ function toRecord(headers: Record<string, string> | Headers | undefined): Record
  * ADR-0050 D3.
  */
 export class HttpTransport implements AgentTransport {
+  #traceId: string | undefined
   readonly #api: string
   readonly #headers: HeadersResolver
   readonly #fetch: typeof fetch
@@ -151,6 +152,7 @@ export class HttpTransport implements AgentTransport {
       )
     }
     this.#runIds.set(response.headers.get('x-loopzero-run-id') ?? undefined)
+    this.#traceId = response.headers.get('x-loopzero-trace-id') ?? undefined
     return responseToChunkStream(response)
   }
 
@@ -172,6 +174,36 @@ export class HttpTransport implements AgentTransport {
     return responseToChunkStream(response)
   }
 
+  /** The trace of the last run, to rate it later through {@link sendFeedback}. */
+  get lastTraceId(): string | undefined {
+    return this.#traceId
+  }
+
+  /**
+   * Rate a run of an agent that exports `feedback`. Resolves to the id of what was stored, which
+   * `PUT <api>/feedback/<id>` takes to change it.
+   */
+  async sendFeedback(rating: RunRating): Promise<{ id: string }> {
+    const traceId = rating.traceId ?? this.#traceId
+    if (traceId === undefined) throw new Error('No run to rate: no traceId, and no run was started')
+    const response = await this.#fetch(`${this.#api}/feedback`, {
+      method: 'POST',
+      headers: agentRequestHeaders(
+        { 'content-type': 'application/json', 'X-LoopZero-Action': '1' },
+        this.#resolveHeaders(),
+      ),
+      body: JSON.stringify({ ...rating, traceId }),
+    })
+    if (!response.ok) {
+      const reason = await envelopeMessageOf(response)
+      throw new Error(
+        `Feedback on run ${traceId} failed: ${response.status}` +
+          (reason === undefined ? '' : `. ${reason}`),
+      )
+    }
+    return (await response.json()) as { id: string }
+  }
+
   async approve(approvalId: string, decision: ApprovalDecision): Promise<void> {
     const response = await this.#fetch(`${this.#api}/approve/${approvalId}`, {
       method: 'POST',
@@ -185,6 +217,17 @@ export class HttpTransport implements AgentTransport {
       throw new Error(`Approve ${approvalId} failed: ${response.status} ${response.statusText}`)
     }
   }
+}
+
+/** What a person says about one run. */
+export interface RunRating {
+  /** From 0, the worst, to 1, the best. */
+  value: number
+  comment?: string
+  /** What is rated, when the page asks about more than one thing. Default `rating`. */
+  name?: string
+  /** The run, by its trace. Default: the last one this transport started. */
+  traceId?: string
 }
 
 /**

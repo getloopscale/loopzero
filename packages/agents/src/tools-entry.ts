@@ -463,9 +463,13 @@ export {
   type KnowledgeVaultConflictItem,
 } from './knowledge/knowledge-types.js'
 export type {
+  KnowledgeActivityEntry,
+  KnowledgeActivityQuery,
   KnowledgeConnection,
+  KnowledgeReader,
   KnowledgeRecordVersion,
   KnowledgeVaultConflict,
+  KnowledgeWriteOptions,
   MergeInput,
   MergeResult,
   PinInput,
@@ -485,6 +489,14 @@ export {
   type KnowledgeRelationshipDefinition,
 } from './knowledge/knowledge-ontology.js'
 export { KNOWLEDGE_CONFLICTS_DIRECTORY } from './knowledge/knowledge-vault.js'
+export {
+  createSharedKnowledge,
+  KnowledgeAccessError,
+  type CreateSharedKnowledgeOptions,
+  type KnowledgeItemKind,
+  type KnowledgeRole,
+  type SharedKnowledge,
+} from './knowledge/knowledge-shared.js'
 export {
   createKnowledgeIndex,
   KNOWLEDGE_INDEX_FILE,

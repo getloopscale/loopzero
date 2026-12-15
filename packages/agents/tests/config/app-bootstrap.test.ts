@@ -151,7 +151,7 @@ describe('app bootstrap', () => {
     })
 
     it('loads a declaration below a line with no equals sign or no name, whatever the Node', async () => {
-      // On Node 22.12, the floor in .nvmrc, util.parseEnv drops every declaration after a line with
+      // On Node 22.12 util.parseEnv drops every declaration after a line with
       // no `=`: handing it the raw file loaded nothing here, while Node 22.23 loaded GOOD.
       const { env, record } = await load('# a comment\n\n=NO_NAME\nNO_EQUALS_SIGN\nGOOD=y\n')
       expect([...record.loaded]).toEqual(['GOOD'])

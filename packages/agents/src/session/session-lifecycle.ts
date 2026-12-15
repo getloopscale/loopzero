@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 
+import type { SessionStore } from 'loopzero-sdk'
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import {
   forkTranscript,
@@ -514,6 +515,31 @@ export async function forkBeforeUserTurn(
   readonly transcript: string
   readonly recordIndex: number
   readonly selectedText: string
+}>
+/**
+ * The same cut over a {@link SessionStore} (Postgres, SQLite, memory): the store copies the records,
+ * refusing a destination that already has any, and the source is only read.
+ */
+export async function forkBeforeUserTurn(
+  srcId: string,
+  newId: string,
+  nth: number,
+  options: { readonly store: SessionStore },
+): Promise<{
+  readonly recordIndex: number
+  readonly selectedText: string
+  readonly copied: number
+}>
+export async function forkBeforeUserTurn(
+  srcId: string,
+  newId: string,
+  nth: number,
+  options: { readonly cwd: string; readonly root?: string } | { readonly store: SessionStore },
+): Promise<{
+  readonly transcript?: string
+  readonly recordIndex: number
+  readonly selectedText: string
+  readonly copied?: number
 }> {
   if (!Number.isInteger(nth) || nth < 1) {
     throw new LoopZeroAgentError(
@@ -529,22 +555,12 @@ export async function forkBeforeUserTurn(
         `truncate the source transcript in place.`,
     )
   }
+  if ('store' in options) return forkInStore(options.store, srcId, newId, nth)
   const root = options.root ?? transcriptRoot()
   const src = transcriptPath(root, options.cwd, srcId)
   const dst = transcriptPath(root, options.cwd, newId)
 
-  const turns = reachableUserTurns(src)
-  // Bounds, not a null check: `noUncheckedIndexedAccess` is off, so the element type lies about
-  // out-of-range access and the linter flags the honest guard as unnecessary.
-  if (nth > turns.length) {
-    throw new LoopZeroAgentError(
-      `forkBeforeUserTurn: session "${srcId}" has ${String(turns.length)} reachable user turn(s), ` +
-        `so turn ${String(nth)} does not exist. "Reachable" excludes tool results, goal ` +
-        `continuations, and anything before the last compaction boundary — those are records the ` +
-        `user did not type or can no longer see.`,
-    )
-  }
-  const selected = turns[nth - 1]
+  const selected = nthUserTurn(srcId, reachableUserTurns(src), nth)
 
   // `liveSessionPaths` is the SDK's own guard against writing over a session in use, and it takes
   // the paths from the caller because only the caller knows which are live. This module computes
@@ -559,6 +575,47 @@ export async function forkBeforeUserTurn(
   // an index forces every consumer to re-read the transcript to learn what it just selected — which
   // is what LoopCode's backtrack module had to do.
   return { transcript: dst, recordIndex: selected.index, selectedText: selected.text }
+}
+
+/** The `nth` user turn, or the refusal that says how many there are. */
+function nthUserTurn(
+  srcId: string,
+  turns: readonly { index: number; text: string }[],
+  nth: number,
+): { index: number; text: string } {
+  // Bounds, not a null check: `noUncheckedIndexedAccess` is off, so the element type lies about
+  // out-of-range access and the linter flags the honest guard as unnecessary.
+  if (nth > turns.length) {
+    throw new LoopZeroAgentError(
+      `forkBeforeUserTurn: session "${srcId}" has ${String(turns.length)} reachable user turn(s), ` +
+        `so turn ${String(nth)} does not exist. "Reachable" excludes tool results, goal ` +
+        `continuations, and anything before the last compaction boundary — those are records the ` +
+        `user did not type or can no longer see.`,
+    )
+  }
+  return turns[nth - 1]
+}
+
+async function forkInStore(
+  store: SessionStore,
+  srcId: string,
+  newId: string,
+  nth: number,
+): Promise<{
+  readonly recordIndex: number
+  readonly selectedText: string
+  readonly copied: number
+}> {
+  if (store.forkRecords === undefined) {
+    throw new LoopZeroAgentError(
+      'forkBeforeUserTurn: this SessionStore has no `forkRecords`, so it cannot fork a session. ' +
+        "The SDK's file, SQLite, memory and Postgres stores have it since loopzero-sdk 0.7.0.",
+    )
+  }
+  const turns = userTurnsIn(await store.readRecords(srcId))
+  const selected = nthUserTurn(srcId, turns, nth)
+  const { copied } = await store.forkRecords(srcId, newId, { beforeRecordIndex: selected.index })
+  return { recordIndex: selected.index, selectedText: selected.text, copied }
 }
 
 /** One user turn a backtrack UI can offer. */
@@ -576,8 +633,12 @@ export interface UserTurnPreview {
  */
 export async function listUserTurns(
   sessionId: string,
-  options: { readonly cwd: string; readonly root?: string },
+  options: { readonly cwd: string; readonly root?: string } | { readonly store: SessionStore },
 ): Promise<readonly UserTurnPreview[]> {
+  if ('store' in options) {
+    const records = (await options.store.readRecords(sessionId)) as readonly TranscriptRecord[]
+    return userTurnsIn(records).map((turn, i) => ({ nth: i + 1, text: turn.text }))
+  }
   const path = transcriptPath(options.root ?? transcriptRoot(), options.cwd, sessionId)
   try {
     await stat(path)
@@ -625,7 +686,7 @@ function isGenuineUserTurn(record: TranscriptRecord): boolean {
   return !text.startsWith(GOAL_CONTINUATION_MARKER)
 }
 
-/** Indices of the reachable user turns, in order, and the text of each. */
+/** Indices of the reachable user turns of a transcript file, in order, and the text of each. */
 function reachableUserTurns(src: string): { index: number; text: string }[] {
   // `loadJsonl`, not `readTranscript`: the latter is declared on the SDK's internal transcript
   // module and is NOT on the `/persistence` surface. Reaching past the published entry to get it
@@ -634,10 +695,15 @@ function reachableUserTurns(src: string): { index: number; text: string }[] {
   //
   // A live transcript can end in a half-written line (the writer is mid-append, or died mid-append).
   // Tolerate that LAST line only; corruption in the middle of the file still throws.
-  const records = loadJsonl<TranscriptRecord>(src, {
-    tolerateTrailingPartialLine: true,
-  }) as readonly TranscriptRecord[]
+  return userTurnsIn(
+    loadJsonl<TranscriptRecord>(src, {
+      tolerateTrailingPartialLine: true,
+    }),
+  )
+}
 
+/** The one rule for which records are user turns, whatever the records were read from. */
+function userTurnsIn(records: readonly TranscriptRecord[]): { index: number; text: string }[] {
   // The LAST boundary, not the first: an old transcript can carry several, and only the most recent
   // one describes what the model can still see.
   let floor = -1

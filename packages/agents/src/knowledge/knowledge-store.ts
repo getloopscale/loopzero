@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the store and the operations that edit its pages share their private types */
 /**
  * Durable knowledge about the people, organizations and projects an assistant's owner deals with,
  * the commitments between them and the typed connections among them, every record carrying where
@@ -28,9 +29,9 @@ import {
   fieldProblem,
   KNOWLEDGE_ONTOLOGY_FILE,
   loadKnowledgeOntology,
-  resolveEntityType,
   type KnowledgeOntology,
 } from './knowledge-ontology.js'
+import { namesOf, normalizeName, readerOf, typeName } from './knowledge-reader.js'
 import {
   COMMITMENT_DIRECTIONS,
   KNOWLEDGE_ASSERTION_ORIGINS,
@@ -53,9 +54,9 @@ import {
   type KnowledgeSource,
   type KnowledgeVaultConflictItem,
 } from './knowledge-types.js'
+import { readVaultEdits, type VaultOperation } from './knowledge-vault-reconcile.js'
 import {
   hashText,
-  isCurrentFact,
   KNOWLEDGE_CONFLICTS_DIRECTORY,
   KNOWLEDGE_VAULT_DIRECTORY,
   listVaultPages,
@@ -63,11 +64,10 @@ import {
   readIfPresent,
   renderKnowledgeVault,
   survivorOf,
-  vaultPathIn,
   writeKnowledgeVault,
   type RenderedPage,
 } from './knowledge-vault.js'
-import { readVaultEdits, type VaultOperation } from './knowledge-vault-reconcile.js'
+import { checkVersion } from './knowledge-version.js'
 
 /** An entity named by id, or by name (found by name or alias, created when no entity has it). */
 export type EntityRef =
@@ -81,7 +81,7 @@ export type EntityRef =
       readonly fields?: Readonly<Record<string, KnowledgeFieldValue>>
     }
 
-export interface RecordFactInput {
+export interface RecordFactInput extends KnowledgeWriteOptions {
   readonly entity: EntityRef
   readonly statement: string
   /** What kind of claim the statement is. Default `fact`. */
@@ -95,7 +95,7 @@ export interface RecordFactInput {
   readonly supersedes?: string
 }
 
-export interface RecordCommitmentInput {
+export interface RecordCommitmentInput extends KnowledgeWriteOptions {
   readonly entity: EntityRef
   readonly direction: CommitmentDirection
   readonly description: string
@@ -104,15 +104,15 @@ export interface RecordCommitmentInput {
   readonly source: KnowledgeSource
 }
 
-export interface RecordRelationshipInput {
+export interface RecordRelationshipInput extends KnowledgeWriteOptions {
   readonly from: EntityRef
   readonly to: EntityRef
-  /** A relationship type the ontology declares. */
+  /** A relationship type the ontology declares. `expectedVersion` is of the entity it starts at. */
   readonly label: string
   readonly source: KnowledgeSource
 }
 
-export interface MergeInput {
+export interface MergeInput extends KnowledgeWriteOptions {
   /** The entity that stays. */
   readonly survivorId: string
   /** The entity that becomes part of it; kept in the file, pointing at the survivor. */
@@ -132,6 +132,8 @@ export interface EntityProfile {
   /** The facts neither replaced nor withdrawn, oldest first, including those of entities merged into it. */
   readonly facts: readonly KnowledgeFact[]
   readonly openCommitments: readonly KnowledgeCommitment[]
+  /** Moves when any record about the entity does. Pass it back as `expectedVersion` on a write. */
+  readonly version: string
 }
 
 /** One connection of an entity: the edge, which way it points from the entity, and the entity at the other end. */
@@ -234,8 +236,29 @@ export interface VaultReconcileReport {
   readonly conflicts: readonly string[]
 }
 
-/** The durable knowledge store: reads are synchronous over the loaded state, writes are saved in order. */
-export interface KnowledgeStore {
+export interface KnowledgeActivityQuery {
+  /** Epoch milliseconds: only what happened then or later. */
+  readonly since?: number
+  /** The `cursor` of the last entry read: only what comes after it. */
+  readonly after?: string
+  /** 1 to 500, default 50. */
+  readonly limit?: number
+}
+
+/** One event of the store, with the cursor that reads on from it. */
+export type KnowledgeActivityEntry = KnowledgeTimelineEntry & { readonly cursor: string }
+
+/** What a write may say about what it was decided on. */
+export interface KnowledgeWriteOptions {
+  /**
+   * The `version` of the entity's profile when it was read. When the store holds another one by the
+   * time of the write, nothing is written and the call rejects with {@link KnowledgeConflictError}.
+   */
+  readonly expectedVersion?: string
+}
+
+/** The reading half of a {@link KnowledgeStore}, synchronous over the loaded state. */
+export interface KnowledgeReader {
   /** The entities that stand on their own (an entity merged into another is left out). */
   entities(): KnowledgeEntity[]
   /** The entity with id `id`, merged or not. */
@@ -261,6 +284,20 @@ export interface KnowledgeStore {
   /** Records the ontology no longer declares the type of, one line each. */
   diagnostics(): string[]
   /**
+   * The entity's facts (current, replaced and withdrawn), commitments, connections and merges as
+   * dated events, oldest first. Throws {@link KnowledgeNotFoundError} for an unknown id.
+   */
+  timeline(entityId: string): KnowledgeTimeline
+  /**
+   * What happened in the whole store, oldest first. To follow it, pass the `cursor` of the last entry
+   * as `after`. Events are dated by the clock of the process that wrote them.
+   */
+  activity(query?: KnowledgeActivityQuery): KnowledgeActivityEntry[]
+}
+
+/** The durable knowledge store: reads are synchronous over the loaded state, writes are saved in order. */
+export interface KnowledgeStore extends KnowledgeReader {
+  /**
    * Record a fact about the entity `input.entity` names, creating the entity when no entity has the
    * name. Rejects with {@link KnowledgeConflictError} when the name answers to several entities or
    * `supersedes` names a fact already replaced or about another entity.
@@ -268,26 +305,29 @@ export interface KnowledgeStore {
   recordFact(input: RecordFactInput): Promise<RecordedFact>
   recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>
   /** Mark an open commitment done. Rejects with {@link KnowledgeNotFoundError} or, when it is already done, {@link KnowledgeConflictError}. */
-  completeCommitment(id: string, options?: { readonly note?: string }): Promise<KnowledgeCommitment>
+  completeCommitment(
+    id: string,
+    options?: { readonly note?: string } & KnowledgeWriteOptions,
+  ): Promise<KnowledgeCommitment>
   /** Record a typed edge between two entities; the ontology decides which labels and endpoint types are allowed. */
   recordRelationship(input: RecordRelationshipInput): Promise<RecordedRelationship>
   /** Withdraw a fact or a relationship: it stays in the file, marked, and leaves every answer. */
-  withdraw(id: string, reason: string): Promise<KnowledgeFact | KnowledgeRelationship>
+  withdraw(
+    id: string,
+    reason: string,
+    options?: KnowledgeWriteOptions,
+  ): Promise<KnowledgeFact | KnowledgeRelationship>
   /** Merge two standing entities of the same type into one. */
   merge(input: MergeInput): Promise<MergeResult>
   /** Undo the merge of `absorbedId`, taking back the aliases and fields it gave the survivor. */
   unmerge(
     absorbedId: string,
     reason: string,
+    options?: KnowledgeWriteOptions,
   ): Promise<{ restored: KnowledgeEntity; survivor: KnowledgeEntity }>
   /** Approve a summary for automatic recall. Only an owner may do this; the caller checks who asks. */
   pin(input: PinInput): Promise<KnowledgePin>
   unpin(id: string): Promise<KnowledgePin>
-  /**
-   * The entity's facts (current, replaced and withdrawn), commitments, connections and merges as
-   * dated events, oldest first. Throws {@link KnowledgeNotFoundError} for an unknown id.
-   */
-  timeline(entityId: string): KnowledgeTimeline
   /**
    * The versions of the record `id` in the checkpoints, newest first, reading at most `limit`
    * checkpoints (default 50). Rejects with {@link KnowledgeInputError} without checkpoints.
@@ -357,6 +397,7 @@ const DEFAULT_HISTORY_LIMIT = 50
  * temporary file with mode 0600 beside it and renames it over the file, changes run one after
  * another and, across processes, under a lock file, so the file is always whole.
  */
+// eslint-disable-next-line max-lines-per-function -- one closure over the state, the vocabulary and the vault, reloaded together
 export function createKnowledgeStore(
   filePath: string,
   options: CreateKnowledgeStoreOptions = {},
@@ -407,6 +448,7 @@ export function createKnowledgeStore(
   const readEdits = async (
     next: MutableState,
     terms: KnowledgeOntology,
+    // eslint-disable-next-line sonarjs/cognitive-complexity -- each edit is applied, skipped or kept as a conflict
   ): Promise<{ applied: string[]; conflicts: KnowledgeVaultConflictError[]; changed: boolean }> => {
     const none = { applied: [], conflicts: [], changed: false }
     if (vault === undefined) return none
@@ -529,6 +571,21 @@ export function createKnowledgeStore(
     describe: (result: T) => string,
   ): Promise<T> => (await transact(mutation, describe)).result
 
+  /** A write about the entity `about` names, refused when its version is no longer the expected one. */
+  const versioned = <T>(
+    { expectedVersion }: KnowledgeWriteOptions,
+    about: (result: T) => string,
+    mutation: (next: MutableState, terms: KnowledgeOntology) => T,
+    describe: (result: T) => string,
+  ): Promise<T> =>
+    serialized((next, terms) => {
+      const before = copyOf(next)
+      const result = mutation(next, terms)
+      // A throw here leaves the change unsaved.
+      checkVersion(before, about(result), expectedVersion)
+      return result
+    }, describe)
+
   const locked = async <T>(work: () => Promise<T>): Promise<T> => {
     if (!lock) return work()
     await mkdir(directory, { recursive: true, mode: 0o700 })
@@ -565,25 +622,7 @@ export function createKnowledgeStore(
   }
 
   return {
-    entities: () => [...current().entities.values()].filter((e) => e.mergedInto === undefined),
-    entity: (id) => current().entities.get(id),
-    findEntities: (query, kind) =>
-      findEntities(current(), query, kind === undefined ? undefined : typeName(vocabulary(), kind)),
-    profile: (entityId) => profileOf(current(), entityId),
-    openCommitments: (filter = {}) => openCommitments(current(), filter),
-    connections: (entityId) => connectionsOf(current(), entityId),
-    pins: () => [...current().pins.values()],
-    snapshot: () => current(),
-    ontology: () => vocabulary(),
-    vaultPath: (entity) => vaultPathIn(vocabulary(), entity),
-    conflicts: () =>
-      [...current().projection].flatMap(([path, page]) =>
-        page.conflict === undefined
-          ? []
-          : [{ path, detectedAt: page.conflict.detectedAt, copy: page.conflict.copy }],
-      ),
-    diagnostics: () => diagnosticsOf(current(), vocabulary()),
-    timeline: (entityId) => timelineOf(current(), entityId),
+    ...readerOf(current, vocabulary),
     history: async (id, limit = DEFAULT_HISTORY_LIMIT) => {
       if (checkpoints === undefined) {
         throw new KnowledgeInputError(
@@ -655,7 +694,9 @@ export function createKnowledgeStore(
       if (claimKind !== 'belief' && heldBy !== undefined) {
         throw new KnowledgeInputError(`heldBy is for beliefs only, not for a ${claimKind}`)
       }
-      return serialized(
+      return versioned(
+        input,
+        (r) => r.entity.id,
         (next, terms) =>
           recordFactIn(
             next,
@@ -681,7 +722,9 @@ export function createKnowledgeStore(
       const source = checkSource(input.source)
       checkOneOf('direction', COMMITMENT_DIRECTIONS, input.direction)
       if (input.dueDate !== undefined) checkDueDate(input.dueDate)
-      return serialized(
+      return versioned(
+        input,
+        (r) => r.entity.id,
         (next, terms) => {
           const at = now()
           const { entity, created } = resolveEntity(next, terms, input.entity, at)
@@ -703,7 +746,9 @@ export function createKnowledgeStore(
     },
     completeCommitment: async (id, completion = {}) => {
       const note = completion.note === undefined ? undefined : requireText('note', completion.note)
-      return serialized(
+      return versioned(
+        completion,
+        (done) => done.entityId,
         (next) => {
           const held = next.commitments.get(id)
           if (held === undefined) throw new KnowledgeNotFoundError('commitment', id)
@@ -724,28 +769,36 @@ export function createKnowledgeStore(
     recordRelationship: async (input) => {
       const source = checkSource(input.source)
       const label = requireText('label', input.label)
-      return serialized(
+      return versioned(
+        input,
+        (r) => r.from.id,
         (next, terms) => recordRelationshipIn(next, terms, { ...input, label, source }, now()),
         (r) => `record ${r.relationship.id}: ${r.from.name} ${r.relationship.label} ${r.to.name}`,
       )
     },
-    withdraw: async (id, reason) => {
+    withdraw: async (id, reason, options = {}) => {
       const why = requireText('reason', reason)
-      return serialized(
+      return versioned(
+        options,
+        (record) => ('fromId' in record ? record.fromId : record.entityId),
         (next) => withdrawIn(next, id, why, now()),
         (record) => `withdraw ${record.id}: ${why}`,
       )
     },
     merge: async (input) => {
       const reason = requireText('reason', input.reason)
-      return serialized(
+      return versioned(
+        input,
+        (r) => r.survivor.id,
         (next) => mergeIn(next, { ...input, reason }, now()),
         (r) => `merge ${r.absorbed.id} into ${r.survivor.id}: ${reason}`,
       )
     },
-    unmerge: async (absorbedId, reason) => {
+    unmerge: async (absorbedId, reason, options = {}) => {
       const why = requireText('reason', reason)
-      return serialized(
+      return versioned(
+        options,
+        (r) => r.survivor.id,
         (next) => unmergeIn(next, absorbedId, now()),
         (r) => `unmerge ${r.restored.id} from ${r.survivor.id}: ${why}`,
       )
@@ -788,6 +841,7 @@ export function createKnowledgeStore(
 }
 
 /** Apply one hand-edit operation of the page `path` to `next`; a refusal throws a `KnowledgeError`. */
+// eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- one branch per operation of a page
 function applyOperation(
   next: MutableState,
   operation: VaultOperation,
@@ -1158,171 +1212,6 @@ async function historyOf(
   if (!versions.some((version) => version.record !== undefined))
     throw new KnowledgeNotFoundError('record', id)
   return versions.reverse()
-}
-
-const TIMELINE_ORDER: Readonly<Record<KnowledgeTimelineEntry['type'], number>> = {
-  entity_created: 0,
-  fact_recorded: 1,
-  commitment_recorded: 1,
-  relationship_recorded: 1,
-  entity_merged: 1,
-  fact_superseded: 2,
-  fact_withdrawn: 2,
-  relationship_withdrawn: 2,
-  commitment_completed: 3,
-}
-
-function timelineOf(state: KnowledgeState, entityId: string): KnowledgeTimeline {
-  const entity = survivorOf(state, entityId)
-  if (entity === undefined) throw new KnowledgeNotFoundError('entity', entityId)
-  const owned = (id: string): boolean => survivorOf(state, id)?.id === entity.id
-  const entries: KnowledgeTimelineEntry[] = [
-    { type: 'entity_created', at: entity.createdAt, entity },
-  ]
-  for (const other of state.entities.values()) {
-    if (other.mergedInto !== undefined && owned(other.id)) {
-      entries.push({
-        type: 'entity_merged',
-        at: other.mergedAt ?? other.updatedAt,
-        absorbed: other,
-      })
-    }
-  }
-  for (const fact of state.facts.values()) {
-    if (!owned(fact.entityId)) continue
-    entries.push({ type: 'fact_recorded', at: fact.recordedAt, fact })
-    const replacement =
-      fact.supersededBy === undefined ? undefined : state.facts.get(fact.supersededBy)
-    if (replacement !== undefined) {
-      entries.push({
-        type: 'fact_superseded',
-        at: fact.supersededAt ?? replacement.recordedAt,
-        fact,
-        supersededBy: replacement,
-      })
-    }
-    if (fact.withdrawnAt !== undefined)
-      entries.push({ type: 'fact_withdrawn', at: fact.withdrawnAt, fact })
-  }
-  for (const commitment of state.commitments.values()) {
-    if (!owned(commitment.entityId)) continue
-    entries.push({ type: 'commitment_recorded', at: commitment.recordedAt, commitment })
-    if (commitment.completedAt !== undefined) {
-      entries.push({ type: 'commitment_completed', at: commitment.completedAt, commitment })
-    }
-  }
-  for (const relationship of state.relationships.values()) {
-    if (!owned(relationship.fromId) && !owned(relationship.toId)) continue
-    entries.push({ type: 'relationship_recorded', at: relationship.recordedAt, relationship })
-    if (relationship.withdrawnAt !== undefined) {
-      entries.push({ type: 'relationship_withdrawn', at: relationship.withdrawnAt, relationship })
-    }
-  }
-  // Stable: records made at the same moment keep the order they were stored in.
-  entries.sort((a, b) => a.at - b.at || TIMELINE_ORDER[a.type] - TIMELINE_ORDER[b.type])
-  return { entity, entries }
-}
-
-/** Lowercase, accents removed, one space between words: how names are compared. */
-function normalizeName(text: string): string {
-  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
-}
-
-function namesOf(entity: KnowledgeEntity): string[] {
-  return [entity.name, ...entity.aliases].map(normalizeName)
-}
-
-/** The canonical type name `kind` stands for, or {@link KnowledgeInputError}. */
-function typeName(terms: KnowledgeOntology, kind: string): string {
-  const definition = resolveEntityType(terms, kind)
-  if (definition === undefined) {
-    throw new KnowledgeInputError(
-      `kind must be an entity type of the ontology (${[...terms.entityTypes.keys()].join(', ')}), got ${JSON.stringify(kind)}`,
-    )
-  }
-  return definition.name
-}
-
-function findEntities(
-  state: KnowledgeState,
-  query: string,
-  kind?: KnowledgeEntityKind,
-): KnowledgeEntity[] {
-  const needle = normalizeName(query)
-  if (needle.length === 0) return []
-  const candidates = [...state.entities.values()].filter(
-    (e) => e.mergedInto === undefined && (kind === undefined || e.kind === kind),
-  )
-  const exact = candidates.filter((e) => namesOf(e).includes(needle))
-  const partial = candidates.filter(
-    (e) => !exact.includes(e) && namesOf(e).some((name) => name.includes(needle)),
-  )
-  return [...exact, ...partial]
-}
-
-function profileOf(state: KnowledgeState, entityId: string): EntityProfile {
-  const entity = survivorOf(state, entityId)
-  if (entity === undefined) throw new KnowledgeNotFoundError('entity', entityId)
-  const facts = [...state.facts.values()].filter(
-    (f) => survivorOf(state, f.entityId)?.id === entity.id && isCurrentFact(f),
-  )
-  return { entity, facts, openCommitments: openCommitments(state, { entityId: entity.id }) }
-}
-
-function connectionsOf(state: KnowledgeState, entityId: string): KnowledgeConnection[] {
-  const entity = survivorOf(state, entityId)
-  if (entity === undefined) throw new KnowledgeNotFoundError('entity', entityId)
-  const connections: KnowledgeConnection[] = []
-  for (const relationship of state.relationships.values()) {
-    if (relationship.withdrawnAt !== undefined) continue
-    const from = survivorOf(state, relationship.fromId)
-    const to = survivorOf(state, relationship.toId)
-    if (from === undefined || to === undefined) continue
-    if (from.id === entity.id) connections.push({ relationship, direction: 'outgoing', other: to })
-    else if (to.id === entity.id)
-      connections.push({ relationship, direction: 'incoming', other: from })
-  }
-  return connections
-}
-
-function openCommitments(
-  state: KnowledgeState,
-  filter: OpenCommitmentFilter,
-): KnowledgeCommitment[] {
-  const scope =
-    filter.entityId === undefined
-      ? undefined
-      : (survivorOf(state, filter.entityId)?.id ?? filter.entityId)
-  const open = [...state.commitments.values()].filter(
-    (c) =>
-      c.status === 'open' &&
-      (scope === undefined || survivorOf(state, c.entityId)?.id === scope) &&
-      (filter.direction === undefined || c.direction === filter.direction),
-  )
-  open.sort((a, b) => {
-    if (a.dueDate === b.dueDate) return a.recordedAt - b.recordedAt
-    if (a.dueDate === undefined) return 1
-    if (b.dueDate === undefined) return -1
-    return a.dueDate < b.dueDate ? -1 : 1
-  })
-  return open
-}
-
-function diagnosticsOf(state: KnowledgeState, terms: KnowledgeOntology): string[] {
-  const lines: string[] = []
-  for (const entity of state.entities.values()) {
-    if (!terms.entityTypes.has(entity.kind)) {
-      lines.push(
-        `${entity.id} (${entity.name}) has the type ${entity.kind}, which the ontology does not declare; its page is filed under other/`,
-      )
-    }
-  }
-  for (const edge of state.relationships.values()) {
-    if (!terms.relationships.has(edge.label)) {
-      lines.push(`${edge.id} has the label ${edge.label}, which the ontology does not declare`)
-    }
-  }
-  return lines
 }
 
 /** The current fact `id` about `entity`, which a new fact may replace. */

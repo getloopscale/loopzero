@@ -28,7 +28,7 @@
 export type { AgentTransport, ApprovalDecision, RequestContext } from './client/transport.js'
 
 export { HttpTransport } from './client/http-transport.js'
-export type { HttpTransportOptions, HeadersResolver } from './client/http-transport.js'
+export type { HttpTransportOptions, HeadersResolver, RunRating } from './client/http-transport.js'
 
 export { InProcessTransport } from './client/in-process-transport.js'
 export type {
