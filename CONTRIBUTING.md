@@ -176,11 +176,13 @@ release to be visible to users, say so in the PR description.
 `main` only moves by fast-forward to a commit `develop` already holds, and that commit ran the gate
 on its push to `develop`. So the release does not run the tests again. It checks that `ci.yml`,
 `dep-check.yml`, `secret-scan.yml`, `workflow-lint.yml` and `postgres-jobs-ci.yml` passed on that
-exact commit on `develop`, builds once, and stages on npm every public package whose version is not
+exact commit on `develop`, builds once, and publishes on npm every public package whose version is not
 there yet, over OIDC with provenance. The release holds no npm token.
 
-A staged version is not installable. A maintainer approves each one with `npm stage approve` and a
-security key, and the run's summary lists what is waiting.
+No step waits for a person, and the run's summary lists what was published. Each package's trusted
+publisher accepts `release.yml` only in the `npm` environment, which only `main` can deploy to. npm
+asks for the owner once per new package: the name has to exist before it can have a trusted
+publisher, and that publisher expires unless a version is published within 2 days of its creation.
 
 ### Cutting versions
 
@@ -191,7 +193,7 @@ Versions are cut on `workspace`, before promotion, and no workflow writes to the
 2. `loopclaw` is listed in the changesets `ignore`, so its version is bumped by hand in
    `apps/loopclaw/package.json`, with its entry in `apps/loopclaw/CHANGELOG.md`.
 3. The version commit is promoted to `develop` like any other commit. Once its gate is green there,
-   `main` fast-forwards to it and the release stages what changed.
+   `main` fast-forwards to it and the release publishes what changed.
 
 ## Code of Conduct
 
