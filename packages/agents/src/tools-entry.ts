@@ -513,6 +513,15 @@ export {
   type SqliteStatement,
 } from './knowledge/knowledge-index.js'
 export {
+  createKnowledgeSemanticIndex,
+  KnowledgeEmbeddingError,
+  type CreateKnowledgeSemanticIndexOptions,
+  type KnowledgeSemanticHit,
+  type KnowledgeSemanticIndex,
+  type KnowledgeSemanticSearchOptions,
+  type KnowledgeVectors,
+} from './knowledge/knowledge-semantic-index.js'
+export {
   createKnowledgeRecallPlugin,
   KNOWLEDGE_RECALL_HEADER,
   knowledgeRecallContext,

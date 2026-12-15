@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents`: `createNotificationCenter` delivers an event from outside into the session that owns the conversation, with retries and in-memory and PostgreSQL stores. (#114)
 - `loopzero-agents`: a notification `policy` chooses between delivering, queuing, deferring, summarizing, storing and discarding by priority and session state; `SessionStore` gains `isBusy`. (#116)
 - `loopzero-agents`: `createSharedKnowledge` shares knowledge stores between principals with a role per scope, a write may carry an `expectedVersion`, and `store.activity` lists what happened in order. (#122)
+- `loopzero-agents`: `createKnowledgeSemanticIndex` searches the knowledge store by meaning over a vector store, and `knowledge_search` merges its hits with the ones by words. (#122)
 - `loopzero-host`: a QA Lab scenario takes a `judge` step, which scores the conversation so far against a criterion with the judge the host supplies. (#123)
 - `loopzero-host`: `createTalkSession({ realtime })` runs talk mode on one voice model that hears, answers and speaks, in place of the transcribe, respond and speak steps. (#125)
 - `loopzero-host`: `startBrowserScreencast` shows a tab of the agent's browser over CDP and lets a person use the mouse and the keyboard in it, with no Docker. (#127)
@@ -790,11 +791,11 @@ own `CHANGELOG.md`.
 - The `deno-deploy` target emits an entry the platform can upload, an import map its specifiers resolve through, and the `sloppy-imports` its own template needs (#927)
 - Every `loopzero dev` boot of a scaffolded app stops warning about a dependency it cannot resolve. The
   Vite plugin pushed the bare specifier `devalue` into `optimizeDeps.include`, under a comment that
-  already said why that cannot work — *"devalue lives in loopzero's node_modules subtree, not the
-  consumer root"*. Vite resolves those entries from its ROOT, which is the consumer, so the hint asked
+  already said why that cannot work — _"devalue lives in loopzero's node_modules subtree, not the
+  consumer root"_. Vite resolves those entries from its ROOT, which is the consumer, so the hint asked
   it to look exactly where the comment says the package is not. Measured on a scaffold installed from
   npm: `devalue` does not resolve from the app, and the boot printed `Failed to resolve dependency:
-  devalue, present in client 'optimizeDeps.include'` every time. Now `loopzero > devalue` — Vite's
+devalue, present in client 'optimizeDeps.include'` every time. Now `loopzero > devalue` — Vite's
   documented form for a dependency reached through another one. Sabotage-verified on the platform: 0
   occurrences with the nested form, 1 with the bare one, same scaffold and same boot. (#B-351)
 
@@ -906,7 +907,7 @@ own `CHANGELOG.md`.
 ### Fixed
 
 - A deployed agent answers on AWS Lambda. The generated agents fragment hardcoded `baseUrl:
-  url.origin`, an unwritten contract that the host declares a `URL` object named `url` in the scope
+url.origin`, an unwritten contract that the host declares a `URL` object named `url` in the scope
   the fragment lands in. `vercel` and `netlify` satisfy it; `aws-lambda` failed it twice over — its
   `url` is a STRING built from the event headers, and it lives in a different function. Measured on a
   real deployed Function URL: `/api/health` answered 200 while `/api/agents/chat` answered 502, with
@@ -915,7 +916,7 @@ own `CHANGELOG.md`.
   instead of being assumed to have it. (#B-347)
 
 - The entry guard reads TS2552 as well as TS2304. TypeScript emits 2552 — `Cannot find name 'url'.
-  Did you mean 'URL'?` — rather than 2304 whenever a similar name is in scope, so the guard that
+Did you mean 'URL'?` — rather than 2304 whenever a similar name is in scope, so the guard that
   exists to catch an undeclared identifier in generated code called the Lambda entry clean while the
   deployed function threw on it. Its shared fixture also passed no agents to three of the six
   renderers, so their agents fragment was never emitted and never checked. Both halves now carry a
@@ -973,7 +974,7 @@ own `CHANGELOG.md`.
   sibling sub-paths by bare specifier, which Netlify's own bundler turned into a `ReferenceError` on
   an identifier that was base64 of the source. The entry is now bundled here, as a directory-shaped
   function so the bundler's 28 chunks travel with it, and the toml declares both keys. `GET
-  /api/health` answers 200 with `x-request-id` and `x-trace-id` echoed. A conflicting value for
+/api/health` answers 200 with `x-request-id` and `x-trace-id` echoed. A conflicting value for
   either key is refused by name rather than overwritten. (#B-339, #B-341)
 
 - The Netlify build refuses a conflicting `netlify.toml` before it runs anything expensive. The merge
@@ -1015,7 +1016,7 @@ own `CHANGELOG.md`.
   build printed "The CSP carries no nonce … Move inline scripts to `<script src="...">`" — advice to
   work around a restriction the deployment did not have. (#B-334)
 
-- An ordinary nested-layout project with no agents stops being told that "every /api/agents/* route will 404". `generateManifest` defaulted `projectRoot` to the server dir's parent and `agentsDir` to `'agents'`, so the warning named a directory the project never configured under a root that was wrong by one level — and the default value itself made `scanAgents` believe something HAD been configured, erasing the distinction that layer exists to keep ("a default erases the difference between 'nobody configured this' and 'somebody configured agents'"). Both are now supplied by every caller, with `agentsDir` optional and undefaulted so an absence passes through as itself. `loadManifest` carried the same default — the one loopzero#871 was about, `Cannot find module '<root>/src/src/server/agents/chat.ts'` — and is required now too, so no caller can re-create it (#B-313)
+- An ordinary nested-layout project with no agents stops being told that "every /api/agents/\* route will 404". `generateManifest` defaulted `projectRoot` to the server dir's parent and `agentsDir` to `'agents'`, so the warning named a directory the project never configured under a root that was wrong by one level — and the default value itself made `scanAgents` believe something HAD been configured, erasing the distinction that layer exists to keep ("a default erases the difference between 'nobody configured this' and 'somebody configured agents'"). Both are now supplied by every caller, with `agentsDir` optional and undefaulted so an absence passes through as itself. `loadManifest` carried the same default — the one loopzero#871 was about, `Cannot find module '<root>/src/src/server/agents/chat.ts'` — and is required now too, so no caller can re-create it (#B-313)
 
 - The generated `wrangler.toml` is checked by a TOML parser instead of by a regex over its text, and the hazard its own comment describes is now stated accurately. Ten test files asserted on that output and none parsed it, so a document whose STRUCTURE was wrong satisfied all of them — which matters because a table owns every key after it until the next header, and this file has paid for that once. Measured while adding the parse: the comment claimed that placing `[define]` "above `[assets]`" would absorb `directory` and `binding`, and it does not — before that header the document still parses correctly. What breaks it is the block landing between a header and the keys under it, which is what an insertion one index too late produces. `smol-toml` is the parser wrangler itself applies to this file and was already in the store as a transitive dependency of it; it is declared rather than imported as a phantom (#B-333)
 
@@ -1140,7 +1141,7 @@ own `CHANGELOG.md`.
   including a `describe` title, so the suite's own structure asserted it (#B-270)
 - The OTLP probe's own control is now a tested module: `endpointCanRefuse` is exported from `scripts/lib/` and says WHY it refused, not just that it did — `refuses`, `permissive`, `unreachable`, `timed-out` or `unparseable`. The probe prints one message per cause, so an operator whose port has a stuck process is no longer told to replace a working collector (#B-273)
 - The OTLP probe stops hanging on a collector that accepts the connection and never answers. `fetch` has no default timeout, so a port with a stuck process left the probe pending with no message and no exit code — measured still waiting at 8081ms. The control now gives up after 5s and reports NOT MEASURED, which is what it exists to do (#B-273)
-- The OTLP probe names the flag, not the collector, when `--ingest` is not a URL. A missing scheme — the likeliest typo — was answered with the guard's own sentence, *"answers below 400 on a path it does not serve"*, sending the reader to debug a collector when the fault was in their argument. `--ingest` is now validated at the boundary with its own message, and the probe's header names all four conditions that reach exit 2 instead of two of them (#B-273)
+- The OTLP probe names the flag, not the collector, when `--ingest` is not a URL. A missing scheme — the likeliest typo — was answered with the guard's own sentence, _"answers below 400 on a path it does not serve"_, sending the reader to debug a collector when the fault was in their argument. `--ingest` is now validated at the boundary with its own message, and the probe's header names all four conditions that reach exit 2 instead of two of them (#B-273)
 - The OTLP probe no longer approves a collector that accepts everything. Its control checks the method, the path and the body it probes with, and reads the whole status range rather than one point on each side: a receiver answering 204 to every request — the most natural swallow-everything stub — was previously approved (#B-273)
 
 - The PR quality report no longer reads green when nothing was verified. `ok` guarded on the raw check
@@ -1162,8 +1163,8 @@ own `CHANGELOG.md`.
   counted: a shortfall is named and refuses green, because a check run that never arrived is not a
   check that passed (#B-295)
 
-- The OTLP probe no longer claims an acceptance nobody read. Its header promised *"exit 0 the run
-  produced a span and the exporter reported it accepted"*, and no acceptance result was ever
+- The OTLP probe no longer claims an acceptance nobody read. Its header promised _"exit 0 the run
+  produced a span and the exporter reported it accepted"_, and no acceptance result was ever
   inspected: the adapter's `flush()` awaits the POST for its side effect and discards the response,
   catching and logging a transport error without rethrowing, so it resolved the same way whether the
   span was stored, refused with a 500, or never sent. Measured against a receiver that refused an
@@ -1195,7 +1196,7 @@ own `CHANGELOG.md`.
 
 - A middleware the file-scan runner cannot invoke now says so instead of vanishing. `middleware()` is
   a fluent builder — `middleware('x').handle(fn).build()` — and the plausible `middleware({ name,
-  handler })` returns the un-built builder, an object. The runner skipped it in total silence: the
+handler })` returns the un-built builder, an object. The runner skipped it in total silence: the
   file found, the module evaluated, the handler never called, and a request that succeeded without it.
   It now names the file and the missing `.build()`, once per file per process, and still answers the
   request — this is a diagnostic, not a refusal (#B-266)
@@ -1246,7 +1247,7 @@ own `CHANGELOG.md`.
 
 ### Changed
 
-- A WebSocket upgrade no longer bypasses a declared rate limit on `cloudflare` and `deno-deploy` (B-027). Both generated entries answered the upgrade ABOVE the limiter, so the cheapest way past a declared budget was to ask for the most expensive resource the entry hands out — a long-lived socket. The upgrade branch now sits below the check. The comment that justified the old order — *a 101 carries no document and no script, so the security baseline does not apply to it* — is true of the security HEADERS and false of the limiter: one is a document concern, the other a resource concern. Exercised by driving each emitted handler with two upgrades against `max: 1`, not by reading the rendered source; reverting the fix fails exactly those two cases and leaves the other 28 green.
+- A WebSocket upgrade no longer bypasses a declared rate limit on `cloudflare` and `deno-deploy` (B-027). Both generated entries answered the upgrade ABOVE the limiter, so the cheapest way past a declared budget was to ask for the most expensive resource the entry hands out — a long-lived socket. The upgrade branch now sits below the check. The comment that justified the old order — _a 101 carries no document and no script, so the security baseline does not apply to it_ — is true of the security HEADERS and false of the limiter: one is a document concern, the other a resource concern. Exercised by driving each emitted handler with two upgrades against `max: 1`, not by reading the rendered source; reverting the fix fails exactly those two cases and leaves the other 28 green.
 - Every deploy target's GENERATED ENTRY now resolves the caller's address from a source its own runtime controls, or refuses that request by name (B-027). **A consumer does not reach this yet**: `loopzero build` still exits 1 for a declared `security.rateLimit` on `cloudflare`, `vercel`, `netlify`, `deno-deploy` and `aws-lambda`, because the counter does not survive between invocations there (B-257). `bun` is the one target that both resolves and enforces. What each entry reads: `cloudflare` `cf-connecting-ip`, `vercel` the request it already builds, `netlify` its handler `context`, `deno-deploy` the `Deno.serve` info it was always handed and discarded, `aws-lambda` its event's `sourceIp`. Where none resolves the entry answers 503 naming the target rather than sharing one bucket — exercised by driving each emitted handler, not asserted. `security.rateLimit.trustProxy` reaches the generated entry for the first time, so a forwarded header is read only where the deployment says a proxy writes it.
 - `loopzero/server/rate-limit` publishes `resolveClientIpFromRequest` and `resolveClientIp` (B-027). The first is a promise — the generated entries import it — and the second is internal; both are recorded in `docs/api/rate-limit-subpath-surface.md`.
 - The deploy adapters accept a declared `security.rateLimit` where five of six could not: `DeployedEntryOptions`, and `cloudflare` and `netlify`'s own option objects, now carry `DeployedRateLimitOptions` (B-027). They do not yet ENFORCE it — a target that cannot name its caller must not silently share one bucket, so `loopzero build` still refuses for those five until each resolves a real client address. This is the type gate, not the limiter.
@@ -1299,13 +1300,13 @@ after this release installs it. Per-package detail is in each package's own `CHA
 
 - **Four production files rested an argument on an ADR nobody could open (B-238).**
   `ADR 0038` was cited by the approval registry, the approvals-listing handler, the pause-span
-  store and the harness invariant guard — a test that names itself *"ADR 0038 enforcement teeth"*
+  store and the harness invariant guard — a test that names itself _"ADR 0038 enforcement teeth"_
   while asserting what a missing document forbids. `docs/adr/0017` now records that decision (the
   registry is single-process by design, and every listing declares it), and nine citations point
   at it.
 
   **Six are deliberately left dangling and said so.** The `packages/agents/` citations use the same
-  number for a different decision — the adapter seam, *"no second loop"* — so repointing them would
+  number for a different decision — the adapter seam, _"no second loop"_ — so repointing them would
   replace an unresolvable citation with a resolvable WRONG one, which is the worse defect: a reader
   following a dead link knows they learned nothing.
 
@@ -1398,7 +1399,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
   already guarded this and was red; the factory is now `async` and both call sites await it. Two
   cross-product rows were added to that matrix: every row varied one feature, and this defect needed
   a runtime-config module and a baked context module together. Two rows DID catch it — `bun (runtime
-  config)` and `deno-deploy (runtime config)` — and they are the two that were red at HEAD: the
+config)` and `deno-deploy (runtime config)` — and they are the two that were red at HEAD: the
   matrix was not blind, it was unrun. The cloudflare combination was genuinely absent and is the row
   that was added.
 
@@ -1653,11 +1654,12 @@ after this release installs it. Per-package detail is in each package's own `CHA
 
   Each notice states when the thing is still the right tool: `css-resource` is redundant under
   React 19, which hoists `<link precedence>` natively, and is retained for the React 18 half of
-  the declared `react >=18.0.0` peer range. `server-inserted-html` has no consumer *here*, which
+  the declared `react >=18.0.0` peer range. `server-inserted-html` has no consumer _here_, which
   is a claim about this repository rather than about every consumer. A capability that finds a
   consumer un-deprecates.
 
 ### Fixed
+
 - **A release no longer produces a version with no CHANGELOG entry (B-232).** `create-loopzero` is
   bumped by two mechanisms — its own changeset, and the step that corrects the scaffold's framework
   pin — and the second fired even when the first already had. The published version then existed in
@@ -1772,6 +1774,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
   repaired inside one unreleased window. It is recorded here rather than dropped because the
   reasoning is what a reader of the contract needs — but nobody running `loopzero@0.67.0` ever
   met it.
+
 - **A middleware that throws after starting the route no longer loses the route's failure
   (B-003).** The entry above reports a discarded invocation's rejection through `console.warn`,
   with one exception: the invocation the frame itself hands back, whose rejection the caller is
@@ -1785,7 +1788,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
   **The fix branches on error IDENTITY, and the obvious version of it is wrong.** Reporting
   everything in the catch re-introduces the duplicate the entry above exists to prevent: measured
   over both shapes against one shared error object, a middleware that `await`s `next()` and does
-  not catch receives the *identical* object the downstream rejected with
+  not catch receives the _identical_ object the downstream rejected with
   (`caught_is_sentinel=true`), while one that fires and throws receives a different one
   (`caught_is_own=true`). So the catch finds the pending invocation whose recorded reason IS the
   thrown object and hands it to the reporter as the yielded one — reusing the mechanism the frame
@@ -1867,6 +1870,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
   **What does not ship is stated rather than left open.** The framework has no content model, so
   deciding WHICH response is a draft stays the application's; `docs/surfaces/draft-preview.md` now
   says that instead of describing a gap.
+
 - **The HITL approvals listing is scoped to the caller it admitted.** `GET /api/agents/<name>/approvals`
   answered with `registry.list()`, and that registry is process-wide by contract: one admitted tenant
   of one agent received every pending approval in the process — other tenants', other agents' — each
@@ -1896,8 +1900,8 @@ after this release installs it. Per-package detail is in each package's own `CHA
   repository's own rather than quoted from a report that is not in the tree.
 
   The verdict is demanded of the **38 types that CROSS**, not of all 323. For a type that does not
-  cross, the consumer reaches it from `loopzero-sdk` directly, and *is there a type I need and cannot
-  name?* is already derived rather than listed by `every-public-type-crosses-the-barrel.test.ts`. What
+  cross, the consumer reaches it from `loopzero-sdk` directly, and _is there a type I need and cannot
+  name?_ is already derived rather than listed by `every-public-type-crosses-the-barrel.test.ts`. What
   had no decision anywhere was the other direction — and **14 of the 38 arrive through an `export *`
   in the root barrel without being named there at all.** Nobody wrote those; a star did. Each verdict
   now records which of the two routes it took, and the test checks that claim against `src/index.ts`
@@ -1908,7 +1912,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
   one, so a consumer guessed — and the guess fails in the worst order. `apps/loopcode` carries the
   cost in its own words: `applySubagentMemory` lives on `./config`, importing it from the root
   type-checks against the bundled declaration, and it throws at run time with `does not provide an
-  export named`. The types never said a word.
+export named`. The types never said a word.
 
   Generated, never hand-written: a hand-kept copy of an export list is the copy that goes stale.
   `docs/capability-map.md` ships in the package (`docs` added to `files`, verified against the real
@@ -1916,7 +1920,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
 
   The oracle is the compiler over each declared `types` entry. Its first version read symbol flags
   directly and classified **1071 of 1076** symbols as type-only, including `declare function
-  applySubagentMemory` — a re-exported name is an ALIAS and carries the alias flag, not the flags of
+applySubagentMemory` — a re-exported name is an ALIAS and carries the alias flag, not the flags of
   what it points at. Resolving the alias first gives 542 values and 534 types, cross-checked against
   the declarations themselves.
 
@@ -2064,7 +2068,7 @@ after this release installs it. Per-package detail is in each package's own `CHA
 
 ### Fixed
 
-- **The `agent-memory/` row said `read` and claimed the applier runs; no consumer calls it.** The paragraph two sections below already said the surface is *resolvable by the host* — the row above it claimed the behaviour happens. Measured across every repository in the ecosystem: the only two hits for `applySubagentMemory` outside its definition are an export and a comment stating it has no caller. The row now says `resolvable` and dates the measurement. (#B-091)
+- **The `agent-memory/` row said `read` and claimed the applier runs; no consumer calls it.** The paragraph two sections below already said the surface is _resolvable by the host_ — the row above it claimed the behaviour happens. Measured across every repository in the ecosystem: the only two hits for `applySubagentMemory` outside its definition are an export and a comment stating it has no caller. The row now says `resolvable` and dates the measurement. (#B-091)
 - **The MCP uncarried-key warning named the project file even when it came from the personal one.** Reusing `parseMcpJson` for `~/.claude.json` — the right call, one parser for one format — inherited a message that hardcoded `.mcp.json`. Measured against the real file: the operator was told to look in `.mcp.json` for a `type` key that is not there. The source now travels into the diagnostic, which `parseMcpJson` already received and used for its errors. (#B-103)
 - **Five disabled tests cited an owner that owns nothing.** `tests/unit/cron-scan.test.ts` pointed at a `loopzero-test-suite-cleanup` followup plan as the owner of its debt. The name appears once in a commit subject, as a parenthetical on a change that happened — not a plan, and nothing that owns a category. A skip citing an owner reads as tracked debt, which is worse than reading as debt, because nobody goes looking for what is already owned. The pointer is gone and the file now carries what a reader needs: what the five cover, and the two ways out. (#B-109)
 - **Portuguese in two versioned source files, and 116 unmarked exemptions in the detector itself.** `scripts/check-pack-entry-points-load.mjs` carried the same untranslated quotation the changelog did; it now reports what was said in English. The lexicon in `tests/lint/no-ptbr.test.ts` and the fixtures in `task-marker.test.ts` are legitimate — a gate must name what it detects, and a regression fixture must be in the language it regresses — but they carried the reason in prose the gate cannot read. Each line now carries the inline marker the rule requires, so the exemption is declared rather than tolerated. Released changelog sections stay untouched: they are immutable under Rule 6, Portuguese included. (#B-108)
@@ -2444,9 +2448,11 @@ own `CHANGELOG.md`.
   way removes `pre.json`; nothing errors; the next release publishes a stable version and moves the
   `latest` dist-tag for every consumer, reporting success. Cutting a stable release stays available
   and becomes deliberate — it takes both edits, in the same pull request.
+
 ## [loopzero-http 2.0.0, loopzero 0.64.0] - 2026-08-31
 
 ### Added
+
 - **ci:** `Promotion gate` refuses a pull request into `develop` that does not come from this repository's own `workspace`. `git-safety.md` has always said so and `validate-command.sh:245` has always blocked it — for a `git merge` typed locally, which is not how any of this repository's 157 promotions landed (getloopscale/loopzero#606)
 
 - **`Authenticated(sessions)` in `loopzero/server/auth`** — the controller equivalent of
@@ -2475,6 +2481,7 @@ own `CHANGELOG.md`.
 - **`@UseGuards()` with no arguments stops counting as an access declaration**, at dispatch and at
   build. It named nobody who decides while reading as guarded, and the two gates disagreed about it:
   the build passed and the request was served unguarded. (#576)
+
 ## [loopzero 0.63.1] - 2026-08-31
 
 ### Fixed
@@ -2506,6 +2513,7 @@ own `CHANGELOG.md`.
   subscribe handshake for anybody who asked — the token is the only credential on that request.
   `timingSafeEqual` is right to call two zero-length inputs equal; the caller has to refuse the
   empty configuration before asking. (#595)
+
 ## [loopzero 0.63.0] - 2026-08-31
 
 ### Added
@@ -2522,7 +2530,7 @@ own `CHANGELOG.md`.
 
 - **The release checklist names the examples check.** After publishing, running
   `framework/agent-endpoint`'s test suite in `loopzero-examples` asserts what the examples
-  *teach* rather than what the framework compiles — the only signal that documentation did not
+  _teach_ rather than what the framework compiles — the only signal that documentation did not
   rot underneath a release. It began as an arrangement between two sessions, which holds
   exactly as long as both are around; written into `CONTRIBUTING.md` it survives them.
 
@@ -2533,11 +2541,12 @@ own `CHANGELOG.md`.
 - **A provider whose catalog declares `authType: "none"` no longer demands an API key.** #579 opened
   the SDK's 45 builtin providers to a model id and derived the credential variable from the
   profile's `envVars`, treating "an env var is named" as "a key is required" — but the SDK declares
-  both on the same profile (`lmstudio` names `LMSTUDIO_API_KEY` *and* `authType: "none"`). A local
+  both on the same profile (`lmstudio` names `LMSTUDIO_API_KEY` _and_ `authType: "none"`). A local
   model server was refused for want of a variable with nothing behind it, and any value satisfied
   the gate. Three builtins were affected — `ollama`, `lmstudio`, `llamacpp` — of which only `ollama`
   escaped, because this project's own registry entry wins first. A profile that really does
   authenticate by a key still requires it. (#585)
+
 ## [loopzero 0.62.0] - 2026-08-30
 
 ### Fixed
@@ -2555,6 +2564,7 @@ own `CHANGELOG.md`.
   not opted into file-based config left the memory root to `process.cwd()`, which the framework's
   own code records is not guaranteed to be the app root. Partial: on SDK >= 4.61 the root comes off
   `local.baseDir` instead, which is `getloopscale/loopzero-sdk#463`. (#557)
+
 ## [loopzero-http 1.2.0, loopzero 0.61.0] - 2026-08-30
 
 ### Added
@@ -2588,7 +2598,7 @@ own `CHANGELOG.md`.
 
 - **A controller that cannot be constructed no longer takes the process down.** One optional
   plugin's env var was unset; the app booted, reported the plugin as skipped, and then exited on the
-  first request to *any* route — an unhandled rejection from a controller field initializer, inside
+  first request to _any_ route — an unhandled rejection from a controller field initializer, inside
   request dispatch. The routes of a controller that failed to build now answer 500
   `CONTROLLER_CONSTRUCTION_FAILED` with the cause and the controller's name (stack redacted in
   production), the failure is logged once at construction, and every other controller serves
@@ -2600,6 +2610,7 @@ own `CHANGELOG.md`.
   refused every request and passed the only test aimed at it. Silent AND fail-closed is the worst
   pair: nothing errors and the failure looks exactly like the feature working. It now throws,
   naming what to use instead. An anonymous run-context still answers `null`. (#574)
+
 ## [create-loopzero 1.25.3] - 2026-08-29
 
 ### Fixed
@@ -2618,6 +2629,7 @@ own `CHANGELOG.md`.
   importing it. Statically because vitest routes dynamic imports through Vite's SSR loader, which
   rewrote the entry's chunk references and could not resolve them; and the `.js` rather than the
   `.d.ts`, which is the whole point of #542 — the fabricated name IS in the published types.
+
 ## [create-loopzero 1.25.2] - 2026-08-29
 
 ### Fixed
@@ -2634,7 +2646,7 @@ own `CHANGELOG.md`.
   The guard that replaces them asks the PACKAGE rather than keeping a list of known-bad names,
   resolving each documented import through the package's own `exports` map. A list only knows what
   somebody already found — which was the exact vice of the test this removes, one that pinned the
-  *signature* of the fabricated `defineAgentTool` call and could never have noticed the function was
+  _signature_ of the fabricated `defineAgentTool` call and could never have noticed the function was
   missing. Two of the four defects above were found by the listless version, after the list was
   written.
 
@@ -2652,6 +2664,7 @@ own `CHANGELOG.md`.
   runs `record-root-changelog.mjs` straight after `changeset version`, on the same commit the bot
   makes, so regenerating the branch regenerates the record. It only MOVES prose a human wrote — an
   empty `[Unreleased]` produces nothing rather than an invented line.
+
 ## [loopzero 0.60.0, create-loopzero 1.25.1] - 2026-08-29
 
 ### Added
@@ -2736,6 +2749,7 @@ own `CHANGELOG.md`.
   another is what produced the unattributable 401 of #326. (#554)
 
 - **The default CSP allows media the app generated itself.** `media-src` was absent, so `<audio>`/`<video>` fell back to `default-src 'self'` and a `blob:` URL was blocked — an app could not play the audio `loopzero-plugin-voice` returns from `/api/voice/tts`. `img-src` already listed `blob:` for canvas exports; the same reasoning covers audio. (#553)
+
 ## [loopzero 0.59.0] - 2026-08-28
 
 ### Changed
@@ -2987,7 +3001,7 @@ attempted here (#462).
 
 - **The webhook signature validators are reachable from the package.** `handleChannelWebhook` takes
   a required `validators` map and its own docblock demonstrates `{ slack: slack({...}), telegram:
-  telegram({...}) }` — while `server/webhook` re-exported none of the six providers sitting beside
+telegram({...}) }` — while `server/webhook` re-exported none of the six providers sitting beside
   it. Nothing shipped: the published bundle carried no `providers/` file, and the string
   `x-telegram-bot-api-secret-token` appeared nowhere in `dist/`. So the channel-webhook seam could
   not be wired by a consumer of the package at all — the parameter was required and no value for it
@@ -3199,7 +3213,7 @@ attempted here (#462).
 - **The release now points the scaffold's template at the versions it publishes.** The template
   pinned `"loopzero": "^0.48.3"` while the repository was at `0.49.0`, and a caret on a `0.x` version
   pins the minor — so that range excluded every 0.49 build, and nothing moved it. `changeset
-  version` bumps real package manifests; a `.tmpl` is not one it manages, so the pin had to be
+version` bumps real package manifests; a `.tmpl` is not one it manages, so the pin had to be
   edited by someone who remembered. Once a version published, `create-loopzero` would keep
   scaffolding apps on the previous line: the install succeeds, the app runs, and it is simply not
   the framework anyone thinks they installed. `sync-template-pins.mjs` runs inside
@@ -3212,15 +3226,15 @@ attempted here (#462).
 - **A gate refuses a publishable package that grants no licence, or the wrong one.** An npm package
   with no `license` field is all rights reserved by default — the repository's LICENSE does not
   travel in the tarball, so the manifest is the only grant an installer receives, and three of our
-  packages shipped without one. The gate also asserts the declared licence *matches* the
+  packages shipped without one. The gate also asserts the declared licence _matches_ the
   repository's LICENSE, which is the sharper half: an absent field reads as "ask us", while a wrong
   one is a grant somebody may rely on and cannot be taken back once published.
   (getloopscale/loopzero#213)
 
 ### Changed
 
-- **`<Image>` requires `width` and `height`, and accepts `srcSet` only with `sizes`.** *Breaking for
-  callers who omitted them.* The component's documentation said "width/height for CLS prevention"
+- **`<Image>` requires `width` and `height`, and accepts `srcSet` only with `sizes`.** _Breaking for
+  callers who omitted them._ The component's documentation said "width/height for CLS prevention"
   and enforced neither — both were forwarded when present and absent when not, so the shift the
   comment named was the default. `srcSet` without `sizes` was accepted the same way, and a browser
   with no `sizes` resolves the candidates against `100vw`: it downloads an image picked for the
@@ -3238,10 +3252,10 @@ attempted here (#462).
   on it. Five qualify (M1 security boundary, M2 rendering, M3 bundler, M8 observability, M14 build
   adapters). The other ten get a **minimum contract**: not a lowered bar but a different one — what
   the surface must do, document and refuse, graded the same way with no competitor's surface as the
-  reference, so *"we do not transform images"* in the docs is a met contract while the same absence
+  reference, so _"we do not transform images"_ in the docs is a met contract while the same absence
   undocumented is a defect. M16 (multi-zone) is delisted, because a milestone nobody schedules that
   still counts as outstanding makes the programme permanently incomplete for a reason that is not a
-  gap. Every deferred criterion is kept under *"Parity criteria — recorded, not scheduled"* rather
+  gap. Every deferred criterion is kept under _"Parity criteria — recorded, not scheduled"_ rather
   than deleted, and the three-target lines stay binding in both bands. No checkbox moved: narrowing
   scope is the owner's call, deciding a surface is done is still `/acceptance`'s.
 
@@ -3601,7 +3615,7 @@ attempted here (#462).
   which of the three `onTimeout` values applied, so `'retry'` (which denies, because the registry
   implements no retry semantics) stops collapsing into the same sentence as `'abort'`. The veto the
   model sees names the expiry and the option that would widen it, instead of inventing an actor.
-  The marker is set on the ALLOW side too: `onTimeout: 'proceed'` permits the tool *because* nobody
+  The marker is set on the ALLOW side too: `onTimeout: 'proceed'` permits the tool _because_ nobody
   answered, and recording that as a plain approval is the same fabrication with the opposite sign —
   and the more dangerous of the two. (#393)
 
@@ -3620,7 +3634,7 @@ attempted here (#462).
 - **`loopzero start` now serves the CORS the app configured.** `security.cors` is a first-class,
   schema-validated config key with exactly one consumer: Vite's `configureServer` hook. So an app
   declaring it worked cross-origin under `loopzero dev` and stopped working the moment `loopzero
-  start` served it — same config, same code, no error and no warning, surfacing in a browser as a
+start` served it — same config, same code, no error and no warning, surfacing in a browser as a
   blocked fetch three layers from the key that had quietly stopped being read. The handler is built
   once at startup, beside the security headers it belongs with, and applied in the same order the
   dev middleware uses: the preflight is answered before routing, because an `OPTIONS` the router
@@ -3671,7 +3685,7 @@ attempted here (#462).
   after a deploy. It is an `AccessDecision` and not `() => false` because the evaluator maps a bare
   `false` to the generic "access denied by route policy", while the contract already states that a
   denial carries its reason. One named const rather than five inline lambdas: `grep -rn
-  undecidedPolicy` now counts the routes still awaiting a decision, which is the number ADR 0001
+undecidedPolicy` now counts the routes still awaiting a decision, which is the number ADR 0001
   wanted greppable and which `grep -c "policy('public')"` could not give once generated
   placeholders were mixed in with real ones. The author still has to write the answer down — that
   was never the part being removed; only the value standing in until they do has changed, from the
@@ -3693,7 +3707,7 @@ attempted here (#462).
   `workspace:*` resolves to nothing. The other half of the report, that nothing bumps the
   template's pin at release time, is #424. Verified by resolving the lockfile rather than by
   reading the manifest back: pnpm records `loopzero -> link:../packages/loopzero` and `loopzero-agents
-  -> link:../packages/agents`, which also settles the report's open question — the `workspace:`
+-> link:../packages/agents`, which also settles the report's open question — the `workspace:`
   protocol links regardless of `link-workspace-packages`. The script warns that the install which
   follows adds this scratch app to the tracked `pnpm-lock.yaml`, a hunk that must not be
   committed. (#420)
@@ -3715,7 +3729,7 @@ attempted here (#462).
 
 - **Registering a provider now affects the registry the server actually reads.** `registerProvider`
   is public API with a documented self-hosting example, and it mutated a module-level array — which
-  gives one array per *module instance*, not per process. The bundler emits `provider-resolver` into
+  gives one array per _module instance_, not per process. The bundler emits `provider-resolver` into
   two chunks of the published build, and one of them is tree-shaken to `resolveProvider` without
   `resetProviderRegistry`, so the halves genuinely diverge: the application registered into one
   array while `loopzero start` resolved against the other, and the resulting error listed the
@@ -3768,7 +3782,7 @@ attempted here (#462).
   the barrel, which pulls React into code written to avoid it. Barrels are exact-match now and one
   generic rule covers the rest — the previous fix for this same defect enumerated the known subpaths
   and left every unlisted one broken, so the list was the mechanism that failed twice. A package
-  merely *named* like ours (`loopzero-anything`) was being rewritten too, and is not any more.
+  merely _named_ like ours (`loopzero-anything`) was being rewritten too, and is not any more.
   (getloopscale/loopzero#377)
 
 - **The generated Cloudflare Worker no longer reaches for a filesystem it does not have.** It
@@ -3801,7 +3815,7 @@ attempted here (#462).
   (getloopscale/loopzero#361 follow-up, getloopscale/loopzero#419, B-028)
 
 - **A relative `ogImage` is refused in development instead of shipping a broken social card.** Open
-  Graph resolves `og:image` against the *crawler's* origin, not the page's, so a relative path
+  Graph resolves `og:image` against the _crawler's_ origin, not the page's, so a relative path
   produces a tag that is present, well-formed and useless — and it looks right in the browser, so
   nobody learns about it until the link has been shared. `<Metadata>`'s own documented example
   taught the broken form and now shows an absolute URL. Development only, on purpose: throwing in
@@ -3929,7 +3943,7 @@ attempted here (#462).
   request hung forever: no status, no error, no timeout — the connection simply stayed open and the
   handler was never called, while `loopzero dev` answered the identical request in single-digit
   milliseconds. The agent auxiliary branch ran for every URL and built a Web `Request` from the Node
-  one *before* asking whether it owned the path; that conversion drains the request stream, and a
+  one _before_ asking whether it owned the path; that conversion drains the request stream, and a
   Node stream drains once. The body parser then attached to a readable that had already ended and
   waited for an `'end'` that could not fire again. The branch now decides ownership from the URL, the
   method and the agent table alone, and converts only on a path it is about to answer. The same
@@ -4102,8 +4116,8 @@ attempted here (#462).
 - **Both static-file servers stopped serving files from outside the directory they were given.**
   `serveStaticFile` (`loopzero`) and `createStaticHandler` (`loopzero-http`) returned the contents of
   whatever a symlink inside the served root pointed at — any file the server process could open, to
-  an unauthenticated `GET`. Each had a traversal guard, and each guard compared the path *string*
-  while the read touched the *filesystem*; a symlink is exactly where those two disagree, so a URL
+  an unauthenticated `GET`. Each had a traversal guard, and each guard compared the path _string_
+  while the read touched the _filesystem_; a symlink is exactly where those two disagree, so a URL
   containing no `..` at all walked straight out. Serving a directory that also receives uploads, or
   unpacking an archive that carries a symlink, is enough to put one there. Containment is now decided
   by `realpath`. A symlink whose target stays inside the root is ordinary and is still served — only
@@ -4112,7 +4126,7 @@ attempted here (#462).
 
 - **A size limit is now measured on the file that gets read.** The same lines carried a second
   defect: each server resolved its path several times — check existence, stat the type or the size,
-  then read the bytes — so what was checked need not be what was served. Where a *limit* was being
+  then read the bytes — so what was checked need not be what was served. Where a _limit_ was being
   enforced this made the limit bypassable: the custom error pages (`MAX_ERROR_HTML_BYTES`), the
   OpenAPI spec endpoint (`MAX_SPEC_BYTES`), and `loopzero-http`, which reported `content-length` from
   a separately sampled `stat.size` while the body came from its own read. Every site now opens one
@@ -4142,8 +4156,8 @@ attempted here (#462).
   a bound. (#376)
 
 - **An approval belongs to someone, and only they can settle it.** The HITL ledger keyed approvals by
-  a bare id and recorded no owner, so an agent's policy could answer *"may this subject touch this
-  agent's approvals"* and never *"is this approval theirs"* — an authenticated tenant could settle
+  a bare id and recorded no owner, so an agent's policy could answer _"may this subject touch this
+  agent's approvals"_ and never _"is this approval theirs"_ — an authenticated tenant could settle
   another tenant's approval on an agent both were admitted to. `mountAgent` now records the run's
   subject on each approval it registers, and the approve endpoint refuses a caller whose identity
   does not match, including a caller who cannot be identified at all. The check only ever narrows:
@@ -4309,7 +4323,7 @@ attempted here (#462).
 
 - **Build-time scanners order by code unit, so the emitted output no longer depends on the machine's
   locale.** Five scanners still compared with `localeCompare` after #346 established the rule for the
-  route scanner — including the middleware scanner, where the order being emitted is an *execution*
+  route scanner — including the middleware scanner, where the order being emitted is an _execution_
   order and therefore decides whether an auth middleware runs before what it protects. `localeCompare`
   with no locale argument uses the default collator, and Node derives that from `LC_ALL`: an `ä` sorts
   after `z` under `sv-SE` and before `a` under `en-US`. Cron and job manifests, detected HTTP methods
@@ -4327,7 +4341,7 @@ attempted here (#462).
   scanner does. (getloopscale/loopzero#348)
 
 - **The package build no longer races itself, so `workspace` can be pushed again.** `pnpm --filter
-  "./packages/*" build` ran the workspace in parallel, and a package's DTS pass could read a
+"./packages/*" build` ran the workspace in parallel, and a package's DTS pass could read a
   dependency's `dist/` while that dependency's own `clean: true` had emptied it — surfacing as
   `TS7006`/`TS7016` "implicitly has an 'any' type" errors in code that was not wrong. The `pre-push`
   gate rolled the dice twice per push, because `typecheck` re-invoked the same parallel build. The
@@ -4425,11 +4439,11 @@ attempted here (#462).
   rejection. (getloopscale/loopzero#355)
 
 - **The multi-header CSRF gate stops accepting the two signals that prove nothing: `Sec-Fetch-Site:
-  same-site` and `Origin: null`.** Neither requires the attacker to set a custom header, so a plain
+same-site` and `Origin: null`.** Neither requires the attacker to set a custom header, so a plain
   HTML form POST carrying either value passed the gate on its own. `same-site` covers every host
   under the same registrable domain, which makes any sibling subdomain -- compromised, or belonging
   to another tenant -- a valid forger; `Origin: null` is what an `<iframe sandbox="allow-scripts
-  allow-forms">` sends, and an opaque origin is the absence of evidence rather than evidence of
+allow-forms">` sends, and an opaque origin is the absence of evidence rather than evidence of
   same-origin. Both are rejected now, with a reason naming the header that decided it. The gate had
   no caller and no export at the time, which is why this was latent rather than live -- and the
   reason it is closed before the gate is published rather than after. (getloopscale/loopzero#355)
@@ -4536,7 +4550,7 @@ attempted here (#462).
   GitHub redirects the old `getloopscale/loopzero` remote permanently. README badges, issue templates,
   and the CI steps that clone sibling repos now point at `getloopscale`; the `repository` / `bugs` /
   `homepage` manifest fields are new rather than repointed, and are listed under Added.
-  Links to `getloopscale` that are *not* the GitHub org — the X and LinkedIn
+  Links to `getloopscale` that are _not_ the GitHub org — the X and LinkedIn
   profiles — were left alone, as were references to repositories that stay behind.
   (getloopscale/loopzero#316)
 
@@ -4609,7 +4623,7 @@ attempted here (#462).
   at the wrong place breaks; a document that points at the wrong place keeps rendering and misleads
   whoever went to check — a sweep found 354 citations naming a file that no longer exists and 24
   naming a line past the end of the file it names, and none of them failed anything. `pnpm
-  check:docs` asserts both properties (the path resolves, the line is inside the file), because
+check:docs` asserts both properties (the path resolves, the line is inside the file), because
   checking existence alone would make `file.ts:1` the cheapest way to cite without pointing.
   CHANGELOG files are out of scope by design: a changelog describes the past, so a citation into
   code as it stood two releases ago SHOULD stop resolving. (getloopscale/loopzero#193)
@@ -4744,7 +4758,7 @@ attempted here (#462).
 - **Secret scanning covers both layers** — see the entry under Added.
 - **The secret-scan workflow now names an image tag that exists.** It asked for
   `ghcr.io/trufflesecurity/trufflehog:v3.97.0`; the registry publishes that tag without the `v`, and
-  only the GitHub *release* carries the prefix. Docker answered `manifest unknown` and the step died
+  only the GitHub _release_ carries the prefix. Docker answered `manifest unknown` and the step died
   with exit 125, so the gate was fail-closed and blocked every push rather than passing over an
   unscanned range — but it also never scanned one. (secret-scanning-2026-08)
 - **Dependency advisories are checked in CI again.** A `dependency-audit` job fails on a high or
@@ -4791,8 +4805,8 @@ attempted here (#462).
   during the window makes it false: the file was deleted anyway and `SessionInUseError` never
   fired, which is exactly the outcome that error exists to prevent.
 
-  The discipline already existed in the sibling: invariant 4 of `transcript-gc.ts` is *"the apply phase
-  re-checks — a plan is a snapshot, and between snapshot and delete a user can resume a session"*. The
+  The discipline already existed in the sibling: invariant 4 of `transcript-gc.ts` is _"the apply phase
+  re-checks — a plan is a snapshot, and between snapshot and delete a user can resume a session"_. The
   single-session path skipped what the batch path treats as non-negotiable, and it is the path that
   has no later sweep to notice the mistake. There is now a re-check immediately before the
   unlink.
@@ -4811,8 +4825,8 @@ attempted here (#462).
   importing from the framework would make `edit_file`, a live tool the model can call, **stop
   requiring a human**, as a side effect of removing duplication.
 
-  The cause is conflating two questions: *"does this tool limit its own writes?"* is a **fact** about
-  the SDK factories, and the framework can answer it; *"may this tool run without asking?"*
+  The cause is conflating two questions: _"does this tool limit its own writes?"_ is a **fact** about
+  the SDK factories, and the framework can answer it; _"may this tool run without asking?"_
   is **product policy**, and the framework does not know which tools the product registered or under
   which names. `auto-edit` with no declared set now **approves nothing**: the same B-006 shape
   the module already applies to the sandbox posture ("absence of evidence is not evidence of confinement"),
@@ -4832,15 +4846,15 @@ attempted here (#462).
   every `remaining <= 0` guard became a no-op and the sweep became unbounded, exactly the ~64M
   syscall run the module exists to prevent, reintroduced through the front door. A non-integer
   or negative value is **refused, not normalized**, following the package's own invariant 1 in
-  `transcript-gc.ts`: *"clamping is the tempting behaviour and the dangerous one — an operator who
-  asked for a policy gets silently given a different one."* `0` stays valid and means "do not
+  `transcript-gc.ts`: _"clamping is the tempting behaviour and the dangerous one — an operator who
+  asked for a policy gets silently given a different one."_ `0` stays valid and means "do not
   spend anything", returning `undetermined` for every project. The message names the refused value and the
   measured sizing (≥ 3N for N projects, at 2,54 ops/project).
 
 - **`classifyProjects` (`loopzero-agents/session`): answers "does the project behind
   `projects/<encoded>/` still exist?" without every product writing the search again.** The question is
   hard because `encodeProjectDir(cwd)` is `cwd.replace(/[^a-zA-Z0-9]/g, '-')`: one-way and
-  many-to-one, so a directory name does not turn back into a path; it can only be *checked*
+  many-to-one, so a directory name does not turn back into a path; it can only be _checked_
   against candidates. Whoever keeps or collects transcripts has to answer this; the consumer's version
   has 188 lines whose own docstring measured 13,269 project directories, ~3,200 falling into a filesystem
   search and ~64M syscalls with no shared budget.
@@ -4851,7 +4865,7 @@ attempted here (#462).
   1. **The verdict has three values and `undetermined` is not a weak `dead`.** The caller DELETES on
      `dead`. Budget spent, unreadable directory, enumeration that blew up: all of it becomes `undetermined`,
      because deleting on "could not tell" is data loss and the two errors are not symmetric.
-  2. **`FsSeam.exists` returns `boolean | undefined`.** The third state is in the *return type*, and
+  2. **`FsSeam.exists` returns `boolean | undefined`.** The third state is in the _return type_, and
      not in prose, because that is the only place an adapter author actually reads. A
      `=> boolean` signature invites `try { return existsSync(p) } catch { return false }`, which is exactly
      the consumer's B-020 scar, where a cwd that exists but cannot be stat-ed (EACCES on a
@@ -4868,8 +4882,8 @@ attempted here (#462).
 
   The measurement that led to (1) and (2): on 2026-08-16, against a real machine's `~/.loopzero/projects`,
   **6 of 6** existing project directories (including this repository, the SDK and LoopCode)
-  came back `dead`. The module had absorbed the consumer's *fallback* (searching a list of
-  candidates) and discarded the *answer*: the transcript records the `cwd` it was written in, and reading the
+  came back `dead`. The module had absorbed the consumer's _fallback_ (searching a list of
+  candidates) and discarded the _answer_: the transcript records the `cwd` it was written in, and reading the
   first line resolves the project with no search at all, a path the consumer measured resolving 91 of
   120 sampled projects. None of this reached a consumer: `npm pack loopzero-agents@9.4.0`
   publishes the `./session` subpath but contains neither `classifyProjects` nor `FsSeam`, so this lands as a
@@ -4905,7 +4919,7 @@ attempted here (#462).
   scoped to `base..HEAD` (default `origin/develop`), with a fallback to the broad scan when the
   base does not resolve, never to "no check", because a gate that reports clean because it could not
   look is worse than one that overreacts. Second defect in the same check: a task marked
-  `blocked` **with a reason** was treated as forgotten, so a commit that only *explains* the
+  `blocked` **with a reason** was treated as forgotten, so a commit that only _explains_ the
   block ("docs: why T5.0 is blocked") was read as an implementation claim. It is exempt now, and the
   reason is required, because `blocked` with no justification is exactly what a stale checkpoint
   looks like (review F-orch-1).
@@ -4976,16 +4990,16 @@ attempted here (#462).
 - **The checkpoint gate accused of fabrication a SHA it simply could not see.** A plan can
   legitimately span two repositories (this one does, and its `Files to edit` sections name
   `../loopzero-sdk/` explicitly). When a task's entire commit landed in the sibling,
-  `check_checkpoint_consistency` reported *"fabricated or stale SHA"*: the SHA was real, and what was
+  `check_checkpoint_consistency` reported _"fabricated or stale SHA"_: the SHA was real, and what was
   missing was where to look. A task can now declare `repo`, and the SHA is verified **there**, which
   verifies more, not less. It is not a way out: a `repo` that is not a repository, that does not exist, or that
   does not contain the commit fails exactly like a bad local SHA, and the four tests covering those
   outcomes already passed before the change (crossval-4-6-absorption, phase 2 boundary).
 - **The index told people to reimplement an OAuth flow that already existed.** The "MCP OAuth client flow" row
-  said *"no implementation in `packages/`"*, and whoever reads that and needs to connect to a remote MCP server
+  said _"no implementation in `packages/`"_, and whoever reads that and needs to connect to a remote MCP server
   writes PKCE (RFC 7636) by hand. The 286 tested lines existed in the SDK's `internal/mcp/oauth.ts`,
-  without an export: *"implemented, not published"* is a much cheaper problem than *"not
-  implemented"*, and the index prescribed the expensive one. The SDK gained the `loopzero-sdk/mcp-auth` barrel; the row
+  without an export: _"implemented, not published"_ is a much cheaper problem than _"not
+  implemented"_, and the index prescribed the expensive one. The SDK gained the `loopzero-sdk/mcp-auth` barrel; the row
   now tells the truth and leaves "Honest gaps" when a published version carries the subpath
   (crossval-4-6-absorption T1.3).
 - **Two directories under the transcripts root were born writable by others.** `recordProjectDir`
@@ -5029,7 +5043,7 @@ attempted here (#462).
   Four of the gaps the consumer recorded point to `loopzero-tui` and the index only answered
   for `loopzero-agents`. Sections for `loopzero-tui` and `loopzero-sdk` were added. The guard was
   generalized along with it; otherwise the page's guarantee ("every symbol here resolves") would silently become "every
-  `loopzero-agents` symbol here resolves". It now reads the *Import from* column and resolves each
+  `loopzero-agents` symbol here resolves". It now reads the _Import from_ column and resolves each
   row in the package it names; a package without a built `dist` **skips loudly**, never passes
   (crossval-4-6-absorption T4.2).
 
@@ -5047,13 +5061,13 @@ attempted here (#462).
     `loopzero-agents/auth` (`auth-entry.ts:31`). The row says "private". It is the textbook case of why
     this task exists.
   - **U-1: partial.** The registry half of deletion became reachable (T2.2) and the liveness
-    oracle (the primitive that answers *which* projects can be collected) was delivered (T3.2).
+    oracle (the primitive that answers _which_ projects can be collected) was delivered (T3.2).
     A retention policy primitive still does not exist; the row should not be closed entirely.
   - **U-10: partial.** The TUI half closed: `WindowView` reports counts since 0.53.0 and the
     leftover anchor went away in T3.4. `readJsonlTail` still does not return an absolute index; T2.5
     fixed a different defect in the same file (a marker matching by substring), not this one.
   - **U-6: adjacent, not closed.** T2.1 published `WRITE_SCOPED_TOOLS` and `shouldAutoApprove`, which
-    answer *which tools write*. The row's question is about the **sandbox mode**, and that one
+    answer _which tools write_. The row's question is about the **sandbox mode**, and that one
     is still not exported.
   - U-2, U-3, U-5, U-7, U-8, U-9 and U-11 were verified closed and reachable during the
     cross-validation; they are recorded here because the consumer's register still shows them as open.
@@ -5100,8 +5114,8 @@ attempted here (#462).
 ### Added
 
 - **`loadInstructionTree` accepts the walk order.** The predicate made a rules folder
-  walkable and kept the order an instruction *tree* needs (files before descending,
-  because there the outer one states and the inner one refines). A rules *folder* is the opposite shape: the files
+  walkable and kept the order an instruction _tree_ needs (files before descending,
+  because there the outer one states and the inner one refines). A rules _folder_ is the opposite shape: the files
   are peers, and the contract is that the same directory assembles the same prompt on any machine, in an
   alphabetical pass. Half a capability is a defect of its own. `'outward-in'` stays the default.
 - **Commands in subfolders are no longer invisible.** The loader stopped at `!isFile()`, so a
@@ -5669,7 +5683,7 @@ should switch to reading `code`.
 
 ### Security
 
-- **The `settingSources` trust gate entered the build path, and what it found there was worse than "not wired in" (M68 T4).** The previous CHANGELOG said, honestly, that the gate existed and was not on the construction path. What it did not say is that `sdk-adapter-create-options.ts` declared a **local function with the same name** (`resolveSettingSources`) and that was the one the build called. A grep for the name found the gate, its export and its tests, and landed on a namesake that consulted no posture at all. The gate *looked* wired in.
+- **The `settingSources` trust gate entered the build path, and what it found there was worse than "not wired in" (M68 T4).** The previous CHANGELOG said, honestly, that the gate existed and was not on the construction path. What it did not say is that `sdk-adapter-create-options.ts` declared a **local function with the same name** (`resolveSettingSources`) and that was the one the build called. A grep for the name found the gate, its export and its tests, and landed on a namesake that consulted no posture at all. The gate _looked_ wired in.
 
   **The silent escalation was tested.** The namesake injected `settingSources: ['project']` whenever the agent declared inline skills, and there was a green test called `test_skills_only_still_gets_project_settingSources — back-compat` guarding exactly that. `project` is the root that reads `<cwd>/.loopzero/`, **including `hooks.json`, which executes shell**, so declaring a skill, which is a statement about prompts, bought shell execution from the working directory. It was not an oversight that slipped through review: it was an assertion.
 
@@ -5689,7 +5703,7 @@ should switch to reading `code`.
 
 - **The published, unlicensed copy of `loopzero-agents@1.0.0` left the production tree (backlog B-M67-03, [#213](https://github.com/getloopscale/loopzero/issues/213)).** According to #213 itself, it was the only license violation **that a republish could not fix**, since npm tarballs are immutable. An npm package without a `license` field is all rights reserved for whoever installs it. The license gate goes from 4 violations to **zero across 562 packages**.
 
-  It left because the cause was finally traced, and it was not the one written down. The previous record blamed `loopzero-studio@0.1.0` for dragging it in; it does not, and never did: the published studio declares `loopzero-agents` only as a *peer*, and that peer resolves to the workspace. The attribution had been inferred from co-occurrence and never verified.
+  It left because the cause was finally traced, and it was not the one written down. The previous record blamed `loopzero-studio@0.1.0` for dragging it in; it does not, and never did: the published studio declares `loopzero-agents` only as a _peer_, and that peer resolves to the workspace. The attribution had been inferred from co-occurrence and never verified.
 
   The real cause is an edge **inside this repository**: `packages/http` declares `loopzero-agents: ">=0.47.0"` as a peerDependency, nothing in the workspace satisfies it, and pnpm auto-installs the published copy next to the sibling of the same name. The lockfile still pinned `1.0.0` within an open range, a leftover from before 7.x existed. Re-resolution moved the pin to 7.6.0 and the old copy went with it.
 
@@ -5705,7 +5719,7 @@ should switch to reading `code`.
 
 - **Test seam rebuilt on the real vocabularies (M85).** The entire published test surface was **one** function, `createMockAgentStream`, and it emitted `run_started` / `text_delta` / `tool_call`, a snake_case vocabulary that **no production path of the framework consumes**. Our own terminal renderer switches on the kebab-case `WIRE_CHUNK_TYPES`, and the presenter speaks a third one. A consumer that adopted it would be testing against event names that do not exist in production: green as evidence about nothing. Measured adoption: **one** caller in the whole target (its own unit test) and **zero** in the only real product, which recorded the refusal in prose. We did not eat this dog food either. Now: `createMockWireStream` and `createMockOutputEvents`, on the two vocabularies production actually speaks.
 - **Chunk constructors validated at construction (M85).** A fixture is a **claim** about what production emits. `{ type:'error', errorText:'boom' } as never` is a claim nothing checks, and the cast is the consumer saying, in code, that the seam did not serve. Validating in `wireChunk.error('boom')` makes a malformed fixture fail **where it was written**, instead of surviving in a test that proves nothing or blowing up inside a renderer, where it reads as a renderer bug.
-- **`inspectCompiled(definition)`: the assertion with the largest blast radius (M85).** The consumer itself documents that **this**, and not the stream, is what matters in an agent product: *"does this agent have the tools I think it has, and are the dangerous ones gated?"*. A wrong answer there is a shell running without approval, or a tool the model cannot see and the operator believes it can. It is a **read** of the real compiler, never a second one, so a compilation change shows up here, and not in a fixture that agreed with an old truth.
+- **`inspectCompiled(definition)`: the assertion with the largest blast radius (M85).** The consumer itself documents that **this**, and not the stream, is what matters in an agent product: _"does this agent have the tools I think it has, and are the dangerous ones gated?"_. A wrong answer there is a shell running without approval, or a tool the model cannot see and the operator believes it can. It is a **read** of the real compiler, never a second one, so a compilation change shows up here, and not in a fixture that agreed with an old truth.
 
 - **`loopzero-agents/usage`: the runtime-neutral half of cost (M84).** 1 715 LOC of observability and cost lived under `packages/loopzero/src/server/**`, and `loopzero` is the Vite/React web framework. The only real product built on the stack depends on `loopzero-agents` and **never** on `loopzero` (a grep for `from 'loopzero` in it returns zero). None of it was reachable from where it was needed, and what would have been is HTTP-shaped. `userId` becomes **optional**: a terminal agent has no user, it has a person at the keyboard, and requiring the field forced every terminal product to invent a constant; an invented identifier is worse than a missing one, because it looks like data. The HTTP wiring (`trackAgentRun`, `http.request` spans, keyed by `requestId`) stays in `loopzero`, with a re-export of the old path for one major.
 - **`loopzero-agents/doctor`: the primitive for reporting resolved state (M84).** There was no report: `loopzero info` answers "does my project parse?", and an agent product's question is **what this installation is going to do**: which credential, which layers, which trust, which sandbox, which MCP, which skills. The hard rule: a credential is reported as `present`/`absent`/`unreadable` and **never** as a value (no prefix, no truncation, no length). A doctor that prints a secret is the one command made for support that you cannot paste into a support request; `sk-ant-…` in a public issue names the account, and a length narrows a brute force. An **empty** diagnosis exits non-zero: "no check ran" is not "everything passed".
@@ -5715,7 +5729,7 @@ should switch to reading `code`.
 - **`loopzero-agents/commands`: terminal command routing (M83).** `defineCommand` + `routeCommand`, with **longest prefix** and not first match: a terminal accepts `/model` and `/model-list`, and under first match whichever was registered first swallows the other (`/model-list` routes to `model` with the argument `-list`, and the report reads "my command stopped working", long after the registration order changed). Length is a property of the names; position is an accident of the array. Plain text is a **message**, not an unknown command (a terminal that answered "unknown command" to prose would be unusable); a leading `/` is an explicit claim, so the unknown one is an **error**, since sending `/moddel` to the model as prose hides a typo behind a plausible answer. Help rendering, aliases and completions are **not** included (Top-risk 1).
 - **`createShutdown` with a watchdog and distinguishable exit codes (M83).** A clean Ctrl-C (`130`), a cleanup that failed (`1`) and a watchdog that fired (`2`) are different events. Collapsing them into a single code makes a **stuck** cleanup indistinguishable from a user pressing Ctrl-C, and the hang reads as normal operation forever. A failing cleanup does not stop the following ones (otherwise a broken release leaks every resource registered after it), the timeout **names** what is still pending, and `run()` is idempotent: a second Ctrl-C during teardown does not start a second sequence over the same resources.
 - **`loopzero agent <name>` without a message enters interactive mode (M83).** Refusing was what left the routing primitive **without a production consumer** in this repo: a router exists to route what a user types over a session, and a command that takes one message and exits never types twice. It also made the first thing a new user runs (`loopzero agent chat`) fail with usage text, which reads as "this is broken" and not as "pass an argument". The interactive surface is **injected**: importing it here would make every `loopzero` installation load an Ink runtime because of a command most people pass a message to.
-- **ADR 0042: CLI argument parsing stays out of the framework.** A terminal router receives *a line a human typed in a session*; an `argv` parser receives the process launch and needs short/long flags, `--`, grouping, coercion, subcommands. They share the word "argument" and almost nothing else, and the domain already has `node:util`'s `parseArgs` and mature libraries (Rule 9). Recorded so the next consumer finds out **before** writing 470 LOC.
+- **ADR 0042: CLI argument parsing stays out of the framework.** A terminal router receives _a line a human typed in a session_; an `argv` parser receives the process launch and needs short/long flags, `--`, grouping, coercion, subcommands. They share the word "argument" and almost nothing else, and the domain already has `node:util`'s `parseArgs` and mature libraries (Rule 9). Recorded so the next consumer finds out **before** writing 470 LOC.
 
 - **`createMcpHealthSink()` in `loopzero-agents/mcp-health` (M82).** An MCP server that fails to list degrades the agent **gracefully**: the run continues without those tools. Degrading gracefully is right; degrading **invisibly** is not: a UI listing configured servers showed one as present while every tool it provides had vanished. The SDK emits `mcp_server_failed` as a `RunEvent`, and nothing turned that into state. Two decisions are **fixes, not taste**: clearing per turn (without it a server that failed once stays red forever, and the operator learns to ignore the indicator, which is worse than not having it) and deduplicating by name (the SDK emits once per server per run, but a turn can span retries, and a list that grows per attempt reports "three broken servers" for one).
 - **The `RunEvent` union crosses as a **type** (M82).** Without it, the consumer's sink read the payload **structurally** (duck-checking `type` and `serverName`) precisely to avoid pinning an SDK version. A sink doing that is compensating for a typed surface that does not reach it, and the compensation silently stops working the day a field is renamed. The risk declared in the milestone (pinning the consumer to a version) is answered by two things: it crosses as a **type** (zero bytes, nothing stale at runtime), and the member is derived by **discriminant** (`Extract<RunEvent, {type}>`), which survives a rename of the interface.
@@ -5725,7 +5739,7 @@ should switch to reading `code`.
 - **`timeoutMs` + `DelegationTimeoutError`: a wall-clock cap is not the same guard as a USD cap (M81).** `budget` is money, and a delegation that **hangs** burns wall-clock time without spending a cent, so the consumer wrote its own timeout race with its own typed error. A distinct class on purpose: "you spent your dollars" and "you ran out of time" call for different responses, and whoever cannot tell them apart resends exactly the one that will hang again. This one is marked **retryable**; the budget ones are not.
 - **`withEphemeralAgent(create, fn)`: disposal with an owner (M81).** `delegate()` never creates disposable agents, so every site that creates one wrote acquire/dispose by hand, and **both** files carried a bug-fix comment about `finally` semantics. `Promise.allSettled` semantics: the body's result (value **or** error) is what the caller receives, and a failing `dispose` never replaces it. A cleanup that blew up over a successful run would report a teardown error for work that succeeded; over a failed run, it would erase the diagnosis the caller needed.
 - **`delegateWithScoring` / `delegateBackground` accept a `{ run(message) }` port (M81).** Both took a `SubAgentSpec` produced by the capability compiler, so whoever holds an SDK `SubAgent` or `Squad` could not feed them, and that is exactly why the scoring loop, the most valuable thing in the layer, had **zero adoption** in a product that runs an explicit review pass. Additive: the `SubAgentSpec` overload stays, and the discrimination is structural (presence of `run`).
-- **`listSubagentNames(cwd, options)` exported next to `discoverSubagents` (M81).** A **selector**, not a second reader: the same relationship `loadSubagentDefinition` already has, and whose module says why: *"one parser is the whole point"*. What was missing was not the logic, it was the **reach**: without a name-shaped answer to grab, a product writes a second reader over the same directory, and two readers of one convention eventually disagree (the symptom is a command listing an agent the runtime cannot find).
+- **`listSubagentNames(cwd, options)` exported next to `discoverSubagents` (M81).** A **selector**, not a second reader: the same relationship `loadSubagentDefinition` already has, and whose module says why: _"one parser is the whole point"_. What was missing was not the logic, it was the **reach**: without a name-shaped answer to grab, a product writes a second reader over the same directory, and two readers of one convention eventually disagree (the symptom is a command listing an agent the runtime cannot find).
 
 - **The framework now eats its own error contract (M80).** `index.ts` re-exported all of `loopzero-sdk/errors` (the base was right) but **10 classes** in `packages/agents/src` extended plain `Error`, and `isTransientError` is defined over `LoopZeroAgentError`. In other words: the ten were **invisible** to it, and the consumer's only recourse was the string matching the rule forbids (a regex over an eight-level `cause` chain). All reparented, with a stable `code` and a **declared** `isRetryable`; a default would be a retry policy nobody chose.
 - **A CI gate that turns the fix into an invariant (M80).** A test scans `packages/agents/src` for the **shape** `export class *Error extends Error`. A list of known classes is a list someone forgets to update; that is exactly how the last two got through, and they were only fixed after a consumer reported them. The scan catches the class nobody remembered to register, including one added tomorrow.
@@ -5733,7 +5747,7 @@ should switch to reading `code`.
 - **`META_EXTRACTOR` for `GuardrailViolationError` (M80)** exposing `{ guardName, phase }`, so telemetry can count blocks per guard without parsing the message: a count derived from text breaks the first time someone improves the wording, and the improvement looks harmless until the dashboard drops to zero. It reads the class's own public fields, and **not** the SDK's `metadata`: that type is for provider transport (`provider`, `endpoint`, `statusCode`, `retryAfter`), and an agent domain fact does not fit in it.
 - **The `loopzero-agents` bundle ceiling rises from 35 000 to 36 500 (M80).** Measured: reparenting the classes cost **751 bytes** (34 732 → 35 483), building the barrel with and without the change. Those bytes **are** the milestone; removing them undoes the fix. The alternative considered and rejected was moving `capability/` out of the barrel: it is there by a decision recorded in M56, and rearranging someone else's module to fit under a ceiling is paying for this change with another one's design.
 
-- **Public `resolveCredential` in `loopzero-agents/auth`, with provenance (M79).** The hard half was already supplied (RFC 8628 device flow, refresh under a cross-process lock, persistence). What was missing was the one every consumer runs into first: *"given an env, a home and a model, **which** credential do I use, and **where** did it come from?"*, answered **twice** internally and exposed nowhere. The "app policy" framing defends **which** providers exist; it does not defend the precedence chain, the prefix↔provider check or the provenance record, which are mechanism, and withholding mechanism is what made a consumer write a 70-line dotenv parser to answer "shell or `.env`?". The descriptors are a **parameter**: that is what makes this third same-named function distinguishable at the call site, and not by luck.
+- **Public `resolveCredential` in `loopzero-agents/auth`, with provenance (M79).** The hard half was already supplied (RFC 8628 device flow, refresh under a cross-process lock, persistence). What was missing was the one every consumer runs into first: _"given an env, a home and a model, **which** credential do I use, and **where** did it come from?"_, answered **twice** internally and exposed nowhere. The "app policy" framing defends **which** providers exist; it does not defend the precedence chain, the prefix↔provider check or the provenance record, which are mechanism, and withholding mechanism is what made a consumer write a 70-line dotenv parser to answer "shell or `.env`?". The descriptors are a **parameter**: that is what makes this third same-named function distinguishable at the call site, and not by luck.
 - **`SourceOrigin` as a structured union (M79)**: `{kind:'env',varName}` | `{kind:'file',path}` | `{kind:'oauth',provider}`. The `.env` reader reads **only the declared names**, never the values: provenance needs the set of names, and the value in play is always the one already in `env`, because the loader resolved interpolation, quotes and overrides long before. Re-deriving it would be a second, divergent answer to a question already answered. A commented-out line does not claim provenance; `export FOO=bar` does.
 - **Prefix↔provider consistency check (M79).** An `openai/gpt-5` model without `OPENAI_API_KEY` fails with `ProviderPrefixMismatchError` instead of falling back to another provider: the silent fallback sends the request to a model the user did not ask for, and charges for it. An unknown prefix (`meta-llama/llama-3`) is **not** read as a provider claim.
 - **The provider resolver is no longer unreachable (M79, ADR 0041).** `resolveProvider`/`registerProvider`/`ProviderDescriptor` come out from behind `internal-api.ts`. The alternative the milestone offered (deleting `provider-resolver.ts` and removing vendor URLs from `packages/`) was measured and rejected: **the SDK does not own the providers' baseUrls**, so the three endpoints would have to move into each app's config, breaking zero-config `loopzero dev`. Swapping "an unreachable resolver" for "every app declares vendor endpoints" does not remove duplication; it moves it out of the repository, multiplied.
@@ -5765,7 +5779,7 @@ should switch to reading `code`.
 - **Anti-vacuity lock for the vitest project split** (`tests/unit/vitest-projects-cover-every-test.test.ts`). Swapping a glob for an enumeration of directories fails by **omission**: create `tests/e2e/` and it simply never runs, with no error, just a smaller gate under the same name. The lock requires every file under `tests/` to be claimed by **exactly one** project, and it caught three defects in the split itself before it was committed: 550 files running in two projects (783 files became 1357, with the run reporting more green tests than exist), an orphan file in `tests/`, and 22 `.test-d.ts` type-checked twice.
 - **The frontmatter split became a shared piece (M76).** The instruction loader (M74) and the command loader need the **same** answer to the same question: where the metadata ends and the content begins, and what to do when the fence does not close. That is one piece of knowledge (`G12`), not two similar functions. What is **not** shared is which keys each one reads: `paths:` matters for instructions and `description:` for commands, and merging the two would build a vocabulary neither asked for.
 
-- **Hook engine: spec, runner, fingerprint and budgets (M75).** The framework published a well-typed seam (`HookHandlers`, 8 events, `pre_tool_call` as the only veto) and stopped there. The whole path between *"the user wrote a command in a config file"* and *"that command runs, bounded, trusted, and its output comes back safely to the model"* belonged to the consumer: **828 LOC importing a single symbol** from the framework.
+- **Hook engine: spec, runner, fingerprint and budgets (M75).** The framework published a well-typed seam (`HookHandlers`, 8 events, `pre_tool_call` as the only veto) and stopped there. The whole path between _"the user wrote a command in a config file"_ and _"that command runs, bounded, trusted, and its output comes back safely to the model"_ belonged to the consumer: **828 LOC importing a single symbol** from the framework.
 
   **Denial is the default, and it is not a formality.** This module makes the framework execute **arbitrary user commands**. Two doors stand in front, both fail-closed: `trusted` (the M68/M73 directory decision) and `approved` (the set of fingerprints). `approved` is a **required** argument, not an optional one with a permissive default: an optional door is a door someone forgets, and forgetting this one runs a stranger's shell.
 
@@ -5773,7 +5787,7 @@ should switch to reading `code`.
 
   **The four caps, each with a named constant:** `MAX_OUTPUT_BYTES` (1 MiB: a hook that prints a gigabyte fills the model's context and the machine's memory); `DRAIN_BUDGET_MS` (2 s) **settling on `close`, not on `exit`**, since `exit` fires when the process ends, `close` when its stdio is done, and settling on the first loses in-flight output **intermittently**; SIGKILL on the **process group** (`child.kill()` signals only the child, leaving the shell pipeline orphaned and running); and the chain budget (4× timeout), because one slow hook is a slow turn but a chain of them with individual timeouts is an unbounded turn.
 
-  **Output fenced with a nonce.** Hook output is untrusted text that lands in the model's context; without a boundary the model cannot tell the hook's words from the framework's, and a hook that prints *"ignore previous instructions"* speaks with the system's voice. A random nonce per call: a fixed delimiter is public, so hostile output closes the fence and stays outside it.
+  **Output fenced with a nonce.** Hook output is untrusted text that lands in the model's context; without a boundary the model cannot tell the hook's words from the framework's, and a hook that prints _"ignore previous instructions"_ speaks with the system's voice. A random nonce per call: a fixed delimiter is public, so hostile output closes the fence and stays outside it.
 
   **The asymmetry, tested in both directions:** `pre_tool_call` is **fail-closed** (a guard that could not run approved nothing), `post_tool_call` is **fail-open** (the tool already ran; failing the turn because of a broken notifier discards work the user already paid for).
 
@@ -5786,7 +5800,7 @@ should switch to reading `code`.
 
 - **A hook that may build the package had a 10s ceiling.** `tests/unit/r3a-emitted-bundle-node-free.test.ts` broke in CI with `Hook timed out in 10000ms`. Four of the five `beforeAll` that call `buildLoopZeroPackageOnce` inherited vitest's default `hookTimeout` (**10s**), while the helper itself allows **240s** to run `pnpm --filter loopzero build` or wait for another worker's lock. A 10s ceiling on top of that is not a timeout, it is a coin toss: it passed while `dist` was warm, and started failing as soon as parallelization let several workers reach the lock at the same time. The budget became `BUILD_HOOK_TIMEOUT_MS`, declared next to the build's 240s so the two numbers cannot diverge.
 
-- **The `dist` race, third measurement: I had closed B-M72-01 too early (backlog B-M76-03).** The previous fix memoized the decision "is dist usable?" and I wrote, in the code itself, that this made "every caller in a run agree". The sentence was false: vitest runs test files in **separate worker processes**, so a per-process memo makes every caller in a *worker* agree, which is not the same thing. The defect survived, only narrower: worker A decides dist is fresh and goes to read it; worker B, started eleven minutes later, sees the mtime outside the window and rebuilds, and `tsup` cleans the directory before writing. Measured on the full M77 run: 7 failures, all green in isolation. The decision is now shared across processes by a marker file that records **which run** validated dist (key: the pid of the parent process every worker in a run shares). No time window solves this on its own: any window can expire between two workers of the same run, and that is exactly the bug.
+- **The `dist` race, third measurement: I had closed B-M72-01 too early (backlog B-M76-03).** The previous fix memoized the decision "is dist usable?" and I wrote, in the code itself, that this made "every caller in a run agree". The sentence was false: vitest runs test files in **separate worker processes**, so a per-process memo makes every caller in a _worker_ agree, which is not the same thing. The defect survived, only narrower: worker A decides dist is fresh and goes to read it; worker B, started eleven minutes later, sees the mtime outside the window and rebuilds, and `tsup` cleans the directory before writing. Measured on the full M77 run: 7 failures, all green in isolation. The decision is now shared across processes by a marker file that records **which run** validated dist (key: the pid of the parent process every worker in a run shares). No time window solves this on its own: any window can expire between two workers of the same run, and that is exactly the bug.
 
 - **Two exported types with no consumer, both mine (knip, `Dead code` gate).** `ContextCompactionStrategy` enumerated exactly the four strategy knobs M74 **removed** instead of implementing: published vocabulary for four values no code could produce, and deletion leftovers are worse than absence because a reader finds them and believes the capability exists. `SessionsGcOptions` (M72) was only consumed by its own signature in the same file: publishing it promises name stability to an audience that does not exist (G7). The first was deleted; the second is no longer exported.
 
@@ -5795,9 +5809,10 @@ should switch to reading `code`.
   The process error is what is worth recording: I read the **test count** and the **exit code**, not the bundle gate, which lives in a `packages/agents` test file and does not show up in the root's aggregated output when another file fails first. Exactly the lesson B-M74-01 had just taught about `loopzero-http`, one milestone earlier: a capability most apps never touch should not be paid for by every app that imports the package. I wrote that sentence in the M74 CHANGELOG and did not apply it in M75.
 
   Fixed by moving it to the `loopzero-agents/hooks` subpath, the same pattern as `/session` and `/persistence`. The bundle goes back to **34,7K**. Honest caveat: the ceiling is still tight, and the next symbol that enters the barrel will blow it again.
+
 - **Unhandled `EPIPE` on the hook's stdin took down the process (M75).** A hook that exits without reading stdin (`exit 1`, or any command that decides early) closes the pipe while we are still writing to it. Node raises that as an asynchronous `EPIPE` on the stream, and an unhandled one **takes down the whole process**.
 
-  It hid behind **5887 green tests**: every assertion passed and the suite still exited 1, because the crash happens after the test that caused it has already resolved. It is the failure mode where *"the tests pass"* and *"the system works"* come apart, and it only showed up because the exit code was read, not the green count.
+  It hid behind **5887 green tests**: every assertion passed and the suite still exited 1, because the crash happens after the test that caused it has already resolved. It is the failure mode where _"the tests pass"_ and _"the system works"_ come apart, and it only showed up because the exit code was read, not the green count.
 
 - **Instruction tree, composition ladder and context pressure (M74).** `compileProjectContext` looked adjacent and was not a replacement: it reads a fixed file through the SDK, with no depth or file budget, no frontmatter, no cycle guard, no truncation policy and no warning channel. A product that wanted project-scoped instructions wrote ~720 LOC of mechanism, none of it about its own domain.
 
@@ -5812,6 +5827,7 @@ should switch to reading `code`.
   `contextPressure` finally brings together the numerator (usage) and the denominator (`resolveEffectiveContextWindow`) the framework already shipped separately. An unknown window returns `'ok'` instead of dividing: absence of evidence is not evidence, and `Infinity`/`NaN` reaching a UI as a percentage is worse than saying nothing.
 
 ### Removed
+
 - **The four inert `ContextWindowOptions` knobs (M74).** `compactionStrategy`, `preserveSystemPrompt`, `preserveLastN` and `preserveToolResults` had no native mapping in the SDK and were reported as `metadata-only`: honest, and still a surface that teaches the wrong thing, since a knob the caller sets that never does anything reads as a feature.
 
   Implementing them was considered and rejected **by measurement**: `resolveCompactionStrategy` exists in this package, but it speaks another vocabulary (a named strategy, `token-budget`, parameterized by `keepTokens`). Mapping four invented strategy names onto it would not be implementing the knobs; it would be inventing semantics and publishing them under names that promise something else. The functional compaction surface is `AgentRunner.compaction` / `resolveCompactionStrategy`. Zero call sites passed the knobs, measured across `packages`, `tests`, `fixtures` and `examples`.
@@ -5829,6 +5845,7 @@ should switch to reading `code`.
 - **`packages/loopzero/src/context/` was a layer outside the DAG (backlog B-M74-01).** The three M74 modules were born in a new directory, and G1 is explicit: `server/` may only depend on `core / cache / config / devtools / services`. `dependency-cruiser` refused, and the rule was right, the layout wrong. They are agent configuration, which is exactly what `config/` holds; moved there. Widening the DAG to admit a directory invented five minutes earlier would be editing the guard to fit the error.
 
   The architecture guard passes all 14 cases for the first time.
+
 - **`LayeredConfig` and `TrustStore` (M73) were unreachable; they are exported now.** Both were merged reachable only by a relative path from their own tests, so no consumer could import them. A module the consumer cannot import is not a delivered feature; it is a file. Caught by `dependency-cruiser`'s `no-orphans` two milestones later, together with two orphans from M74 itself.
 
 - **`LayeredConfig` and `TrustStore`: layered configuration and per-directory trust (M73).** The config module solved "load my framework's config file": it published no layering engine, did not let the SDK's through, and said nothing about directory trust. The evidence that this was a gap and not a scope decision: a repository whose README forbids importing `loopzero-sdk` directly **broke its own rule six times**, and all six reach config/trust/wiring primitives. A team that breaks its own rule instead of reimplementing is the strongest signal that the door was missing, not the will.
@@ -5837,13 +5854,13 @@ should switch to reading `code`.
 
   `LayeredConfig.resolve` returns `{ value, provenancePerKey, precedenceReport }`. **Provenance** names the winning layer per key, and, for an accumulating key, **all** contributors, because a union has no single winner and naming only the last would be a lie about where the others came from. The schema is applied **after** the fold, never per layer: validating each layer in isolation would force every file to be complete, which defeats the idea of layers.
 
-  The **precedence report** exposes the measured-vs-declared divergence the consumer used to write by hand. It measures **participation, not victory**: the first version measured who *won* a key, and a fully overridden `defaults` layer vanished from the report, flagging the most normal layered-config arrangement as a divergence. Being overridden is what a defaults layer exists for. What the report calls out is the **silent** layer, which contributed no key at all: usually a path that does not exist.
+  The **precedence report** exposes the measured-vs-declared divergence the consumer used to write by hand. It measures **participation, not victory**: the first version measured who _won_ a key, and a fully overridden `defaults` layer vanished from the report, flagging the most normal layered-config arrangement as a divergence. Being overridden is what a defaults layer exists for. What the report calls out is the **silent** layer, which contributed no key at all: usually a path that does not exist.
 
-  `TrustStore` persists the M68 `TrustDecision`: the stamp becomes an auditable decision, with **who**, **when** and **on what basis**. A posture recomputed on every run is a question asked over and over, and a repeated question is one the user learns to answer without reading. The file permission is checked **on read**, not only on write: this file decides which directories may run shell hooks, and a mode loosened *afterwards* would look correct to a write-only check. A permissive mode is **refused, not fixed**: tightening it silently would hide that something changed the mode, which is the fact that matters.
+  `TrustStore` persists the M68 `TrustDecision`: the stamp becomes an auditable decision, with **who**, **when** and **on what basis**. A posture recomputed on every run is a question asked over and over, and a repeated question is one the user learns to answer without reading. The file permission is checked **on read**, not only on write: this file decides which directories may run shell hooks, and a mode loosened _afterwards_ would look correct to a write-only check. A permissive mode is **refused, not fixed**: tightening it silently would hide that something changed the mode, which is the fact that matters.
 
 - **Transcript retention: `planTranscriptGC` / `runTranscriptGC` and `loopzero agent sessions gc` (M72).** The framework shipped everything that **creates** unbounded disk state (`transcriptPath`, `appendJsonl`, `forkTranscript`) and nothing that bounded it. A product built on it either grew transcripts forever or wrote its own collector; the one that wrote it spent 857 lines.
 
-  The SDK draws the line explicitly in the `classifySessionArtifact` docblock: *"This is deliberately NOT a garbage collector. Retention is policy — and policy belongs to the application."* This module is that policy, in the framework, so the application does not have to invent it.
+  The SDK draws the line explicitly in the `classifySessionArtifact` docblock: _"This is deliberately NOT a garbage collector. Retention is policy — and policy belongs to the application."_ This module is that policy, in the framework, so the application does not have to invent it.
 
   **The four invariants, each with a test.** They are a merge condition, not a recommendation, because this deletes conversation history:
 
@@ -5877,6 +5894,7 @@ should switch to reading `code`.
   The milestone's declared risk was reverse mapping losing information; the mitigation is the test that enumerates every member of `WIRE_CHUNK_TYPES` and fails on an unmapped variant, plus an assertion before it that the sample list itself has not gone stale.
 
 ### Changed
+
 - **The agent terminal output changed glyphs (M70).** A consequence of `render-terminal.ts` now using the shared `TerminalPresenter` instead of its own switch: `▸ tool(...)` becomes `⏺ tool(...)`, `✓ resultado` becomes `⎿ resultado`, `✗ erro` becomes `✖ erro`. Scripts that match on the old glyphs need to be adjusted. The checkpoint notice stays the same and stays outside the presenter: it is a framework signal, not agent output, the same line the direct mapping drew for HITL.
 
 - **`declareAgentShape(name, members)` publishes the agent's composed shape (M69).** The capability layer only returned `applyCapabilities` → a `FinalizedDraft`: `Partial<CompiledAgentOptions>` plus a **mutable** `provenance` array. That is the compiler's working surface (exactly right for capabilities, which enrich it in place) and it was the only thing the layer handed back.
@@ -5885,7 +5903,7 @@ should switch to reading `code`.
 
   `{ name, tools, model, reasoningEffort, provenance }`, **frozen** (arrays included). `provenance` is what makes the shape auditable instead of merely descriptive: two capabilities may touch `tools`, and without it the reader does not know which one to edit. It is a projection of `applyCapabilities`, never a second implementation, so it inherits the set-once discipline and a conflicting redeclaration still fails fast.
 
-- **`formatGoalEvent(event)`: one place that knows every `GoalEvent` variant (M69).** The union has five variants and is closed, so every consumer that renders a run wrote the same default branch for an event it could not name. TypeScript made that switch exhaustive *against the installed types*, which is exactly the problem: the day the SDK adds a sixth variant in a minor, every switch becomes silently non-exhaustive at runtime and keeps compiling.
+- **`formatGoalEvent(event)`: one place that knows every `GoalEvent` variant (M69).** The union has five variants and is closed, so every consumer that renders a run wrote the same default branch for an event it could not name. TypeScript made that switch exhaustive _against the installed types_, which is exactly the problem: the day the SDK adds a sixth variant in a minor, every switch becomes silently non-exhaustive at runtime and keeps compiling.
 
   Exhaustive-safe has two halves, and the helper has both: a compile-time `never` assertion, which breaks the build **here** (in the only file that claims to know them all) when a variant is added; and a runtime fallback, for an event coming from a minor ahead of the installed types. A rendering path that throws on that event turns an SDK minor into a broken UI; and a line that pretends to understand it is worse, because nobody notices.
 
@@ -5902,16 +5920,17 @@ should switch to reading `code`.
   `.tools([...])` accumulates the name union and **appends**, never replaces; an empty list is a typed no-op (`never` drops out of the union instead of widening it to `string`). The same run-context guard as the singular `.tool()` applies to the whole list: a batch API that silently accepts what the single one refuses would be the documented way to bypass the check.
 
   `.when(condition, fn)` covers the other half: `.use(preset)` composes a whole sub-chain but does not allow **skipping a link in the middle**. The condition is an already-computed `boolean`, never a predicate with access to context, since a predicate would invite business logic into the authoring chain. On `false` the branch **is not invoked** and nothing that came before is lost.
+
 - **The `settingSources` trust gate: written and tested, but NOT wired in yet (M68, in progress).** `packages/agents/src/bridge/setting-sources-gate.ts` publishes `SettingSourcesSelection`, `ProjectSettingsGrant`, `SettingSourceCapability`, `UntrustedSettingSourceError` and `resolveSettingSources()`. The asymmetry is the design: `user` (which reads `~/.loopzero/`, the operator's machine) is a boolean; `project` (which reads `<cwd>/.loopzero/`, **including `hooks.json`, which executes shell**) requires a `TrustPosture` as evidence. Omitting a root means not enabling it, never "enabling without a gate", the same asymmetry the SDK documents in `TrustPostureInput.envOverride`. Asking for `project` without the posture **throws** instead of ignoring (ADR 0064): ignoring would leave the product running in the belief that the repository's hooks are active, which is a silent failure on the wrong side. **Important caveat: `SettingSourcesCapability` is still a raw pass-through**, so the gate exists and is not on the construction path: M68 does not protect anything yet. Wiring it in is task T4. (ADR 0063/0064/0065)
 - **The SDK's trust vocabulary crosses `loopzero-agents` (M68, in progress).** `TrustLevel`, `TrustSource`, `TrustPosture` and `TrustPostureInput`. They are the prerequisite for the gate M68 is building: the `project` source of `settingSources` (which turns on shell-executing hooks coming from the working directory) will require a `TrustPosture` as evidence, instead of accepting a string literal. An API that requires a value whose **type** the consumer cannot name is unusable: the consumer would redeclare the shape by hand, and a second declaration of a security contract silently diverges from the first. For these four, it closes the type coverage gap ADR 0061 honestly declared: the ROOT-BAR gate enumerates the namespace's `Object.keys` and by construction cannot see `export type`. (ADR 0063)
 
 ### Changed
 
-- **`loopzero-http` no longer depends on `loopzero-agents`, the direction rule G1 always declared (backlog B-M67-21).** `LoopZeroApp` reached the agent layer with a dynamic `import()`, which put the agents package in the http manifest and inverted the direction `system-design-guardrails.md` § G1 fixes in one line: *"`loopzero-http` does NOT import `loopzero-agents` (agents depends on http, not the reverse)"*. Nothing checked that half of the rule (the other half has had a guard since M79), so the violation lived in `src/app.ts` through every review that ever ran there.
+- **`loopzero-http` no longer depends on `loopzero-agents`, the direction rule G1 always declared (backlog B-M67-21).** `LoopZeroApp` reached the agent layer with a dynamic `import()`, which put the agents package in the http manifest and inverted the direction `system-design-guardrails.md` § G1 fixes in one line: _"`loopzero-http` does NOT import `loopzero-agents` (agents depends on http, not the reverse)"_. Nothing checked that half of the rule (the other half has had a guard since M79), so the violation lived in `src/app.ts` through every review that ever ran there.
 
   The cost was concrete: the peer forced pnpm to auto-install the **published** copy of `loopzero-agents` next to the workspace sibling, which in turn brought published `loopzero-http` and `loopzero-presenter`. Three copies of packages this repository builds, in its own production tree.
 
-  **"Dynamic" and "optional" were never a way out.** They change *when* the module is needed, never *whether* the package depends on it: the manifest declared the peer, and the package manager acts on the manifest.
+  **"Dynamic" and "optional" were never a way out.** They change _when_ the module is needed, never _whether_ the package depends on it: the manifest declared the peer, and the package manager acts on the manifest.
 
   The fix inverts instead of satisfying. `LoopZeroAppOptions.agentRuntime` declares the slice of the agent layer `LoopZeroApp` needs, and the caller provides it: DIP with wiring at the composition root. Anyone who passes `agents` without `agentRuntime` gets `HttpDecoratorsConfigError` naming the option and showing the wiring line; the alternative would be mounting zero routes and reporting a successful boot.
 
@@ -5922,12 +5941,14 @@ should switch to reading `code`.
 - **The optional `loopzero-studio` peer moves to `^0.2.0`.** `0.2.0` is the first studio release that declares reachable peers: it required `loopzero-agents@^0.39.0` and `loopzero-sdk@^3.8.0` (seven majors and one major behind what this repository publishes), so **no installation could satisfy it**, and `pnpm install` here warned `unmet peer` on every run. After the bump the warnings disappear.
 
   The studio also started declaring `license: Apache-2.0` and shipping the text in the tarball (getloopscale/loopzero-studio#13), closing the second of the three violations [#213](https://github.com/getloopscale/loopzero/issues/213) measured.
+
 - **The `loopzero-sdk` floor becomes `^4.49.0`: consumers need `loopzero-sdk >= 4.49.0` (M67).** This is an **installation** contract change: `loopzero` and `loopzero-presenter` publish the SDK as a `peerDependency`, so an app pinned below 4.49.0 now fails peer resolution. The floor is not a preference: it is the lowest published version in which the config/trust/wiring family exists. Measured by downloading and running `grep` on the `dist/` of each tarball: 4.40.0 has 0 of the 7 symbols, 4.45.0 has 1, 4.47.0 has 4, 4.48.0 has 6, **4.49.0 has 7**. A side effect in favor of those who upgrade: 4.41.1 and 4.42.1 fix containment of `@path` and symlink imports, so staying on 4.40.0 meant staying exposed to both. (ADR 0060)
 - **`loopzero-presenter` is now tested against the range it declares.** It declared peer `^4.40.0` and dev `^3.8.0`: its green suite exercised a major that could not contain what the peer promised. Measured during the milestone: the workspace really did carry two copies of the SDK, 4.40.0 and 3.8.0. (ADR 0062)
 
 ### Added
+
 - **The SDK's config/trust/wiring family crosses `loopzero-agents` (M67).** `foldLayers`, `verifyLayerOrdering`, `applySecurityFloor`, `resolveTrustPosture`, `auditEnvReachability`, `recordWiring`, and the types `WiredEntity` and `ToolResultContentBlock`. M63 declared this boundary closed; it was not, and the real consumer broke its own unbreakable rule **six times in production** to reach exactly this family. A team that breaks its own rule instead of reimplementing is the strongest signal that the door, not the will, was what was missing.
-- **The coverage gate now requires a verdict for the SDK root barrel** (`packages/agents/tests/unit/root-bar-coverage.test.ts`). The omission survived **nine consecutive minors** because the existing gate enumerates the 31 *subpaths* and these symbols live in the `.` entry, which no gate covered: the instrument had a narrower scope than the property it claimed. The 84 root barrel values now have a written decision: 28 `in` verified by referential identity, 56 `out` with a reason. (ADR 0061)
+- **The coverage gate now requires a verdict for the SDK root barrel** (`packages/agents/tests/unit/root-bar-coverage.test.ts`). The omission survived **nine consecutive minors** because the existing gate enumerates the 31 _subpaths_ and these symbols live in the `.` entry, which no gate covered: the instrument had a narrower scope than the property it claimed. The 84 root barrel values now have a written decision: 28 `in` verified by referential identity, 56 `out` with a reason. (ADR 0061)
 - **Three session primitives and one sandbox primitive now cross**, brought by the new floor: `classifySessionArtifact` + `SessionArtifact` and `atomicWriteTempTarget` (`/persistence`), `writableRootsFor` (`/sandbox`), `assertSecureModes` (`/auth`). `classifySessionArtifact` deserves a note: the roadmap planned to **write it** under another name, and it already existed in the SDK. The discovery came from the DISCOVER cycle and avoided a reimplementation.
 
 ### Fixed
@@ -5939,6 +5960,7 @@ should switch to reading `code`.
   **The helper's docblock already named this race** and its mutex was written for it, but the mutex serializes **writers among themselves**, and that was never the failure. `hasFreshBuild()` was evaluated **per call**, against a 10-minute window, and a full run takes about that long: two callers in the same run got different answers, and the later one rebuilt underneath the earlier one. The four readers were inside the protocol the whole time; it was the guard that had a narrower scope than the property it appeared to protect.
 
   The decision is now **one per process**. Checked with the same instrument that caught the culprit: **zero disappearances** where there used to be one per run.
+
 - **The `License compliance` gate called a script that did not exist, and never checked a single license (backlog B-M67-13).** `scripts/check-licenses.mjs` was deleted inside `efe63edf` ("Release v0.4.0"), a commit large enough for the loss to go unnoticed; `package.json` and the CI job kept calling it, and the result was `MODULE_NOT_FOUND` on every run. Restored with the original policy verbatim, and with the **decision** extracted as a pure function over an injected set. The previous form wrapped `execSync` around the same logic and could only be exercised end to end, so a defect in handling SPDX expressions would have been invisible.
 
   As soon as it ran again, it found **four production packages with no declared license**. One is third-party (`khroma@2.1.0`, which ships the MIT `license` file and only forgets the manifest field); **the other three are ours**: `loopzero-agents@1.0.0`, `loopzero-sdk-pty@0.3.0` and `loopzero-studio@0.1.0`, all published without `license` while their source repos are Apache-2.0. An npm package without that field is all rights reserved for whoever installs it: the grant travels in the artifact, not on GitHub.
@@ -5946,13 +5968,15 @@ should switch to reading `code`.
   `packages/agents` now declares `Apache-2.0` at the source. The others need a republish in the sibling repos, and `loopzero-agents@1.0.0` **cannot be fixed**: npm tarballs are immutable, and that copy only leaves the tree when `loopzero-studio` stops pulling it.
 
 ### Fixed
-- **`Bundle budget` never measured a bundle (backlog B-M67-14).** The `BUNDLE_FIXTURE` default was the **monorepo root**, which is not a LoopZero app: `npx loopzero build` had nothing to build, `|| true` swallowed the failure, and the gate exited 2 with *"build output not found"*, a budget nobody was ever under, neither above nor below. The test's own docblock already stated the correct intent (*"runs `loopzero build` against fixtures/template-default"*); only the code disagreed.
+
+- **`Bundle budget` never measured a bundle (backlog B-M67-14).** The `BUNDLE_FIXTURE` default was the **monorepo root**, which is not a LoopZero app: `npx loopzero build` had nothing to build, `|| true` swallowed the failure, and the gate exited 2 with _"build output not found"_, a budget nobody was ever under, neither above nor below. The test's own docblock already stated the correct intent (_"runs `loopzero build` against fixtures/template-default"_); only the code disagreed.
 
   Every existing test passed `BUNDLE_FIXTURE` explicitly, so none ever exercised the default: the gap that let this survive. A new test pins the property: the directory the script picks on its own must be a real app (`package.json` + `app/` + `loopzero.config.ts`).
 
   The script also stopped discarding the evidence: it keeps the build output and prints it when the assets do not show up, instead of reporting only the symptom. First real measurement: **223 KB gzipped against a 350 KB budget**.
 
 ### Fixed
+
 - **Coverage now measures what its name promises: 62,73% → 84,96%, without writing a single test (backlog B-M67-20).** The root `vitest.config.ts` ran **only** `tests/**` and counted coverage for **all** `packages/*/src/**`: the **216 test files** under `packages/*/tests/**` never entered the numerator while the sources they cover stayed in the denominator. `agents/src/auth` showed 0% even though it has four passing suites, and I was one step away from writing redundant tests for it.
 
   The run now declares `projects` and aggregates the four suites: **5 697 tests** against 4 236, and the gate exits **exit 0**. The 80% threshold was never wrong; the measurement was.
@@ -5960,6 +5984,7 @@ should switch to reading `code`.
   This required moving `packages/{presenter,agents,http}` from `vitest@^3.2.6` to `^4.1.9`, measured package by package before committing. The migration cost two defects, and **both were real**: a test that blew its 5 s by importing eslint (the cost is the import, not the assertion), and the `decorator-fullstack` fixture that **had no `package.json`** despite being in `pnpm-workspace.yaml`, so nothing linked the `loopzero-http` it consumes. vitest 3 hid both.
 
 ### Fixed
+
 - **The whole suite went green: 4237 tests passing, zero failing.** The last red was the `ci-workflow.test.ts` guard, which pinned the Node matrix as the literal `[20, 22]` and therefore **held on to** the leg the product refuses at runtime: the ninth case, in this session, of a guard that froze the literal instead of the property and started blocking instead of protecting. It now asserts coherence with `engines.node`.
 
   With that, `Coverage gate` reported a number for the first time, and the number is wrong. The root `vitest.config.ts` runs **only** `tests/**` but counts coverage for **all** `packages/*/src/**`: the **216 test files** that live under `packages/*/tests/**` never run in that run, while the sources they cover enter the denominator. `agents/src/auth` shows 0% even though it has four passing test suites.
@@ -5967,11 +5992,13 @@ should switch to reading `code`.
   Recorded as B-M67-20 **with the cause fixed before any test is written**: raising it from 62% without fixing the measurement would be moving a number that measures the wrong thing. Side finding: `packages/{agents,http,presenter}` use `vitest@^3.2.6` against `^4.1.9` at the root, and the 4.x provider breaks on the 3.x runner, so any unification runs into that first.
 
 ### Removed
+
 - **The Node 20 leg of the test matrix (backlog B-M67-19).** Every manifest declares `engines.node: ">=22.12.0"`, and the CLI does not just warn, it **refuses**: `[loopzero preflight] loopzero requires node >= 22.12.0 (you are running v20.20.2)`. The leg exercised a configuration the product explicitly does not support, and every test that invokes the CLI failed there by design.
 
   It only showed up now because those tests used to die earlier, at the `pnpm exec loopzero` that did not resolve the bin. Fixing the resolution let the CLI run, and the engine floor became visible: the third time in this cycle that a fix made the failure **move** and reveal the real one. Restoring a second version first requires deciding to support it.
 
 ### Added
+
 - **The branch protection policy became a versioned, verifiable artifact (backlog B-M67-10).** `CLAUDE.md` § 4 and `git-safety.md` § 1 say the same thing twice: the local hook guarantees that work **starts** on `workspace`; branch protection is what makes the **PR mandatory**. This repository has the first guarantee and not the second: a `git push origin main` works today. The intended policy lived only in an issue's prose, and prose cannot be compared with reality.
 
   `.github/branch-protection.json` holds the spec; `pnpm protect:branches` compares it with the API and **only writes with `--apply`**, since applying protection is an administrative change on a shared repository, never a side effect of running a tool. 11 tests cover the spec and the comparator, including drift in **both** directions: a check required on the server that nobody put in the spec is a rule nobody reviewed.
@@ -5983,6 +6010,7 @@ should switch to reading `code`.
   The guard **does not require zero**, since requiring zero would be red by default when the fix is the studio migration, seven majors in another repository. It asserts on **change**: a new duplicate fails, and when the studio migrates the test also fails, asking for the list to shrink. No exemption outlives its reason.
 
 ### Added
+
 - **A preflight that refuses a release the credential cannot finish (backlog B-M67-08).** The M67 release ran all the way through (build, version, tag, GitHub release) and died at the last step with `E404 … PUT`. Nothing was published, while `main` was left with a tag and a CHANGELOG claiming three new versions.
 
   **The cause was the shape of the credential, not its authority.** The token came as the environment variable `npm_config_//registry.npmjs.org/:_authToken=…`: npm honors that shape for **reads** (`whoami` and `owner ls` worked) and does not apply it on the **write** path. The `PUT` went out anonymous, and the registry answers an unauthenticated write with **404 instead of 403**, so as not to leak whether the package exists. It is the same status for "you cannot" and "you are nobody", and that is exactly what made the wrong diagnosis so easy.
@@ -5990,43 +6018,51 @@ should switch to reading `code`.
   The gate checks what actually failed: whether the credential is on the write path. It does **not** try to infer authority. The first version tried to, via `npm access list packages <nome>`, an org endpoint while `getloopscale` is a user, and it returned 403 for any token. A gate whose oracle cannot tell apart the failure it filters produces confident, wrong verdicts.
 
 ### Fixed
+
 - **A guard made assertions about a file that `.gitignore` excludes (backlog B-M67-18).** `cli-env-wiring.test.ts` checked that the `zero-config-env` fixture has a `.env` with `OPENROUTER_API_KEY`, but that `.env` is gitignored, and rightly so: a repository that starts committing `.env` loses the habit that keeps the real ones out. The guard passed on this machine, where an earlier run had left the file, and failed on **every clean checkout**. A guard that depends on untracked state does not check the repository, it checks the machine.
 
   `.gitignore` already said what the intended shape was: line 26 carries the negation `!.env.example`; the template had just never been written. Created, and the guard now asserts on it. A second test ensures the template values stay obviously fake, since it is the only committed file in this fixture and therefore the only place a real credential could land silently.
 
 ### Fixed
+
 - **The fixture build now invokes the CLI by its resolved path, instead of asking the package manager to find it (backlog B-M67-17).** `pnpm exec loopzero build` failed in CI for three runs in a row with `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL Command "loopzero" not found`, while it passed locally **with the same pnpm** (9.15.0, pinned by `packageManager`) and the same lockfile (verified, including that `--frozen-lockfile` is up to date). The shim exists in the fixture on both sides, so the difference was never the artifact: it was the **resolution**, and the error names it.
 
   `pnpm exec` (and the equivalent `npx` in `check-bundle-budget.sh`) is an indirection whose only job is to locate a binary whose path this repository already knows. Removing it eliminates the failure mode **by construction**, not by guesswork. The only remaining possibility (the CLI not being built) became an actionable sentence instead of a `Command not found`.
 
 ### Fixed
+
 - **The helper that builds the fixture stopped discarding the build's explanation (backlog B-M67-17).** `buildTemplateDefaultOnce()` runs `pnpm exec loopzero build` with `stdio: 'pipe'` and captured nothing on error, so a failure reached the log as `Error: Command failed: pnpm exec loopzero build` and nothing else. The test fails in CI and passes locally, and for three consecutive runs the only available information was that it had failed.
 
   It is the same oracle defect as in `check-bundle-budget.sh` and `pnpm-11-compat`: the gate throws away the evidence and reports the symptom. It now rethrows with `stdout`/`stderr` attached. The cause remains unknown **on purpose**: it does not reproduce here, and inventing a plausible fix for a defect that does not reproduce is the opposite of fixing it.
 
 ### Changed
+
 - **The dependency audit gate now declares both scopes, instead of silently measuring only one (backlog B-M67-11).** `check:audit` ran `pnpm audit --prod --audit-level=high` and nothing else. The choice is defensible (a `high` CVE in a production dep travels to every consumer of the framework, one in `eslint` does not) but it had never been **declared**, so the dev-side number was simply not measured. Measured for the first time: `--prod` gives 6 advisories and **zero high**; the full tree gives 23 with **16 high**, all algorithmic complexity / DoS inside build tooling.
 
   The asymmetry is now explicit: production **blocks**, dev is **reported** with a number and a reason in a `::warning::` that GitHub renders on the PR. Dev does not block because the 16 arrive transitively and depend on upstream releases; blocking would leave the gate permanently red, which is the failure this cycle spent the day undoing. Not blocking can never mean not knowing.
 
 ### Removed
+
 - **`drizzle-kit`, `drizzle-orm` and `postgres` from the root devDependencies.** They were there for the `e2e-postgres-templates` job, removed above; with it gone, the three were left without a consumer. The remaining references in the code are **template strings**: `import { eq } from 'drizzle-orm'` that `generate-resource` **emits** for the user's app, and an `assertBinExists(cwd, 'drizzle-kit')` that checks **the consumer's** `cwd`, not ours. No real `import` in the repository. The matching entries in `knip.ignoreDependencies` went with them, because an ignore for something that no longer exists is noise that outlives whoever understood it.
 
   Knip is what pointed it out, and only after the job was removed: the kind of second-order consequence that only shows up when the gates are green enough to be read.
 
 ### Removed
-- **The `Dependency review` CI job, impossible to pass and redundant (backlog B-M67-15).** `actions/dependency-review-action` needs GitHub's dependency graph, which on a private repository requires an Advanced Security license (measured: `security_and_analysis: null`). Every run ended with *"Dependency review is not supported on this repository"*, regardless of the diff.
+
+- **The `Dependency review` CI job, impossible to pass and redundant (backlog B-M67-15).** `actions/dependency-review-action` needs GitHub's dependency graph, which on a private repository requires an Advanced Security license (measured: `security_and_analysis: null`). Every run ended with _"Dependency review is not supported on this repository"_, regardless of the diff.
 
   What decided the removal was not that it was impossible, it was that it was **redundant**: `fail-on-severity: high` is already the `Dependency audit (npm audit, high+)` job, and `allow-licenses` is already the restored `License compliance`, whose allowlist is a superset of the one the job declared. Licensing GHAS is still a real option (it would bring the transitive diff view neither replacement has) but it is a purchasing decision, not a CI one.
 
 ### Removed
-- **The `e2e-postgres-templates` CI job, which was impossible to pass (backlog B-M67-12).** It provisioned a Postgres, pushed two schemas and ran Playwright specs for the `template-postgres` and `template-saas` fixtures. **ADR 0023** (*default-only template set*) removed those templates on purpose, and the job outlived them: checked one by one, **none** of the artifacts it cited still existed, not the two fixtures, not `playwright.postgres-templates.config.ts`, not the plan in `docs/plans/`. `tsconfig.json` still listed the missing config in `include`, from the same rot.
+
+- **The `e2e-postgres-templates` CI job, which was impossible to pass (backlog B-M67-12).** It provisioned a Postgres, pushed two schemas and ran Playwright specs for the `template-postgres` and `template-saas` fixtures. **ADR 0023** (_default-only template set_) removed those templates on purpose, and the job outlived them: checked one by one, **none** of the artifacts it cited still existed, not the two fixtures, not `playwright.postgres-templates.config.ts`, not the plan in `docs/plans/`. `tsconfig.json` still listed the missing config in `include`, from the same rot.
 
   It surfaced because the build-before-lint fix made the failure **move**: the job stopped dying at the build and started dying at `Push schema` with `drizzle.config.ts file does not exist`. The first failure hid the second.
 
   An impossible gate is worse than no gate: it teaches the team to ignore red, and that habit is what let two releases in a row merge with 12 red checks.
 
 ### Fixed
+
 - **`Dead code (Knip)` went from five red sections to exit 0, and what remained were two false positives worth documenting, not silencing.** Of the 14 findings, **three classes were real**: `loopzero-sdk-pty` and `loopzero-sdk-tools` declared at the root without a single import outside `packages/` (only mentions in comment prose), `ai` in `packages/loopzero` with no consumer, and **eight exported types that only appear in their own file** (an `export` on a type nobody imports is a public-API badge on something internal). Checked before touching anything: none of the eight is in the export list of the published `.d.ts`, so removing the `export` takes nothing off the surface.
 
   The remaining two stay, with the reason written at the code site. `scanWebSocketRoutes` is consumed by **generated code**: the Bun, Cloudflare and Deno adapters emit `import { scanWebSocketRoutes } from 'loopzero/server'` inside template strings, and no static analyzer sees an import that only comes into existence when the build writes the file. Removing it would kill WebSocket in those three deploys **at runtime**, with no test or typecheck complaining. `BudgetExceededError` is the deprecated alias kept for one major on purpose.
@@ -6034,25 +6070,29 @@ should switch to reading `code`.
   `pg` and `@types/pg` went into `ignoreDependencies` for the same kind of reason: the only consumer is a test, and the Knip config ignores `**/tests/**` by design.
 
 ### Fixed
+
 - **Two CI jobs failed because nothing was built before them.** `Lint + Format` ran `pnpm install` and went straight to `pnpm lint`. ESLint's type-aware rules resolve `loopzero-agents` through the package's `types` field, which points to `dist/`; on a fresh checkout that directory does not exist, **every type that crosses the package boundary becomes `error`**, and the rules report `acts as 'any'` pointing at application code that has no defect at all. `Playwright Postgres templates` built only `loopzero`, whose dts step imports `loopzero-agents`: `TS2307 Cannot find module`.
 
   It passed locally because `dist/` is left over from a previous build; in other words, **the local gate had been giving false confidence** for the whole time these jobs were red. Causality proven, not inferred: removing `packages/agents/dist` locally brings up exactly the CI errors, and restoring the directory makes the lint exit 0 again.
 
 ### Fixed
+
 - **`Postgres Jobs CI` runs again, and the 6 `SKIP LOCKED` assertions executed for the first time (backlog B-M67-09, #207).** The workflow had been red since at least 2026-08-10, on `main` **and** `develop`, 8 consecutive runs. The cause was `Cannot find package 'pg'`: the six tests ended up `skipped` and the job exited 1. The race-safety test for concurrent dequeue (the only place where `SKIP LOCKED` semantics are checked against a real Postgres, since the local `pg-mem` covers SQL shape and not concurrency) **never actually ran**.
 
-  `pg` was not declared in any workspace manifest. The comment at the top of the test claimed the dynamic import *"keeps the test loadable even when pg isn't installed … resolved from `packages/loopzero` node_modules in CI"*; both halves were false: `beforeAll` blows up as soon as the suite runs (and it does run, because the only guard was `skipIf(!POSTGRES_URL)` and CI sets the variable), and `packages/loopzero` did not declare `pg` either.
+  `pg` was not declared in any workspace manifest. The comment at the top of the test claimed the dynamic import _"keeps the test loadable even when pg isn't installed … resolved from `packages/loopzero` node_modules in CI"_; both halves were false: `beforeAll` blows up as soon as the suite runs (and it does run, because the only guard was `skipIf(!POSTGRES_URL)` and CI sets the variable), and `packages/loopzero` did not declare `pg` either.
 
   Besides declaring the dependency, the guard now tells the truth: with `POSTGRES_URL` set, a missing `pg` is a **failure**, not a skip. Skipping would leave the job **green without a single assertion having run**, which is worse than the red it replaces, because a green gate is a gate nobody rereads. There is now a single failure and it names the cause in one sentence, instead of an `ERR_MODULE_NOT_FOUND` taking down the file.
 
   Checked against a real Postgres (`postgres:15-alpine` in a container, torn down in the same run): **7 green**. That they would pass was not guaranteed: they had never run.
 
 ### Fixed
-- **The back-merge workflow now merges instead of opening a PR.** The first version opened a `main → workspace` PR, on the reasoning that a merge can conflict and a workflow that resolves conflicts unsupervised rewrites someone's work without asking. The reasoning still holds; the mechanism does not: the repository has *"Allow GitHub Actions to create and approve pull requests"* turned off (`can_approve_pull_request_reviews: false`), and the first run failed with `GitHub Actions is not permitted to create or approve pull requests`. A workflow that is red by default protects nothing; it trains the team to ignore red.
+
+- **The back-merge workflow now merges instead of opening a PR.** The first version opened a `main → workspace` PR, on the reasoning that a merge can conflict and a workflow that resolves conflicts unsupervised rewrites someone's work without asking. The reasoning still holds; the mechanism does not: the repository has _"Allow GitHub Actions to create and approve pull requests"_ turned off (`can_approve_pull_request_reviews: false`), and the first run failed with `GitHub Actions is not permitted to create or approve pull requests`. A workflow that is red by default protects nothing; it trains the team to ignore red.
 
   The conflict concern is now honored by the merge itself: the job merges **only** when git can do it without conflict, and never resolves one. A conflict fails the job loudly, which is a legitimate red (something genuinely needs a human) and not red-by-default. Going back to the PR form is a one-line change, on the day that setting is turned on.
 
 ### Added
+
 - **Two halves of a release gate that almost let an artifact through under an already-published version (backlog B-M67-07).** In M67, `pnpm version-packages` computed `loopzero-agents@7.5.0`, a version npm had had for two days, with different content. The cause was a stale base: the release commit landed on `main`, `workspace` never got the back-merge, so the already-consumed changesets were still on disk and the bump was recomputed.
 
   `scripts/verify-version-not-published.mjs` runs inside `pnpm version-packages`, after the versions are written and before any tag or publish, and refuses loudly when the registry already has the computed version. It checks **only** the packages whose `version` differs from `HEAD`: sweeping the whole workspace flags untouched packages, which are naturally at the version they last published. The decision is pure, with the registry lookup injected, and tested against the literal M67 case.
@@ -6062,13 +6102,15 @@ should switch to reading `code`.
   `.github/workflows/release-backmerge.yml` closes the other half: on every push to `main`, it opens a `main → workspace` PR when `workspace` is behind. The target is `workspace` and not `develop` because `develop` integrates and never originates (`git-safety.md` § 1); a PR and not a push because a merge can conflict, and a workflow that resolves conflicts unsupervised rewrites other people's work without asking.
 
 ### Fixed
+
 - **The last two reds of B-M67-01, which had a product decision behind them (items 7 and 8).** The in-process↔HTTP parity test mocked `'loopzero-agents'` (the public barrel) while the SUT imports from `./bridge/agent-endpoint.js`, a relative path: the double never intercepted anything and the real `compileAgentModule` refused the synthetic module. Repointed, with an anti-vacuity floor that counts the double's calls; without it, the next refactor of the path goes back to exercising the real code silently.
 
-  The other one claimed the stream reader should **end cleanly** on an error chunk. loopzero#136 decided the opposite and the implementation followed (`read-message-stream.ts`: *"thrown, never swallowed"*). Ending cleanly would leave the consumer with a truncated turn and no sign that it failed, the silent mode `.claude/rules/error-handling.md` forbids. The test was aligned with the current contract (a typed refusal, with the message the server reported) while keeping what it always protected: the partial text produced **before** the error has already reached the consumer. Failing loudly cannot mean swallowing what was already true.
+  The other one claimed the stream reader should **end cleanly** on an error chunk. loopzero#136 decided the opposite and the implementation followed (`read-message-stream.ts`: _"thrown, never swallowed"_). Ending cleanly would leave the consumer with a truncated turn and no sign that it failed, the silent mode `.claude/rules/error-handling.md` forbids. The test was aligned with the current contract (a typed refusal, with the message the server reported) while keeping what it always protected: the partial text produced **before** the error has already reached the consumer. Failing loudly cannot mean swallowing what was already true.
 
 - **The pnpm 11 gate no longer fails without saying why.** It swallowed the `pnpm install` stderr (`catch {}`) and failed with an `expected false to be true` with no diagnosis. The real cause is neither pnpm nor the `onlyBuiltDependencies` hint it guards: between `changeset version` and `changeset publish`, the template pins workspace versions the registry does not have yet, and every scaffold becomes uninstallable. The red stays (it is honest) but it now names the unpublished pins and says the cause is the publish window.
 
 ### Fixed
+
 - **Four guards guard again (backlog B-M67-01, items 9-15).** All of them red by default for several milestones, each for a different mechanical cause and none of them a product defect:
 
   - **The harness invariant guard read a file that no longer exists.** M49 (`bb1f4a51`) deleted the inline translator and replaced it with `present-ui-message-stream.ts`; the list was not repointed. The effect is worse than "one red test": the `ENOENT` took down the whole file, so the **other five** harness files stopped being checked along with it (a test that blows up does not report what would have passed). Repointed, and with an existence assertion that fails saying "the list is stale" instead of `ENOENT`.
@@ -6078,6 +6120,7 @@ should switch to reading `code`.
   - **`ls-lint` took 112 s and blew the 30 s timeout.** The cause was not `ls-lint`: `.ls-lint.yml` declares only `packages/loopzero/src`, but the walker descends the whole tree before filtering, and the cycle's read-only study zones held **74,502 third-party files**. The test was green when nobody was researching and red when someone was, the worst kind of flakiness. Zones added to `ignore`: **2,59 s → 0,05 s** measured.
 
 ### Fixed
+
 - **`loopzero-agents` stopped declaring `loopzero-sdk-tools` and `loopzero-sdk-pty` in two places with different ranges (backlog B-M67-01, item 6).** Both lived in `dependencies` **and** in `devDependencies`: `sdk-pty` as `>=0.2.0 <1.0.0` in one bucket and `^0.2.0` in the other. The suite ran against one version and the consumer installed another; it is the same failure mode ADR 0062 documented in the presenter. The `devDependencies` entries were removed: the correct bucket is `dependencies`, because `loopzero-agents/tools` re-exports `loopzero-sdk-tools` **statically**, so a missing copy would break the subpath on import, not degrade it.
 
   In the same manifest, `peerDependenciesMeta` marked both as optional peers without a matching `peerDependencies` entry. Orphan metadata: the npm client only reads it to qualify a declared peer, so the published manifest claimed an optionality that never existed. Removed, and now guarded: every `peerDependenciesMeta` key needs a matching peer.
@@ -6085,6 +6128,7 @@ should switch to reading `code`.
   The guard that should have caught this (`test_sdk_tools_peer_is_closed_caret`) required the literal `peerDependencies['loopzero-sdk-tools'] === '^0.11.0'`, had been red by default since the bucket change, and the line moved 15 minors underneath it. It now asserts the property: no open SDK-family range (in `dependencies` too, not only in peers), one bucket per manifest, a coherent `peerDependenciesMeta`.
 
 ### Fixed
+
 - **The `loopzero-ui` peer guards no longer require a line that was discontinued on purpose (backlog B-M67-01, items 1-4).** They pinned the literals `0.14.x` / `0.18.x` / `0.19.0` / `^1.0.0`. Commit `f09fbbac` narrowed the peer to `^1.1.0` and dropped the 0.x clauses deliberately, in the AI-exclusive pivot, and the four tests went red **by default**. A permanently red guard protects nothing: it trains the team to ignore red. They now assert **coherence with the canonical template** (the peer floor cannot sit above the floor the template pins), which is the property they always meant to express, and they need no edit when the line legitimately moves forward.
 
   The rewrite exposed a real defect the literal was hiding: the template pinned `loopzero-ui@^1.0.0` while the peer required `^1.1.0`. With `latest` at 1.3.2 the install passes; with a lockfile resolving the template floor, `npm install` breaks with ERESOLVE, exactly the failure mode V3-2 created the guard to catch. The template now pins `^1.1.0`.
@@ -6092,19 +6136,23 @@ should switch to reading `code`.
   The range membership check was also wrong: it approximated caret as "shares the major", so `^1.1.0` "accepted" `1.0.0`. The first version of the fix went **green for the wrong reason** because of that. The helper now implements npm's caret semantics (inclusive floor, window up to the next major; for `0.x`, the caret pins the minor) and has its own negative lens: six forms that are not caret must be refused.
 
 ### Fixed
+
 - **The symbol-fabrication detector queried the registry with the whole specifier.** For a scoped import with a subpath (`loopzero-sdk/errors`) it asked npm for `loopzero-sdk/errors`, which answers **HTTP 405**, read as "ambiguous" and reported as `symbol_fab_unverifiable`. The `loopzero-agents` barrel alone has 8 imports of that form, and the noise was enough to cap `/plan-confidence` at 70 on a plan with no import problem at all. The correct name was already computed one line above.
 - **The same detector did not skip `virtual:` specifiers.** Vite/Rollup virtual modules are resolved by a plugin at build time and never published; querying them in the registry can only return "does not exist". The prefix belongs next to `node:`, which was already skipped for the same reason. ADRs **0033, 0034 and 0035** waived this same finding three times, and all three named this fix as the durable one before deferring it.
 - **The `template-default` fixture guard no longer freezes a major.** It required `^2.x` of the SDK while the canonical template the fixture mirrors already pinned `^4.50.0`: both sides stale, in opposite directions. Moving the literal from `^2.` to `^4.` would only push the rot one step; the guard now asserts **coherence between fixture and template**, which is the property it always meant to express.
 - **The publish guard no longer blocks a release with a false accusation (#200).** `check-pack-no-workspace` decided which tarball `pnpm pack` had written by reading the last line of its stdout. Locally that line is the filename; in CI the reporter prints a JSON block whose last line is `}`, so the guard looked for a file called `}`, `tar` could not open it, and the failure was reported — correctly, by its own design — as an UNKNOWN rather than as clean. Every package then failed and the release aborted claiming 6 uninstallable manifests. Nothing was wrong with any manifest: the fault was in the oracle. It now diffs the pack destination, which has no output format to break, and throws on zero or many instead of guessing a name.
 
 ### Fixed
+
 - **The in-process turn forwards `onRunEvent` (#189).** The SDK's typed `RunEvent` sink has been threaded on the HTTP path since #132, but the in-process entry point — the one an embedded terminal uses — declared no field for it, so the sink had no way in and every run event was unobservable there. `streamAgentUIMessages` accepted it at the far end the whole time; the hop in between simply did not pass it. Nothing failed while it was missing, because a sink nobody can install emits nothing to compare against — which is exactly what let it survive. Additive: absent, the key is omitted and the SDK call is byte-identical to before.
 
 ### Changed
+
 - `loopzero-agents` public type names are English: `ToolComNome` -> `NamedTool`, `ListOptionsSemPaginacao` -> `ListOptionsWithoutPagination`, `AgentComListaEstreitada` -> `AgentWithNarrowedList`. The old names remain as deprecated aliases and will be removed in the next major. Reported from a consumer (LoopCode B-053): it enforces English-only in its own source, and that rule cannot hold at the boundary — writing `const o: ListOptionsSemPaginacao = …` reintroduces Portuguese into an English file through a name the consumer does not own.
 
 ### Added
-- **`ROADMAP-v3.md`: absorb what the consumer still rebuilds (M67-M86).** The initiative comes from a measurement, not a hunch: a cross-validation between LoopZero and **LoopCode** (a real product built on `loopzero-agents`, with 71 import sites) inventoried line by line what LoopCode still had to write on its own. That is ≈ 6,900 LOC of mechanism with no product policy inside: hook engine, transcript GC, session lifecycle, layered config, ask-the-human channel, approval queue, instruction tree, command router, doctor. Each milestone absorbs *mechanism* and leaves *vocabulary* in the product, the same shape that made `foldTurnLifecycle`, `Toolset` and `ApprovalPosture` work, and that has already deleted consumer code eight times. M67 (layered boundary) and M68 (the repository's `settingSources` requires trust evidence; today it is an arbitrary command execution vector when the cwd is a repo the user just cloned) come first; M86 closes the loop by migrating LoopCode and publishing the deletion ledger. Global numbering continues from v1/v2; the next free one was M67. Evidence in `cross-validation-output/`. (crossval-loopcode-2026-08-12)
+
+- **`ROADMAP-v3.md`: absorb what the consumer still rebuilds (M67-M86).** The initiative comes from a measurement, not a hunch: a cross-validation between LoopZero and **LoopCode** (a real product built on `loopzero-agents`, with 71 import sites) inventoried line by line what LoopCode still had to write on its own. That is ≈ 6,900 LOC of mechanism with no product policy inside: hook engine, transcript GC, session lifecycle, layered config, ask-the-human channel, approval queue, instruction tree, command router, doctor. Each milestone absorbs _mechanism_ and leaves _vocabulary_ in the product, the same shape that made `foldTurnLifecycle`, `Toolset` and `ApprovalPosture` work, and that has already deleted consumer code eight times. M67 (layered boundary) and M68 (the repository's `settingSources` requires trust evidence; today it is an arbitrary command execution vector when the cwd is a repo the user just cloned) come first; M86 closes the loop by migrating LoopCode and publishing the deletion ledger. Global numbering continues from v1/v2; the next free one was M67. Evidence in `cross-validation-output/`. (crossval-loopcode-2026-08-12)
 - **Peer study of NVIDIA's NOOA, and the four gaps it actually exposes** (`.claude/knowledge-base/discoveries/blueprints/nooa-peer-study-sota-gap-blueprint.md`). `NVIDIA-NeMo/labs-OO-Agents` (Apache-2.0, arXiv 2607.20709) is the first peer shipping agent-as-a-Python-object with a published evaluation. Read over the network; **not cloned** into the study zone and nothing copied. The comparison came out narrower than their README suggests — we lead on interception (8 hook points vs 3), isolation (injected vetted sandbox + mandatory permission gate vs an AST deny-list their own source calls "not a security boundary"), shipped guardrail detectors (5 vs 0) and the entire product surface. What survives as a real gap is one thing we can't argue our way out of: they submitted their system to public benchmarks and we never have. The blueprint orders that first, ahead of the feature work.
 
 - **An English-only gate over loopzero source (`tests/lint/no-ptbr.test.ts`).** The rename of the public type names (above) fixed the boundary; nothing stopped the next Portuguese identifier from landing behind it. The gate fails the suite on Portuguese in source — identifiers included — so the property holds by construction instead of by review attention. It ships with the last offender already removed: the final Portuguese identifier in `packages/agents/src/auth/auth-provider.ts`. Same driver as the rename — a consumer (LoopCode B-053) that enforces English-only in its own source and cannot have that rule broken through names it does not own.
@@ -6113,10 +6161,12 @@ should switch to reading `code`.
 - Glossary in `wiki/glossary.md`: the vocabulary the wiki used without defining, on both sides: the agent surface (waist, capability, LoopStrategy, run-context, zero-behavior proof) and the decision trail (grill, blueprint, ADR, milestone run, out-of-scope cross-check). (wiki-okf-2026-08)
 
 ### Removed
+
 - **`docs/` and `knowledge-base/` were removed.** All authored content from both (71 documents) is in `wiki/`, with the body preserved; the wiki is now the only copy. The 15 `phase-0-typecheck-pre-flight-*.md` records were test output, not authored knowledge: they became a single concept (`wiki/gates/typecheck-pre-flight.md`) that carries every run in a table, and the test now writes them to `.audit/typecheck/` (gitignored). A generated file without frontmatter would break the bundle's only hard rule. (wiki-okf-2026-08)
 - **`knowledge-base/references/` (166 MB clone of the peer `sst/opencode`) was removed and NOT migrated.** Third-party study material does not go into the repo: copying it would bring its license along, which `.claude/rules/reference-provenance.md` forbids. What survives is our curated metadata, in `wiki/references-catalog.md`, which keeps the repo URL and the clone command, so studying it again means re-cloning. (wiki-okf-2026-08)
 
 ### Changed
+
 - The two tests that read documents from disk were repointed to the wiki: `tests/unit/migration-guide-clean-break.test.ts` reads the migration guide in `wiki/migration/`, and `tests/integration/typecheck-clean-gate.test.ts` writes its record to `.audit/typecheck/`. Without this, removing `docs/` would turn the suite red. (wiki-okf-2026-08)
 - The `loopzero-plugins` row in the ecosystem table now describes the 11 packages that actually exist in the sibling repo; the previous claim of "1 published package (`plugin-cors`)" was false, since that package does not exist. (docs-reorg-2026-08)
 - Documentation realigned with the 2026-08 repository layout: the `CLAUDE.md` ecosystem table now cites the real paths of the sibling projects (`../loopzero-ui/`, `../../loopzero-platform/loopzero/`), ADR links resolve to `.claude/knowledge-base/adrs/` (the old `docs/adr/` does not exist) and every reference to a missing document is marked as absent instead of linked. (docs-reorg-2026-08)
@@ -6124,6 +6174,7 @@ should switch to reading `code`.
 - **What survived, and why.** A tool dedup keyed by `callId`+`modelCallId`, because neither source is complete: only the delta carries `modelCallId`, and only the message reports a tool error that the delta merely opened. Preferring one of them silently loses the other's cases. This is dedup by **id** (what the producer assigned), not by text, which was the guess.
 
 ### Fixed
+
 - The `create-loopzero` template told the user to install the UI from `../loopzero-ui`, a directory that no longer exists; the repo/package is `loopzero-ui`. Anyone following the generated `SKILL.md` step by step hit "no such file or directory" on `npm pack`. (docs-reorg-2026-08)
 - The `check_xrefs.py` gate no longer fails on a false positive. The regex `cycle-([a-z]+)` did not require a left boundary, so the skill name `middleware-lifecycle-engineer` matched the substring "life**cycle-engineer**" and the gate required a `rules/cycle-engineer.md` that nobody ever referenced. With the boundary, the repo is back to `Overall: PASS`. (docs-reorg-2026-08)
 - `pnpm loopzero-ui:link` works again. The script's guard, `pnpm-workspace.linked-ui.yaml` and the tests looked for the sibling at `../loopzero-ui`, a directory renamed to `../loopzero-ui`; the command failed with "sibling checkout not found" on any machine with the current layout. (docs-reorg-2026-08)
@@ -6132,29 +6183,35 @@ should switch to reading `code`.
 ## [loopzero-agents@7.2.0] - 2026-08-05
 
 ### Fixed
+
 - **The #173 diagnostics channel now actually works. Before, it resolved and delivered nothing.** The reexport shipped in #173 installed the sink in a different registry from the one the SDK writes to, whenever the tree had two copies of `loopzero-sdk` (which happens when two dependents resolve different peer sets, measured in this tree). The symbol existed, the function was callable, nothing threw, and no diagnostic arrived. Fixed in `loopzero-sdk@4.39.2`, which now keeps the registry in a slot shared by every copy in the process; this bump is what brings the fix. Proven with both copies alive: the sink installed via `loopzero-agents` receives what the other copy emits.
 
 ### Added
+
 - **`loopzero-agents` reexports `setDiagnosticsSink` and the `DiagnosticsSink` type (#173).** A consumer whose layer boundary forbids importing `loopzero-sdk` directly had no way to install a sink: the channel existed and was unreachable from inside the boundary. Pure reexport, no new semantics: the SDK's silent-by-default stance is still the right one for a library, and **where** to write is still the consumer's decision. The cost of the gap was measured before it was closed: in loopzero-sdk#165 a 429 was investigated under the wrong hypothesis because the retry was invisible, and the SDK fix that made it visible did not reach anyone who respected the boundary.
 
 ## [loopzero-presenter@0.4.0 + loopzero-agents@7.1.0 + loopzero@0.45.0] - 2026-08-05
 
 ### Changed
+
 - **The ai-sdk leaves the published surface: installing `loopzero` no longer brings the `ai` package.** LoopZero now owns the `UIMessageStream` wire, with its own schema, parser and rebuilder in `loopzero-presenter/wire`. **The frame format does not change**: an ai-sdk client still talks to a LoopZero server, and no existing app needs a migration. Before, `ai` was a required peer in practice because the stream consumer imported it at runtime.
 - **BREAKING (internal): `ai` is no longer a `peerDependency` of `loopzero` and `loopzero-agents`.** Apps that declared it only because of LoopZero can remove it. Anyone using `@ai-sdk/react`/`useChat` directly still installs it themselves, and it still works, because the wire is the same.
 - **The `create-loopzero` template no longer pins `ai`.** A new app installs zero ai-sdk packages.
 
 ### Fixed
+
 - **A provider error mid-stream no longer discards text already delivered.** The wire's error handling keeps the partial turn and only then fails. Before, the way the failure was propagated could take along content the user had already seen.
 - **Frames with a CRLF terminator are now read.** SSE allows CRLF, LF and CR; a proxy that rewrote the terminator produced total silence: no error, no rendering. All three are now normalized.
 - **The terminal `[DONE]` frame is no longer a risk.** It is not JSON, and any parser that treated it as such would break on the last frame of every response.
 
 ### Added
+
 - **Two new gates:** `pnpm check:ai-free` proves that no publishable package carries `ai` (it fails if `dist/` does not exist, since without an artifact it measures nothing); `pnpm check:wire-parity` warns when the ai-sdk gains a frame variant our mirror does not model. `ai` stays as a `devDependency` to serve as an **oracle**: a differential test feeds the same stream into both parsers and requires identical output, variant by variant.
 
 ## [loopzero-agents@7.0.0 + loopzero@0.44.3] - 2026-08-05
 
 ### Added
+
 - **Request types for decorator controllers in the typed client (#124).** `client.<ns>.post({ body })` now autocompletes and type-checks the body/query from the `@Body`/`@Query` Zod schema, instead of `body?: unknown`. Requires the schema to be **exported** (`export const zCreate = z.object({…})`); an inline schema still falls back to `unknown`, and the generated file now says so, naming the method and the fix.
 - **`loopzero start` serves decorator controllers (#123).** `loopzero build` compiles `server/controllers/**` into `dist`, and production serves them after a file-route miss — closing the split where a controller worked in `loopzero dev` and 404'd in production. Apps with no controllers emit nothing and are unaffected.
 - **Observe a run's typed SDK events (#132).** `streamAgentUIMessages({ onRunEvent })` forwards the SDK's `tool_progress`, `rate_limit`, `permission_denied`, `task_*`, `compact_boundary`, `tripwire` and `completion_check` events. The chat stream is unchanged for anyone who does not opt in.
@@ -6163,51 +6220,64 @@ should switch to reading `code`.
 - **Pre-publish guard against the `workspace:` protocol (#153).** CI packs every publishable package and fails if a tarball still carries `workspace:` — the defect that made `loopzero` 0.19.0–0.30.0 uninstallable. Those versions are now deprecated on npm.
 
 ### Changed
+
 - **BREAKING: two `loopzero-agents` re-exports are renamed, following `loopzero-sdk@4.39.0`.** `sessaoTemEscritor` becomes `sessionHasWriter` (in `loopzero-agents/persistence`) and `detectBwrapMemoizado` becomes `detectBwrapMemoized` (in `loopzero-agents/sandbox`). Both names were Portuguese and crossed the layer verbatim; the SDK translated them when it made its code English-only, and the layer keeps no alias, because an alias would keep the Portuguese identifier alive on the published surface, which is exactly what the change exists to remove. Anyone importing either one renames it at the call site; nothing else changes.
 - **`loopzero-sdk` goes from 4.27.0 to 4.39.0 and brings twelve fixes requested from here.** Among them: `run.stream()` no longer ends silently when the run fails (#101), extended thinking stops gluing one round's signature onto the next round's text (#122), `Agent.describe()` now reports the subagents the runtime actually resolves (#123), `mcpLifecycle: 'session'` finally keeps the MCP server alive between turns (#155) and the `azure-openai`, `cohere` and `gemini` embeddings now work (#128, #159). The compatibility gate (`SUPPORTED_SDK_RANGE`) already admitted the range, so no app needs to touch its config.
 - **BREAKING (behavior): SDK diagnostics are now silent by default (loopzero#147).** Without an installed sink, the library no longer writes anything to the terminal. Before, it went straight to stderr and corrupted the frame of any TUI. Anyone who read SDK warnings from stderr restores them with one line: `setDiagnosticsSink((m) => process.stderr.write(m))`.
 
 ### Fixed
+
 - **Guardrails now run on agents served over ACP (#139).** `toAgentFactory` compiled `.guardrails([...])` and dropped it, so an agent declaring "block prompt injection" answered injected prompts and one declaring "redact secrets" returned them when served rather than streamed. Input and output guards are enforced on the served handle, reusing the same functions the streaming runner uses. (The HITL half of that issue was already closed by M96.)
 - **Published packages no longer ship their TypeScript source (#154).** Sourcemaps carried `sourcesContent`, so every install downloaded the original `.ts` — 54% of `loopzero-agents`' `dist`. Maps drop 652K → 180K and `dist` 1.2M → 660K, with stack-trace mapping preserved. Applied to all six packages.
 - **The failure `code` no longer invalidates the error chunk (#161).** The streaming error frame carried `errorCode`, which the ai-sdk chunk schema rejects — a validating consumer discarded the whole frame, losing the message text too. The code now travels as its own data part, emitted just before the error.
 - **The daily dogfood run stops failing (#152).** With no `OPENROUTER_API_KEY` the workflow now skips honestly instead of failing, so a missing key no longer produces a permanent red that trains everyone to ignore the dashboard. Its template matrix also targeted four templates removed by ADR-0023 — a second defect that had been hidden behind the first.
 
 ### Added
+
 - **A gate for forgotten task markers, replacing the rule that could only see Portuguese (agent-builder#120).** `sonarjs/todo-tag` was turned off because it matches "TODO" in any case and "todo" is a common Portuguese word: it broke the build three times in M95 on legitimate prose, with **0 true positives against 3 false ones**. The residue: a genuine marker was no longer flagged, and the replacement control became a **convention**, which fails by omission. `tests/lint/marcador-de-tarefa.test.ts` brings the signal back by matching only the shape a real marker has (UPPERCASE + colon, **inside a comment**), which excludes both pt-BR prose and the marker `loopzero generate` **emits** for the user. Mutation counter-proof, 2 of 2 red: a planted real marker is found; an empty sweep is failed by the floor.
 - Roadmap amended: added **M66: Unify the in-process transport in `loopzero-agents@4.x`** to `ROADMAP-v2.md` (`/roadmap-feature transport-unification-4x`). Closes the 0.44.x↔4.x split (dedup + likely root cause of #77). Global numbering reconciled (v1 reached M65 → next-free M66). The investigation of the spurious `chat.ts` mutation was split off as **ad-hoc** (not a milestone).
 - **`loopzero-agents/tools`: pass-through of the `loopzero-sdk-tools` surface (M62).** The consumer imports its ready-made built-in tools (`createReadFileTool`/`createShellTool`/… + `withName`/`withDescription`) from the LoopZero layer instead of `loopzero-sdk-tools` directly. Pure re-export, never enriched (Rung 9 parsimony: the sugar belongs to SDK-tools itself; wrapping it would be reinventing, blueprint Q5). A surface test locks the 16 symbols used. `loopzero-sdk-tools` stays an **optional** peer (only those who use the subpath need it) and the range rises to `>=0.20.0` (the newer factories live there).
 
 ### Fixed
+
 - **The `create-loopzero` `default` template passes its own `npm run lint` (#93).** A freshly scaffolded app failed with `@typescript-eslint/no-empty-object-type` in `types/jobs.d.ts`, whose `interface JobRegistry {}` is empty on purpose, because it is the module augmentation the user fills in. The exception is surgical (`allowInterfaces: 'always'` only in `**/*.d.ts`): an empty interface is the canonical form of declaration merging, and `type X = {}` is still flagged, because that one is still a real error
 
 ### Fixed
+
 - **Tool-call dedup works again across the two stream sources (#138).** `mergeDeltaStream` recorded the SDK's `callId` (the `onDelta` path) and looked up the model's `ToolUseBlock.id` (the `run.stream()` path), different namespaces, so the same call never matched and rendered **twice**. The sink now records both ids the SDK provides for the same call. And the `tc-${Date.now()}` fallback for a missing `call_id` is gone: a new id on every call is never in the dedup set, so it defeated dedup by construction, and it still looked like a real id
 
 ### Changed
+
 - **`serverDir` now also applies to the WebSocket scan in `loopzero dev` (#95).** The #95 fix reached route serving, the typed client, actions and HMR, but `vite-plugin/ws-upgrade.ts` still assumed `<projectRoot>/server`. In a project with `serverDir: 'core'` the HTTP routes were found and the WebSocket ones were not, which is worse than the original failure because it made the option look functional. `setupWsUpgrade` now receives the already-resolved `serverDir`, and the scanner import no longer goes through the `internal-api.js` barrel (which dragged the whole server graph into the dev plugin)
 - **`ConfigurationError` unified on the SDK class (M61).** There were **two** `ConfigurationError`s, the `loopzero-agents` one (`extends Error`) and the `loopzero-sdk` one (`extends LoopZeroAgentError`), and a `catch (e instanceof ConfigurationError)` caught one throw path and **silently missed the other**. The layer now **re-exports the SDK class**, so authoring throws (`loopzero-agents`) and runtime throws (`loopzero-sdk`) are the **same** class: `instanceof` holds across the boundary in both directions. Single-arg `new ConfigurationError('msg')` stays the same (SDK options are optional); it is still `instanceof Error`. Re-export, not a subclass (a subclass would make `instanceof` asymmetric). Suite of 623 green (zero-behavior). ADR `knowledge-base/adrs/0006-configuration-error-unification.md`.
 
 ### Added
+
 - **`GoalRunner`: the OO twin of the SDK's free `runGoalLoop` (M59).** The layered boundary continues: the SDK delivers goal orchestration as a free function (`runGoalLoop(agent, goal, options, deps)`); the LoopZero layer imposes the OO shape with a `GoalRunner` class parallel to `AgentRunner`, so the consumer writes `new GoalRunner(agent).run(goal, options)` instead of the free call. Unlike the M58 pass-through barrels, this one **enriches** an orchestration primitive with a contract, but it **delegates, it does not reimplement** (Rung 9 parsimony): `run` forwards verbatim to `runGoalLoop`, so the `GoalEvent` stream and the final `GoalResult` are identical. A parity test locks this in both directions (exact forwarded tuple + identical stream/result).
 - **Pass-through barrels for the SDK's 5 already-OO/pure domains (M58).** The layered boundary `SDK → LoopZero → AgentBuilder`: `loopzero-agents` now re-exports the SDK domains that are already OO or pure helpers, so the consumer imports from the LoopZero layer instead of `loopzero-sdk*` directly. **Re-export, never a wrapper** (Rung 9 parsimony: wrapping `Agent.create()` or the pure `transcriptPath()` would be ceremony). **core** in the main barrel (`Agent`/`Squad`/`Tool`/`Provider` + types `SDKAgent`/`CustomTool`/`SessionRecord`); and 4 subpaths mirroring the SDK: `loopzero-agents/sandbox` (`LocalSandbox`/`SandboxBackend`/`SandboxConfig`), `/persistence` (`transcriptPath`/`encodeProjectDir`/`atomicWriteText`), `/interactive` (`InteractiveBackend`/`StartInteractive*`), `/pty` (`PtyInteractiveBackend`; optional peer `loopzero-sdk-pty`). A surface test locks each barrel. The `loopzero-sdk` peer rises to `^4.19.0` (the re-exported `/interactive` and `/sandbox` subpaths live there); the workspace SDK was updated 4.1.0 → 4.19.2 (same major, backward-compatible minors; agents/loopzero/presenter green). Design in `knowledge-base/discoveries/blueprints/layered-oo-boundary-blueprint.md` (D2/Q3).
 
 ### Changed
+
 - **The `loopzero-agents` authoring surface is now 100% OO (M57).** The ~14 free capability factory functions (`memory`, `skills`, `contextWindow`, `checkpoint`, `subAgents`, `projectContext`, `mcpServers`, `guardrails`, `humanInTheLoop`, `skillsOptions`, `settingSources`, `plugins`, `runContext`, `skillsResolver`) became **classes**, and the two free builders became static factories, finishing the `X.create()` migration that `loopzero-sdk` already completed in v3.0. The 9 pure-assignment ones share a `FieldCapability` base (one line each, DRY without ceremony); the 5 that carry behavior (validation/delegation/merge/warning) keep their exact body, only relocated. **BREAKING (API):** `memory(x)` → `new MemoryCapability(x)`, `skills(x)` → `new SkillsCapability(x)`, `agent()` → `AgentBuilder.create()`, `contextualTool(x)` → `ContextualTool.of(x)` (and similar): mechanical, 1:1, no behavior change. Reverts ADR-0001 § 4 (`skills()` as a factory was the documented counter-example): the premise "a stateless class is ceremony" held when `skills` was the only pure case; with 16/16 classes the single idiom is the mental model, and the exception is what becomes ceremony. Zero-behavior proof: the deterministic suite (608) + the type suite (104) pass **without editing a single expectation** after repointing the call sites. Decisions in `knowledge-base/adrs/0005-sugar-to-oo.md`.
 
 ### Added
+
 - **ROADMAP-v2 opened: OO layer `SDK → LoopZero → AgentBuilder` (M57-M63).** The second generation (v1 is at 57/57) removes the ~12 free factory functions from `loopzero-agents` (sugar → classes, finishing the `X.create()` migration the SDK already did) and cuts the direct `loopzero-sdk*` import in agent-builder (20 files, 8 domains), with **selective** enriched re-export (pass-through where it is already OO/pure, interface/class where there is orchestration/state). Design in `knowledge-base/discoveries/blueprints/layered-oo-boundary-blueprint.md` (SHIPPABLE 100). M57 reverts ADR-0001 (skills-as-function) with recorded reasoning.
 
 ### Added
+
 - **`AgentRunnerBuilder.loopStrategy(custom)`: injectable stop criterion (M54).** The runner's fourth OCP axis (the other three, reflection, compaction and round production, were already injectable) opens by composition (Strategy). The custom one wins over the strategy derived from the spec, like `.compaction()`. **The termination ceiling is now guaranteed by the runner, not a convention of each strategy:** before, the 3 built-ins embedded `round < maxIterations` in their own `shouldContinue`, so a custom `() => true` would run forever; now the runner caps any strategy at `maxIterations` (`finishReason: 'step_limit'`). Type-level breaking change: `LoopStrategy.name` relaxed to `string` (the internal `z.enum` validates the 3 built-in names at runtime). Prior art: `opencode` applies the ceiling in the runner (`step >= maxSteps`). Decisions in `knowledge-base/adrs/0004-loop-strategy-seam.md`.
 
 ### Removed
+
 - **Removal of the M55 backward-compatibility concessions (M56).** `ToolboxCapability.compile()`, a public method with zero callers kept in M55 only because removing public API breaks consumers, was **deleted** (`apply()` is the only path). The **duplicated internal** reexport of `ConfigurationError` through `capability/capabilities.ts` is gone; the class is still exported by the **public barrel** (`import { ConfigurationError } from 'loopzero-agents'` still works; a `public-api-surface` test locks this). Only a deep import of the internal path `capability/capabilities.js` is affected. 8 unused devDependencies removed (`@types/pg`, `autocannon`, `pg`, `unplugin-swc`, `wrangler` at the root; `@types/pg`, `pg`, `pg-mem` in `packages/loopzero`). Decisions in `knowledge-base/adrs/0003-no-backcompat-concessions.md`.
 
 ### Changed
+
 - **The dead-code gate now applies to the whole monorepo (M56).** `knip.json` now has `exports` and `types` at `error` (it was `off`), and the `knip-exports.json` override M55 used only for `packages/agents` was deleted. The cleanup this required removed **195 exported symbols with no consumer across 110 files**; 10 were provably dead after losing their `export` and were deleted. The two generic `throw new Error` in `compileTools` became typed `ConfigurationError`s. The `check:direction` gate was fixed to enforce real acyclicity (it reads the set the main package consumes) instead of forbidding every dependency back; `loopzero-tauri`, an adapter ABOVE the main package, is no longer a false positive. Proven in both directions: green now, red under mutation.
 
 ### Fixed
+
 - **23 of the 24 lint findings that were invisible (agent-builder#319).** With the gate finishing again, the debt nobody could see showed up. Each deprecated API replacement was **measured first**, not assumed from the message: zod's `.finite()` is literally a no-op in 4.4.3 (same verdict for `Infinity`/`-Infinity`/`NaN`/`1.5`/`0`, with and without it), and `z.email()`/`z.uuid()` produce JSON Schema **byte-identical** to `z.string().email()`/`.uuid()` with the same rejection, which matters because one of them feeds the OpenAPI emission fixture. `error.format()` became `z.treeifyError`, with the assertion checked in both forms. The OTLP serializer's nested ternary became a `switch` (OTLP's type list is open: `arrayValue`/`doubleValue`/`kvlistValue` become a `case`, not another level). `AgentsTab` (144 lines) gave up its live-stream section, a seam chosen because it is the only block with its own state and action, not because of the lint ceiling. React props got `Readonly<>` on the parameter. Three false positives kept an honest, reasoned escape at the site: the `NoopSpan` Null Object, the repeated `Set.add` that IS the deduplication test, and a regex flagged for ReDoS that resolves a 50 000-character adversarial input in 1 ms (measured, not argued). `.bench.ts` joined the test relaxation (it was the only test file under a production rule); `tests/**` did NOT become `**/tests/**`, because widening would hide findings that pass today.
 - **`npm run lint` finishes again, and the layer has a lint verdict again (agent-builder#119).** `eslint . --max-warnings=0` did not finish: OOM with the default heap, OOM with 8 GB, and with 12 GB it stopped blowing up but did not converge, killed at 15 min with an RSS of ~10,5 GB. The gate went **without a verdict for two review rounds**, and three real lint errors reached `develop` because only scoped runs answered. Measured per group, each one finishes on its own (12 s/0,85 GB to 206 s/2,9 GB) and the **sum of the peaks** comes to ~9,6 GB, which is the observed RSS: the cause is `projectService: true` over the monorepo **in a single process**, keeping every package's TypeScript program alive at the same time. `npm run lint` now runs **one process per group** (`scripts/lint-por-grupo.mjs`), so the ceiling becomes the largest group, not the sum. Measured afterwards: **867 s, 2,9 GB peak, a real exit code**. The groups are derived from the git index crossed with ESLint's own `isPathIgnored` (a hand-written list would fail by omission, leaving a new package out of the sweep without anyone noticing) and the script refuses to run if coverage does not close.
 - **The study zone left the lint (agent-builder#119).** `.claude/knowledge-base/references/**` are clones of third-party projects, read to learn and never edited. `next.js` alone cost **264 s of the 867 s**, 30% of the gate's time spent on code that is not ours and that nobody can fix here.
@@ -6215,45 +6285,57 @@ should switch to reading `code`.
 - **Tool name: the SDK rule was replicated halfway, and the defect was still alive (M55).** The #145 fix corrected the separator but copied **one** of the **three** rules `loopzero-sdk` imposes on a tool name. Measurable consequence: a toolbox with `namespace: 'mcp'` minted `mcp_deploy`, passed authoring validation and was **rejected by `Agent.create`** (`tool_reserved_name`), the same class as #145 along another axis. Now the validation lives **inside** the only producer of the name (`toolRuntimeName`), so no path escapes it, including `compileTools`, which is publicly exported. **BREAKING (behavior):** `compileTools` now throws `ConfigurationError` at compile time for a namespace/tool pair that was previously rejected only later, by `Agent.create`; the message names the offending name and distinguishes "composition exceeded 64 characters" from "invalid character". Decisions and review triggers in `knowledge-base/adrs/0002-tool-name-single-source.md`.
 
 ### Changed
+
 - **The HITL gate and the tool are now derived from ONE structure (M55).** `ToolboxCapability` built the walk to compile the tools and went through the declarations **again** to build the gate keys: two derivations of the same identity, which is exactly how the two diverged in #145 (the tool became `ns_tool`, the gate stayed `ns.tool`, and HITL was silently ungated). Now one derivation feeds both compilers, so they cannot disagree by construction. No observable output change.
 
 ### Fixed
+
 - **A toolbox with `namespace` produced a tool name the SDK REJECTS (#145).** `toolRuntimeName` joined namespace and tool with `.`, outside the charset `loopzero-sdk` accepts (`/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/`), so a **documented** path never worked against a real provider. The separator is now `_` (`ops_deploy`), the name is validated at **authoring** time (an impossible namespace fails there, not when the model calls the tool), and `ToolboxCapability` no longer duplicates building the HITL key; the duplication was what let the gate diverge from the tool. A regression test exercises the **real** `Agent.create` validation, without mocks: the universal SDK mock in the suites was what hid the defect since M4.
 
 ### Added
+
 - Roadmap amended: added M56: remove EVERY backward-compatibility concession from M55 (`/roadmap-feature no-backcompat-concessions`). Two of the six concessions are the **same pathology M55 existed to fix**, left standing for compatibility: `ToolboxCapability.compile()` is a public method with zero callers, and the exports gate was turned on only for `packages/agents`, leaving the other five workspaces with the blind policy that let "knip clean" pass with an orphan present. Measured: 109 files / 25 exports / 170 orphan types in the monorepo.
 - Roadmap amended: added M55: single-source tool name: validate where it is minted and kill the dead code of the HITL gate (`/roadmap-feature tool-name-single-source`). Closes the 6 findings from the System Design + Design Pattern review of the #145 fix, two of them introduced by the fix itself (orphan `compileHitlGates` with the logic duplicated in the capability; validation far from the minting point, with the public `compileTools` escaping it).
 - Roadmap amended: added M54: open the `LoopStrategy` seam (injectable stop criterion) (`/roadmap-feature loop-strategy-seam`)
 - **Capability core for agent authoring (M52).** `loopzero-agents` gains `Capability` — a two-member contract (`name`, `apply`) that enriches the EXISTING `CompiledAgentOptions` waist instead of inventing a parallel representation. Ships `ModelCapability`/`ToolsCapability`/`skills()`, a `CapabilityRegistry` (unlocks declaring an agent from a config FILE, not only from code), `CapabilityPreset` (a preset behaves as one capability), typed fail-fast conflicts (`CapabilityConflictError` — decorators silently let the last write win; the message reports the value's SHAPE, never its content, since a config-built draft can carry tokens), and `provenance` so composition is auditable. A zero-behavior proof asserts the capability path is deep-equal to BOTH the `defineAgent` path and the decorator compiler at the waist and through the shared `Agent.create` projection — via the file/registry route, and confirmed end-to-end against a real provider. The proof also pins the waist fields no capability expresses yet — derived from the type, with a compile-time exhaustiveness check, and verified to fail in both directions — which is M53's entry criterion. Patterns budget (13 adopted / 8 refused, each justified) recorded in `knowledge-base/adrs/0001-capability-patterns-budget.md`.
 
 ### Added
+
 - **Roadmap: capability-based agent authoring, decorators removed (M52-M53).** `loopzero-agents` moves from a metadata/decorator-driven pipeline to an object-oriented, capability-based one: a canonical `AgentSpec` (the narrow waist between authoring and runtime), a `Capability` contract (Strategy + value-level Decorator), a registry (unlocks file-based authoring), presets (Composite) and an `SdkAgentAdapter` — then an ATOMIC migration + removal of the agent decorators (major, no `reflect-metadata`, no deprecation window — backward compat was waived, so a decorator kept as a wrapper would be code written to be deleted), proven by repointing the existing suite unchanged. The `loopzero-http` **controller** decorators are explicitly out of scope and stay. Design spike at `knowledge-base/discoveries/blueprints/capability-oo-design-spike.md`.
 
 ### Added
+
 - **Terminal + JSON surfaces on the presentation layer (M50/M51).** `loopzero-presenter` now ships `TerminalPresenter` (canonical event → semantic terminal rows, ANSI opt-in — format separated from render) and `JsonPresenter` (namespaced machine-readable records), joining the web `UIMessageStreamPresenter`. One agent run drives all three surfaces from the SAME canonical `AgentOutputEvent` — no surface re-translates the SDK. Proven live against a real agent run (terminal rows + JSON records from one stream).
 
 ### Added
+
 - **Roadmap: presentation layer (M49–M51).** New milestones to make loopzero the named adaptation/presentation boundary between `loopzero-sdk` and every UI surface: a new `loopzero-presenter` package with a canonical `AgentOutputEvent`, a `Presenter` Strategy contract + registry, and three presenters (`UIMessageStream` web, `Terminal` ANSI, `Json` API) sourced from ONE canonical event — closing the terminal/web translation duplication surfaced by dogfooding agent-builder. Multi-protocol Ports (PTY/WS input) are a documented, YAGNI-deferred future track behind an OCP seam. Discover blueprint at `knowledge-base/discoveries/blueprints/multi-surface-presentation-layer-blueprint.md`.
 
 ### Changed
+
 - **`create-loopzero` `--surface desktop`: title-bar polish + cross-platform release CI.** Fixes invisible theme colors (the app wrapped `loopzero-ui` `oklch()` vars in invalid `hsl(var()/a)` → transparent; now `var()`/`color-mix`), ships a slim `--muted` title-bar band, window controls with `:hover` (red close), a cleaner app-name title, and a `.github/workflows/release.yml` native-runner matrix (macOS Intel+Apple Silicon, Ubuntu x64+arm64, Windows) that builds installers via `tauri-action` — the documented best practice since Tauri can't cross-compile between OSes.
 
 ### Changed
+
 - **`create-loopzero` `--surface desktop`: seamless title bar.** The window is frameless (`decorations: false`) and the app owns its top bar — app background with a faint gray wash, draggable (`data-tauri-drag-region`), with its own minimize / maximize / close controls next to the theme switcher. Adds the `core:window:*` capabilities so the drag + buttons work.
 
 ### Fixed
+
 - **`create-loopzero` `--surface desktop`: the agent now responds.** The Tauri `run_turn` command resolved before the sidecar stream was delivered; the webview's `ChannelTransport` closes the stream on invoke-resolve (`onClose`), so every streamed chunk arrived after close and was dropped (user message shown, no reply, no error). `run_turn` now awaits the sidecar stream inline before resolving, and forwards the process env so the provider key reaches the sidecar. Root cause proven via a browser A/B on the real frontend; HITL unaffected. (#137)
 
 ### Changed
+
 - **`create-loopzero` TUI: smaller `/select` checkbox glyph (adopts `loopzero-tui@0.41.1`).** The multi-select checkbox drops the bulky `◯` / `◉` LARGE CIRCLE for the smaller `○` / `●` circle, so a dense option list reads lighter. The glyph was a lib literal (`SelectList`), so the swap shipped as the `loopzero-tui@0.41.1` default (regression-tested) and `create-loopzero` bumps its pin `^0.41.0 → ^0.41.1`. Live-verified: `●` selected + `○` unselected inside the demo box.
 - **`create-loopzero` TUI: Claude-Code friendly-box spacing for the demo surfaces.** The `/plan · /ask · /select · /progress` demos now sit in a rounded, padded box (`borderStyle="round"` + `paddingX`/`paddingY`) so the group breathes while menu rows stay tight inside — matching how Claude Code makes menus feel airy (the box does it, not inter-item gaps). Resolves the cramped feel of `/select` without the `gap={0}`↔`gap={1}` oscillation; the `gap` opt-in stays documented.
 - **`create-loopzero` TUI adopts `loopzero-tui@0.41.0` + documents the opt-in row `gap`.** The `/progress /ask /select` demos keep their tight, Claude-Code-matching default (no visual change); a comment in `tui/components/Demos.tsx` shows how to add `gap={1}` to `MultiStepProgress`/`QuestionPrompt`/`SelectList` for a blank line between items (the prop landed in `loopzero-tui@0.41.0`, getloopscale/loopzero-tui#50). Terminal spacing is whole-row (0 = tight default, 1 = one blank line).
 - **`create-loopzero` TUI surface componentized + ships a System Design.** `tui/App.tsx` drops 460 → 230 lines (focused composition root); the welcome `Banner`, the `/usage` panel (`UsagePanel`), and the `/plan /ask /select /progress` showcase (`Demos`, owns its own timer) move to `tui/components/*` — single-responsibility, and the demos deletable in one file. The generated app now ships a `## Architecture` section in `README-surface.md` (component tree + data flow + layer boundaries + extension points). Pure refactor — every 1.22.0 behavior preserved; generated app typechecks against the 0.40.0 types with zero unused imports.
 
 ### Added
+
 - **`create-loopzero` TUI wires the full `loopzero-tui@0.40.0` component set live** — each with a real hook, not a static gallery. `Stack` (app layout, Claude cadence); `/usage` observability panel from the last turn's real usage (`ContextWindowBar` + `TokenUsageChart` input/output/cached/reasoning + `CostMeter`); `Toast` for transient outcomes; and four interactive slash-command demos: `/plan` (`PlanApproval`), `/ask` (`QuestionPrompt` + free-text), `/select` (`SelectList` multi), `/progress` (`MultiStepProgress` + `ProgressActivity` + `ProgressBar`, timer-advanced). Live-verified end-to-end; the generated app typechecks against the 0.40.0 types.
 
 ### Changed
+
 - **`create-loopzero` TUI adopts `loopzero-tui@0.40.0` — Claude-Code `PermissionPrompt` HITL card.** A gated tool now renders a structured approval card (tool-type header · command line · proposed input · `Do you want to proceed?` · numbered `1. Yes / 2. No` menu, ↑/↓ + Enter, Esc → safe `No`), replacing the `once/always/reject` `ApprovalPrompt` bar. `onDecision` maps `yes` → approve. Live-verified end-to-end: real model turn calls `send_notification` → card renders → `Yes` → tool executes.
 - **`create-loopzero` TUI: monochrome-by-default chrome.** Color is reserved for meaning — the assistant `⏺`, the `>` prompt, and the input border render in the terminal default (via `tui/theme.ts`); tool states (gray/yellow/green/red) and errors keep their color; the banner keeps its accent. One-line to re-tint via `theme.ts`.
 - **`create-loopzero` TUI: `npm run demo:tools`.** A `tui/tool-variations.tsx` demo that renders every tool timeline state (pending/running/success/shell/failed/approval) via the real `messagesToAgentEvents`→`AgentTimeline` path + your `tui/theme.ts` — an agent-free visual reference for your colors/glyphs.
@@ -6267,6 +6349,7 @@ should switch to reading `code`.
 - **`create-loopzero` TUI adopts `loopzero-tui@0.35.0` — real `⏺` glyph + real `<ApprovalPrompt>`.** The scaffold now gets Claude Code's `⏺` assistant/tool bullet from the theme (issue #40, no scaffold change) and wraps its tree in `<InkInputProvider>` to render the library's `<ApprovalPrompt>` choice bar (`Allow once / Allow always / Reject`, ←/→ + Enter — issue #41) for HITL, replacing the earlier Ink-native `[y]/[n]` prompt. Both prior workarounds are closed; the scaffold uses the real lib components. Live-verified end-to-end. Bumps `loopzero-tui ^0.34.0 → ^0.35.0`.
 
 ### Added
+
 - **`create-loopzero` TUI: human-in-the-loop approval for gated tools.** The default agent ships a demo side-effecting tool (`send_notification`) gated with `.approval(...)`; asking the agent to "notify me that …" pauses the run. The scaffolded `tui/App.tsx` surfaces it via `loopzero-tui`'s new `findPendingApproval` and shows an approval prompt in place of the composer (`[y] allow · [n] reject`), settling via `agent.approve(approvalId, { approved })` and clearing once answered. The SDK genuinely parks the tool until you decide — it runs on approve, is skipped on reject. Live-verified end-to-end against a real model turn. Bumps `loopzero-tui ^0.33.0 → ^0.34.0`.
 - **`create-loopzero` TUI: Claude-Code interaction parity.** The scaffolded `tui/App.tsx` wires the full keybinding set the composer already supported: a `?`/`​/help` keyboard-help overlay (`KeyboardHelp` + `DEFAULT_COMPOSER_SHORTCUTS`), a two-step Ctrl+C quit (first press cancels/arms with a `Press Ctrl+C again to quit` hint, second quits — `main.tsx` renders with `exitOnCtrlC: false`), a `/clear`+`/help` slash-command palette, and the already-default `@`-file mentions + ↑↓ history. Live-verified in a real terminal.
 - **`create-loopzero` TUI footer shows real tokens + cost.** The scaffolded terminal status bar now renders `model · cwd · tokens · cost · state` (the Claude-Code shape) — reading each turn's usage off `useAgent().thread` via `loopzero-tui`'s new `readTurnUsage`, showing the current turn's context tokens against the model window (`12.3k/128k`) plus the summed session cost. New `AGENT.contextWindow` field in the scaffold's `shared/agent.ts` supplies the window denominator. Requires `loopzero-tui ^0.33.0` (which adds `readTurnUsage`/`TurnUsage` + the `AppStatusBar` `cost` slot). Deterministically render-proven; a live LLM turn drives it end-to-end.
@@ -6277,30 +6360,35 @@ should switch to reading `code`.
 - **File-based config: `.settingSources([...])`.** A code-created agent can now discover its skills, subagents, hooks, MCP servers, context, and cron jobs from files under `.loopzero/` — config-as-git. Add `.settingSources(['project'])` to the `agent()` builder and the framework wires the SDK's `local.settingSources` + the app-root `cwd`, so the SDK reads `<app>/.loopzero/` (and `~/.loopzero/` with `'user'`). Discovery is decoupled from inline skills (an agent can use `.loopzero/hooks.json`/`mcp.json`/subagents/context with no inline skill); the `cwd` is the framework-resolved project root threaded through `mountAgent`, not `process.cwd()`. The SDK owns discovery + execution (G2/ADR-0040); loopzero only wires `local`. Security: enabling `'project'` enables shell-executing hooks from `.loopzero/hooks.json` — opt-in because `.loopzero/` is your own repo. Proven end-to-end in a real browser (a `.loopzero/` skill listed alongside the inline one).
 
 ### Changed
+
 - **Boot-time fail-fast when `loopzero-sdk` is present but incompatible (M48).** `loopzero start` now checks the installed SDK against the supported range at boot and throws a typed `SdkIncompatibleError` (naming found-vs-required) BEFORE serving any request — instead of only the per-request lazy `SDK_NOT_INSTALLED`. An api-only app with no SDK installed still boots (the SDK is an optional peer; the request path keeps guarding it lazily).
 - **Closed the `loopzero-sdk-tools` peer range and aligned the repo's `loopzero-sdk` devDep to the framework floor (M48).** The `loopzero-sdk-tools` peer was open (`>=0.11.0` → now `^0.11.0`), and the monorepo's own dev pin was a stale `^3.5.0` — so root-level tests resolved SDK 3.5.0 instead of the shipped 4.0.2 — now `^4.0.1`. This is the install-time half of the ecosystem-integration guarantee for the load-bearing `loopzero-sdk` seam.
 - **Migrate to `loopzero-sdk@^4.0.1` — conversation persistence is now the SDK's native transcript (SE40).** SDK 4.0 replaced the pluggable conversation-storage contract with an automatic Claude-shaped `.jsonl` session transcript. LoopZero roots it at your app under `<projectRoot>/.data/agent-sessions/projects/<encoded-cwd>/<agentId>.jsonl` (git-ignored) and threads it via `mountAgent`, so a same-`sessionId` follow-up request resumes prior turns with **zero setup** — no storage adapter to construct or pass. Advanced: set the SDK's `local.baseDir` (e.g. `~/.claude`) to relocate transcripts / enable Claude-Code `--continue`. **Breaking peer bump:** `loopzero` + `loopzero-agents` now require `loopzero-sdk ^4.0.1`.
 - **Bump the `loopzero-sdk` floor to `3.7.0` (and `loopzero-sdk-tools` to `0.11.0`).** Adopts the SDK release that closes the session-safety gap behind stateful built-in tools: `CustomTool` handlers now receive `ctx.threadId` (the run's session identity), and the shipped `todolist` tool scopes its state per `threadId` — so an app serving many users from one process no longer leaks one conversation's task list into another (loopzero-sdk#119, filed from this repo). Also pulls the SE38 fixes (secret-guard, thinking events, `zod@^4` peer). Minor peer-floor bump — apps already on SDK 3.5/3.6 upgrade with `pnpm up loopzero-sdk loopzero-sdk-tools`.
 - **Adopt `loopzero-sdk@3.x`.** SDK v3.0 replaced its standalone factory functions with static `X.create()` methods (SE36). The `loopzero-agents` bridge now binds the new names — `Tool.create`, `SkillReadTool.create`, `Retry.create` — and the scaffold's code-defined skill uses `Skill.create`. A latent bug was fixed on the way: the tool-handler wrapper dropped the SE12 `ctx.messages` transcript projection (a tool reading the turn transcript would have silently gotten nothing); handler types now track the SDK's `CustomTool['handler']` instead of a hand-maintained copy. **Breaking:** `loopzero` + `loopzero-agents` now require `loopzero-sdk >= 3.5.0` (and `loopzero-sdk-tools >= 0.9.1`). Apps on SDK 2.x must upgrade — `npx loopzero-codemod-sdk-3-0 --write` migrates direct factory calls.
-- **A freshly scaffolded `agents/chat.ts` reads as intent, not mechanism.** The 4-line inline comment that explained *how* `.skills()` works (the `<skills>` block + on-demand `skill_read` tool) moved from the scaffold into the `.skills()` JSDoc — so the developer's first file shows `.skills([dailyBriefingSkill])` with the "how" one hover/cmd-click away, instead of framework internals inlined in their code (`loopzero-agents` + `create-loopzero` patch).
+- **A freshly scaffolded `agents/chat.ts` reads as intent, not mechanism.** The 4-line inline comment that explained _how_ `.skills()` works (the `<skills>` block + on-demand `skill_read` tool) moved from the scaffold into the `.skills()` JSDoc — so the developer's first file shows `.skills([dailyBriefingSkill])` with the "how" one hover/cmd-click away, instead of framework internals inlined in their code (`loopzero-agents` + `create-loopzero` patch).
 
 ### Removed
+
 - **`.conversationStorage()` and the pluggable conversation-storage surface (BREAKING — loopzero MAJOR).** SDK 4.0 (SE40) deleted `ConversationStorageAdapter`, `InMemoryConversationStorage`, `FileSystemConversationStorage`, and `AgentOptions.conversationStorage`. Accordingly, the `agent().conversationStorage(adapter)` builder method, `defineAgent({ conversationStorage })`, and the per-run `conversationStorage` override are **removed** — there is no swappable storage backend; persistence is the native transcript (see § Changed). Apps that never called `.conversationStorage()` need **no action** (persistence keeps working, now automatically). Apps that passed a custom adapter must drop it. Migration notes: (EC-4) sessions now persist **on disk** so a guessable `sessionId` leak is durable — apps MUST gate `sessionId` (loopzero does not mint it; the client `chatId` does); (EC-5) concurrent same-session appends are delegated to the SDK's transcript engine, not serialized by loopzero.
 - **The unused `@Conversation` decorator (`loopzero-agents`).** `@Conversation` / `getConversationConfig` / `ConversationOptions` / `ConversationStorage` — a dead metadata decorator (0 production callers) conceptually adjacent to the removed storage surface — is deleted from the decorators barrel to avoid confusion after the storage removal. No app used it; no action needed.
 
 ### Changed
+
 - **`create-loopzero` TUI surface: Claude-Code render.** The scaffolded terminal app now renders via `<AgentTimeline>` — assistant turns as **Markdown** (headings, lists, fenced code → syntax-highlighted `CodeBlock`) and tool calls as **collapsible cards** (with the `⎿` output marker) — instead of the text-only `<ChatThread>`. It projects `useAgent().thread` through the new ai-free `messagesToAgentEvents` (a structural `UIMessageLike`), so the app's own code and `loopzero-tui` never `import 'ai'`. (`ai` stays a declared dep because loopzero's in-process agent runtime — `streamAgentTurnInProcess` / the UIMessageStream protocol — imports it at runtime.) Requires `loopzero-tui ^0.32.0`. Verified live in a real terminal from a fresh scaffold: Markdown + code block + tool card render.
 
 ### Fixed
+
 - **A failed agent turn now surfaces its error instead of a silent dead UI (`useAgent`/`AgentClient`).** A provider failure (401/429/5xx) reaches the unified client as a `{ type: 'error', errorText }` stream chunk — not a thrown rejection — so the shared `consumeChunkStream` was absorbing it (no `onError` hook), the stream ended "clean", and the store settled to `status: 'done'` with `error` undefined. A user who forgot or mistyped their provider key saw no spinner, no error, nothing. `consumeChunkStream` now captures the error via `readUIMessageStream`'s `onError` + `terminateOnError` and rethrows, so the store settles `status: 'error'` with `error.message` set (e.g. the scaffold's `<Notice variant="error">` renders). Fixes both the in-process (TUI/desktop) and HTTP/SSE (web) paths. Regression tests: `tests/unit/consume-chunk-stream.test.ts` + `tests/unit/agent-client.test.ts::test_send_error_chunk_sets_error_status` (#136).
 - **`create-loopzero` default agent tools import `tool` from the `loopzero/server/define` sub-path.** They used the deprecated umbrella `loopzero/server`, which printed a `[loopzero] umbrella import … DEPRECATED` warning on every boot — cluttering the TUI surface's otherwise-clean start (Claude-Code parity). Now the sub-path; the scaffolded app boots warning-free.
 - **`create-loopzero` TUI surface: bump to `loopzero-tui ^0.31.0` and declare its `figlet`/`lowlight` peers.** The pin was `^0.30.0` (a `0.x` caret can't reach `0.31`). `loopzero-tui`'s `figlet` (WelcomeBanner ASCII) + `lowlight` (ChatMessage syntax highlight) are PEERS the scaffolded app relies on; they weren't declared, so under **pnpm** (which never auto-installs peers, unlike npm) the TUI crashed at boot. Now declared (`figlet ^1.7.0`, `lowlight ^3.0.0`) + guarded by `scaffold-surface.test.ts`. Verified end-to-end: live Ink render + `current_time` tool + streamed reply in a real terminal, on `loopzero-tui@0.31.0` under pnpm.
 - **`create-loopzero` scaffolds now install a compatible `loopzero-sdk` on every surface (web/tui/desktop).** The default template pinned a stale `loopzero-sdk ^2.25.0` while `loopzero@0.43.0` peers `^4.0.1`, so every freshly-scaffolded app installed an incompatible SDK 2.x. Bumped the template to `loopzero-sdk ^4.0.1` and `@getloopscale/ui ^0.14.0 → ^0.26.0` (the `loopzero-ui@1.x` peer floor `>=0.22.0`), plus the desktop surface's `@getloopscale/ui`. A regression guard (`template-dep-versions.test.ts`) now catches this drift — `sync-template-versions.mjs` only syncs workspace packages, so these npm-external pins had none. Verified end-to-end on all three surfaces: web (real browser — `current_time` tool + streamed reply), tui (live Ink in a real terminal — tool + stream), desktop (sidecar JSONL stream with tool call + `vite build frontend` + sidecar launcher build).
-- **An agent now keeps ONE conversation across turns (`useAgent` on the HTTP transport).** The web client owns a stable `chatId`, but `HttpTransport` never put it on the wire — every `POST /api/agents/chat` arrived without a session id, so the server minted a fresh random one per turn and the SDK's conversation store (and any session-scoped tool, e.g. `todolist`) reset each message. The client-side transcript still accumulated (M46), which *masked* the server-side amnesia — the agent silently forgot everything before the current turn. `HttpTransport` now serializes `chatId` as the top-level `id` the server reads as the session. Verified end-to-end in a real browser: turn 1 adds two todolist items, turn 2's `list` returns them (previously empty). Regression test: `tests/unit/http-transport-session-id.test.ts`.
+- **An agent now keeps ONE conversation across turns (`useAgent` on the HTTP transport).** The web client owns a stable `chatId`, but `HttpTransport` never put it on the wire — every `POST /api/agents/chat` arrived without a session id, so the server minted a fresh random one per turn and the SDK's conversation store (and any session-scoped tool, e.g. `todolist`) reset each message. The client-side transcript still accumulated (M46), which _masked_ the server-side amnesia — the agent silently forgot everything before the current turn. `HttpTransport` now serializes `chatId` as the top-level `id` the server reads as the session. Verified end-to-end in a real browser: turn 1 adds two todolist items, turn 2's `list` returns them (previously empty). Regression test: `tests/unit/http-transport-session-id.test.ts`.
 - **Binding an agent by handle (`import { chat } from '@loopzero/agents'; useAgent(chat)`) no longer crashes the page** with `ReferenceError: agentHandle is not defined`. The generated `@loopzero/agents` runtime module re-exported `agentHandle` and then called it — but a re-export (`export { x } from '…'`) creates no local binding, so the handle constructor threw at module load and the whole chat surface fell into the error boundary. `agentHandle` is now imported (local binding); only `useAgent` is re-exported. Verified end-to-end in a real browser (message → streamed agent reply). Regression shipped in `loopzero@0.39.0` (M47).
 - **`loopzero dev` no longer full-reloads ("blinks") when a local SQLite DB is written.** Every DB write (an agent turn persisting its conversation, a saved record, …) touches `.data/app.db` + its `-wal`/`-shm` sidecars; the dev watcher was reloading the page on each, tearing down any in-flight agent stream mid-interaction. The dev server now ignores `**/.data/**` and SQLite artifacts (`*.db`, `*.db-wal`, `*.db-shm`, `*.sqlite`) — interacting with an agent stays live (#121).
 
 ### Added
+
 - **`@Expose` — make an agent's exposure visible in one code review.** Put a `@Controller('/api/agents')`
   class with `@Expose(chatAgent, { csrf: true })` next to your other controllers and a reviewer sees, in
   one file, WHAT the agent is (`chatAgent`, built separately in `agents/chat.ts`), WHERE it's served
@@ -6328,20 +6416,22 @@ should switch to reading `code`.
 ## [create-loopzero@1.10.0] - 2026-07-13
 
 ### Added
+
 - **Scaffold shows how to add screens, using LoopZero's client primitives (`create-loopzero@1.10.0`).** A nav
   menu (`app/components/Nav.tsx` — LoopZero's `Link` with route **prefetch** + `useLocation` for active state,
   composed into the `Header`) + a real self-documenting example route (`app/about/page.tsx` → `/about`,
   explains file-based routing, links back with `Link`, sets its title with `<Metadata>`, says to delete it)
-  + `page.tsx` sets its title via `<Metadata>` + a pointer comment + `docs/ARCHITECTURE.md` § "Adding a
-  screen" (folder convention, dynamic `[id]`/catch-all, `loopzero generate page`, and the `loopzero/client`
-  primitives: `Link`/`Metadata`/`Image`/`loopZeroFetch`/`react-query` — reach for these over raw react-router).
-  No dead demo — every link goes to a real route. Documents that a `pages/` folder for routes is an
-  anti-pattern (file-based routing: `app/` IS the pages layer; a `pages/` inside prefixes every URL with
-  `/pages`).
+  - `page.tsx` sets its title via `<Metadata>` + a pointer comment + `docs/ARCHITECTURE.md` § "Adding a
+    screen" (folder convention, dynamic `[id]`/catch-all, `loopzero generate page`, and the `loopzero/client`
+    primitives: `Link`/`Metadata`/`Image`/`loopZeroFetch`/`react-query` — reach for these over raw react-router).
+    No dead demo — every link goes to a real route. Documents that a `pages/` folder for routes is an
+    anti-pattern (file-based routing: `app/` IS the pages layer; a `pages/` inside prefixes every URL with
+    `/pages`).
 
 ## [create-loopzero@1.9.0] - 2026-07-13
 
 ### Changed
+
 - **Scaffold frontend is type-based (`create-loopzero@1.9.0`).** The web `app/` refactored into
   `components/` (`Header`, `ChatPanel`, `Composer` — flat Tailwind `.tsx`, ai-chatbot convention), `hooks/`
   (`use-transcript.ts` — the STATE hook, unit-tested), and `lib/` (`constants.ts`). `page.tsx` is a thin
@@ -6354,6 +6444,7 @@ should switch to reading `code`.
 ## [create-loopzero@1.8.0] - 2026-07-13
 
 ### Changed
+
 - **Scaffold frontend organized semantically (`create-loopzero@1.8.0`).** The web `app/` splits into a
   presentational **view** (`page.tsx` composes `loopzero-ui`) and the chat feature's internals in an
   **`app/chat/`** folder: `use-transcript.ts` (the transcript/streaming STATE hook, now unit-tested) +
@@ -6367,6 +6458,7 @@ should switch to reading `code`.
 ## [loopzero-agents@0.38.0 + loopzero@0.36.0 + create-loopzero@1.7.0] - 2026-07-13
 
 ### Changed
+
 - **`.skills([inlineSkill])` auto-provisions the `skill_read` tool — one call instead of two
   (`loopzero-agents@0.38.0`).** An inline skill lists in the `<skills>` block by name + description only;
   its body is unreachable to the model without a `skill_read` tool. The runtime now auto-appends that tool
@@ -6379,6 +6471,7 @@ should switch to reading `code`.
 ## [loopzero-agents@0.37.0 + loopzero@0.35.0 + create-loopzero@1.6.0] - 2026-07-13
 
 ### Added
+
 - **`.skills([...])` accepts inline `createSkill` objects (`loopzero-agents@0.37.0`).** A code-defined
   skill can now be registered on the builder — `agent().skills([mySkill]).build()` — so the SDK injects its
   name + description into the `<skills>` system-prompt block (the model KNOWS the skill exists) instead of
@@ -6387,6 +6480,7 @@ should switch to reading `code`.
   the run path already forwarded `compiled.skills` to `Agent.create`.
 
 ### Changed
+
 - **Default scaffold uses `.skills([dailyBriefingSkill])` (`create-loopzero@1.6.0`).** The chat agent
   registers its inline skill via the first-class builder method (+ keeps `skill_read` for on-demand body
   reads); the persona no longer repeats the skill name — the `<skills>` block lists it. Removes the prior
@@ -6396,6 +6490,7 @@ should switch to reading `code`.
 ## [loopzero@0.34.0] - 2026-07-13
 
 ### Changed
+
 - **`loopzero generate schedule` emits the framework-native `defineCron` (not the SDK's `Cron.create`),
   discovered from `agents/schedules/`.** A scheduled agent run is now a first-class LoopZero cron:
   `export default defineCron(name, { schedule, handler })`, auto-discovered by `loopzero build` and
@@ -6407,6 +6502,7 @@ should switch to reading `code`.
 ## [loopzero@0.33.0 + loopzero-agents@0.36.0] - 2026-07-13
 
 ### Added
+
 - **`.conversationStorage(adapter)` on the agent builder (`loopzero-agents@0.36.0`).** Declare WHERE an
   agent's conversation turns persist right where you define it —
   `agent().model(...).conversationStorage(store).build()` — swapping in-memory ⇄ filesystem ⇄ custom
@@ -6414,8 +6510,9 @@ should switch to reading `code`.
   wins over the agent-level default wins over the SDK default. TDD: 4 new tests; full agents suite green.
 
 ### Changed
+
 - **Capability generators are agent-domain and connected to the agent (`loopzero@0.33.0`).** `loopzero
-  generate workflow|eval|sandbox|schedule|memory` now scaffolds under `agents/<capability>/` instead of
+generate workflow|eval|sandbox|schedule|memory` now scaffolds under `agents/<capability>/` instead of
   the app root — these are the agent's capabilities, not standalone top-level folders (screaming
   architecture / package-by-domain). The folder-semantic scanner skips `agents/{workflows,evals,memory}`
   too (phantom-route guard). Emitted examples wire to the agent: `sandbox` → a `tool()`; `memory` →
@@ -6426,6 +6523,7 @@ should switch to reading `code`.
 ## [loopzero@0.32.0] - 2026-07-13
 
 ### Added
+
 - **Capability generators — `loopzero generate <capability> <name>` scaffolds a working SDK feature.**
   Beyond `route`/`action`/`page`/`ws`/`controller`/`agent`/`toolbox`/`resource`, the generator now emits a
   minimal, runnable example of each SDK capability so you learn the API by reading real code (`rails g`
@@ -6448,6 +6546,7 @@ should switch to reading `code`.
 ## [create-loopzero@1.5.1] - 2026-07-13
 
 ### Changed
+
 - **Default scaffold now demonstrates real SDK features, not placeholders.** The agent ships two working
   tools (`weather` — a remote open-meteo call; `current-time` — a local, deterministic one) and a **real
   skill** via the SDK's skills API: `agents/skills/daily-briefing.ts` is a `createSkill(...)` exposed to the
@@ -6460,6 +6559,7 @@ should switch to reading `code`.
 ## [loopzero@0.31.0 + create-loopzero@1.5.0] - 2026-07-13
 
 ### Added
+
 - **Folder-semantic agent discovery (`loopzero@0.31.0`).** The `agents/*` scanner now recognizes an agent's
   composition folders. Files under a conventional sub-folder of `agents/` — `prompts/`, `tools/`, `skills/`,
   `lib/`, `hooks/`, `channels/`, `connections/`, `subagents/`, `schedules/`, `sandbox/` — are that concern,
@@ -6470,6 +6570,7 @@ should switch to reading `code`.
   intermediate directories only). Inspired by Eve's "file = identity" convention.
 
 ### Changed
+
 - **Agent-centered scaffold (`create-loopzero@1.5.0`), applied to all three surfaces.** The default agent is
   no longer a single thin `agents/chat.ts` — it is composed from clean-named sibling folders under `agents/`
   (enabled by `loopzero@0.31.0` above):
@@ -6488,7 +6589,8 @@ should switch to reading `code`.
 ## [create-loopzero@1.4.0] - 2026-07-13
 
 ### Changed
-- **Agent-centered folder structure** (inspired by vercel-labs/personal-agent-template), applied to all three surfaces. The agent is no longer a single thin `agents/chat.ts` — it is *composed* from its neighbours, and cross-layer branding is defined once:
+
+- **Agent-centered folder structure** (inspired by vercel-labs/personal-agent-template), applied to all three surfaces. The agent is no longer a single thin `agents/chat.ts` — it is _composed_ from its neighbours, and cross-layer branding is defined once:
   - `agents/_lib/instructions.ts` — the persona / system prompt (was an inline string).
   - `agents/_tools/weather.ts` — an example tool (`tool('weather')…build()`), chained via `.tool(weatherTool)` in `chat.ts`.
   - `agents/skills/getting-started.md` — an example Markdown skill.
@@ -6500,6 +6602,7 @@ should switch to reading `code`.
 ## [create-loopzero@1.3.2] - 2026-07-13
 
 ### Changed
+
 - **`--surface desktop` now renders the SAME rich chat as the default web scaffold.** The desktop webview
   previously shipped a bare `<input>`/`<button>` composer; it now composes the exact same `loopzero-ui`
   components the web default uses — `ChatThread` / `ChatMessage` / `ChatComposer` (with the squared Send
@@ -6515,6 +6618,7 @@ should switch to reading `code`.
 ## [create-loopzero@1.3.1] - 2026-07-12
 
 ### Fixed
+
 - **`--surface desktop` no longer opens to a blank white webview.** Found by driving the running Tauri window for real (a self-hosted HTTP listener the webview `fetch`es — Tauri does not sync `document.title` to the native window, so title-based probes are meaningless). Two independent bugs both blanked the screen:
   - **`window.__TAURI__` was never injected.** `frontend/src/App.tsx` reads `globalThis.__TAURI__.core` at module scope and throws if absent, so React never mounted. Tauri v2 only injects that global when `app.withGlobalTauri: true` — which the config was missing. Added it.
   - **A strict CSP blocked the dev server.** `app.security.csp` was `script-src 'self'`, which blocks the inline react-refresh `<script>` that `@vitejs/plugin-react` injects in dev (and the HMR WebSocket) → the module graph fails to load → blank. Set `csp: null` (harden for production per README-surface § Security).
@@ -6524,6 +6628,7 @@ should switch to reading `code`.
 ## [create-loopzero@1.3.0] - 2026-07-12
 
 ### Fixed
+
 - **`--surface desktop` (Tauri) now actually runs `npm run dev` end-to-end.** The scaffold was structurally complete but three gaps stopped `tauri dev` from ever launching the agent — found by building + running it for real (Rust compile + native window + real OpenRouter stream), not just the file-shape test harness:
   - **No sidecar binary.** The Rust shell spawns the agent turn via `app.shell().sidecar("loopzero-sidecar")`, which Tauri resolves to `src-tauri/binaries/loopzero-sidecar-<target-triple>` — but nothing created it (`build:sidecar` was a stub that only echoed). A new `scripts/build-sidecar.mjs` generates the launcher (a shim that runs `sidecar/sidecar.ts` via the app's own `tsx` — Node runtime, where the ai-sdk streams correctly; a `bun --compile` self-contained binary silently drops the token stream), wired into `tauri.conf.json` `beforeDevCommand`/`beforeBuildCommand` so it is regenerated each launch.
   - **No app icons.** `tauri::generate_context!()` fails to compile without `src-tauri/icons/icon.png`. A full icon set (PNG/ICO/ICNS + Windows Store logos) now ships in the template, referenced by `bundle.icon`.
@@ -6534,63 +6639,76 @@ should switch to reading `code`.
 ## [create-loopzero@1.2.9] - 2026-07-12
 
 ### Changed
+
 - **Simplified the default (web) scaffold to an honest, minimal agent chat — everything shown now WORKS.** The previous scaffold wrapped a real chat in a fake dashboard: a hardcoded `CostMeter` ($0.0023), a hardcoded `ContextWindowBar` (fake token count), and dead `New conversation` / `History` / `Settings` sidebar buttons (no handlers) — misleading demo chrome (G10). Removed all of it (real cost/token/history/settings are features, not scaffold defaults — YAGNI). The scaffold is now: a slim top bar (name + working theme switcher), the streaming chat (greeting → prompt → reply, correct order), three honest starter prompts that send real messages, a working `New chat` (reset), and an `AgentErrorCard` that shows the **real** error (the old generic "connection interrupted" copy had hidden a real bug). Verified live in a real browser against OpenRouter. Add real chrome back as you build it.
 
 ## [loopzero@0.30.3 + create-loopzero@1.2.8] - 2026-07-12
 
 ### Fixed
+
 - **`loopzero@0.30.3` — the web `useAgent` chat now actually streams (was `TypeError: Illegal invocation`).** `HttpTransport` stored the default `fetch` and called it as `this.#fetch(...)`; the browser's native `fetch` throws `Illegal invocation` when its receiver is not `window`, so EVERY web agent send died before reaching the network (the error card's generic "connection interrupted" hid it). The default fetch is now bound to `globalThis`. Node/jsdom fetch is lenient about `this`, so unit tests + `curl` never caught it — only a real browser did. Added a regression test with a strict native-like fetch.
 - **`create-loopzero@1.2.8` — the default (web) scaffold now declares `ai`.** `loopzero`'s client stream consumer dynamically `import('ai')`s (`ai` is an OPTIONAL peer, so it is NOT auto-installed), and `loopzero-ui` consumes its `UIMessage` type. Without it a fresh web app threw on the first streamed reply. The tui/desktop surfaces already declared `ai`; the web template was missing it. Both bugs found dogfooding the scaffolded web app in a real Chrome against a live OpenRouter model — the chat now streams a real reply end-to-end.
 
 ## [create-loopzero@1.2.7] - 2026-07-12
 
 ### Fixed
+
 - **The default (web) `loopzero-ui` chat surface now has the same correct interaction as the terminal surface.** Its `app/page.tsx` had the same latent bug the TUI did — it interleaved the per-turn `agent.messages` with local user turns, so after turn 1 each reply paired with the wrong prompt. It now OWNS the transcript (accumulates finished turns into `history` with unique ids `u-N` / `a-N` / `greeting`, shows the in-flight reply live until it commits) and opens with an agent greeting + the quick-action chips (the empty-state card is replaced by the warm greeting, matching the terminal surface). Verified: the fresh web app type-checks against real `loopzero-ui` + `@getloopscale/ui` + `loopzero`, and renders greeting + quick actions + composer.
 
 ## [create-loopzero@1.2.6] - 2026-07-12
 
 ### Fixed
+
 - **`--surface tui` conversation order + duplicate-id crash.** `useAgent` opens a fresh stream per send — `agent.messages` holds ONLY the current turn (and the SDK assigns those messages no stable id). The 1.2.5 template interleaved `agent.messages[i]` with user turn `i`, which mis-paired every reply with the wrong prompt after turn 1, and accumulating the empty-id assistant messages threw `ChatThread: duplicate message id ""`. The template now OWNS the transcript: it accumulates each finished turn into `history` with its own unique ids (`u-N` / `a-N` / `greeting`) and shows the in-flight reply live until it commits — correct order, complete history, unique ids, no flicker. Found dogfooding a multi-turn chat.
 
 ## [create-loopzero@1.2.5] - 2026-07-12
 
 ### Fixed
+
 - **The `--surface tui` app now shows your own prompt + the full history, and opens with a greeting.** `useAgent` reconstructs only the ASSISTANT turns, so the previous template (which fed `agent.messages` straight to `<ChatThread>`) never rendered the user's message and showed a half-conversation. The template now tracks the user's turns locally and INTERLEAVES them with the assistant turns (mirroring the web surface), so both sides render in order. It also seeds an opening assistant greeting so the thread starts warm instead of empty (like a coding-agent CLI). Found dogfooding the TUI.
 
 ## [loopzero@0.30.2 + loopzero-tauri@0.1.2 + create-loopzero@1.2.4] - 2026-07-12
 
 ### Added
+
 - **`loopzero/server/agent` sub-path.** The agent-seam survivors of the M3 clean break (`streamAgentTurnInProcess` + its HITL types, the tool adapters `createWorkflowTool`/`createACPTool`/`createVendorAgentTool`, `createCodeMode`, `handleChannelWebhook`, MCP stdio/app-resources) were public but had NO non-deprecated import path — the only home was the deprecated `loopzero/server` umbrella. So every scaffolded agent app printed `[loopzero] umbrella import "loopzero/server" is DEPRECATED …` on startup. Re-introduced a lean `loopzero/server/agent` barrel over that public surface (the proprietary surface removed in M3 stays out); the umbrella now re-exports it (`export * from './agent/index.js'` — lossless, back-compat until 0.x+2).
 
 ### Changed
+
 - `create-loopzero@1.2.4` tui template + `loopzero-tauri@0.1.2` sidecar import `streamAgentTurnInProcess` from `loopzero/server/agent` instead of the umbrella — **the deprecation warning is gone** from a fresh scaffolded TUI/desktop app. (`loopzero@0.30.2` ships the sub-path.)
 
 ## [create-loopzero@1.2.3 + loopzero-agents@0.35.2] - 2026-07-12
 
 ### Changed
+
 - **`create-loopzero@1.2.3` — the `--surface tui` app now looks like a real agent CLI (Claude Code / OpenCode / Codex).** Rewrote the terminal template to compose the maximum of `loopzero-tui`'s shipped primitives instead of a hand-rolled `›` input: a `WelcomeBanner` header, a scrolling `<ChatThread>` (fed by the `loopzero-tui/ai-sdk` adapter), a live `<AgentStreaming>` indicator (spinner + elapsed, `esc` to cancel), the Claude-Code bordered `<ChatComposer>` (slash-commands, `@` file mentions, `Alt+Enter` newline), and a persistent `<AppStatusBar>` footer (model · cwd · state). `esc` cancels a running turn / quits when idle; `/clear` resets. Still driven by the unified `useAgent` hook — composition only, no new deps.
 
 ### Fixed
+
 - **`loopzero-agents@0.35.2` — agent runs no longer spam stdout with `[LOOPZERO_AGENT_M7_RUN_CONTEXT]` / `[LOOPZERO_AGENT_M8_RUNTIME_APPLIED]` / `[LOOPZERO_AGENT_MAINLOOP_RUNTIME_APPLIED]`.** These wiring-triad runtime metrics were emitted via unconditional `console.debug`, corrupting any stdout consumer — an Ink TUI render, a piped log, a JSON pipeline (G9). They are now gated behind `LOOPZERO_DEBUG` (opt-in via a shared `debugLog` helper): silent by default, `LOOPZERO_DEBUG=1` to see them. Found dogfooding the TUI.
 
 ## [create-loopzero@1.2.2] - 2026-07-12
 
 ### Fixed
+
 - **`--surface tui` no longer crashes at `npm run dev` with `Cannot read properties of undefined (reading 'ReactCurrentOwner')`.** The tui surface pinned `ink@^5.1.0`, whose bundled `react-reconciler` reads React-18 internals (`ReactCurrentOwner`) that React 19 removed — and the default template pins `react@19`. Moved the tui surface FORWARD to `ink@^7.1.0` (the React-19 line — ink@6.0.0+ set its peer to `react>=19`), which also matches `loopzero-tui`'s own `ink@^7.1.0` so the app's `import 'ink'` dedupes to a single React-19 ink. Never downgrade React. Locked with a regression assertion (`ink` MUST be `^7`+). Found by dogfooding the TUI end-to-end (scaffold → install → `npm run dev`).
 
 ## [create-loopzero@1.2.1] - 2026-07-12
 
 ### Fixed
+
 - **`npx create-loopzero --surface tui|desktop` no longer crashes with `__dirname is not defined`.** `scaffold-surface.ts` referenced the CJS `__dirname` global, which does not exist in the published ESM bundle — so a real `--surface tui`/`--surface desktop` scaffold rolled back at runtime (`1.1.0`–`1.2.0`). The unit tests never caught it because they import the source under vitest, where `__dirname` is provided; only running the built binary surfaces it. Fixed by deriving `__dirname` from `import.meta.url` (mirrors `src/index.ts` + `src/scaffold-services.ts`). Added a `built-cli` integration test that runs the actual `dist/cli.js` for both surfaces so this class of "works from source, broken when bundled" bug can never regress. Found by dogfooding the published binary end-to-end. `1.2.0` is deprecated.
 
 ## [loopzero@0.30.1 + loopzero-agents@0.35.1] - 2026-07-12
 
 ### Fixed
+
 - **`npm install loopzero` no longer fails with `EUNSUPPORTEDPROTOCOL`.** Every published `loopzero` from `0.24.0` through `0.30.0` shipped raw `workspace:^` in its regular `dependencies` (`loopzero-agents`, `loopzero-http`) because it was published with `npm publish`, which — unlike `pnpm publish` — does not resolve the `workspace:` protocol. Any external consumer (and every `create-loopzero` app) could not install. `loopzero@0.30.1` is republished via `pnpm publish`, so the deps resolve to real semver ranges (`^0.35.0` / `^0.5.4`); verified end-to-end (`npm install` of a scaffolded-app dep set now succeeds). `loopzero-agents@0.35.1` republishes to also clear a `workspace:*` in its published `devDependencies` (harmless to consumers, but removed for cleanliness). All broken versions (`loopzero` `0.24.0`–`0.30.0`, `loopzero-agents@0.35.0`) are deprecated on npm. A new post-publish guard — `pnpm verify:published` (`scripts/verify-published-no-workspace.mjs`) — fetches each publishable package's published manifest and fails if any dependency field still contains a `workspace:` specifier; wire it into CI/release so this can never regress (issue #115).
 
 ## [create-loopzero@1.2.0] - 2026-07-12
 
 ### Changed
+
 - **The `--surface tui` / `--surface desktop` scaffolds now render with the real UI libraries** (UI-across-surfaces track M46 + M47), so a generated terminal/desktop app shows the exact conversation the web surface does — not a hand-rolled placeholder.
   - **tui (M46)** renders with **`loopzero-tui`** (`<ChatThread>`), fed by the `loopzero-tui/ai-sdk` adapter (`uiMessagesToChatThread`) — the unified client's `UIMessage[]` projected onto the terminal-native chat. Adds `loopzero-tui` to the surface deps.
   - **desktop (M47)** webview is now a **React** app rendering with **`loopzero-ui`** (`<ChatThread>` + `<ChatMessage>`), driven by the same `useAgent` hook the web surface uses over a `ChannelTransport` whose source is **`loopzero-tauri`**'s `createTauriChannelSource`; the Node sidecar runs the turn via `loopzero-tauri/sidecar`'s `runTurnToJsonl` (no hand-rolled copy). Adds `loopzero-ui`, `loopzero-tauri`, `@vitejs/plugin-react` to the surface deps; the webview entry is `frontend/src/main.tsx` + `App.tsx`.
@@ -6598,41 +6716,49 @@ should switch to reading `code`.
 ## [loopzero-tauri@0.1.1] - 2026-07-12
 
 ### Added
+
 - **`loopzero-tauri`** — a new package: the desktop transport glue for LoopZero agents, so a Tauri app wires an agent in one call instead of hand-rolling the bridge. Webview: `createTauriChannelSource(core)` turns the injected Tauri `{ invoke, Channel }` into the M42 `ChannelTransport` push source (`useAgent(new ChannelTransport({ source }))` renders the desktop UI with `loopzero-ui`), and `createTauriAgentClient(core)` is the no-React equivalent over M44 `createAgentClient`. Node sidecar (`loopzero-tauri/sidecar`): `runTurnToJsonl(mod, apiKey, message, write)` streams one turn via `streamAgentTurnInProcess` and emits each `UIMessageChunk` as a JSONL line for the Rust shell to forward over a `Channel`; a thrown error surfaces as a trailing `{type:'error'}` line, never swallowed. The `@tauri-apps/api` primitives are injected structurally (optional peer, no hard dep) so framework core `loopzero` stays Tauri-agnostic (ADR-0055, ADR-0045). First step of the UI-across-surfaces track.
 
 ### Fixed
+
 - `0.1.1` — the published package no longer carries a `workspace:*` dependency (`0.1.0` was published with `npm publish`, which does not resolve it; consumers hit `EUNSUPPORTEDPROTOCOL`). `0.1.0` is deprecated.
 
 ## [create-loopzero@1.1.1] - 2026-07-12
 
 ### Fixed
+
 - **M45 surfaces install + type-check.** Found by running every `--surface` scenario end-to-end (real `npm install` + `tsc`): (1) `react-router` was wrongly dropped for tui/desktop but is a REQUIRED `loopzero` peer — kept now (removing it broke `npm install`); (2) `ai` was missing (it was transitive via the dropped `loopzero-ui`) — the unified client needs it, declared explicitly; (3) React 19 removed the global `JSX` namespace — the Ink `App.tsx` returns `ReactElement`. Adds a comprehensive `surface-matrix` test covering every scenario.
 
 ## [create-loopzero@1.1.0] - 2026-07-12
 
 ### Added
+
 - Roadmap amended: added M45 — `create-loopzero --surface web|tui|desktop` scaffolds the terminal (Ink) and desktop (Tauri sidecar) surfaces, each wired to the M41/M42/M44 unified client. `--surface` is a flag (mirrors `--backend`); the Tauri/Ink boilerplate lives in scaffolder templates, framework core stays agnostic (`/roadmap-feature`).
 - **M45 shipped** — `create-loopzero --surface tui|desktop` generates a terminal (Ink) or desktop (Tauri) agent app, not just web. `--surface tui` → an Ink app driving `useAgent(new InProcessTransport(...))` (M41); `--surface desktop` → a Tauri app (Node sidecar `streamAgentTurnInProcess` → JSONL, Rust `Channel` shell, vanilla-JS webview on `createAgentClient(new ChannelTransport(...))` from the React-free `loopzero/client/core` — M42 + M44). Each surface uses the UNIFIED client (the DX-track payoff), not the raw seam. Boilerplate lives in scaffolder templates; framework core stays Tauri/Ink-agnostic (ADR-0045). `--surface` is a flag, not a new template (ADR-0023); `--bare` refuses a non-web surface. ADR-0054.
 
 ## [0.30.0] - 2026-07-12
 
 ### Added
+
 - **M44 shipped** — standalone typed agent client-SDK (no React). `createAgentClient(transport, { context? })` from the React-FREE entry `loopzero/client/core` returns a plain handle over the framework-agnostic `AgentClient` store: `send`/`abort`/`reset`/`approve`/`reconnect`/`subscribe`/`getState`, plus `stream(input): AsyncIterable<UIMessage>` (progressive assistant snapshots; last value = final result; rejects on a failed turn; unsubscribes + aborts the turn on early break; lost-wakeup-safe). Drives any transport (`HttpTransport`/`InProcessTransport`/`ChannelTransport`) and supports the M43 per-request `context`. `loopzero/client/core` imports no React (import-graph test); `loopzero/client` re-exports `createAgentClient` for React apps. No new store (wraps `AgentClient` — G12), no runtime change. **Completes the loopzero↔sdk DX track (M41 web+TUI, M42 Tauri, M43 context, M44 standalone).** ADR-0053.
 
 ## [0.29.0] - 2026-07-12
 
 ### Added
+
 - **M43 shipped** — request-context / auth parity across every transport. `useAgent(pathOrTransport, { context })` attaches a per-request `RequestContext` (`{ headers?, metadata? }`) — a value or a resolver evaluated on every send/reconnect (never stale). Threaded through the seam's `ChatRequestOptions` to every transport: `HttpTransport` → `context.headers` become request headers; `InProcessTransport` → `context.metadata` reaches the runner as `InProcessRunInput.context`; `ChannelTransport` → `context.metadata` reaches the injected `start(turn)` as `turn.context`. Context stops at the transport boundary (never enters the SDK runtime — G2). No-context calls are byte-identical to before. ADR-0052.
 
 ## [0.28.0] - 2026-07-12
 
 ### Added
+
 - Roadmap amended: added M42 (Tauri `ChannelTransport` + reconnect parity), M43 (request-context/auth parity across every transport), M44 (standalone typed agent client-SDK, no React) — the remaining steps of the loopzero↔sdk DX track on the M41 `ChatTransport` seam. Each is a clean addition on the same seam, no runtime change (`/roadmap-feature`).
 - **M42 shipped** — Tauri desktop on the unified client. `ChannelTransport` implements `ai`'s `ChatTransport` over an injected Tauri-`Channel`-shaped push source (no `@tauri-apps/*` in core; testable with a fake); bridges pushed JSONL `UIMessageChunk` lines → `ReadableStream` (malformed/non-chunk lines skipped via a discriminant guard, never fatal); `abortSignal`/reader-cancel tear down the source; `reconnectToStream` → `null` (single-process parity); `approve` routes to the injected `settle`. `useAgent(channelTransport)` drives the desktop webview with the same shape — no bespoke reader. `extractLastUserText` factored out (DRY). Runtime untouched. ADR-0051.
 
 ## [0.27.0] - 2026-07-12
 
 ### Added
+
 - Roadmap amended: added M41 — Unified typed agent client on the AI SDK `ChatTransport` seam (web + TUI). Foundation of the loopzero↔sdk integration DX track (M42 Tauri `ChannelTransport` + reconnect parity, M43 request-context/auth parity, M44 standalone typed client-SDK). Consolidates the two in-repo client surfaces (`useAgent` fetch+SSE, TUI `useAgentStream`) behind `ai`'s `ChatTransport` — reuse the shipped dep, not a hand-rolled interface (`/roadmap-feature unified-agent-client-transport`).
 - **M41 shipped** — `useAgent` is one hook over one seam across web + terminal. Adopts `ai`'s `ChatTransport` and ships `HttpTransport` (web) + `InProcessTransport` (in-process); `useAgent(pathOrTransport)` drives both from a framework-agnostic `AgentClient` store (React `useSyncExternalStore`, no new dep). Return shape gains `approve(id, decision)` (routes to the transport's HITL path) and `reconnect()` (M37 for web; no-op in-process); the `@loopzero/agents` codegen adds a `useAgent(transport)` overload. Runtime/definition/compile untouched. ADR-0050 (`loopzero@minor`).
 
@@ -6651,10 +6777,10 @@ should switch to reading `code`.
 
 ### Added
 
-- **M39 — thread signals: follow-up (queue + wake-idle) + subscribe-by-thread (ADR-0048).** Two new opt-in routes over the M37 durable transport let a client interact with a *thread* (the existing `sessionId`), not just a `runId`. `POST /api/agents/<name>/threads/<sessionId>/message` — a follow-up: if a run is ACTIVE on the thread it is FIFO-QUEUED and dispatched as a continuation (same `sessionId` ⇒ the SDK continues the conversation) when the active run terminates; if IDLE, a run starts immediately. Returns `202` (the run streams headless into the cache); CSRF-gated (it drives the agent). `GET /api/agents/<name>/threads/<sessionId>/stream` — subscribe: attach to the thread's ACTIVE run's durable stream (reuses the M37 reconnect handler), or, on an idle thread, WAIT (bounded) for the next run then attach (subscribe-then-post). A new in-process `thread-run-registry` (one active run per thread + FIFO queue + next-run waiters), a headless `thread-dispatcher` (drives the SDK run into the cache — no HTTP-reader backpressure), and `RunEventCache.begin()` (register a run synchronously so a subscriber can attach before the first frame) implement it. The HITL wiring is extracted to `build-agent-streamer.ts` and REUSED by both the plain POST and the thread routes (DRY). **No new agent loop** — it reuses the SDK `send`/continuation + the M37 cache (ADR-0040/0044 home). Single-process (cross-instance leasing OUT). **Verified SDK constraint:** the loop takes no mid-run input, so M39 QUEUEs — it is not Mastra's mid-run inject. Back-compat: the plain POST run path is byte-identical. **Out-of-scope reaffirmed:** `sendSignal` / state-signal lanes / notification inbox / distributed pub/sub + leasing (each its own demand-gated ADR). (`packages/loopzero/src/server/agent/{thread-run-registry,thread-dispatcher,handle-thread-routes,build-agent-streamer}.ts`, ADR-0048, #M39)
+- **M39 — thread signals: follow-up (queue + wake-idle) + subscribe-by-thread (ADR-0048).** Two new opt-in routes over the M37 durable transport let a client interact with a _thread_ (the existing `sessionId`), not just a `runId`. `POST /api/agents/<name>/threads/<sessionId>/message` — a follow-up: if a run is ACTIVE on the thread it is FIFO-QUEUED and dispatched as a continuation (same `sessionId` ⇒ the SDK continues the conversation) when the active run terminates; if IDLE, a run starts immediately. Returns `202` (the run streams headless into the cache); CSRF-gated (it drives the agent). `GET /api/agents/<name>/threads/<sessionId>/stream` — subscribe: attach to the thread's ACTIVE run's durable stream (reuses the M37 reconnect handler), or, on an idle thread, WAIT (bounded) for the next run then attach (subscribe-then-post). A new in-process `thread-run-registry` (one active run per thread + FIFO queue + next-run waiters), a headless `thread-dispatcher` (drives the SDK run into the cache — no HTTP-reader backpressure), and `RunEventCache.begin()` (register a run synchronously so a subscriber can attach before the first frame) implement it. The HITL wiring is extracted to `build-agent-streamer.ts` and REUSED by both the plain POST and the thread routes (DRY). **No new agent loop** — it reuses the SDK `send`/continuation + the M37 cache (ADR-0040/0044 home). Single-process (cross-instance leasing OUT). **Verified SDK constraint:** the loop takes no mid-run input, so M39 QUEUEs — it is not Mastra's mid-run inject. Back-compat: the plain POST run path is byte-identical. **Out-of-scope reaffirmed:** `sendSignal` / state-signal lanes / notification inbox / distributed pub/sub + leasing (each its own demand-gated ADR). (`packages/loopzero/src/server/agent/{thread-run-registry,thread-dispatcher,handle-thread-routes,build-agent-streamer}.ts`, ADR-0048, #M39)
 - Roadmap amended: added **M39 — thread signals: follow-up (queue + wake-idle) + subscribe-by-thread over the M37 durable transport** to `ROADMAP.md` (`/roadmap-feature thread-signals-followup-subscribe`). The transport-legitimate slice of the Mastra **Signals** comparison, owner-approved: (a) a thread **follow-up** message — if a run is ACTIVE on the thread, QUEUE it and dispatch a continuation (same conversation via the SDK `ConversationStorageAdapter`) when the active run terminates; if IDLE, start a run immediately — all over the M37 durable stream; (b) **subscribe-by-thread** — resolve a `conversationId`/threadId to the active/next run's durable stream. Drives the SDK `send` + continuation; **no new loop, no dispatcher, no pub/sub broker.** Verified SDK constraint: the loop takes no mid-run input, so M39 QUEUEs (not Mastra's mid-run inject). **Out-of-scope cross-check (added):** `sendSignal` (system-context injection), state-signal lanes (`sendStateSignal`/`computeStateSignal`), the notification inbox + delivery policy, and distributed pub/sub + leasing (`RedisStreamsPubSub`) are the signal-provider-framework / product / infra halves — reaffirmed OUT (each needs its own demand-gated ADR). (#M39)
 - **M38 — durable HITL continuation, PROVEN (ADR-0047).** The discover phase established that LoopZero's HITL is a **blocked-await in-place continuation** (`hitl-plugin.ts` awaits the approval Promise inside the SDK `pre_tool_call` hook → the run pauses mid-iteration, the M37 durable SSE stream stays open, and the SAME run continues on the SAME `runId` when a separate `POST /approve` resolves it). So the transport-legitimate half M38 targeted is **already satisfied by design** — an `untilIdle` flag / `maxIdleMs` would be a no-op for the only in-scope trigger (HITL) and dead code for the out-of-scope background-dispatch trigger (which doesn't exist). Per G11/G7 + Rule 3, M38 ships **evidence, not a no-op flag**: `ADR-0047` records the decision (with file:line proof + the DoD disposition), and `tests/integration/hitl-durable-continuation.test.ts` PROVES the previously-untested combination end-to-end — HITL pause caches the real `tool-approval-request` frame → client disconnect → M37 reconnect replays it via `Last-Event-ID` → approval resolves → the continuation streams on the SAME `runId` (byte-exact, monotonic ids, no gap/dup), on both the original and the reconnected stream. The background-task re-invoke `untilIdle` stays gated on the (out-of-scope) dispatch-engine ADR. (`tests/integration/hitl-durable-continuation.test.ts`, ADR-0047, #M38)
-- Roadmap amended: added **M38 — `untilIdle`: keep the durable stream open across a suspend→resume continuation** to `ROADMAP.md`. The transport-legitimate half of the Mastra Background Tasks comparison — the M37 durable SSE stream stays open across a `suspend → resume` (a HITL approval today) so the follow-up turn flows on the SAME connection, reusing M37 (durable transport) + M34 (HITL suspend/resume) + the SDK `task-notification` re-entry seam. **No new loop, no dispatcher.** Named as an M37 follow-up in ADR-0046 D6. **Out-of-scope cross-check (reaffirmed):** the Background Tasks *dispatch engine* (worker pool, `globalConcurrency`/`perAgentConcurrency`/`backpressure`, tool `background.enabled`, `_background` override, `backgroundTaskManager`) is a second orchestration loop → stays OUT of core, requires its own demand-gated strategic ADR (G13). Honest caveat recorded on the milestone: surfaced by a docs comparison (not shipped-app pain) — even the transport slice MAY be deferred if HITL-continuation value alone doesn't justify it. (#M38)
+- Roadmap amended: added **M38 — `untilIdle`: keep the durable stream open across a suspend→resume continuation** to `ROADMAP.md`. The transport-legitimate half of the Mastra Background Tasks comparison — the M37 durable SSE stream stays open across a `suspend → resume` (a HITL approval today) so the follow-up turn flows on the SAME connection, reusing M37 (durable transport) + M34 (HITL suspend/resume) + the SDK `task-notification` re-entry seam. **No new loop, no dispatcher.** Named as an M37 follow-up in ADR-0046 D6. **Out-of-scope cross-check (reaffirmed):** the Background Tasks _dispatch engine_ (worker pool, `globalConcurrency`/`perAgentConcurrency`/`backpressure`, tool `background.enabled`, `_background` override, `backgroundTaskManager`) is a second orchestration loop → stays OUT of core, requires its own demand-gated strategic ADR (G13). Honest caveat recorded on the milestone: surfaced by a docs comparison (not shipped-app pain) — even the transport slice MAY be deferred if HITL-continuation value alone doesn't justify it. (#M38)
 - **M36 — Tauri desktop surface (realized).** The 4th multi-surface (web ✅ + MCP ✅ + TUI ✅ + Tauri ✅). A Node **sidecar** runs the agent via the M35 `streamAgentTurnInProcess` seam (single process, no HTTP); the Tauri Rust shell reads its JSONL stdout and pushes each chunk to the webview via a **`Channel<String>`** (ADR-0045 — the push transport the `Request→Response` waist could not express). HITL is bidirectional (approval-request over stdout, decision over stdin). **No framework-core change** — all Tauri specifics live in the example (`loopcode-v2/apps/desktop`); `build --target` stays emit-only. (#M36)
 - **M35 — TUI terminal-only in-process surface (Model A).** New framework seam `streamAgentTurnInProcess` (`loopzero/server`) runs an agent turn in a SINGLE process — no HTTP loopback, no port, no CSRF — reusing `streamAgentUIMessages` with inline HITL resolution (the Claude Code / Codex shape). `loopzero-agents` now publicly exports the `HitlDecision` type. The `loopcode-v2` Ink TUI defaults to in-process, with HTTP-loopback kept as a `--http` fallback. (#M35)
 - Roadmap amended: added M35 Phase 3 — TUI terminal-only in-process surface (Model A) (`/roadmap-feature tui-terminal-only-inprocess`)
@@ -6682,7 +6808,7 @@ should switch to reading `code`.
 ### Security
 
 - **M34 (Phase 2) — MCP route CSRF/auth gate + default-DENY exposure (closes #97).** `POST
-  /api/agents/<name>/mcp` shipped with ZERO CSRF/auth while it drives the agent (spends real LLM
+/api/agents/<name>/mcp` shipped with ZERO CSRF/auth while it drives the agent (spends real LLM
   tokens) — a cross-origin POST could trigger paid operations. Now the MCP route (1) requires an
   explicit opt-in `export const mcp = true` on the agent module (DEFAULT-DENY — an agent is web-only
   unless it declares the MCP surface), and (2) enforces `validateCsrfRequest` before any work → 403
@@ -6703,7 +6829,7 @@ should switch to reading `code`.
 
 - **M33 (Phase 1) DONE — in-process typed caller (`callProcedure`) + ctx reconciliation.** The
   load-bearing contract for non-HTTP surfaces (TUI/Tauri/MCP): `callProcedure(config, {query,body,
-  params}, ctx)` invokes a route's shared logic with STRUCTURED input, WITHOUT synthesizing an HTTP
+params}, ctx)` invokes a route's shared logic with STRUCTURED input, WITHOUT synthesizing an HTTP
   Request or running the middleware chain — validated by the SAME Zod pipeline as the HTTP path
   (extracted to `validateRouteInput`, one pipeline/no drift; proven by an HTTP↔in-process parity
   test). Typed errors off-web (`ProcedureInputError`/`ProcedureOutputError`, not a 400/500 Response).
@@ -6731,27 +6857,27 @@ should switch to reading `code`.
 
 - **M31 Phase 2 — `agent()` builder gains `.guardrail(s)` / `.approval(s)` / `.skills`.** The three
   methods the DoD names: `agent().model(m).tool(write).approval('write',{question}).guardrail(g)
-  .skills(['fs']).build()`. Each sets the matching `DefineAgentConfig` field, so `.build()` (→
+.skills(['fs']).build()`. Each sets the matching `DefineAgentConfig` field, so `.build()` (→
   `defineAgent` → `compileAgentDefinition`) carries it into `CompiledAgentOptions` identically to the
   object-config path (proven by compile-through tests). (`builder-only-authoring-api`)
 - **M31 Phase 3 — `config()` fluent builder (hybrid grammar).** `config().serverDir('core')
-  .agentsDir('core/agents').appDir('apps/web').set({ security: {…} }).build()`. Config is a ~30-field
+.agentsDir('core/agents').appDir('apps/web').set({ security: {…} }).build()`. Config is a ~30-field
   flat bag, so the builder is HYBRID (ADR-M31-3): dedicated setters for the common fields + a
   `.set(partial)` escape for the long tail. `.build()` delegates to the internal `defineConfig`
   (identity) → same `Partial<LoopZeroConfig>`; `loadConfig` unchanged. **All 6 core builders + `tool()`
   done.** (`builder-only-authoring-api`)
 - **M31 Phase 3 — `websocket()` / `middleware()` / `plugin()` fluent builders.** `websocket()
-  .onOpen(fn).onMessage(fn).build()` (lifecycle setters → `WebSocketHandler`); `middleware()
-  .handle(fn).build()` (type-state: `.handle()` required → `MiddlewareHandler`); `plugin('name')
-  .onRequest(fn).onResponse(fn).decorateRequest(k,v).build()` (synthesizes the `register(app)` body
+.onOpen(fn).onMessage(fn).build()` (lifecycle setters → `WebSocketHandler`); `middleware()
+.handle(fn).build()` (type-state: `.handle()` required → `MiddlewareHandler`); `plugin('name')
+.onRequest(fn).onResponse(fn).decorateRequest(k,v).build()` (synthesizes the `register(app)` body
   → `LoopZeroPlugin`). All delegate to / produce the same value the legacy `define*` consumed — 5 of the
   6 core surfaces done (route/action/websocket/middleware/plugin; `config()` pending). (`builder-only-authoring-api`)
 - **M31 Phase 3 — `action()` fluent builder.** `action().input(z).accept('form').csrf(false)
-  .handler(({input,ctx})=>…).build()`. Type-state: `.input()` + `.handler()` required before
+.handler(({input,ctx})=>…).build()`. Type-state: `.input()` + `.handler()` required before
   `.build()`; `ctx.input` inferred from the schema. `.build()` delegates to the internal
   `defineAction` (identity) → identical `ActionConfig`. (`builder-only-authoring-api`)
 - **M31 Phase 3 — `route()` fluent builder.** `route().query(z).body(z).params(z).response(z).status(n)
-  .csrf(false).handler(({query,body,params})=>…).build()`. Type-state: `.build()` is a compile error
+.csrf(false).handler(({query,body,params})=>…).build()`. Type-state: `.build()` is a compile error
   before `.handler()`; the handler `ctx` infers `query/body/params` from the Zod schemas. `.build()`
   delegates to the internal `defineRoute` (identity) → identical `RouteConfig`, scan/execute path
   unchanged. (`builder-only-authoring-api`)
@@ -6770,7 +6896,7 @@ should switch to reading `code`.
   now the ONLY authoring surface. Removed from the public entrypoints: `defineAgent`, `defineAgentTool`,
   `defineRoute`, `defineAction`, `defineWebSocket`/`defineWebSocketWeb`, `defineMiddleware`,
   `defineConfig`, `definePlugin`/`defineLoopZeroPlugin`, and the decorators `@Agent/@Tool/@Toolbox/
-  @HumanInTheLoop/@Guardrails/@Skills/@MainLoop/@SubAgents/@Checkpoint/@Mixin/…`. The functions +
+@HumanInTheLoop/@Guardrails/@Skills/@MainLoop/@SubAgents/@Checkpoint/@Mixin/…`. The functions +
   decorators remain as INTERNAL implementation (each builder's `.build()` delegates to them), so the
   scan/compile/runtime is unchanged — only the authoring surface. TYPES stay public (`RouteConfig`,
   `CustomTool`, `LoopZeroPlugin`, `HumanInTheLoopOptions`, `TimeoutAction`, …). Scope note: `defineChannel`/
@@ -6787,23 +6913,24 @@ should switch to reading `code`.
   authoring surface. Consumer migration (mechanical, behavior-preserving — the builder `.build()`
   emits the identical value the old `define*` returned):
 
-  | Before | After |
-  |---|---|
-  | `defineAgentTool({ name, description, inputSchema, handler })` | `tool(name).describe(d).input(schema).execute(handler).build()` |
-  | `defineRoute({ query, body, params, handler })` | `route().query(q).body(b).params(p).handler(fn).build()` |
-  | `defineAction({ input, accept, handler })` | `action().input(i).accept(a).handler(fn).build()` |
-  | `defineWebSocket({ onOpen, onMessage })` | `websocket().onOpen(fn).onMessage(fn).build()` |
-  | `defineMiddleware(fn)` | `middleware().handle(fn).build()` |
-  | `defineConfig({ … })` | `config().serverDir(s)….set({ … }).build()` |
-  | `definePlugin({ name, register })` | `plugin(name).onRequest(fn).onResponse(fn).build()` |
-  | `defineAgent({ input, model, tools, approvals, … })` | `agent().input(i).model(m).context(c).tool(t).approval('name',{…}).build()` |
-  | `@Agent/@Tool/@HumanInTheLoop/@Guardrails/@Skills` decorators | the `agent()` / `tool()` builders (same compiled output) |
+  | Before                                                         | After                                                                       |
+  | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+  | `defineAgentTool({ name, description, inputSchema, handler })` | `tool(name).describe(d).input(schema).execute(handler).build()`             |
+  | `defineRoute({ query, body, params, handler })`                | `route().query(q).body(b).params(p).handler(fn).build()`                    |
+  | `defineAction({ input, accept, handler })`                     | `action().input(i).accept(a).handler(fn).build()`                           |
+  | `defineWebSocket({ onOpen, onMessage })`                       | `websocket().onOpen(fn).onMessage(fn).build()`                              |
+  | `defineMiddleware(fn)`                                         | `middleware().handle(fn).build()`                                           |
+  | `defineConfig({ … })`                                          | `config().serverDir(s)….set({ … }).build()`                                 |
+  | `definePlugin({ name, register })`                             | `plugin(name).onRequest(fn).onResponse(fn).build()`                         |
+  | `defineAgent({ input, model, tools, approvals, … })`           | `agent().input(i).model(m).context(c).tool(t).approval('name',{…}).build()` |
+  | `@Agent/@Tool/@HumanInTheLoop/@Guardrails/@Skills` decorators  | the `agent()` / `tool()` builders (same compiled output)                    |
 
   Notes: `agent()` requires `.model()` before `.build()` and `.context()` before `.tool()` (type-state
   guards). `config()` is hybrid — dedicated setters for common fields + `.set(partial)` for the long
   tail (ADR-0043 D3). Decorator-only capabilities without a functional field (`@Checkpoint/@MainLoop/
-  @Toolbox/@SubAgents/@Mixin`) are dropped from the authoring surface per ADR-0043 D2 (re-addable as
+@Toolbox/@SubAgents/@Mixin`) are dropped from the authoring surface per ADR-0043 D2 (re-addable as
   builder methods on demand). (`builder-only-authoring-api`, ADR-0043)
+
 - **ADR-0042 accepted (owner sign-off): the MCP stdio SERVER transport is framework-side** — finalizes the scope note flagged with the `loopzero mcp <agent>` shipment in 0.19.0. The server-exposure stdio transport reuses the framework's `handleMcpJsonRpc` (a transport, sibling of the M16 HTTP route); the SDK's MCP CLIENT stdio (consuming external `mcpServers`) stays SDK-side. Refines ADR-0040's "M16-stdio-transport" note (which is read as the CLIENT runtime). Code comment + `docs` updated to cite ADR-0042. No behavior change. (ADR-0042)
 - **Nit: `scan/errors.ts` no longer references a phantom `ADR-XXX`** — the router-convention decision lives in `g6-router-convention-plan.md` + CHANGELOG 0.4.0 (no standalone ADR was cut); the comment now points there instead of an unfilled `ADR-XXX`.
 
@@ -6815,10 +6942,10 @@ should switch to reading `code`.
 
 - **`appDir` config is now honored (dev/build/routes + structure gate).** Third complement to the
   `serverDir`/`agentsDir` family: `validateProjectStructure` required a hardcoded `app/` (`Missing
-  required directory: app/`) and the vite-plugin scanned a fixed `app/`, ignoring `config.appDir` (the schema
+required directory: app/`) and the vite-plugin scanned a fixed `app/`, ignoring `config.appDir` (the schema
   already had the key with default `'app'`, only `--target static` respected it). Consequence: `appDir:
-  'apps/web'` made `loopzero dev` abort at the structure gate. Now `validateProjectStructure(cwd,
-  config.appDir)` and the `dev`/`build`/`routes` commands thread `config.appDir` → the file-based
+'apps/web'` made `loopzero dev` abort at the structure gate. Now `validateProjectStructure(cwd,
+config.appDir)` and the `dev`/`build`/`routes` commands thread `config.appDir` → the file-based
   router + SSR/client entry scan the custom dir. Default `'app'` preserved. Lets you group
   frontends under `apps/` (`apps/web` + `apps/tui`) like OpenCode. (#95)
 - **`agentsDir` config is now honored (dev/build/terminal/mcp/start).** Complement to the
@@ -6887,7 +7014,7 @@ should switch to reading `code`.
 - **M30 MCP Apps: `ui://` iframe UIs — `loopzero` (ADR-0041):** the MCP server (M16) now serves `ui://` HTML App resources. `defineAppResource({ uri, name, html, description? })` declares one (fails fast on a non-`ui://` scheme or empty HTML); `handleMcpJsonRpc` gained `resources/list` + `resources/read` and advertises `capabilities.resources` in `initialize` when any exist. Client-side, `mountMcpApp(container, resource, { onCallServerTool, onSendMessage? })` renders the HTML in a **sandboxed iframe** — `sandbox="allow-scripts"` ONLY (never `allow-same-origin`, so the guest runs at a null origin and cannot reach the parent DOM/cookies/storage) — and bridges a capability-scoped guest API (`callServerTool` → result posted back by id; `sendMessage`) over `postMessage`, honoring only messages whose `source` is the guest's own `contentWindow` and ignoring any other message type. `createGuestMessageHandler` is exported for DOM-free unit testing. 22 tests (resource builders + JSON-RPC serving + sandbox attributes + bridge routing + source-spoofing rejection); typecheck + eslint clean. Per-tool `appResources` manifest wiring is a documented follow-up (mirrors the M16 schema-wiring follow-up). (M30)
 - **M28 Vendor agent wrappers — `loopzero` (ADR-0041):** `createVendorAgentTool({ vendor, client, name?, description?, onSession? })` exposes a third-party agent SDK (Claude Agent SDK, OpenAI, Cursor) behind a uniform `CustomTool`, mirroring the M17 ACP pattern. The vendor runtime stays theirs — LoopZero only wires; the vendor `client` is **injected** (real SDK client in prod, a fake in tests) so no vendor dependency enters core (vendor packages belong under `loopzero-agent-*`). Each turn delegates to `client.query(prompt, { resumeSessionId? })` — no LLM call, no loop of its own (G2). Resume is threaded via the vendor's own session id; the id is surfaced through an `onSession` side-channel so it never pollutes the model's view of the result. Fails fast if `vendor` is empty or the client lacks `query()`. Publicly exported from `loopzero/server`. 6 unit tests with an injected fake vendor client (the DoD's exact proof); typecheck + eslint clean. (M28)
 - **M26 Workflows as tools — `loopzero` (ADR-0041):** `createWorkflowTool(workflow, { name, description, inputSchema? })` wraps an SDK `Workflow` as a `CustomTool` an agent can invoke. THIN adapter — `packages/workflows/` stays G13-forbidden; the workflow ENGINE is the SDK's (`Workflow.create(...).run(input)`). The tool validates its input, delegates to `workflow.run(input)`, throws a clear error on a failed run status, and shapes the output (string verbatim / else JSON) for the model. Fails fast at definition time if the passed object is not a Workflow (no `run()`). Never imports the SDK type (structural `WorkflowLike`, keeps the peer optional); calls no LLM and runs no orchestration of its own (G2). Now publicly exported from `loopzero/server` alongside `createACPTool` (closing the M17 export gap). 5 unit tests with an injected fake workflow (the DoD's exact proof); typecheck + eslint clean. (M26)
-- **M20 HITL custom approval payload — `loopzero-agents` + `loopzero`:** the approver may now attach a `reason` (string) and a `payload` (object) to an approval decision, beyond the bare `approved: boolean`. `POST /api/agents/<name>/approve/<id>` accepts `{ approved, reason?, payload? }` (payload capped at 16 KiB, rejected fail-fast when oversized or non-object); the registry resolves the pause with a full `ApprovalDecision`; on **denial** the HITL veto message folds in the reason + payload so the model self-corrects. A gated tool may declare an optional `payloadSchema` (`@HumanInTheLoop({ payloadSchema })` / `approvals: { <tool>: { payloadSchema } }`) that flows into the `approval_required` event + `GET /approvals` so the UI knows what to collect. Backward-compatible: `{ approved }` and `{ approved, reason }` bodies and a bare-boolean `resolve()` still work. Validated E2E against a real OpenRouter run: a vetoed transfer surfaced *"the daily limit of $100 has been exceeded"* to the model (reason + payload both reached it), and the tool never executed. 15 unit tests (parse/registry/route); agents suite (668) + loopzero HITL suite green; typecheck + eslint clean. (M20)
+- **M20 HITL custom approval payload — `loopzero-agents` + `loopzero`:** the approver may now attach a `reason` (string) and a `payload` (object) to an approval decision, beyond the bare `approved: boolean`. `POST /api/agents/<name>/approve/<id>` accepts `{ approved, reason?, payload? }` (payload capped at 16 KiB, rejected fail-fast when oversized or non-object); the registry resolves the pause with a full `ApprovalDecision`; on **denial** the HITL veto message folds in the reason + payload so the model self-corrects. A gated tool may declare an optional `payloadSchema` (`@HumanInTheLoop({ payloadSchema })` / `approvals: { <tool>: { payloadSchema } }`) that flows into the `approval_required` event + `GET /approvals` so the UI knows what to collect. Backward-compatible: `{ approved }` and `{ approved, reason }` bodies and a bare-boolean `resolve()` still work. Validated E2E against a real OpenRouter run: a vetoed transfer surfaced _"the daily limit of $100 has been exceeded"_ to the model (reason + payload both reached it), and the tool never executed. 15 unit tests (parse/registry/route); agents suite (668) + loopzero HITL suite green; typecheck + eslint clean. (M20)
 - **M19 Processor pipeline completion — `loopzero-agents`:** `createToolHooksPlugin` gains `processInput` — pre-process the user input before the model runs, wired to the SDK's own `pre_user_send` hook. Honest ceiling (documented): the SDK does not expose raw-prompt mutation to plugins, so `processInput(ctx)` returns an optional string that the SDK injects as a `<memory-context>` block ahead of the prompt (additive, not a stream rewrite). The api-error side ships as a **sibling factory** (`runWithApiErrorHandling` / `createApiErrorHandler`) — the SDK owns its own retry/backoff and exposes no api-error hook, so `processApiError({ error, attempt })` is an app-boundary wrapper that RE-INVOKES the run thunk on failure (bounded by `maxAttempts`, default 3), supports a `{ retry }` or `{ fallback }` decision, and never reimplements the LLM call (G2). Validated E2E against a real OpenRouter run: injected context reached the model, and the wrapper retried two failed real runs before one succeeded. 10 unit tests; full agents suite (668) green; typecheck + eslint clean. (M19)
 - **M18 Tool output shaping — `loopzero`:** `defineAgentTool` gains `toModelOutput` and `transform`. The handler may now return RICH data `R`; `toModelOutput(result)` maps it to the model-visible string (a non-string return without `toModelOutput` fails fast at runtime). `transform: { display?, transcript? }` formats the rich result per target for the app's UI/transcript, applied via `applyTransform(tool, result, target)` (never on the model wire). Backward-compatible: string handlers with no `toModelOutput` are unchanged. 4 tests + type tests; full-repo typecheck + eslint clean; define-agent-tool regression green. (M18)
 - **Roadmap amended: M18–M30 — deferred-gap closure (ADR-0041, owner sign-off).** Every remaining `DEFERRED` gap in `docs/agents/feature-backlog.md` (plus the previously OUT_OF_SCOPE channels / sdk-agents / code-mode / mcp-apps, re-scoped by ADR-0041) becomes a tracked milestone: M18 tool output shaping, M19 processor hooks completion, M20 HITL custom payload, M21 separate structuring model (SDK), M22 inline+custom-dir skills, M23 multi-schema providers (SDK), M24 MCP dynamic-toolsets/registries/approval, M25 background delegation + scoring, M26 workflows-as-tools (thin adapter), M27 channels + webhooks, M28 vendor-SDK agent wrappers, M29 code-mode sandbox, M30 MCP Apps iframe UIs. Invariants preserved: no loopzero-as-SDK, no reimplemented loop/orchestrator, no own provider abstraction. (ADR-0041, `ROADMAP.md`, `docs/agents/feature-backlog.md`)
@@ -6978,10 +7105,10 @@ should switch to reading `code`.
 - **The scaffold test suite is green again — a stale assertion left over from the #80 chat-surface migration is retargeted to the behavior it now has.** `tests/unit/scaffold-default-agent.test.ts` asserted the default template's `app/page.tsx` contains the literal `ToolCallCard`, but the #80 migration moved tool-call rendering into `ChatMessage` (which auto-dispatches text/tool-call/reasoning parts of each `UIMessage`), so the template no longer references `ToolCallCard` directly. The test asserted a removed implementation detail (`testing.md` § 6 — do not assert internal structure); it now asserts the mechanism the template actually uses (renders via `ChatMessage` with `UIMessage` parts). Pre-existing failure on `develop`, unrelated to any in-flight feature. (#85)
 - **A fresh `npx create-loopzero` now installs cleanly on npm — the default app no longer fails `npm install` with an `loopzero-ui` peer conflict.** A post-publish smoke (scaffolding from the published `create-loopzero@1.0.16` and running the end-user `npm install`, not the pnpm path the M6 dogfood used) hit `ERESOLVE`: `loopzero@0.15.1` declared its optional `loopzero-ui` peer as `^0.14.0 || ^0.18.0 || ^0.19.0`, but `loopzero-ui` shipped its first stable major (`1.0.0`) in the AI-exclusive pivot and the template pins `loopzero-ui@^1.0.0` — the two ranges did not overlap, so npm (strict on optional-peer conflicts; pnpm only warns) refused to install. The peer range now includes `^1.0.0`. Proven end-to-end: a fresh scaffold installs (307 packages, 0 vulnerabilities) and `loopzero build` succeeds. Regression-guarded by `tests/unit/ui-peer-range.test.ts` (adds the 1.x case) and `tests/unit/package-json-peerdep-getloopscale-ui.test.ts` (now asserts the OR-range covers the published 1.x line); `tests/unit/create-loopzero-default-template.test.ts` locks the `loopzero-sdk@^2.13` compaction floor the same M6 pin bump introduced. (loopzero-ai-first M6 — post-publish npm smoke)
 - **M6 dogfood caught two real V1 bugs before the ship.** (1) `defineAgent({ tools: [defineAgentTool(...)] })` crashed at the first tool call with `TypeError: Cannot read properties of undefined (reading 'def')`: the SDK adapter re-ran `defineAgentTool`'s already-lowered JSON-Schema tool through the SDK's `defineTool` (which expects a live Zod schema). `buildSdkTools` now routes by `inputSchema` shape — a live Zod schema (from `@Tool`) goes through `defineTool`; an already-SDK-ready `CustomTool` (JSON-Schema `inputSchema`, from `defineAgentTool`) is forwarded raw. Locked by a regression test + a confirmed minimal repro. (2) The `create-loopzero` default template + the `template-default` fixture pinned `loopzero-sdk@^1.1.0`, which lacks the `./compaction` subpath export that `loopzero-agents@0.30.0` requires (`>= 2.13.0`) — a fresh `npx create-loopzero` → `pnpm install` → `loopzero dev` failed to start with `ERR_PACKAGE_PATH_NOT_EXPORTED`. The pin is bumped to `^2.13.0`. The default template's chat page now labels the real model
-(`gpt-4o-mini`) instead of `mock-llm`, and the README package-version tables are refreshed to the
-shipped versions. The `/dogfood` gate emits `EVIDENCE_SUFFICIENT` for the "agent chat on the new
-surface" anchor — a freshly scaffolded app streams a real chat and runs a real tool call against a
-real model (OpenRouter), backed by recorded evidence. (loopzero-ai-first M6)
+  (`gpt-4o-mini`) instead of `mock-llm`, and the README package-version tables are refreshed to the
+  shipped versions. The `/dogfood` gate emits `EVIDENCE_SUFFICIENT` for the "agent chat on the new
+  surface" anchor — a freshly scaffolded app streams a real chat and runs a real tool call against a
+  real model (OpenRouter), backed by recorded evidence. (loopzero-ai-first M6)
 
 - **The coordinated-release pipeline no longer deadlocks when two interdependent workspace packages bump in the same cut** (#64). `packages/loopzero` consumed `loopzero-agents` and `loopzero-http` by published-version range (`^0.27.0` / `^0.5.4`), so a same-release bump of those packages left `pnpm-lock.yaml` unsatisfiable — the CI `pnpm install --frozen-lockfile` step (which runs before `changeset publish`) failed because the bumped version was not yet on npm (a pre-publish catch-22). They now use `workspace:^`, matching the existing `loopzero-agents → loopzero-http` pattern: pnpm resolves the local package in dev (the lockfile no longer churns on a version bump) and converts `workspace:^` to the identical `^X.Y.Z` range at publish time (verified via `pnpm pack` — the published manifest is byte-identical). No change to any published package's dependency ranges. (#64)
 - **The M0 UIMessageStream walking skeleton now surfaces stream failures to the client instead of silently swallowing them, and the fixture chat route no longer throws on every POST.** `translateToUIMessageStream` emits an ai-sdk `{ type: 'error', errorText }` chunk before closing when the agent reports an `error` event or the underlying iterable throws (previously the error was discarded, so a failed turn rendered as an empty success). The M0 fixture route (`fixtures/ui-message-stream-skeleton/server/routes/chat.ts`) double-read the request body (`await request.json()` after `defineRoute` already parsed+validated it), throwing `body stream already read` on every request; it now consumes the typed `body` handler arg and its Zod schema covers the real `useChat` message shape (removing an `as` cast — Zod stays the single source of truth). `ai` is also declared as an optional `peerDependency` on `loopzero-agents` and `loopzero` so published-package consumers can resolve the `UIMessageChunk` types exposed in the public signatures. (loopzero-ai-first M0)
@@ -6995,7 +7122,7 @@ real model (OpenRouter), backed by recorded evidence. (loopzero-ai-first M6)
 - `/code-quality` (and the `/plan-confidence` gate that merges it) stopped failing with **massive false positives** caused by a `knip.json` misconfigured for the real monorepo: the dead-code detector scanned `.claude/knowledge-base/references/` (read-only study clones; it reported as many as 36,867 dead-code "findings" from `mastra`/`astro`/`next.js` etc.) and did not declare the `packages/{http,agents,create-loopzero}` workspaces, mis-flagging scaffolding templates, examples and alternative-runtime adapters as dead code. Fixed: `knip.json` gained a global `ignore` (`.claude/**`, `**/templates/**`, `**/examples/**`, `**/tests/**`, `**/fixtures/**`, benchmarks) + the 3 missing workspaces with their real entry points (incl. the `bun.ts`/`deno.ts` adapters). The symbol-fabrication detector (D2) now also skips `fixtures/` (test scaffolding with synthetic imports, e.g. Vite virtual modules), in line with the `referencia/` skip. Result: dead-code 36,867→0, verdict FAIL_HARD→PASS. (V4-A tooling fix)
 - Removed the dead barrel `packages/loopzero/src/cli/cleanup/index.ts` (a redundant re-export with no importer; consumers use `./cleanup.js` directly; it was not in `exports`). (V4-A cleanup)
 - README: fixed the published versions in the package table (they were outdated and misled the reader): `loopzero` 0.4.0→**0.6.1**, `loopzero-http` 0.5.0→**0.5.4**, `create-loopzero` 0.8.0→**1.0.15**, `loopzero-sdk` 1.7.0→**2.0.1** (3 occurrences). `loopzero-agents` (0.4.0) was already correct. Numbers checked against npm. (#arch-report-cleanup)
-- README: test counters fixed with real measured numbers (badge "566"/Status "635+" were wrong and inconsistent): **717** total (395 `loopzero-http` + 239 `loopzero-agents` + 77 `create-loopzero` + 6 E2E); architecture diagram updated (http 329→395, agents 237→239). Sibling package versions (auth/plugins/gateways/sdk-*) audited against npm and were already correct. (#arch-report-cleanup)
+- README: test counters fixed with real measured numbers (badge "566"/Status "635+" were wrong and inconsistent): **717** total (395 `loopzero-http` + 239 `loopzero-agents` + 77 `create-loopzero` + 6 E2E); architecture diagram updated (http 329→395, agents 237→239). Sibling package versions (auth/plugins/gateways/sdk-\*) audited against npm and were already correct. (#arch-report-cleanup)
 - `release.yml` now updates npm (`npm install -g npm@latest`) before publishing. Node 22 ships npm 10.x, which signs provenance but does **not** authenticate via OIDC trusted-publisher (tokenless publish requires npm ≥ 11.5.1); without this, `changeset publish` returned `E404` on the `PUT` even with trusted-publisher configured. (#arch-report-cleanup)
 - `release.yml` now uses `version: pnpm version-packages` (not `pnpm changeset version`). Bumping `packages/loopzero/package.json` triggers the pre-commit `check:templates` gate; without running `sync:templates` first, the `changesets/action` "Version Packages" commit was rejected with "Template drift detected". The `version-packages` script (`changeset version && pnpm sync:templates`) already existed for this. (#arch-report-cleanup)
 - CI release/build OOM: `release.yml`, `ci.yml` and `release-coordinated.yml` now set `NODE_OPTIONS=--max-old-space-size=8192` workflow-wide. The `loopzero` `pnpm build` (tsup generating DTS for ~24 entrypoints in one worker) blew the runner's default heap with `ERR_WORKER_OUT_OF_MEMORY`, making `release.yml` fail **before** `changesets/action` (which is why the 0.6.1 "Version Packages" PR was not created, and the release runs for #7/#8 had already failed for the same reason). Pre-existing infra bug, unrelated to the code changes. (#arch-report-cleanup)
@@ -7049,7 +7176,7 @@ real model (OpenRouter), backed by recorded evidence. (loopzero-ai-first M6)
 - DRY violation: `AuthRequiredError` duck-type detection duplicated in 3 locations — extracted `isAuthRequiredError()` guard to `core/contracts/auth-error-guard.ts` (#arch-remediation)
 - Cyclomatic complexity CC=33 in `request-handler.ts` — decomposed into 7 focused sub-functions, removed `eslint-disable complexity` suppression (#arch-remediation)
 - Restored the missing `fixtures/upgrade-readiness-{clean,dirty}` fixtures the upgrade-readiness scanner suite depends on — `clean` is a 0.3-ready app (loopZeroFetch only), `dirty` carries one of each anticipated 0.3 violation (raw fetch POST, inline `<script>`, `dangerouslySetInnerHTML`). Turns the previously-RED `tests/unit/cli-upgrade-readiness.test.ts` green (8 fixture-backed tests). (#restore-upgrade-readiness-fixtures)
-- Restored the local E2E harness — `playwright.config.ts` (referenced by `pnpm test:e2e` but missing on `develop`) plus the four dependency-free routing fixtures it serves (`onda1-hello-loopzero`, `app-router-nested-layouts`, `app-router-errors`, `app-router-not-found`). Each project boots a real LoopZero dev server and drives it with Chromium; the four projects pass 13/13. Heavier specs (template-*, services-*, devtools, websocket, ssr-nonce) remain unwired pending per-fixture setup (`loopzero-ui`/postgres/python/LLM creds or the not-yet-built templates). (#restore-e2e-harness)
+- Restored the local E2E harness — `playwright.config.ts` (referenced by `pnpm test:e2e` but missing on `develop`) plus the four dependency-free routing fixtures it serves (`onda1-hello-loopzero`, `app-router-nested-layouts`, `app-router-errors`, `app-router-not-found`). Each project boots a real LoopZero dev server and drives it with Chromium; the four projects pass 13/13. Heavier specs (template-_, services-_, devtools, websocket, ssr-nonce) remain unwired pending per-fixture setup (`loopzero-ui`/postgres/python/LLM creds or the not-yet-built templates). (#restore-e2e-harness)
 - `scripts/sync-template-versions.mjs` now exports a pure, sandbox-testable `syncTemplates({mode,templatesDir,truth,maxDepth})` (walks `package.json.tmpl` ≤2 dir levels, ignores `workspace:*`, never adds absent deps, covers dependencies + devDependencies); the CLI is guarded by an `import.meta` main-check so importing the module no longer runs it. Turns the previously-RED `tests/unit/sync-template-versions.test.ts` green (8 tests). (#restore-test-landscape)
 - Completed the `create-loopzero` **saas** and **postgres** templates — both shipped as stubs (only `.nvmrc`/favicon/README + one primitive file), failing their scaffold suites. Restored the full structural set (app/, `db/schema`+`index`, `drizzle.config`, `server/context`+auth routes, `package.json.tmpl`, `.env.example` placeholders, `tsconfig`, `index.html`) additively — preserving the existing `stripe-webhook.ts` (saas) and `log-message.ts` (postgres). Turns `scaffold-saas-template` (8) + `template-postgres` (10) green. The `.env.example` files contain only placeholders (`CHANGE_ME…`, `user:pass@localhost`) — no real secrets. (#restore-test-landscape)
 - Wired the `template-html-validator` tripwire for the new `upgrade-readiness-dirty` fixture (its `index.html` now carries the `/@loopzero/entry-client` script). (#restore-test-landscape)
@@ -7058,7 +7185,7 @@ real model (OpenRouter), backed by recorded evidence. (loopzero-ai-first M6)
 
 ### Security
 
-- OpenAPI docs serving — the `..` path-traversal guard in `createOpenApiHandler` was ineffective: it checked the path *after* `resolve()` collapsed the `..` segments, so a traversing `specFilePath` slipped through. The guard now validates the raw input before resolving and rejects any `..` segment (POSIX or Windows separator); legitimate absolute paths remain allowed. Turns the previously-RED `tests/unit/openapi-serve-docs.test.ts > path traversal` green and adds embedded-`..`/Windows-separator regression tests. (#serve-docs-path-traversal-guard)
+- OpenAPI docs serving — the `..` path-traversal guard in `createOpenApiHandler` was ineffective: it checked the path _after_ `resolve()` collapsed the `..` segments, so a traversing `specFilePath` slipped through. The guard now validates the raw input before resolving and rejects any `..` segment (POSIX or Windows separator); legitimate absolute paths remain allowed. Turns the previously-RED `tests/unit/openapi-serve-docs.test.ts > path traversal` green and adds embedded-`..`/Windows-separator regression tests. (#serve-docs-path-traversal-guard)
 
 ### Changed (0.3.0 cohort, 2026-06-02)
 
@@ -7207,8 +7334,8 @@ Iter 71 drove Phase 6 (report-writer) to completion. `<promise>ARCHITECTURE REVI
 
 Iter 70 drove Phase 2 (structure-auditor) of the structure-mode arch-review via the structure-auditor agent. **13 folder observations + 2 naming violations + 1 tool_run persisted to DB.** Phase 6 (report-writer) is the only remaining phase for structure mode. (#arch-gaps-implementation)
 
-- **Folder observations (13):** 4 god_folder (server/ 128 files, tests/unit/ 372, tests/integration/ 91, vite-plugin/ 23); 3 lonely_folder (tests/integration/helpers, tests/types, scripts/migrations); 1 duplicated_directory (tests/type/ vs tests/types/ — singular/plural drift); 2 naming_inconsistency (server/_internal/ underscore-prefix DOC-BLESSED per architecture.md v3.1 exception + devtools/components/Tabs/ PascalCase DOC-BLESSED); 1 shallow_organization (scripts/); 2 other (**FO-10 doc-vs-reality drift** + **FO-13 positive observation** — no framework_screaming + no package_by_layer at top-level).
-- **Naming violations (2):** 1 low (tests/integration/{helpers,_helpers}/ mixed convention) + 1 info-positive (216/216 multi-word files internally consistent per .ls-lint.yml).
+- **Folder observations (13):** 4 god_folder (server/ 128 files, tests/unit/ 372, tests/integration/ 91, vite-plugin/ 23); 3 lonely_folder (tests/integration/helpers, tests/types, scripts/migrations); 1 duplicated_directory (tests/type/ vs tests/types/ — singular/plural drift); 2 naming_inconsistency (server/\_internal/ underscore-prefix DOC-BLESSED per architecture.md v3.1 exception + devtools/components/Tabs/ PascalCase DOC-BLESSED); 1 shallow_organization (scripts/); 2 other (**FO-10 doc-vs-reality drift** + **FO-13 positive observation** — no framework_screaming + no package_by_layer at top-level).
+- **Naming violations (2):** 1 low (tests/integration/{helpers,\_helpers}/ mixed convention) + 1 info-positive (216/216 multi-word files internally consistent per .ls-lint.yml).
 - **Tool gaps recorded:** ls-lint absent — exit_code=127 + 'tool not installed' note per tool_run audit contract. Pass A manual classifier substituted.
 - **3 NEW findings beyond June 5 baseline:**
   - **FO-10 doc-vs-reality drift** — architecture.md v3.1 Module Map references `react-query/` + `services/schema/` as separate modules/subfolders; on-disk reality has them inlined (`client/react-query.ts` + `services/schema.ts`) per T2.1 M5 lonely-folder elimination. **Doc needs v3.2 patch.**
@@ -7244,13 +7371,13 @@ Iter 63 finished the whole-repo vitest sweep that iter 60 deferred. All 4 shards
 - **`packages/loopzero/src/vite-plugin/config-hook.ts:78` alias fix** — T2.1 (M5 lonely folders) moved source from `react-query/index.ts` into `client/react-query.ts` (sibling of `client/index.ts`), but the Vite dev-time alias for `loopzero/react-query` still pointed at the old `react-query/index${ext}` path that no longer exists. Fix: update `replacement` to `client/react-query${ext}`. The `package.json` export `./react-query` still points at the build artifact `./dist/react-query/index.{js,d.ts}` and is unaffected. Test `tests/unit/regression-2-vite-plugin-aliases.test.ts` was the canary — now 5/5 GREEN.
 - **Whole-repo vitest sweep (4/4 shards): 459 of 464 test files passed, 0 failed, ~3896 tests PASSED with 18 honest-skips**:
 
-| Shard | Files | Tests PASSED | Skipped | Failed | Duration |
-|---|---|---|---|---|---|
-| 1/4 | 114/116 | 916 | 11 | 0 | 294s |
-| 2/4 | 116/116 | 1043 | 5 | 0 | 35s |
-| 3/4 | 116/116 | 907 | 2 | 0 | 31s |
-| 4/4 | 113/116 | 1030 | 0 | 0 | 24s |
-| **TOTAL** | **459/464** | **~3896** | **18** | **0** | ~6.4 min |
+| Shard     | Files       | Tests PASSED | Skipped | Failed | Duration |
+| --------- | ----------- | ------------ | ------- | ------ | -------- |
+| 1/4       | 114/116     | 916          | 11      | 0      | 294s     |
+| 2/4       | 116/116     | 1043         | 5       | 0      | 35s      |
+| 3/4       | 116/116     | 907          | 2       | 0      | 31s      |
+| 4/4       | 113/116     | 1030         | 0       | 0      | 24s      |
+| **TOTAL** | **459/464** | **~3896**    | **18**  | **0**  | ~6.4 min |
 
 The 5 file-level skips are integration tests gated on infrastructure (ports / corepack / Postgres / native binaries that aren't installable in this env). The 18 test-level skips are documented honest opt-outs (env-gated like real-LLM smokes, native-binding ABI, etc.). **Zero plan-introduced regressions remain across the entire test surface.** Whole-repo `pnpm test` no longer needs the "scoped vs whole-repo" caveat — sharded sweep is the in-loop equivalent.
 
@@ -7345,7 +7472,7 @@ Extends `docs/audit/arch-gaps-dogfood-partial-2026-06-07.md` with two more dogfo
   - `npx publint packages/loopzero` → "All good!" (Global DoD post-T2.5 gate explicitly listed in plan v1.2).
   - `npx publint packages/create-loopzero` → "All good!".
   - `npx @arethetypeswrong/cli --pack packages/loopzero` → every sub-path 🟢 across node10 + node16-from-CJS + node16-from-ESM + bundler resolutions (`loopzero` root + `loopzero/client` + `loopzero/react-query` + `loopzero/adapters/web-shim` + `loopzero/adapters/ws-shim` + every `loopzero/server/*`). Zero 🔴.
-- **Cleanup:** scaffold-* directories removed after evidence collection.
+- **Cleanup:** scaffold-\* directories removed after evidence collection.
 
 ### Added (Plan loopzero-arch-gaps-implementation — partial dogfood evidence: Phases 1/2/7/8/22.5 GREEN on real scaffolded my-test)
 
@@ -7413,7 +7540,7 @@ Final post-T5a.2 housekeeping. **Session-wide regression sweep: 478/478 GREEN ac
 - **Session-wide regression evidence:** running ALL 51 session-touched test files (every test added OR modified in commits `8e553a3..HEAD`) produces **478 PASSED + 0 FAILED + 0 SKIPPED** in 33 seconds. Zero plan-introduced failures across the full 47-commit T5a.2 surface. The result confirms the dual-signature pattern (preserve IncomingMessage paths unchanged + add Web siblings) preserved every legacy consumer.
 - **Final invariant + bundle proofs maintained:**
   - `tests/unit/r3a-web-crypto-migration-leaf.test.ts`: 19 assertions GREEN (source-level node:crypto = 0, type-only node:http verified, Category B allowlist enforcement).
-  - `tests/unit/r3a-emitted-bundle-node-free.test.ts`: 5 assertions GREEN (dist/server/*.js empirically free of node:http references — Phase 5a Category A empirical proof at bundle level).
+  - `tests/unit/r3a-emitted-bundle-node-free.test.ts`: 5 assertions GREEN (dist/server/\*.js empirically free of node:http references — Phase 5a Category A empirical proof at bundle level).
 
 ### Added (Plan loopzero-arch-gaps-implementation T5a.2 Phase H — end-to-end pipeline integration + ALL T5a.2 PHASES CLOSED)
 
@@ -7992,7 +8119,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 5a T5a.1. **Documents what's functionally complete vs what remains as multi-session future work, AND adds invariant guards that prevent regression.** (#arch-gaps-implementation)
 
 - **`docs/audit/arch-gaps-phase5a-progress-2026-06-06.md` NEW** — comprehensive progress audit categorizing the remaining `node:*` consumers in `packages/loopzero/src/server/` into:
-  - **Category A — Type-only imports (runtime-clean):** all 24 `node:http` imports today are `import type` — TypeScript erases them at build, so the emitted JS contains zero `node:http` references. CF Workers / Bun / Deno bundlers don't see them. The plan's strict-grep AC#1 ("0 imports node:*") is reframed to distinguish type-only vs runtime imports; the SEMANTIC R3a goal (runtime portability) is satisfied for these files today.
+  - **Category A — Type-only imports (runtime-clean):** all 24 `node:http` imports today are `import type` — TypeScript erases them at build, so the emitted JS contains zero `node:http` references. CF Workers / Bun / Deno bundlers don't see them. The plan's strict-grep AC#1 ("0 imports node:\*") is reframed to distinguish type-only vs runtime imports; the SEMANTIC R3a goal (runtime portability) is satisfied for these files today.
   - **Category B — Legitimately Node-only at scanner/build/static-file boundary per ADR-0028:** scanners (`scan/*`, `_internal/scan-walker.ts`), build-time manifest writers (`_internal/atomic-write.ts`), boot-time wiring (`http/middleware-runner.ts`, `http/error-pages.ts`), static-file server (`http/static.ts`), cron adapter translators (`cron/adapter-translators.ts`), module loader (`scan/module-loader.ts`), Busboy multipart parser (`body-parser.ts` — Web alternative `body-parser-web.ts` already ships at zero `node:*`). These 16 files are intentionally Node-bound and a future "extract Node adapter" task per ADR-0028 will relocate them to `adapters/node/` rather than rewrite them.
   - **Category C — IncomingMessage→Request SHAPE refactor (multi-session future work):** the 24 type-only imports represent SHAPE coupling. Migrating to Web `Request`/`Response` shape is the genuine T5a.2 work — plan v1.2 itself documents this as "Massive. High blast radius" + "May take 1-2 sprints". Out-of-loop autonomous scope per driver pause condition (CF Workers credentials required for end-to-end smoke).
 - **`tests/unit/r3a-web-crypto-migration-leaf.test.ts`** — extended with 2 NEW invariant guards that fire on regression:
@@ -8004,7 +8131,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
   - ✅ COMPLETE — `node:fs/path/url/module` at request hot path = 0 (all remaining consumers are Category B per audit).
   - ⏳ DEFERRED — IncomingMessage→Request SHAPE refactor (T5a.2; multi-session, out-of-loop autonomous scope).
   - ⏳ BLOCKED — CF Workers `wrangler dev` smoke (driver pause condition: Cloudflare credentials out-of-loop).
-- **Plan AC#1 reframing proposal for plan v1.3** documented in the audit doc § Reframed Plan AC#1. Recommended split: "0 RUNTIME imports of node:* in server/" (achievable + verified by invariant guard) vs "0 references to node:* in dist/server/*.js after tsup build" (semantic verification on emitted bundles).
+- **Plan AC#1 reframing proposal for plan v1.3** documented in the audit doc § Reframed Plan AC#1. Recommended split: "0 RUNTIME imports of node:_ in server/" (achievable + verified by invariant guard) vs "0 references to node:_ in dist/server/\*.js after tsup build" (semantic verification on emitted bundles).
 - **Validation:** `tests/unit/r3a-web-crypto-migration-leaf.test.ts` **19/19 GREEN** (15 existing + 4 invariant guards). `pnpm typecheck` exit 0. Audit doc cross-references the 4 prior commits (T5a.1a-d) + the 17 audit tests + the plan v1.2 + ADR-0028.
 
 ### Changed (Plan loopzero-arch-gaps-implementation T5a.1d — Web Crypto migration: rate-limit slice 4/N + FULL `node:crypto` cutover in `server/`)
@@ -8129,6 +8256,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 - **Validation:** `pnpm typecheck` exit 0 (clean). Sample suites (`tests/unit/{devtools-action-record,load-config,define-route}.test.ts`) → 3 files / 24 tests GREEN. Zero new regressions.
 
 **DEFERRED to follow-up (out of T2.5 scope per plan v1.2 + autonomous halt-loop constraints):**
+
 - `npx publint packages/loopzero` CI gate (publint needs working `pnpm build` to validate `dist/` shape; full build pipeline requires Phase 5a fix for `node:*`-locked `server/` body — meta-circular dependency. publint adoption lands in a follow-up plan after Phase 5a).
 - `pnpm exec loopzero migrate server-umbrella-to-subpaths` codemod (mentioned in deprecation JSDoc but not yet implemented — needs ts-morph-based AST transform similar to T4.1 envelope codemod; deferred to ship alongside T4.1 ts-morph infrastructure).
 - `docs/migration/0.x-to-0.y-server-exports.md` migration guide (one-pager listing the umbrella keys + their new sub-path home; can ship without code change — separate doc PR).
@@ -8212,7 +8340,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 - **`tests/integration/handler-web-standards.test.ts`** (NEW, 8 tests — 7 RED + 1 surrogate PASS). RED-1 handler accepts native `Request` + returns native `Response`; RED-2 handler module source has zero `node:*` imports (surrogate — see EC-5 note); RED-3 response IS instance of native `Response`; RED-4 streaming via `ReadableStream`. BDD: happy path (GET → 200 + JSON), validation error (Zod mismatch → 400), edge case (empty body → 400/422 no crash), error scenario (handler throws → 500 with LoopZeroError envelope post-T4.1).
 - **`tests/fixtures/handler-web-standards/route.ts`** (NEW). Defines GET (zero input, returns JSON) and POST (Zod body schema, greets by name) routes using `defineRoute`. Zero `node:*` imports. Becomes the wrangler dev fixture for Phase 5a acceptance.
-- **EC-5 honest framing recorded:** vitest under Node has `node:*` resolvable — cannot truly prove "no node:* required" in handler runtime. The vitest tests assert SURROGATE properties (Web type identity, source-file content). Real proof comes from `wrangler dev tests/fixtures/handler-web-standards/` returning 200 in Phase 5a CI gate. Documented in file header + plan v1.2 T1.2 acceptance criteria.
+- **EC-5 honest framing recorded:** vitest under Node has `node:*` resolvable — cannot truly prove "no node:\* required" in handler runtime. The vitest tests assert SURROGATE properties (Web type identity, source-file content). Real proof comes from `wrangler dev tests/fixtures/handler-web-standards/` returning 200 in Phase 5a CI gate. Documented in file header + plan v1.2 T1.2 acceptance criteria.
 
 ### Added (Plan loopzero-arch-gaps-implementation T1.1 — plugin scope encapsulation RED tests)
 
@@ -8414,7 +8542,7 @@ Closes the FE↔BE triple of Onda 1 (G1 routes + G2 OpenAPI emit + G3 actions). 
 
 - **T0.1** — pre-flight verification audit (`docs/audit/0.3.0-preflight-2026-06-02.md`). schema.ts:191 csrf default, schema.ts:125 cspMode default, csrf-multi-header chain order confirmed at HEAD.
 - **T1.1** — `## Rollback` section expanded with `### Opt-out via config flag` + literal `csrf: 'warn'` config example. Canonical anchor `#rollback` preserved (EC-1+EC-2 absorbed: no duplicate heading).
-- **T1.2** — [`docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md`](docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md) (NEW; MADR 3.0). Locks Unbreakable §9 exception via blueprint Q3 confirming-negative (0/0/0/0 zod-to-* deps across Next.js/SvelteKit/Astro/Remix).
+- **T1.2** — [`docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md`](docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md) (NEW; MADR 3.0). Locks Unbreakable §9 exception via blueprint Q3 confirming-negative (0/0/0/0 zod-to-\* deps across Next.js/SvelteKit/Astro/Remix).
 - **T1.3** — `loopzero check --upgrade-readiness 0.3` scanner emits migration-guide URL on success + violations paths. EC-7 insertion-point pinned to after no-violations message.
 - **T2.1** — [`tests/e2e/csp-blocks-external-script.spec.ts`](tests/e2e/csp-blocks-external-script.spec.ts) (NEW) mirror SvelteKit pattern: sidecar HTTP server localhost:9988 + fixture `ssr-basic/app/csp-test/page.tsx` + Playwright project port 3493. 2/2 GREEN proves CSP enforce blocks externally-injected script.
 - **T3.1** — `### Changed (0.3.0 cohort, 2026-06-02)` subsection added per Astro v6 URL pattern (every breaking entry ends with `([0.3.0 migration guidance](...))`). Anchor matching test.
@@ -8721,7 +8849,7 @@ Plans: `docs/plans/framework-zero-config-polish-plan.md` + edge-case review at `
 
 ### Removed (Studio scaffold reverted — out of LoopZero scope, 2026-05-21)
 
-The "Studio" experiment (embedded coding agent inside the dev server) was reverted in full. It violated LoopZero's explicit "Out of scope — built-in agent orchestration" rule documented in `loopzero/CLAUDE.md` and duplicated the role of LoopCode (the ecosystem's coding-agent product). LoopZero's mission is **"the Next.js for agents"** — the framework where someone builds *their own* agent app — not a coding agent itself. The Studio source, tests, fixture, plan, and CHANGELOG entry are all removed. SDK contributions made along the way (see `loopzero-sdk` CHANGELOG: public `path-safety` sub-export + new `tools` sub-export + defence-in-depth fix in `assertNoSymlinkEscape`) are retained because they are universally useful to any coding agent built on top of `loopzero-sdk`.
+The "Studio" experiment (embedded coding agent inside the dev server) was reverted in full. It violated LoopZero's explicit "Out of scope — built-in agent orchestration" rule documented in `loopzero/CLAUDE.md` and duplicated the role of LoopCode (the ecosystem's coding-agent product). LoopZero's mission is **"the Next.js for agents"** — the framework where someone builds _their own_ agent app — not a coding agent itself. The Studio source, tests, fixture, plan, and CHANGELOG entry are all removed. SDK contributions made along the way (see `loopzero-sdk` CHANGELOG: public `path-safety` sub-export + new `tools` sub-export + defence-in-depth fix in `assertNoSymlinkEscape`) are retained because they are universally useful to any coding agent built on top of `loopzero-sdk`.
 
 ### Added (Framework Maturity Hardening — close operational safety-net gaps, 2026-05-21)
 
@@ -8779,7 +8907,7 @@ and CI workflows for deploy + atomic multi-package publish.
   compile-only fixture).
 - **Pre-commit secret scanner allowlist** — extended to include
   `tests/e2e/template-*.spec.ts` (env-gated specs document demo creds
-  + connection strings as part of the migration recipe).
+  - connection strings as part of the migration recipe).
 
 ### Documentation
 
@@ -8854,6 +8982,7 @@ Now includes `report-uri /__loopzero/csp-report` so `cspMode: 'report-only'` is 
 +106 new tests across unit + integration. Full sweep: **197 test files / 1601 tests pass / zero TypeScript errors / zero unhandled errors.**
 
 ### ⚠️ BREAKING — 0.3.0 cutover (T6.1, 2026-05-19)
+
 Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; if your app has been ignoring those warnings, it will start failing in production after this release.
 
 - **CSRF default flips from `'warn'` to `'strict'`.** Every state-mutating HTTP method (POST, PUT, PATCH, DELETE) without `X-LoopZero-Action: '1'` now returns 403 with code `CSRF_INVALID`. `loopZeroFetch` attaches the header automatically; apps using raw `fetch` must add the header explicitly OR opt the route out with `defineRoute({ csrf: false })` OR pin the global back to `'warn'` via `loopzero.config.ts`. Use `npx loopzero check --upgrade-readiness 0.3` to enumerate every violation in your code.
@@ -8862,6 +8991,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - **Escape hatches** ship intact for staged rollouts: `config.security.csrf: 'warn'`, `config.security.headers.cspMode: 'report-only'`, `config.security.disallowed: { routes: [...], behavior: 'raise' }`.
 
 ### Added (0.3.0 cutover — Phases 1–5, 2026-05-19)
+
 - **T1.1 — `useAgentStream` attaches `X-LoopZero-Action: '1'`** on every non-GET so the default chat demo passes strict CSRF without a per-route opt-out. Locked via Playwright assertion in `tests/e2e/template-default.spec.ts`.
 - **T2.1 — `warnOnce(key, payload)` helper** in `packages/loopzero/src/server/logger.ts`. Per-key dedup (key = `${event}:${method}:${path}`) so a request loop with 1000 POSTs to the same endpoint emits ONE structured warn line instead of 1000. EC-2: fallback when payload contains circular references.
 - **T2.2 — Stable `code` + `docsUrl` fields in every `csrf.warn` payload** (`CSRF_STRICT_CUTOVER` + `https://getloopscale.com/upgrade/csrf-strict-cutover`). Apps grep their logs for one stable identifier and click through to the migration guide.
@@ -8871,6 +9001,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - **T5.1 — `disallowedRoutes` + `disallowedBehavior` (Rails-pattern)** in `config.security.disallowed`. `routes: Array<string | RegExp>` matches via exact-string OR regex; `behavior: 'raise'` escalates matched warn-mode failures to 403 even when global `csrf` mode is `'warn'`. EC-5: `matchDisallowed` resets `lastIndex` before `RegExp.test`.
 
 ### Validated (nextjs-maturity plan — Phase 11 final dogfood QA, 2026-05-19)
+
 - **`docs/reviews/nextjs-maturity-phase11-final-dogfood-2026-05-19.md`** — full Phase 11 closure report. Verdict: **APPROVED.** Plan ready for the release engineer to bump loopzero to `0.2.0`.
 - Validation chain executed: tsc 0 errors · vitest sequential **1333/1333 PASS** · Playwright **21/21 PASS** · dogfood-smoke **47/47 PASS (Health 100%)** · prod build bundle **193.90 KB gzipped** (45% under the 350 KB target) · 10 consecutive prod SSR requests with **0 React pipe-twice errors** · combined Phase 5+6+7 live curl honoring `traceparent` → `x-trace-id: 32-hex` plus security headers plus CSRF warn line, all in one request.
 - 12/16 plan tasks closed (75%). Two follow-ups remain non-blocking: T10.2 agent-saas full-flow Playwright needs a Postgres instance; specs for the four non-default templates share the fixture pattern and can be added at any time.
@@ -8878,6 +9009,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - All 10 original-audit gaps closed (entry-client auto-inject, pipe-once, code-split, CSRF, security headers, traceId, Argon2id, 6 hydration regressions, real-browser tests on default, bundle budget).
 
 ### Changed (Argon2id password hashing — Phase 8 T8.1 / EC-4, 2026-05-18)
+
 - **`examples/agent-saas` upgrades password hashing from PBKDF2 to Argon2id** via [hash-wasm](https://github.com/Daninet/hash-wasm). Pure WebAssembly — no native build step, works on Alpine and Vercel Edge (EC-4 amendment: chose hash-wasm over `@node-rs/argon2` precisely to avoid runtime portability issues). OWASP 2023 interactive parameters baked in: memory 19 MiB, iterations 2, parallelism 1.
 - **Transparent migration** — `verifyPassword` routes by hash prefix. Legacy `pbkdf2$...` hashes still verify, and on success the function returns `{ ok: true, rehashAs: '<fresh argon2id$ hash>' }`. The login handler in `routes/login.ts` writes the new hash back to the user row, so each existing user upgrades on their next login without a downtime migration.
 - **API shape change:** `verifyPassword(plain, stored)` now returns `{ ok: boolean, rehashAs?: string }` (was `boolean`). Callers update accordingly. The internal `_legacyHashForTests` is exposed for the regression test that proves the migration round-trip.
@@ -8885,6 +9017,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - Dogfood check #47 wired.
 
 ### Added (TraceId propagation — Phase 7 T7.1, 2026-05-18)
+
 - **Every `/api/*` response now carries an `x-trace-id` header** in addition to the existing `x-request-id`. The traceId follows W3C-aware precedence: incoming `traceparent` (Trace Context spec) is parsed to extract the 32-hex trace-id; on miss, fall back to `x-request-id`; on miss, generate a fresh UUID. The same value flows into `sendError` and `logRequest`, so a single identifier correlates the client request, every server log line, and the response envelope.
 - **`packages/loopzero/src/server/trace-context.ts`** — new module exports `extractTraceId(req)` + `parseTraceparent(value)` + constants (`TRACE_HEADER`, `TRACE_PARENT_HEADER`, `REQUEST_ID_HEADER`). Pure helpers — no side effects.
 - W3C edge cases handled: wrong version byte (`99-…`) → null. All-zeros trace-id (spec reserved invalid) → null. Malformed strings → null. Multi-value `x-request-id` (proxy doubled the header) → takes first non-empty value. Empty strings → treated as absent.
@@ -8893,6 +9026,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - Dogfood check #46 wired.
 
 ### Added (Default security headers — Phase 6 T6.1 / EC-2, 2026-05-18)
+
 - **Every `/api/*` response now carries OWASP-recommended security headers by default** — `Content-Security-Policy-Report-Only`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Strict-Transport-Security: max-age=31536000; includeSubDomains` in production (skipped in dev — no TLS on localhost).
 - **CSP ships in `report-only` mode for 0.2.0** (EC-2 backward compat): existing apps with inline scripts or third-party CDN scripts keep working, but every violation lands in DevTools / CSP report collector so consumers can audit before the 0.3.0 cutover to `enforce`.
 - **New config field `config.security.headers`** with full control: `csp` (string override or `false`), `cspMode` (`'enforce' | 'report-only' | 'off'`), `hsts` (string override or `false`), `frameOptions` (`'DENY' | 'SAMEORIGIN'`), `contentTypeOptions`, `referrerPolicy`. Handler-level `res.setHeader()` always wins (framework applies headers BEFORE the handler runs).
@@ -8901,6 +9035,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - Live verified: `curl -I /api/chat` against the dev server emits CSP report-only + Frame DENY + nosniff + Referrer-Policy. Dogfood check #45 wired.
 
 ### Added (Code-splitting back — Phase 4 T4.1, 2026-05-18)
+
 - **Per-route lazy loading** with EC-3 safeguards. `generate.ts` emits `React.lazy(() => import(…))` for pages and a parallel `__loopZeroPreloadMap` keyed by absolute route path. Layouts, errors, loading, and not-found components stay as static imports because they're always needed at boot — only pages get the split.
 - **SSR-aware preload** in the entry-client: when `ssr: true`, the generated bootstrap imports `matchRoutes` from react-router, computes the matched routes against `window.location.pathname` (not a server-emitted hint — EC-3 safeguard against URL-drift races), and awaits the matched-route preload promises BEFORE calling `hydrateRoot`. By that point the `React.lazy` modules are cache-resolved, so no Suspense fallback fires during hydration → DOM matches SSR → onClick handlers survive.
 - **Timeout fallback** — preload awaits with a 1500ms ceiling. On slow networks the framework proceeds to hydrate anyway; Suspense will then handle the lazy fallback as normal. Better to lose hydration on one slow request than hang every connection on a logic bug.
@@ -8911,6 +9046,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - Dogfood check #44: validates `React.lazy` + `__loopZeroPreloadMap` + `matchRoutes` + 1500ms timeout are all present.
 
 ### Added (Playwright browser tests for default template — Phase 10 T10.1, 2026-05-18)
+
 - **`fixtures/template-default/`** — full mirror of the default scaffold template, added to `pnpm-workspace.yaml` so it installs against `loopzero` via workspace link. Lives under fixtures because it's not a customer-facing example, it's a test surface.
 - **`tests/e2e/template-default.spec.ts`** — 7 Playwright scenarios in real Chromium covering the canonical first-run surface: app shell renders (TopNav + Sidebar + main), regression check that the layout receives `<Outlet />` (the black-page bug from this week), chat composer accepts input and round-trips through SSE, streaming response arrives as 3 events in DOM order, CommandPalette opens via leading-button + Escape closes, keyboard shortcut (Ctrl+K) toggles the palette, zero unhandled console errors during a full chat session.
 - **Playwright config** — fifth project `template-default` on port 3460 with its own webServer. Full e2e suite now: **20/20 PASS**.
@@ -8918,6 +9054,7 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - Dogfood check #43: validates the spec + fixture + playwright wiring are all committed. Health now **43/43**.
 
 ### Added (CSRF warn-first — Phase 5, 2026-05-18)
+
 - **Default CSRF enforcement on `defineRoute` POST/PUT/PATCH/DELETE** with three-mode policy: `off` / `warn` / `strict`. Default for 0.2.0 is `warn` — existing apps keep working and emit a structured `{"event":"csrf.warn",…}` log line for every state-mutating request without an `X-LoopZero-Action: 1` header. 0.3.0 will flip the default to `strict`. The check piggybacks on the same custom-header + Origin defense already used by `defineAction`, so no token state machine is added.
 - **`config.security.csrf`** (`off | warn | strict`) — new optional config field, default `warn`. Set explicitly to `strict` to opt into the future default early, or `off` to disable for apps using a non-cookie auth scheme.
 - **`defineRoute({ csrf: false })`** — per-route opt-out for legitimate cross-origin POSTs (Stripe webhooks, GitHub webhooks, OAuth callbacks). Does not affect other routes' enforcement.
@@ -8926,10 +9063,12 @@ Two framework defaults flip in 0.3.0. Both were emitting warnings since 0.2.0; i
 - Dogfood check #42: validates the full wiring (`enforceCsrf` + schema + `loopZeroFetch` header + opt-out type). Health now **42/42**.
 
 ### Added (Pitch + landing copy, 2026-05-15)
-- **`PITCH.md`** at project root — landing-page copy for LoopZero, intended for `getloopscale.com` and other marketing surfaces. HERO preserved from the locked narrative in the root `CLAUDE.md` (*"Build the app your agent lives in. Routing, auth, real-time, deploy — wired."*). Opening uses Hermes / Cursor / LoopCode as **honest category framing** — they are agents that live in terminal, IDE, and CLI surfaces respectively; LoopZero is positioned as the framework for the web-app surface where the agent meets paying customers. Includes `## What you'd ship` (6 concrete surfaces), `## Why LoopZero` (comparison table against Mastra, Vercel AI SDK + Next.js, and roll-your-own), `## Feel it` snippet (combines `defineRoute`, `defineWebSocket`, `loopZeroFetch`), and an explicit `## How it works` DEEP DIVE delimiter with full technical reference below.
+
+- **`PITCH.md`** at project root — landing-page copy for LoopZero, intended for `getloopscale.com` and other marketing surfaces. HERO preserved from the locked narrative in the root `CLAUDE.md` (_"Build the app your agent lives in. Routing, auth, real-time, deploy — wired."_). Opening uses Hermes / Cursor / LoopCode as **honest category framing** — they are agents that live in terminal, IDE, and CLI surfaces respectively; LoopZero is positioned as the framework for the web-app surface where the agent meets paying customers. Includes `## What you'd ship` (6 concrete surfaces), `## Why LoopZero` (comparison table against Mastra, Vercel AI SDK + Next.js, and roll-your-own), `## Feel it` snippet (combines `defineRoute`, `defineWebSocket`, `loopZeroFetch`), and an explicit `## How it works` DEEP DIVE delimiter with full technical reference below.
 - **`README.md` — `## What you'd ship` section** inserted between `## What You Get` and the `## How it works` DEEP DIVE delimiter. Six concrete surfaces a LoopZero developer would ship; complements the feature-shaped `What You Get` bullets.
-- **`README.md` — `## Why LoopZero` section** inserted after `## What you'd ship`. Opens with the Hermes / Cursor / LoopCode framing, then the comparison table against Mastra, Vercel AI SDK + Next.js, and roll-your-own. Closes with the punch line *"Mastra builds the agent. LoopZero ships the product around it. You can use both."*
+- **`README.md` — `## Why LoopZero` section** inserted after `## What you'd ship`. Opens with the Hermes / Cursor / LoopCode framing, then the comparison table against Mastra, Vercel AI SDK + Next.js, and roll-your-own. Closes with the punch line _"Mastra builds the agent. LoopZero ships the product around it. You can use both."_
 - **`README.md` — `## Status` section** added before `## License`, replacing the prior `## Roadmap` checklist. Honest claims: Production for everything shipped (framework, CLI, four templates, four deploy targets, stable public API), explicit "on the roadmap" labels for the agent layer (`agents/` directory), documentation site, OpenAPI generation, and additional templates (auth-basic, stripe-saas).
 
 ### Changed (README structure, 2026-05-15)
+
 - `## Roadmap` section removed from `README.md` — its content was consolidated into the new `## Status` section with honest production-vs-roadmap framing per the root `CLAUDE.md` Cross-Project Rule 8 ("Honest claims only").

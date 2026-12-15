@@ -155,7 +155,8 @@ const STOPWORDS = new Set(
   ).split(' '),
 )
 
-interface IndexedDocument {
+/** One searchable record, as both indexes take it. */
+export interface IndexedDocument {
   readonly id: string
   readonly recordKind: KnowledgeRecordKind
   readonly claimKind: string
@@ -298,7 +299,7 @@ function sync(db: SqliteDatabase, documents: readonly IndexedDocument[]): number
 }
 
 /** The documents of `state`: standing entities, claims not withdrawn, commitments, connections not withdrawn. */
-function documentsOf(state: KnowledgeState): IndexedDocument[] {
+export function documentsOf(state: KnowledgeState): IndexedDocument[] {
   const documents: IndexedDocument[] = []
   const owner = (entityId: string): KnowledgeEntity | undefined => survivorOf(state, entityId)
   const names = (entity: KnowledgeEntity): string =>
@@ -474,13 +475,13 @@ function hitOf(row: Row): KnowledgeSearchHit {
 }
 
 /** As much of `text` as a snippet holds: the words that matched are not in it. */
-function beginningOf(text: string): string {
+export function beginningOf(text: string): string {
   const words = text.split(/\s+/)
   return words.length <= SNIPPET_WORDS ? text : `${words.slice(0, SNIPPET_WORDS).join(' ')}…`
 }
 
 /** The current claim that replaced `id`, following replacements to the end; none when it was withdrawn. */
-function currentReplacement(state: KnowledgeState, id: string): KnowledgeFact | undefined {
+export function currentReplacement(state: KnowledgeState, id: string): KnowledgeFact | undefined {
   let fact = state.facts.get(id)
   for (let hop = 0; fact?.supersededBy !== undefined && hop < 64; hop++) {
     fact = state.facts.get(fact.supersededBy)
@@ -503,7 +504,7 @@ function wordsOf(query: string): string[] {
   return [...new Set(words)].slice(0, MAX_QUERY_TERMS)
 }
 
-function bounded(field: string, value: number, min: number, max: number): number {
+export function bounded(field: string, value: number, min: number, max: number): number {
   if (!Number.isInteger(value) || value < min || value > max) {
     throw new KnowledgeInputError(
       `${field} must be an integer from ${String(min)} to ${String(max)}, got ${String(value)}`,

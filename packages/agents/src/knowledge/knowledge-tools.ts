@@ -14,6 +14,13 @@ import { Tool, type CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import { KNOWLEDGE_RECORD_KINDS, type KnowledgeIndex } from './knowledge-index.js'
+import {
+  fuseHits,
+  KnowledgeEmbeddingError,
+  type KnowledgeSemanticHit,
+  type KnowledgeSemanticIndex,
+  type KnowledgeSemanticSearchOptions,
+} from './knowledge-semantic-index.js'
 import type { EntityRef, KnowledgeStore, KnowledgeTimelineEntry } from './knowledge-store.js'
 import {
   assertionOriginOf,
@@ -22,6 +29,7 @@ import {
   KNOWLEDGE_ASSERTION_ORIGINS,
   KNOWLEDGE_CLAIM_KINDS,
   KnowledgeError,
+  KnowledgeInputError,
   type KnowledgeCommitment,
   type KnowledgeEntity,
   type KnowledgeFact,
@@ -46,6 +54,8 @@ export interface CreateKnowledgeToolsOptions {
   readonly maxLookupResults?: number
   /** The search index; without it there is no `knowledge_search` tool. */
   readonly index?: KnowledgeIndex
+  /** Adds search by meaning to `knowledge_search`, beside the words. Needs `index`. */
+  readonly semantic?: KnowledgeSemanticIndex
   /**
    * Whether the person in this run may approve summaries for automatic recall
    * (`knowledge_recall_pin`). Default: nobody may; give it only to the owner's own conversation.
@@ -293,6 +303,9 @@ type Attribute = (
  * reports a tool error instead of a success that was never saved.
  */
 export function createKnowledgeTools(options: CreateKnowledgeToolsOptions): CustomTool[] {
+  if (options.semantic !== undefined && options.index === undefined) {
+    throw new KnowledgeInputError('semantic adds to the search by words: give index too')
+  }
   const { store } = options
   const conversationOf = options.conversationId ?? ((ctx) => ctx?.threadId)
   const attribute: Attribute = (input, ctx) => {
@@ -319,7 +332,7 @@ export function createKnowledgeTools(options: CreateKnowledgeToolsOptions): Cust
     openCommitmentsTool(store),
     completeCommitmentTool(store),
     timelineTool(store),
-    ...(options.index === undefined ? [] : [searchTool(store, options.index)]),
+    ...(options.index === undefined ? [] : [searchTool(store, options.index, options.semantic)]),
     connectionsTool(store),
     recordRelationshipTool(store, attribute),
     withdrawTool(store),
@@ -331,29 +344,68 @@ export function createKnowledgeTools(options: CreateKnowledgeToolsOptions): Cust
   ]
 }
 
-function searchTool(store: KnowledgeStore, index: KnowledgeIndex): CustomTool {
+/** What a search by meaning adds to one by words: its hits, or why there are none. */
+async function byMeaning(
+  semantic: KnowledgeSemanticIndex | undefined,
+  query: string,
+  options: KnowledgeSemanticSearchOptions,
+): Promise<{ hits: readonly KnowledgeSemanticHit[]; failure?: string }> {
+  if (semantic === undefined) return { hits: [] }
+  try {
+    return { hits: await semantic.search(query, options) }
+  } catch (error) {
+    // The words still answer when the embedding model is down, and the model is told what is missing.
+    if (error instanceof KnowledgeEmbeddingError) return { hits: [], failure: error.message }
+    throw error
+  }
+}
+
+/** The most hits either search gives. */
+const SEARCH_WINDOW = 50
+
+function searchTool(
+  store: KnowledgeStore,
+  index: KnowledgeIndex,
+  semantic: KnowledgeSemanticIndex | undefined,
+): CustomTool {
   return Tool.create({
     name: 'knowledge_search',
     description:
-      'Search every remembered record (entities, claims, commitments, connections) by words, best match first. Every word is tried first, then any word. ' +
+      (semantic === undefined
+        ? 'Search every remembered record (entities, claims, commitments, connections) by words, best match first. Every word is tried first, then any word. '
+        : 'Search every remembered record (entities, claims, commitments, connections) by words and by meaning, best match first. semanticError says why there was no search by meaning. ') +
       'A hit has the part of the record around the words found; knowledge_lookup gives it whole. ' +
       'A claim later replaced answers with the claim that replaced it (via names the old one). ' +
       'Returns JSON: { ok: true, queryMode, hits: [{ recordKind, id, entityId, title, snippet, state, via }] } or { ok: false, error, message }.',
     inputSchema: SearchInput,
     handler: (raw: unknown): Promise<string> =>
-      answer(store, () => {
+      answer(store, async () => {
         const input = SearchInput.parse(raw)
-        const result = index.search(input.query, {
+        const filters: KnowledgeSemanticSearchOptions = {
           ...(input.record_kinds === undefined ? {} : { recordKinds: input.record_kinds }),
           ...(input.claim_kinds === undefined ? {} : { claimKinds: input.claim_kinds }),
           lifecycle: input.include_replaced === true ? 'all' : 'current',
+        }
+        const page = {
           ...(input.limit === undefined ? {} : { limit: input.limit }),
           ...(input.offset === undefined ? {} : { offset: input.offset }),
+        }
+        const near = await byMeaning(semantic, input.query, { ...filters, limit: SEARCH_WINDOW })
+        // The two lists are merged before the page is cut, so a page is one of the merged list.
+        const merged = near.hits.length > 0
+        const result = index.search(input.query, {
+          ...filters,
+          ...(merged ? { limit: SEARCH_WINDOW } : page),
         })
-        return Promise.resolve({
+        const { offset = 0, limit = 20 } = page
+        const hits: readonly KnowledgeSemanticHit[] = merged
+          ? fuseHits<KnowledgeSemanticHit>(result.hits, near.hits).slice(offset, offset + limit)
+          : result.hits
+        return {
           ok: true,
           queryMode: result.queryMode,
-          hits: result.hits.map((hit) => ({
+          ...(near.failure === undefined ? {} : { semanticError: near.failure }),
+          hits: hits.map((hit) => ({
             recordKind: hit.recordKind,
             id: hit.id,
             entityId: hit.entityId,
@@ -362,7 +414,7 @@ function searchTool(store: KnowledgeStore, index: KnowledgeIndex): CustomTool {
             state: hit.state,
             ...(hit.via === undefined ? {} : { via: hit.via }),
           })),
-        })
+        }
       }),
   })
 }

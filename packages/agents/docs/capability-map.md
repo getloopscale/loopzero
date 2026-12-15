@@ -11,9 +11,9 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2382 export(s) across 37 entry point(s).
+2435 export(s) across 37 entry point(s).
 
-Measured against `loopzero-sdk@0.4.1`.
+Measured against `loopzero-sdk@0.7.1`.
 
 ## `loopzero-agents`
 
@@ -96,6 +96,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `DEFAULT_HANDLER_TIMEOUT_MS` | value |
 | `DEFAULT_KEEP_TOKENS` | value |
 | `DEFAULT_MAX_ITERATIONS` | value |
+| `defineAgentSource` | value |
 | `delegate` | value |
 | `delegateBackground` | value |
 | `delegateWithScoring` | value |
@@ -207,6 +208,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `reflectionStrategyConfigSchema` | value |
 | `refreshModelCatalog` | value |
 | `renderTranscript` | value |
+| `resolveAgentModule` | value |
 | `resolveCompactionStrategy` | value |
 | `resolveCompatSources` | value |
 | `resolveDecomposition` | value |
@@ -230,6 +232,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `runWithApiErrorHandling` | value |
 | `safePathJoin` | value |
 | `Semaphore` | value |
+| `SessionForkError` | value |
 | `SessionPoolClosedError` | value |
 | `SessionStoreCapability` | value |
 | `setDiagnosticsSink` | value |
@@ -317,6 +320,8 @@ Measured against `loopzero-sdk@0.4.1`.
 | `AgentRunInfo` | type |
 | `AgentRunnerRunOptions` | type |
 | `AgentShape` | type |
+| `AgentSource` | type |
+| `AgentSourceRun` | type |
 | `AgentsPluginOptions` | type |
 | `AgentStopReason` | type |
 | `AgentStreamEvent` | type |
@@ -600,6 +605,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `createToolInvokeRoute` | value |
 | `createToolLoopGuard` | value |
 | `createToolSeen` | value |
+| `defineAgentSource` | value |
 | `delegate` | value |
 | `delegateBackground` | value |
 | `delegateWithScoring` | value |
@@ -648,6 +654,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `readCappedBody` | value |
 | `reasoningEffortOf` | value |
 | `renderTranscript` | value |
+| `resolveAgentModule` | value |
 | `resolveCompatSources` | value |
 | `resolveMcpServers` | value |
 | `resolveReasoningEffort` | value |
@@ -693,6 +700,8 @@ Measured against `loopzero-sdk@0.4.1`.
 | `AgentRoute` | type |
 | `AgentRouteContext` | type |
 | `AgentRunInfo` | type |
+| `AgentSource` | type |
+| `AgentSourceRun` | type |
 | `AgentsPluginOptions` | type |
 | `AgentStopReason` | type |
 | `AgentStreamEvent` | type |
@@ -845,12 +854,17 @@ Measured against `loopzero-sdk@0.4.1`.
 | `createControlStreamInbox` | value |
 | `createControlStreamSource` | value |
 | `createDevicePairing` | value |
+| `createInMemoryNotificationStore` | value |
+| `createNotificationCenter` | value |
 | `createSessionStore` | value |
 | `createSessionTurnRunner` | value |
 | `createWorkerHub` | value |
 | `createWorkerTurnAgent` | value |
 | `DEFAULT_WORKER_TURN_TIMEOUT_MS` | value |
+| `defaultNotificationPolicy` | value |
 | `isWorkerFrameType` | value |
+| `NotificationDeliveryError` | value |
+| `NotificationNotFoundError` | value |
 | `PairingRefusedError` | value |
 | `pairRoute` | value |
 | `parseWorkerDownFrame` | value |
@@ -876,6 +890,18 @@ Measured against `loopzero-sdk@0.4.1`.
 | `ControlStreamSource` | type |
 | `DevicePairing` | type |
 | `DevicePairingOptions` | type |
+| `NotificationCenter` | type |
+| `NotificationCenterOptions` | type |
+| `NotificationDecision` | type |
+| `NotificationInput` | type |
+| `NotificationLease` | type |
+| `NotificationPolicy` | type |
+| `NotificationPolicyInput` | type |
+| `NotificationPriority` | type |
+| `NotificationRecord` | type |
+| `NotificationResult` | type |
+| `NotificationStatus` | type |
+| `NotificationStore` | type |
 | `PairingApproval` | type |
 | `PairingRequestResult` | type |
 | `RedeemedPairing` | type |
@@ -974,6 +1000,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `SandboxBackend` | value |
 | `SandboxDockerError` | value |
 | `SandboxNotAvailableError` | value |
+| `SandboxReattachError` | value |
 | `SandboxSecurityError` | value |
 | `seccompPathForArch` | value |
 | `shellEscapePosix` | value |
@@ -988,7 +1015,9 @@ Measured against `loopzero-sdk@0.4.1`.
 | `DockerRunner` | type |
 | `DockerRunResult` | type |
 | `DockerSandboxConfig` | type |
+| `E2BConnectOptions` | type |
 | `E2BPty` | type |
+| `E2BSandboxClass` | type |
 | `E2BSandboxConfig` | type |
 | `E2BSandboxHandle` | type |
 | `EgressProxy` | type |
@@ -1002,6 +1031,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `SandboxNetworkPolicy` | type |
 | `SandboxPosture` | type |
 | `SandboxProvider` | type |
+| `SandboxStartResult` | type |
 | `SandboxTerminal` | type |
 | `SandboxTerminalOptions` | type |
 | `SeccompOptions` | type |
@@ -1552,6 +1582,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `createKnowledgeIndex` | value |
 | `createKnowledgeRecallPlugin` | value |
 | `createKnowledgeScribe` | value |
+| `createKnowledgeSemanticIndex` | value |
 | `createKnowledgeStore` | value |
 | `createKnowledgeTools` | value |
 | `createListDirTool` | value |
@@ -1569,6 +1600,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `createScheduleTools` | value |
 | `createSearchTextTool` | value |
 | `createSessionArtifactStore` | value |
+| `createSharedKnowledge` | value |
 | `createShellTool` | value |
 | `createSkillLibrary` | value |
 | `createSkillLibraryTool` | value |
@@ -1632,9 +1664,11 @@ Measured against `loopzero-sdk@0.4.1`.
 | `KNOWLEDGE_TOOL_NAMES` | value |
 | `KNOWLEDGE_VAULT_DIRECTORY` | value |
 | `KNOWLEDGE_VAULT_KIND_DIRECTORIES` | value |
+| `KnowledgeAccessError` | value |
 | `KnowledgeCheckpointError` | value |
 | `KnowledgeConflictError` | value |
 | `KnowledgeDocumentScribeError` | value |
+| `KnowledgeEmbeddingError` | value |
 | `KnowledgeError` | value |
 | `KnowledgeExtractionError` | value |
 | `KnowledgeInputError` | value |
@@ -1756,6 +1790,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `CreateKnowledgeExtractorOptions` | type |
 | `CreateKnowledgeIndexOptions` | type |
 | `CreateKnowledgeScribeOptions` | type |
+| `CreateKnowledgeSemanticIndexOptions` | type |
 | `CreateKnowledgeStoreOptions` | type |
 | `CreateKnowledgeToolsOptions` | type |
 | `CreateListDirToolOptions` | type |
@@ -1768,6 +1803,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `CreateSchedulerOptions` | type |
 | `CreateScheduleToolsOptions` | type |
 | `CreateSearchTextToolOptions` | type |
+| `CreateSharedKnowledgeOptions` | type |
 | `CreateShellToolOptions` | type |
 | `CreateTextToSpeechToolOptions` | type |
 | `CreateViewImageToolOptions` | type |
@@ -1795,6 +1831,8 @@ Measured against `loopzero-sdk@0.4.1`.
 | `ImageGenerateResult` | type |
 | `JobAgentRunPortOptions` | type |
 | `JobStore` | type |
+| `KnowledgeActivityEntry` | type |
+| `KnowledgeActivityQuery` | type |
 | `KnowledgeAssertionOrigin` | type |
 | `KnowledgeChatHistory` | type |
 | `KnowledgeChatMessage` | type |
@@ -1820,9 +1858,11 @@ Measured against `loopzero-sdk@0.4.1`.
 | `KnowledgeFieldValue` | type |
 | `KnowledgeGenerate` | type |
 | `KnowledgeIndex` | type |
+| `KnowledgeItemKind` | type |
 | `KnowledgeMail` | type |
 | `KnowledgeOntology` | type |
 | `KnowledgePin` | type |
+| `KnowledgeReader` | type |
 | `KnowledgeRecall` | type |
 | `KnowledgeRecallAudience` | type |
 | `KnowledgeRecallDiagnostic` | type |
@@ -1832,6 +1872,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `KnowledgeRecordVersion` | type |
 | `KnowledgeRelationship` | type |
 | `KnowledgeRelationshipDefinition` | type |
+| `KnowledgeRole` | type |
 | `KnowledgeRouteHandler` | type |
 | `KnowledgeRoutesOptions` | type |
 | `KnowledgeScribe` | type |
@@ -1839,6 +1880,9 @@ Measured against `loopzero-sdk@0.4.1`.
 | `KnowledgeSearchHit` | type |
 | `KnowledgeSearchOptions` | type |
 | `KnowledgeSearchResult` | type |
+| `KnowledgeSemanticHit` | type |
+| `KnowledgeSemanticIndex` | type |
+| `KnowledgeSemanticSearchOptions` | type |
 | `KnowledgeSource` | type |
 | `KnowledgeStore` | type |
 | `KnowledgeTimeline` | type |
@@ -1846,6 +1890,8 @@ Measured against `loopzero-sdk@0.4.1`.
 | `KnowledgeToolContext` | type |
 | `KnowledgeVaultConflict` | type |
 | `KnowledgeVaultConflictItem` | type |
+| `KnowledgeVectors` | type |
+| `KnowledgeWriteOptions` | type |
 | `LlmTaskGenerate` | type |
 | `MeetingNotesScan` | type |
 | `MeetingNotesScribe` | type |
@@ -1911,6 +1957,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `ScribeAdmission` | type |
 | `SessionArtifactStore` | type |
 | `SessionArtifactStoreOptions` | type |
+| `SharedKnowledge` | type |
 | `SkillDraft` | type |
 | `SkillLibrary` | type |
 | `SkillLibraryEntry` | type |
@@ -1965,6 +2012,8 @@ Measured against `loopzero-sdk@0.4.1`.
 | `CodeModePermission` | type |
 | `CodeModeTool` | type |
 | `Sandbox` | type |
+| `SandboxRunResult` | type |
+| `SandboxRunWithLogs` | type |
 
 ## `loopzero-agents/code-mode-quickjs`
 
@@ -1974,6 +2023,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `CodeModeSandboxError` | value |
 | `createQuickJsSandbox` | value |
 | `CodeModeSandboxErrorCode` | type |
+| `QuickJsSandbox` | type |
 | `QuickJsSandboxOptions` | type |
 
 ## `loopzero-agents/client`
@@ -2016,6 +2066,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `InProcessTransportOptions` | type |
 | `PendingApproval` | type |
 | `RequestContext` | type |
+| `RunRating` | type |
 | `TurnSettled` | type |
 | `UseAgentStatus` | type |
 | `WireTransport` | type |
@@ -2520,6 +2571,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `copyJobs` | value |
 | `createPostgresApprovalLedger` | value |
 | `createPostgresJobStore` | value |
+| `createPostgresNotificationStore` | value |
 | `createPostgresUsageStorage` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
@@ -2533,6 +2585,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `PostgresApprovalLedger` | type |
 | `PostgresClient` | type |
 | `PostgresMigrationOutcome` | type |
+| `PostgresNotificationStore` | type |
 | `PostgresPool` | type |
 | `PostgresQueryable` | type |
 | `PostgresStoreOperation` | type |

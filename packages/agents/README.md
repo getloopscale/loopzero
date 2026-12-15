@@ -1008,6 +1008,27 @@ shows.
 `createKnowledgeIndex` opens an SQLite FTS5 index rebuilt from the store. It needs the optional peer
 `better-sqlite3`; without it the call fails with `KnowledgeSearchUnavailableError`. Each hit has a
 `snippet` of up to 32 words around the match, which is what the `knowledge_search` tool gives the model.
+
+`createKnowledgeSemanticIndex` adds search by meaning, so a question finds a record that uses other
+words. Give it a vector store (`loopzero-rag` and `loopzero-storage-postgres` have them) and a
+function that turns texts into vectors:
+
+```ts
+const semantic = createKnowledgeSemanticIndex({
+  store,
+  vectors, // a VectorStore
+  embed, // (texts) => Promise<number[][]>, one vector per text
+  indexName: 'knowledge-text-embedding-3-small',
+  file: '.data/knowledge.embedded.json', // what was embedded, so a restart does not pay for it again
+  minScore: 0.4, // depends on the model
+})
+const tools = createKnowledgeTools({ store, index, semantic })
+```
+
+`knowledge_search` then ranks the 50 best hits by words and the 50 best by meaning as one list. When
+the embedding model fails, it answers by words and tells the model why. Use another `indexName` and
+`file` for another embedding model, and for each role and scope of a shared store.
+
 `createKnowledgeRecallPlugin({ store, index, audience, maxItems, maxChars, timeoutMs, onDiagnostic })`
 is an SDK plugin on `pre_user_send`: before each user message it adds the matching records to that
 turn only, framed as reference, and never writes them into the session history. Only what the owner
