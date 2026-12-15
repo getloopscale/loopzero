@@ -24069,22 +24069,78 @@
           "references": [],
           "internals": {}
         },
-        "NotificationCenter": {
+        "GitHubDelivery": {
           "tier": "stable",
-          "declaration": "interface NotificationCenter {\n    send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>;\n    deliver(id: string): Promise<NotificationRecord>;\n    deliverDue(now?: Date): Promise<NotificationRecord[]>;\n    discard(id: string): Promise<NotificationRecord>;\n}",
+          "declaration": "interface GitHubDelivery {\n    readonly request: Request;\n    readonly rawBody: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "GitHubSignals": {
+          "tier": "stable",
+          "declaration": "interface GitHubSignals {\n    tools(sessionId: string): CustomTool[];\n    handle(delivery: GitHubDelivery): Promise<NotificationRecord[]>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#GitHubDelivery",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
+          ],
+          "internals": {
+            "dist/control.d.ts#GitHubDelivery": "interface GitHubDelivery {\n    readonly request: Request;\n    readonly rawBody: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+          }
+        },
+        "GitHubSignalsOptions": {
+          "tier": "stable",
+          "declaration": "interface GitHubSignalsOptions {\n    readonly provider: SignalProvider;\n    readonly repositories: readonly string[];\n    readonly allowlist: readonly string[];\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
             "dist/control.d.ts#NotificationInput",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/control.d.ts#Signal",
+            "dist/control.d.ts#SignalProvider",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
             "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/control.d.ts#Signal": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+            "dist/control.d.ts#SignalProvider": "interface SignalProvider {\n    subscribe(sessionId: string, resource: string): Promise<void>;\n    unsubscribe(sessionId: string, resource: string): Promise<boolean>;\n    subscriptions(sessionId: string): Promise<string[]>;\n    notify(signal: Signal): Promise<NotificationRecord[]>;\n    idle(): Promise<void>;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+          }
+        },
+        "McpSignalEvent": {
+          "tier": "stable",
+          "declaration": "interface McpSignalEvent {\n    readonly eventId: string;\n    readonly name: string;\n    readonly timestamp: string;\n    readonly data: Readonly<Record<string, unknown>>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "NotificationCenter": {
+          "tier": "stable",
+          "declaration": "interface NotificationCenter {\n    send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>;\n    enqueue(sessionId: string, input: NotificationInput): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    deliver(id: string): Promise<NotificationRecord>;\n    deliverDue(now?: Date): Promise<NotificationRecord[]>;\n    discard(id: string): Promise<NotificationRecord>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#NotificationInput",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
+          ],
+          "internals": {
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "NotificationCenterOptions": {
@@ -24098,12 +24154,6 @@
             "dist/control.d.ts#NotificationPolicyInput",
             "dist/control.d.ts#SessionOutcome",
             "dist/control.d.ts#SessionStore",
-            "dist/notification-store-<hash>.d.ts#NotificationLease",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationResult",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus",
-            "dist/notification-store-<hash>.d.ts#NotificationStore",
             "dist/sdk-timeline-<hash>.d.ts#AgentStopReason",
             "dist/sdk-timeline-<hash>.d.ts#AgentStreamEvent",
             "dist/sdk-timeline-<hash>.d.ts#ApprovalRequiredEvent",
@@ -24124,6 +24174,12 @@
             "dist/sdk-timeline-<hash>.d.ts#ThinkingEvent",
             "dist/sdk-timeline-<hash>.d.ts#ToolCallEvent",
             "dist/sdk-timeline-<hash>.d.ts#ToolResultEvent",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore",
             "dist/timeline-turn-<hash>.d.ts#AgentTurnOutcome"
           ],
           "internals": {
@@ -24132,12 +24188,6 @@
             "dist/control.d.ts#NotificationPolicyInput": "interface NotificationPolicyInput {\n    readonly record: NotificationRecord;\n    readonly session: 'idle' | 'busy';\n    readonly now: Date;\n}",
             "dist/control.d.ts#SessionOutcome": "type SessionOutcome = AgentTurnOutcome | {\n    ok: false;\n    code: 'busy' | 'bad_session' | 'interrupted';\n};",
             "dist/control.d.ts#SessionStore": "interface SessionStore {\n    run(session: string, message: string, emit: (e: AgentStreamEvent) => void, owner: object): Promise<SessionOutcome>;\n    interrupt(session: string): 'cancelled' | 'no_turn';\n    steer(session: string, message: string): Promise<'steered' | 'no_turn'>;\n    isBusy(session: string): boolean;\n    cancelOwnedBy(owner: object): void;\n    close(): Promise<void>;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
-            "dist/notification-store-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}",
             "dist/sdk-timeline-<hash>.d.ts#AgentStopReason": "type AgentStopReason = 'step_limit' | 'no_progress';",
             "dist/sdk-timeline-<hash>.d.ts#AgentStreamEvent": "type AgentStreamEvent = RunStartedEvent | TextDeltaEvent | ToolCallEvent | PartialToolCallEvent | ToolResultEvent | ThinkingEvent | IterationEvent | ApprovalRequiredEvent | InputRequestedEvent | TaskProgressEvent | ShellOutputEvent | ArtifactStartEvent | ArtifactChunkEvent | StateUpdateEvent | CheckpointSavedEvent | FileEditEvent | ErrorEvent | DoneEvent;",
             "dist/sdk-timeline-<hash>.d.ts#ApprovalRequiredEvent": "type ApprovalRequiredEvent = {\n    type: 'approval_required';\n    callId: string;\n    toolName: string;\n    question: string;\n    input?: unknown;\n    callbackUrl: string;\n    timeoutMs: number;\n    payloadSchema?: Record<string, unknown>;\n};",
@@ -24158,6 +24208,12 @@
             "dist/sdk-timeline-<hash>.d.ts#ThinkingEvent": "type ThinkingEvent = {\n    type: 'thinking';\n    content: string;\n};",
             "dist/sdk-timeline-<hash>.d.ts#ToolCallEvent": "type ToolCallEvent = {\n    type: 'tool_call';\n    callId: string;\n    toolName: string;\n    input: unknown;\n};",
             "dist/sdk-timeline-<hash>.d.ts#ToolResultEvent": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}",
             "dist/timeline-turn-<hash>.d.ts#AgentTurnOutcome": "type AgentTurnOutcome = {\n    ok: true;\n    cancelled?: true;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n        costUsd?: number;\n    };\n} | {\n    ok: false;\n    code: 'turn_failed' | 'turn_cancelled';\n    reason: string;\n};"
           }
         },
@@ -24175,14 +24231,14 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "NotificationInput": {
@@ -24190,9 +24246,9 @@
           "declaration": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/notification-store-<hash>.d.ts#NotificationPriority"],
+          "references": ["dist/signal-subscriptions-<hash>.d.ts#NotificationPriority"],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';"
           }
         },
         "NotificationLease": {
@@ -24219,16 +24275,16 @@
           "references": [
             "dist/control.d.ts#NotificationDecision",
             "dist/control.d.ts#NotificationPolicyInput",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
             "dist/control.d.ts#NotificationDecision": "type NotificationDecision = {\n    readonly action: 'deliver';\n} | {\n    readonly action: 'queue';\n} | {\n    readonly action: 'defer';\n    readonly until: Date;\n} | {\n    readonly action: 'summarize';\n} | {\n    readonly action: 'persist';\n} | {\n    readonly action: 'discard';\n};",
             "dist/control.d.ts#NotificationPolicyInput": "interface NotificationPolicyInput {\n    readonly record: NotificationRecord;\n    readonly session: 'idle' | 'busy';\n    readonly now: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "NotificationPolicyInput": {
@@ -24237,14 +24293,14 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "NotificationPriority": {
@@ -24261,12 +24317,12 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "NotificationResult": {
@@ -24291,18 +24347,18 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationLease",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationResult",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "PairingApproval": {
@@ -24427,7 +24483,7 @@
         },
         "SessionStoreOptions": {
           "tier": "stable",
-          "declaration": "interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {\n    build: () => Promise<A>;\n    runTurn?: (context: SessionTurnContext<A>) => Promise<AgentTurnOutcome>;\n    dispose?: (agent: A) => Promise<void>;\n    steerAgent?: (agent: A, message: string) => Promise<unknown>;\n    badSessionCode?: string;\n    closedReason?: string;\n    reportPrefix?: string;\n    max?: number;\n    drainMs?: number;\n    redirectNote?: string;\n    report?: (line: string) => void;\n    sendOptions?: SdkSendOptions;\n}",
+          "declaration": "interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {\n    build: (session: string) => Promise<A>;\n    runTurn?: (context: SessionTurnContext<A>) => Promise<AgentTurnOutcome>;\n    dispose?: (agent: A) => Promise<void>;\n    steerAgent?: (agent: A, message: string) => Promise<unknown>;\n    badSessionCode?: string;\n    closedReason?: string;\n    reportPrefix?: string;\n    max?: number;\n    drainMs?: number;\n    redirectNote?: string;\n    report?: (line: string) => void;\n    sendOptions?: SdkSendOptions;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -24528,6 +24584,70 @@
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;",
             "dist/timeline-turn-<hash>.d.ts#AgentTurnMessage": "type AgentTurnMessage = string | SDKUserMessage;"
           }
+        },
+        "Signal": {
+          "tier": "stable",
+          "declaration": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#NotificationInput",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority"
+          ],
+          "internals": {
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';"
+          }
+        },
+        "SignalProvider": {
+          "tier": "stable",
+          "declaration": "interface SignalProvider {\n    subscribe(sessionId: string, resource: string): Promise<void>;\n    unsubscribe(sessionId: string, resource: string): Promise<boolean>;\n    subscriptions(sessionId: string): Promise<string[]>;\n    notify(signal: Signal): Promise<NotificationRecord[]>;\n    idle(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#NotificationInput",
+            "dist/control.d.ts#Signal",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
+          ],
+          "internals": {
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/control.d.ts#Signal": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+          }
+        },
+        "SignalProviderOptions": {
+          "tier": "stable",
+          "declaration": "interface SignalProviderOptions {\n    readonly center: Pick<NotificationCenter, 'enqueue' | 'deliver'>;\n    readonly subscriptions?: SignalSubscriptionStore;\n    readonly report?: (line: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#NotificationCenter",
+            "dist/control.d.ts#NotificationInput",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore"
+          ],
+          "internals": {
+            "dist/control.d.ts#NotificationCenter": "interface NotificationCenter {\n    send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>;\n    enqueue(sessionId: string, input: NotificationInput): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    deliver(id: string): Promise<NotificationRecord>;\n    deliverDue(now?: Date): Promise<NotificationRecord[]>;\n    discard(id: string): Promise<NotificationRecord>;\n}",
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore": "interface SignalSubscriptionStore {\n    add(sessionId: string, resource: string): Promise<void>;\n    remove(sessionId: string, resource: string): Promise<boolean>;\n    sessionsOf(resource: string): Promise<string[]>;\n    resourcesOf(sessionId: string): Promise<string[]>;\n}"
+          }
+        },
+        "SignalSubscriptionStore": {
+          "tier": "stable",
+          "declaration": "interface SignalSubscriptionStore {\n    add(sessionId: string, resource: string): Promise<void>;\n    remove(sessionId: string, resource: string): Promise<boolean>;\n    sessionsOf(resource: string): Promise<string[]>;\n    resourcesOf(sessionId: string): Promise<string[]>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "SocketOutcome": {
           "tier": "stable",
@@ -25311,20 +25431,30 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationLease",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationResult",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus",
-            "dist/notification-store-<hash>.d.ts#NotificationStore"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
-            "dist/notification-store-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}"
+          }
+        },
+        "createInMemorySignalSubscriptionStore": {
+          "tier": "stable",
+          "declaration": "declare function createInMemorySignalSubscriptionStore(): SignalSubscriptionStore;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore"],
+          "internals": {
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore": "interface SignalSubscriptionStore {\n    add(sessionId: string, resource: string): Promise<void>;\n    remove(sessionId: string, resource: string): Promise<boolean>;\n    sessionsOf(resource: string): Promise<string[]>;\n    resourcesOf(sessionId: string): Promise<string[]>;\n}"
           }
         },
         "createNotificationCenter": {
@@ -25341,12 +25471,6 @@
             "dist/control.d.ts#NotificationPolicyInput",
             "dist/control.d.ts#SessionOutcome",
             "dist/control.d.ts#SessionStore",
-            "dist/notification-store-<hash>.d.ts#NotificationLease",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationResult",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus",
-            "dist/notification-store-<hash>.d.ts#NotificationStore",
             "dist/sdk-timeline-<hash>.d.ts#AgentStopReason",
             "dist/sdk-timeline-<hash>.d.ts#AgentStreamEvent",
             "dist/sdk-timeline-<hash>.d.ts#ApprovalRequiredEvent",
@@ -25367,10 +25491,16 @@
             "dist/sdk-timeline-<hash>.d.ts#ThinkingEvent",
             "dist/sdk-timeline-<hash>.d.ts#ToolCallEvent",
             "dist/sdk-timeline-<hash>.d.ts#ToolResultEvent",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore",
             "dist/timeline-turn-<hash>.d.ts#AgentTurnOutcome"
           ],
           "internals": {
-            "dist/control.d.ts#NotificationCenter": "interface NotificationCenter {\n    send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>;\n    deliver(id: string): Promise<NotificationRecord>;\n    deliverDue(now?: Date): Promise<NotificationRecord[]>;\n    discard(id: string): Promise<NotificationRecord>;\n}",
+            "dist/control.d.ts#NotificationCenter": "interface NotificationCenter {\n    send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>;\n    enqueue(sessionId: string, input: NotificationInput): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    deliver(id: string): Promise<NotificationRecord>;\n    deliverDue(now?: Date): Promise<NotificationRecord[]>;\n    discard(id: string): Promise<NotificationRecord>;\n}",
             "dist/control.d.ts#NotificationCenterOptions": "interface NotificationCenterOptions {\n    sessions: SessionStore;\n    store?: NotificationStore;\n    maxAttempts?: number;\n    leaseMs?: number;\n    report?: (line: string) => void;\n    clock?: () => Date;\n    format?: (record: NotificationRecord) => string;\n    policy?: NotificationPolicy;\n    formatSummary?: (records: readonly NotificationRecord[]) => string;\n}",
             "dist/control.d.ts#NotificationDecision": "type NotificationDecision = {\n    readonly action: 'deliver';\n} | {\n    readonly action: 'queue';\n} | {\n    readonly action: 'defer';\n    readonly until: Date;\n} | {\n    readonly action: 'summarize';\n} | {\n    readonly action: 'persist';\n} | {\n    readonly action: 'discard';\n};",
             "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
@@ -25378,12 +25508,6 @@
             "dist/control.d.ts#NotificationPolicyInput": "interface NotificationPolicyInput {\n    readonly record: NotificationRecord;\n    readonly session: 'idle' | 'busy';\n    readonly now: Date;\n}",
             "dist/control.d.ts#SessionOutcome": "type SessionOutcome = AgentTurnOutcome | {\n    ok: false;\n    code: 'busy' | 'bad_session' | 'interrupted';\n};",
             "dist/control.d.ts#SessionStore": "interface SessionStore {\n    run(session: string, message: string, emit: (e: AgentStreamEvent) => void, owner: object): Promise<SessionOutcome>;\n    interrupt(session: string): 'cancelled' | 'no_turn';\n    steer(session: string, message: string): Promise<'steered' | 'no_turn'>;\n    isBusy(session: string): boolean;\n    cancelOwnedBy(owner: object): void;\n    close(): Promise<void>;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
-            "dist/notification-store-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}",
             "dist/sdk-timeline-<hash>.d.ts#AgentStopReason": "type AgentStopReason = 'step_limit' | 'no_progress';",
             "dist/sdk-timeline-<hash>.d.ts#AgentStreamEvent": "type AgentStreamEvent = RunStartedEvent | TextDeltaEvent | ToolCallEvent | PartialToolCallEvent | ToolResultEvent | ThinkingEvent | IterationEvent | ApprovalRequiredEvent | InputRequestedEvent | TaskProgressEvent | ShellOutputEvent | ArtifactStartEvent | ArtifactChunkEvent | StateUpdateEvent | CheckpointSavedEvent | FileEditEvent | ErrorEvent | DoneEvent;",
             "dist/sdk-timeline-<hash>.d.ts#ApprovalRequiredEvent": "type ApprovalRequiredEvent = {\n    type: 'approval_required';\n    callId: string;\n    toolName: string;\n    question: string;\n    input?: unknown;\n    callbackUrl: string;\n    timeoutMs: number;\n    payloadSchema?: Record<string, unknown>;\n};",
@@ -25404,6 +25528,12 @@
             "dist/sdk-timeline-<hash>.d.ts#ThinkingEvent": "type ThinkingEvent = {\n    type: 'thinking';\n    content: string;\n};",
             "dist/sdk-timeline-<hash>.d.ts#ToolCallEvent": "type ToolCallEvent = {\n    type: 'tool_call';\n    callId: string;\n    toolName: string;\n    input: unknown;\n};",
             "dist/sdk-timeline-<hash>.d.ts#ToolResultEvent": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}",
             "dist/timeline-turn-<hash>.d.ts#AgentTurnOutcome": "type AgentTurnOutcome = {\n    ok: true;\n    cancelled?: true;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n        costUsd?: number;\n    };\n} | {\n    ok: false;\n    code: 'turn_failed' | 'turn_cancelled';\n    reason: string;\n};"
           }
         },
@@ -25449,7 +25579,7 @@
           "internals": {
             "dist/control.d.ts#SessionOutcome": "type SessionOutcome = AgentTurnOutcome | {\n    ok: false;\n    code: 'busy' | 'bad_session' | 'interrupted';\n};",
             "dist/control.d.ts#SessionStore": "interface SessionStore {\n    run(session: string, message: string, emit: (e: AgentStreamEvent) => void, owner: object): Promise<SessionOutcome>;\n    interrupt(session: string): 'cancelled' | 'no_turn';\n    steer(session: string, message: string): Promise<'steered' | 'no_turn'>;\n    isBusy(session: string): boolean;\n    cancelOwnedBy(owner: object): void;\n    close(): Promise<void>;\n}",
-            "dist/control.d.ts#SessionStoreOptions": "interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {\n    build: () => Promise<A>;\n    runTurn?: (context: SessionTurnContext<A>) => Promise<AgentTurnOutcome>;\n    dispose?: (agent: A) => Promise<void>;\n    steerAgent?: (agent: A, message: string) => Promise<unknown>;\n    badSessionCode?: string;\n    closedReason?: string;\n    reportPrefix?: string;\n    max?: number;\n    drainMs?: number;\n    redirectNote?: string;\n    report?: (line: string) => void;\n    sendOptions?: SdkSendOptions;\n}",
+            "dist/control.d.ts#SessionStoreOptions": "interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {\n    build: (session: string) => Promise<A>;\n    runTurn?: (context: SessionTurnContext<A>) => Promise<AgentTurnOutcome>;\n    dispose?: (agent: A) => Promise<void>;\n    steerAgent?: (agent: A, message: string) => Promise<unknown>;\n    badSessionCode?: string;\n    closedReason?: string;\n    reportPrefix?: string;\n    max?: number;\n    drainMs?: number;\n    redirectNote?: string;\n    report?: (line: string) => void;\n    sendOptions?: SdkSendOptions;\n}",
             "dist/control.d.ts#SessionTurnContext": "interface SessionTurnContext<A> {\n    agent: A;\n    message: string;\n    runId: string;\n    signal: AbortSignal;\n    emit: (e: AgentStreamEvent) => void;\n    onRun: (cancel: () => Promise<void>) => void;\n    onEventsEnded: () => void;\n}",
             "dist/sdk-adapter-<hash>.d.ts#SdkAgentHandle": "interface SdkAgentHandle<M = AgentStreamEvent> {\n    readonly agentId: string;\n    generate?: SDKAgent['generate'];\n    readonly pluginManager?: () => unknown;\n    send: (msg: string | SDKUserMessage, opts?: SdkSendOptions) => Promise<SdkTurnHandle<M>>;\n    dispose: () => Promise<void>;\n}",
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;",
@@ -25509,6 +25639,34 @@
             "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
             "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;",
             "dist/timeline-turn-<hash>.d.ts#AgentTurnMessage": "type AgentTurnMessage = string | SDKUserMessage;"
+          }
+        },
+        "createSignalProvider": {
+          "tier": "stable",
+          "declaration": "declare function createSignalProvider(options: SignalProviderOptions): SignalProvider;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#NotificationCenter",
+            "dist/control.d.ts#NotificationInput",
+            "dist/control.d.ts#Signal",
+            "dist/control.d.ts#SignalProvider",
+            "dist/control.d.ts#SignalProviderOptions",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore"
+          ],
+          "internals": {
+            "dist/control.d.ts#NotificationCenter": "interface NotificationCenter {\n    send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>;\n    enqueue(sessionId: string, input: NotificationInput): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    deliver(id: string): Promise<NotificationRecord>;\n    deliverDue(now?: Date): Promise<NotificationRecord[]>;\n    discard(id: string): Promise<NotificationRecord>;\n}",
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/control.d.ts#Signal": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+            "dist/control.d.ts#SignalProvider": "interface SignalProvider {\n    subscribe(sessionId: string, resource: string): Promise<void>;\n    unsubscribe(sessionId: string, resource: string): Promise<boolean>;\n    subscriptions(sessionId: string): Promise<string[]>;\n    notify(signal: Signal): Promise<NotificationRecord[]>;\n    idle(): Promise<void>;\n}",
+            "dist/control.d.ts#SignalProviderOptions": "interface SignalProviderOptions {\n    readonly center: Pick<NotificationCenter, 'enqueue' | 'deliver'>;\n    readonly subscriptions?: SignalSubscriptionStore;\n    readonly report?: (line: string) => void;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore": "interface SignalSubscriptionStore {\n    add(sessionId: string, resource: string): Promise<void>;\n    remove(sessionId: string, resource: string): Promise<boolean>;\n    sessionsOf(resource: string): Promise<string[]>;\n    resourcesOf(sessionId: string): Promise<string[]>;\n}"
           }
         },
         "createWorkerHub": {
@@ -25610,22 +25768,108 @@
             "dist/control.d.ts#NotificationDecision",
             "dist/control.d.ts#NotificationPolicy",
             "dist/control.d.ts#NotificationPolicyInput",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
           ],
           "internals": {
             "dist/control.d.ts#NotificationDecision": "type NotificationDecision = {\n    readonly action: 'deliver';\n} | {\n    readonly action: 'queue';\n} | {\n    readonly action: 'defer';\n    readonly until: Date;\n} | {\n    readonly action: 'summarize';\n} | {\n    readonly action: 'persist';\n} | {\n    readonly action: 'discard';\n};",
             "dist/control.d.ts#NotificationPolicy": "type NotificationPolicy = (input: NotificationPolicyInput) => NotificationDecision | Promise<NotificationDecision>;",
             "dist/control.d.ts#NotificationPolicyInput": "interface NotificationPolicyInput {\n    readonly record: NotificationRecord;\n    readonly session: 'idle' | 'busy';\n    readonly now: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
+          }
+        },
+        "githubPullRequestResource": {
+          "tier": "stable",
+          "declaration": "declare function githubPullRequestResource(repository: string, number: number): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "githubSignals": {
+          "tier": "stable",
+          "declaration": "declare function githubSignals(options: GitHubSignalsOptions): GitHubSignals;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#GitHubDelivery",
+            "dist/control.d.ts#GitHubSignals",
+            "dist/control.d.ts#GitHubSignalsOptions",
+            "dist/control.d.ts#NotificationInput",
+            "dist/control.d.ts#Signal",
+            "dist/control.d.ts#SignalProvider",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus"
+          ],
+          "internals": {
+            "dist/control.d.ts#GitHubDelivery": "interface GitHubDelivery {\n    readonly request: Request;\n    readonly rawBody: string;\n}",
+            "dist/control.d.ts#GitHubSignals": "interface GitHubSignals {\n    tools(sessionId: string): CustomTool[];\n    handle(delivery: GitHubDelivery): Promise<NotificationRecord[]>;\n}",
+            "dist/control.d.ts#GitHubSignalsOptions": "interface GitHubSignalsOptions {\n    readonly provider: SignalProvider;\n    readonly repositories: readonly string[];\n    readonly allowlist: readonly string[];\n}",
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/control.d.ts#Signal": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+            "dist/control.d.ts#SignalProvider": "interface SignalProvider {\n    subscribe(sessionId: string, resource: string): Promise<void>;\n    unsubscribe(sessionId: string, resource: string): Promise<boolean>;\n    subscriptions(sessionId: string): Promise<string[]>;\n    notify(signal: Signal): Promise<NotificationRecord[]>;\n    idle(): Promise<void>;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
         "isWorkerFrameType": {
           "tier": "stable",
           "declaration": "declare function isWorkerFrameType(type: unknown): boolean;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "mcpEventResource": {
+          "tier": "stable",
+          "declaration": "declare function mcpEventResource(server: string, event: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "mcpEventSignal": {
+          "tier": "stable",
+          "declaration": "declare function mcpEventSignal(server: string, event: McpSignalEvent): Signal;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#McpSignalEvent",
+            "dist/control.d.ts#NotificationInput",
+            "dist/control.d.ts#Signal",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority"
+          ],
+          "internals": {
+            "dist/control.d.ts#McpSignalEvent": "interface McpSignalEvent {\n    readonly eventId: string;\n    readonly name: string;\n    readonly timestamp: string;\n    readonly data: Readonly<Record<string, unknown>>;\n}",
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/control.d.ts#Signal": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';"
+          }
+        },
+        "mcpNotificationSignal": {
+          "tier": "stable",
+          "declaration": "declare function mcpNotificationSignal(notification: McpServerNotification): Signal | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#NotificationInput",
+            "dist/control.d.ts#Signal",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority"
+          ],
+          "internals": {
+            "dist/control.d.ts#NotificationInput": "interface NotificationInput {\n    kind: string;\n    body: string;\n    priority?: NotificationPriority;\n    idempotencyKey?: string;\n    notBefore?: Date;\n}",
+            "dist/control.d.ts#Signal": "interface Signal extends NotificationInput {\n    readonly resource: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';"
+          }
+        },
+        "mcpResource": {
+          "tier": "stable",
+          "declaration": "declare function mcpResource(server: string, uri?: string): string;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -25743,7 +25987,7 @@
             "dist/turn-usage-<hash>.d.ts#RunUsageSource"
           ],
           "internals": {
-            "dist/control.d.ts#SessionStoreOptions": "interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {\n    build: () => Promise<A>;\n    runTurn?: (context: SessionTurnContext<A>) => Promise<AgentTurnOutcome>;\n    dispose?: (agent: A) => Promise<void>;\n    steerAgent?: (agent: A, message: string) => Promise<unknown>;\n    badSessionCode?: string;\n    closedReason?: string;\n    reportPrefix?: string;\n    max?: number;\n    drainMs?: number;\n    redirectNote?: string;\n    report?: (line: string) => void;\n    sendOptions?: SdkSendOptions;\n}",
+            "dist/control.d.ts#SessionStoreOptions": "interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {\n    build: (session: string) => Promise<A>;\n    runTurn?: (context: SessionTurnContext<A>) => Promise<AgentTurnOutcome>;\n    dispose?: (agent: A) => Promise<void>;\n    steerAgent?: (agent: A, message: string) => Promise<unknown>;\n    badSessionCode?: string;\n    closedReason?: string;\n    reportPrefix?: string;\n    max?: number;\n    drainMs?: number;\n    redirectNote?: string;\n    report?: (line: string) => void;\n    sendOptions?: SdkSendOptions;\n}",
             "dist/control.d.ts#SessionTurnContext": "interface SessionTurnContext<A> {\n    agent: A;\n    message: string;\n    runId: string;\n    signal: AbortSignal;\n    emit: (e: AgentStreamEvent) => void;\n    onRun: (cancel: () => Promise<void>) => void;\n    onEventsEnded: () => void;\n}",
             "dist/control.d.ts#TimelineSessionTurnOptions": "interface TimelineSessionTurnOptions {\n    readonly secrets?: readonly string[];\n    readonly model?: string;\n}",
             "dist/sdk-adapter-<hash>.d.ts#SdkAgentHandle": "interface SdkAgentHandle<M = AgentStreamEvent> {\n    readonly agentId: string;\n    generate?: SDKAgent['generate'];\n    readonly pluginManager?: () => unknown;\n    send: (msg: string | SDKUserMessage, opts?: SdkSendOptions) => Promise<SdkTurnHandle<M>>;\n    dispose: () => Promise<void>;\n}",
@@ -28886,20 +29130,20 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationLease",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationResult",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus",
-            "dist/notification-store-<hash>.d.ts#NotificationStore"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
-            "dist/notification-store-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}"
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}"
           }
         },
         "PostgresPool": {
@@ -28939,6 +29183,16 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "PostgresSignalSubscriptionStore": {
+          "tier": "stable",
+          "declaration": "interface PostgresSignalSubscriptionStore extends SignalSubscriptionStore {\n    ready(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore"],
+          "internals": {
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore": "interface SignalSubscriptionStore {\n    add(sessionId: string, resource: string): Promise<void>;\n    remove(sessionId: string, resource: string): Promise<boolean>;\n    sessionsOf(resource: string): Promise<string[]>;\n    resourcesOf(sessionId: string): Promise<string[]>;\n}"
+          }
         },
         "PostgresStoreError": {
           "tier": "stable",
@@ -29050,28 +29304,48 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/notification-store-<hash>.d.ts#NotificationLease",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord",
-            "dist/notification-store-<hash>.d.ts#NotificationResult",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus",
-            "dist/notification-store-<hash>.d.ts#NotificationStore",
             "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
             "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
             "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable",
-            "dist/postgres.d.ts#PostgresNotificationStore"
+            "dist/postgres.d.ts#PostgresNotificationStore",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore"
           ],
           "internals": {
-            "dist/notification-store-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
-            "dist/notification-store-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
-            "dist/notification-store-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
-            "dist/notification-store-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
-            "dist/notification-store-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}",
-            "dist/postgres.d.ts#PostgresNotificationStore": "interface PostgresNotificationStore extends NotificationStore {\n    ready(): Promise<void>;\n}"
+            "dist/postgres.d.ts#PostgresNotificationStore": "interface PostgresNotificationStore extends NotificationStore {\n    ready(): Promise<void>;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationLease": "interface NotificationLease {\n    readonly token: string;\n    readonly now: Date;\n    readonly until: Date;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationPriority": "type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationRecord": "interface NotificationRecord {\n    readonly id: string;\n    readonly sessionId: string;\n    readonly kind: string;\n    readonly body: string;\n    readonly priority: NotificationPriority;\n    readonly idempotencyKey?: string;\n    readonly notBefore?: Date;\n    readonly createdAt: Date;\n    readonly status: NotificationStatus;\n    readonly attempts: number;\n    readonly deliveredVia?: 'steer' | 'turn';\n    readonly deliveredAt?: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationResult": "type NotificationResult = {\n    readonly status: 'delivered';\n    readonly deliveredVia: 'steer' | 'turn';\n    readonly deliveredAt: Date;\n    readonly summarized?: boolean;\n    readonly lastError?: string;\n} | {\n    readonly status: 'pending' | 'failed';\n    readonly lastError: string;\n} | {\n    readonly status: 'pending';\n    readonly attempts: number;\n    readonly notBefore?: Date;\n} | {\n    readonly status: 'stored' | 'discarded';\n};",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';",
+            "dist/signal-subscriptions-<hash>.d.ts#NotificationStore": "interface NotificationStore {\n    insert(record: NotificationRecord): Promise<{\n        record: NotificationRecord;\n        created: boolean;\n    }>;\n    claim(id: string, lease: NotificationLease): Promise<NotificationRecord | undefined>;\n    renew(id: string, token: string, until: Date): Promise<boolean>;\n    settle(id: string, token: string, result: NotificationResult): Promise<NotificationRecord | undefined>;\n    discard(id: string, now: Date): Promise<NotificationRecord | undefined>;\n    get(id: string): Promise<NotificationRecord | undefined>;\n    list(sessionId: string): Promise<NotificationRecord[]>;\n    listDue(now: Date): Promise<NotificationRecord[]>;\n}"
+          }
+        },
+        "createPostgresSignalSubscriptionStore": {
+          "tier": "stable",
+          "declaration": "declare function createPostgresSignalSubscriptionStore(pool: PostgresPool, options?: {\n    readonly table?: string;\n}): PostgresSignalSubscriptionStore;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable",
+            "dist/postgres.d.ts#PostgresSignalSubscriptionStore",
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore"
+          ],
+          "internals": {
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}",
+            "dist/postgres.d.ts#PostgresSignalSubscriptionStore": "interface PostgresSignalSubscriptionStore extends SignalSubscriptionStore {\n    ready(): Promise<void>;\n}",
+            "dist/signal-subscriptions-<hash>.d.ts#SignalSubscriptionStore": "interface SignalSubscriptionStore {\n    add(sessionId: string, resource: string): Promise<void>;\n    remove(sessionId: string, resource: string): Promise<boolean>;\n    sessionsOf(resource: string): Promise<string[]>;\n    resourcesOf(sessionId: string): Promise<string[]>;\n}"
           }
         },
         "createPostgresUsageStorage": {

@@ -74,6 +74,14 @@ export interface NotificationCenter {
   /** Record a notification and deliver it now, unless `notBefore` is in the future. */
   send(sessionId: string, input: NotificationInput): Promise<NotificationRecord>
   /**
+   * Record a notification and leave it `pending` for `deliver` or `deliverDue`, for a caller that
+   * cannot wait for the turn, such as a webhook. `created` is false for a repeated `idempotencyKey`.
+   */
+  enqueue(
+    sessionId: string,
+    input: NotificationInput,
+  ): Promise<{ record: NotificationRecord; created: boolean }>
+  /**
    * One delivery attempt of one notification, for a job queue with retries: returns the record once
    * it is no longer `pending`, and throws {@link NotificationDeliveryError} while it still is.
    */
@@ -148,29 +156,33 @@ export function createNotificationCenter(options: NotificationCenterOptions): No
   const attemptOne = async (id: string): Promise<NotificationRecord> =>
     (await attemptDelivery(delivery, [id])).at(0) ?? existing(delivery.store, id)
 
+  const enqueue: NotificationCenter['enqueue'] = async (sessionId, input) => {
+    if (!SESSION_ID.test(sessionId)) {
+      throw new TypeError(
+        `sendNotification: session id must be 1 to 64 letters, digits, "_" or "-" (got ${JSON.stringify(sessionId)})`,
+      )
+    }
+    const { kind, body, priority, idempotencyKey, notBefore } = validated(input)
+    return delivery.store.insert({
+      id: crypto.randomUUID(),
+      sessionId,
+      kind,
+      body,
+      priority: priority ?? 'medium',
+      ...(idempotencyKey === undefined ? {} : { idempotencyKey }),
+      ...(notBefore === undefined ? {} : { notBefore }),
+      createdAt: delivery.clock(),
+      status: 'pending',
+      attempts: 0,
+    })
+  }
+
   return {
+    enqueue,
     async send(sessionId, input) {
-      if (!SESSION_ID.test(sessionId)) {
-        throw new TypeError(
-          `sendNotification: session id must be 1 to 64 letters, digits, "_" or "-" (got ${JSON.stringify(sessionId)})`,
-        )
-      }
-      const { kind, body, priority, idempotencyKey, notBefore } = validated(input)
-      const { record, created } = await delivery.store.insert({
-        id: crypto.randomUUID(),
-        sessionId,
-        kind,
-        body,
-        priority: priority ?? 'medium',
-        ...(idempotencyKey === undefined ? {} : { idempotencyKey }),
-        ...(notBefore === undefined ? {} : { notBefore }),
-        createdAt: delivery.clock(),
-        status: 'pending',
-        attempts: 0,
-      })
-      if (!created) return record
-      if (notBefore !== undefined && notBefore.getTime() > delivery.clock().getTime()) return record
-      return attemptOne(record.id)
+      const { record, created } = await enqueue(sessionId, input)
+      const early = input.notBefore !== undefined && input.notBefore > delivery.clock()
+      return created && !early ? attemptOne(record.id) : record
     },
     async deliver(id) {
       const record = await existing(delivery.store, id)

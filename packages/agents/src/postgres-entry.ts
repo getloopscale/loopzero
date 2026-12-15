@@ -1,9 +1,9 @@
 /**
  * `loopzero-agents/postgres` (OC-131): PostgreSQL backends for the stores of this package, behind the
  * same interfaces as the file and in-memory ones: scheduled jobs (`JobStore`), the approval gate's
- * decision receipts (`ApprovalLedger`), usage records (`UsageStorageAdapter`) and notifications into
- * a session (`NotificationStore`). Each store applies
- * its own migration track, recorded in `<table>_migrations`, under an advisory lock.
+ * decision receipts (`ApprovalLedger`), usage records (`UsageStorageAdapter`), notifications into
+ * a session (`NotificationStore`) and what each session follows (`SignalSubscriptionStore`). Each
+ * store applies its own migration track, recorded in `<table>_migrations`, under an advisory lock.
  *
  * Its own subpath because it is Node-only and loads `pg`, an optional peer dependency, on first use.
  */
@@ -21,6 +21,10 @@ export {
   createPostgresNotificationStore,
   type PostgresNotificationStore,
 } from './postgres/postgres-notification-store.js'
+export {
+  createPostgresSignalSubscriptionStore,
+  type PostgresSignalSubscriptionStore,
+} from './postgres/postgres-signal-subscription-store.js'
 export {
   createPostgresUsageStorage,
   type PostgresUsageStorage,

@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2435 export(s) across 37 entry point(s).
+2453 export(s) across 37 entry point(s).
 
 Measured against `loopzero-sdk@0.7.1`.
 
@@ -855,14 +855,22 @@ Measured against `loopzero-sdk@0.7.1`.
 | `createControlStreamSource` | value |
 | `createDevicePairing` | value |
 | `createInMemoryNotificationStore` | value |
+| `createInMemorySignalSubscriptionStore` | value |
 | `createNotificationCenter` | value |
 | `createSessionStore` | value |
 | `createSessionTurnRunner` | value |
+| `createSignalProvider` | value |
 | `createWorkerHub` | value |
 | `createWorkerTurnAgent` | value |
 | `DEFAULT_WORKER_TURN_TIMEOUT_MS` | value |
 | `defaultNotificationPolicy` | value |
+| `githubPullRequestResource` | value |
+| `githubSignals` | value |
 | `isWorkerFrameType` | value |
+| `mcpEventResource` | value |
+| `mcpEventSignal` | value |
+| `mcpNotificationSignal` | value |
+| `mcpResource` | value |
 | `NotificationDeliveryError` | value |
 | `NotificationNotFoundError` | value |
 | `PairingRefusedError` | value |
@@ -890,6 +898,10 @@ Measured against `loopzero-sdk@0.7.1`.
 | `ControlStreamSource` | type |
 | `DevicePairing` | type |
 | `DevicePairingOptions` | type |
+| `GitHubDelivery` | type |
+| `GitHubSignals` | type |
+| `GitHubSignalsOptions` | type |
+| `McpSignalEvent` | type |
 | `NotificationCenter` | type |
 | `NotificationCenterOptions` | type |
 | `NotificationDecision` | type |
@@ -912,6 +924,10 @@ Measured against `loopzero-sdk@0.7.1`.
 | `SessionStoreOptions` | type |
 | `SessionTurnRunner` | type |
 | `SessionTurnRunnerOptions` | type |
+| `Signal` | type |
+| `SignalProvider` | type |
+| `SignalProviderOptions` | type |
+| `SignalSubscriptionStore` | type |
 | `SocketOutcome` | type |
 | `SocketSessions` | type |
 | `SocketTurns` | type |
@@ -2572,6 +2588,7 @@ Measured against `loopzero-sdk@0.7.1`.
 | `createPostgresApprovalLedger` | value |
 | `createPostgresJobStore` | value |
 | `createPostgresNotificationStore` | value |
+| `createPostgresSignalSubscriptionStore` | value |
 | `createPostgresUsageStorage` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
@@ -2588,6 +2605,7 @@ Measured against `loopzero-sdk@0.7.1`.
 | `PostgresNotificationStore` | type |
 | `PostgresPool` | type |
 | `PostgresQueryable` | type |
+| `PostgresSignalSubscriptionStore` | type |
 | `PostgresStoreOperation` | type |
 | `PostgresUsageStorage` | type |
 

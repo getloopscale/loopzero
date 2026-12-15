@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents`: `createQuickJsSandbox({ isolation: 'worker' })` runs code-mode scripts on a worker thread, with a stack limit and the script's `console` output. (#111)
 - `loopzero-agents`: `createNotificationCenter` delivers an event from outside into the session that owns the conversation, with retries and in-memory and PostgreSQL stores. (#114)
 - `loopzero-agents`: a notification `policy` chooses between delivering, queuing, deferring, summarizing, storing and discarding by priority and session state; `SessionStore` gains `isBusy`. (#116)
+- `loopzero-agents`: sessions follow outside resources with `createSignalProvider`; `githubSignals` brings a pull request's reviews, comments and changes of state into the conversation, and `mcpEventSignal` and `mcpNotificationSignal` bring what an MCP server announces. (#131)
 - `loopzero-agents`: `createSharedKnowledge` shares knowledge stores between principals with a role per scope, a write may carry an `expectedVersion`, and `store.activity` lists what happened in order. (#122)
 - `loopzero-agents`: `createKnowledgeSemanticIndex` searches the knowledge store by meaning over a vector store, and `knowledge_search` merges its hits with the ones by words. (#122)
 - `loopzero-host`: a QA Lab scenario takes a `judge` step, which scores the conversation so far against a criterion with the judge the host supplies. (#123)

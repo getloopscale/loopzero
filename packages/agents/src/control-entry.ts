@@ -29,6 +29,30 @@ export {
   type NotificationStore,
 } from './control/notification-store.js'
 export {
+  createSignalProvider,
+  type Signal,
+  type SignalProvider,
+  type SignalProviderOptions,
+} from './control/signals.js'
+export {
+  createInMemorySignalSubscriptionStore,
+  type SignalSubscriptionStore,
+} from './control/signal-subscriptions.js'
+export {
+  githubPullRequestResource,
+  githubSignals,
+  type GitHubDelivery,
+  type GitHubSignals,
+  type GitHubSignalsOptions,
+} from './control/github-signals.js'
+export {
+  mcpEventResource,
+  mcpEventSignal,
+  mcpNotificationSignal,
+  mcpResource,
+  type McpSignalEvent,
+} from './control/mcp-signals.js'
+export {
   timelineSessionTurn,
   type TimelineSessionTurnOptions,
 } from './control/timeline-session-turn.js'

@@ -52,7 +52,7 @@ export interface SessionTurnContext<A> {
 
 export interface SessionStoreOptions<A = SdkAgentHandle<SdkMessage>> {
   /** Builds one session's agent, on that session's first turn. */
-  build: () => Promise<A>
+  build: (session: string) => Promise<A>
   /**
    * Runs one turn on a kept agent, in place of the SDK-handle turn. Required when `A` is not an
    * `SdkAgentHandle`; it may throw, and the store decides what an interrupted or failed turn answers.
@@ -300,7 +300,7 @@ async function agentFor<A>(
   }
   let agent: A
   try {
-    agent = await state.options.build()
+    agent = await state.options.build(session)
   } catch (error) {
     state.entries.delete(session)
     return { ok: false, code: 'turn_failed', reason: describe(error) }
