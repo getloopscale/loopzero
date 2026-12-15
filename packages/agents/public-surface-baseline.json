@@ -24117,6 +24117,14 @@
             "dist/signal-subscriptions-<hash>.d.ts#NotificationStatus": "type NotificationStatus = 'pending' | 'delivered' | 'failed' | 'stored' | 'discarded';"
           }
         },
+        "McpServerNotification": {
+          "tier": "stable",
+          "declaration": "export type McpServerNotification = (McpNotificationBase & {\n    readonly kind: \"resource_updated\";\n    readonly uri: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"resource_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"tool_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"prompt_list_changed\";\n}) | (McpNotificationBase & {\n    readonly kind: \"log_message\";\n    readonly level: McpLogLevel;\n    readonly logger?: string;\n    readonly data: unknown;\n}) | (McpNotificationBase & {\n    readonly kind: \"progress\";\n    readonly progressToken: string | number;\n    readonly progress: number;\n    readonly total?: number;\n    readonly message?: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"cancelled\";\n    readonly requestId: string | number;\n    readonly reason?: string;\n}) | (McpNotificationBase & {\n    readonly kind: \"other\";\n    readonly params: unknown;\n});",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "McpSignalEvent": {
           "tier": "stable",
           "declaration": "interface McpSignalEvent {\n    readonly eventId: string;\n    readonly name: string;\n    readonly timestamp: string;\n    readonly data: Readonly<Record<string, unknown>>;\n}",

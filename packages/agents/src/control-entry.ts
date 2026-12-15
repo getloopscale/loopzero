@@ -52,6 +52,8 @@ export {
   mcpResource,
   type McpSignalEvent,
 } from './control/mcp-signals.js'
+// `mcpNotificationSignal` takes it.
+export type { McpServerNotification } from 'loopzero-sdk/mcp'
 export {
   timelineSessionTurn,
   type TimelineSessionTurnOptions,
