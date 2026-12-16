@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.3.10, loopzero 0.9.3] - 2026-12-16
+
 ### Security
 
 - `loopzero`: the `vite` peer range starts at 7.3.8, the first release without [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), a remote code execution through a network-exposed development server.

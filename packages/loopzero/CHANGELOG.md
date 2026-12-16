@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.9.3
+
+### Patch Changes
+
+- d175f6e: The `vite` peer range starts at 7.3.8, the first release without GHSA-p4f5-76q4-ffq7, a remote code execution through a network-exposed development server.
+
 ## 0.9.2
 
 Never published to npm: the release stopped on a development dependency advisory, and these changes ship in the next version.
@@ -1029,8 +1035,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                      were found and every /api/agents/* route will 404.
+                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                        were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

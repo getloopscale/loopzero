@@ -1,5 +1,14 @@
 # create-loopzero
 
+## 0.3.10
+
+### Patch Changes
+
+- The scaffold's pins now match what this release publishes, so a project created from it
+  installs the version just cut rather than the previous one:
+
+  - loopzero: ^0.9.2 -> ^0.9.3
+
 ## 0.3.9
 
 Never published to npm: the release stopped on a development dependency advisory, and these changes ship in the next version.
