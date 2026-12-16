@@ -11,9 +11,17 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+### Added
+
+- Talk mode can run on one OpenAI model that hears and speaks: `LOOPCLAW_TALK_REALTIME_MODEL`. It hands every request beyond small talk to the chat's agent, so tools and approvals work as for typed messages. (getloopscale/loopzero#125, getloopscale/loopzero-sdk#50)
+- A QA scenario can have a model score the conversation, with a `judge` step and `LOOPCLAW_QA_JUDGE_MODEL`. (getloopscale/loopzero#123, getloopscale/loopzero-sdk#48)
+
 ### Changed
 
-- Runs on `loopzero-sdk` 0.7.1. On an Anthropic model, an image an MCP tool returns now reaches the model. (getloopscale/loopzero-sdk#24, getloopscale/loopzero-sdk#38)
+- The oldest supported Node is 22.19. It was 22.18.
+- Runs on `loopzero-sdk` 0.8.0 and the gateway packages of the same day. On an Anthropic model, an image an MCP tool returns now reaches the model. (getloopscale/loopzero-sdk#24, getloopscale/loopzero-sdk#38)
 
 ## [0.6.6] - 2026-12-13
 

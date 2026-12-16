@@ -42,7 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`: a worker that stops gives back the jobs it had leased and not started, instead of running them all before it ends. (#117)
 - `loopzero-host`: a `speech` event of a talk session may carry `continues`, for the next piece of the answer already playing. `loopzero-host/talk-capture` plays the pieces back to back; a client with a player of its own has to queue them when the session runs on a realtime voice. (#125)
 - `loopzero-agents`: a knowledge search hit has a `snippet`, and the `knowledge_search` tool answers with it instead of the whole body. (#122)
-- `create-loopzero`: a new project installs `loopzero-sdk` 0.7.1 or later.
+- `create-loopzero`: a new project installs `loopzero-sdk` 0.8 and `loopzero-ui` 0.4.
+- `loopzero`: accepts `loopzero-ui` 0.4 as its peer.
 
 ### Fixed
 
@@ -53,6 +54,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Security
 
 - `loopzero`: an approval is settled only through the path of the agent that raised it. The approve endpoint read the policy of the agent named in the path, so the person who started a run could approve its gated tool through another agent's path, even when the policy of the agent that asked refused them. (#126)
+
+## [loopclaw 0.7.0] - 2026-12-15
+
+### Added
+
+- `loopclaw`: talk mode can run on one OpenAI model that hears and speaks, with `LOOPCLAW_TALK_REALTIME_MODEL`. (#125)
+- `loopclaw`: a QA scenario can have a model score the conversation, with a `judge` step and `LOOPCLAW_QA_JUDGE_MODEL`. (#123)
+
+### Changed
+
+- `loopclaw`: runs on `loopzero-sdk` 0.8.0 and needs Node 22.19 or newer.
 
 ## [create-loopzero 0.3.6, loopzero-host 0.6.0, loopzero 0.8.0] - 2026-12-14
 

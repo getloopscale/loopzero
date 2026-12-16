@@ -18,7 +18,8 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
-- Runs on `loopzero-sdk` 0.7.1. On an Anthropic model, an image an MCP tool returns now reaches the model. (getloopscale/loopzero-sdk#24, getloopscale/loopzero-sdk#38)
+- The oldest supported Node is 22.19.
+- Runs on `loopzero-sdk` 0.8.0 and `loopzero-tui` 0.2. On an Anthropic model, an image an MCP tool returns now reaches the model. (getloopscale/loopzero-sdk#24, getloopscale/loopzero-sdk#38)
 
 ## [0.29.3] - 2026-12-11
 

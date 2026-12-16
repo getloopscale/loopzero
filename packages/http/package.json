@@ -85,7 +85,7 @@
     }
   },
   "devDependencies": {
-    "loopzero-di": "0.1.0",
+    "loopzero-di": "0.2.0",
     "@swc/core": "^1.15.41",
     "reflect-metadata": "^0.2.2",
     "tsup": "^8.5.1",

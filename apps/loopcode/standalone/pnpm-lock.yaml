@@ -40,13 +40,13 @@ importers:
         version: 6.48.0
       loopzero-agents:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
+        version: 0.1.0(@opentelemetry/api@1.9.1)(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-agents-pty:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))
+        version: 0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))
       loopzero-sdk:
-        specifier: 0.7.1
-        version: 0.7.1(ws@8.23.0)
+        specifier: 0.8.0
+        version: 0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)
       prettier:
         specifier: ^3.0.0
         version: 3.10.1
@@ -61,7 +61,7 @@ importers:
         version: 8.74.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/agent:
     dependencies:
@@ -70,13 +70,13 @@ importers:
         version: link:../shared
       loopzero-agents:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
+        version: 0.1.0(@opentelemetry/api@1.9.1)(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-agents-pty:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))
+        version: 0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))
       loopzero-sdk:
-        specifier: 0.7.1
-        version: 0.7.1(ws@8.23.0)
+        specifier: 0.8.0
+        version: 0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)
       smol-toml:
         specifier: ^1.7.0
         version: 1.9.1
@@ -99,20 +99,20 @@ importers:
         specifier: link:../tui
         version: link:../tui
       loopzero-acp:
-        specifier: 0.1.7
-        version: 0.1.7(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.7.1(ws@8.23.0))
+        specifier: 0.1.8
+        version: 0.1.8(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0))
       loopzero-agents:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
+        version: 0.1.0(@opentelemetry/api@1.9.1)(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-presenter:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))(zod@4.6.7)
+        version: 0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))(zod@4.6.7)
 
   packages/shared:
     dependencies:
       loopzero-agents:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
+        version: 0.1.0(@opentelemetry/api@1.9.1)(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
 
   packages/tui:
     dependencies:
@@ -127,16 +127,16 @@ importers:
         version: link:../shared
       loopzero-agents:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
+        version: 0.1.0(@opentelemetry/api@1.9.1)(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7)
       loopzero-agents-pty:
         specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))
+        version: 0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))
       loopzero-sdk:
-        specifier: 0.7.1
-        version: 0.7.1(ws@8.23.0)
+        specifier: 0.8.0
+        version: 0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)
       loopzero-tui:
-        specifier: ^0.1.0
-        version: 0.1.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1)
+        specifier: ^0.2.0
+        version: 0.2.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1)
       lowlight:
         specifier: ^3.0.0
         version: 3.3.0
@@ -491,12 +491,24 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
+  '@modelcontextprotocol/client@2.5.0':
+    resolution: {integrity: sha512-timRBD/kfCcYsLoo8IVonaNJmMx5HHBe74gpdCqShZwykkW9XyhUXbvO6M6Fq1KYrs3bOnJ8VKw36hji8lSscQ==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/core@2.5.0':
+    resolution: {integrity: sha512-rnEcZtyZm/TLb0jmeeHpq4vRGFqUWjwx/6Jrlp3Bd41xAIDD6V27h8E+551bI6NjRIBybN74dUA5rWdKlKeD4A==}
+    engines: {node: '>=20'}
+
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
 
   '@oxc-parser/binding-android-arm-eabi@0.156.0':
     resolution: {integrity: sha512-RMq7DKNzEp1T51QKNLTn0NryNEt2IYfh7mZBlIdi2Ju52ltOEDMeIXv0XBpA6dL7j7ChjlcovtGcc1Jv4qMipg==}
@@ -1242,6 +1254,14 @@ packages:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
 
+  eventsource-parser@3.1.1:
+    resolution: {integrity: sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==}
+    engines: {node: '>=18.0.0'}
+
+  eventsource@3.0.7:
+    resolution: {integrity: sha512-CRT1WTyuQoD771GW56XEZFQ/ZoSfWid1alKGDYMmkt2yl8UXrVR4pspqWNEcqKvVIzg6PAltWjxcSSPrboA4iA==}
+    engines: {node: '>=18.0.0'}
+
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
@@ -1455,6 +1475,9 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
+
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
 
@@ -1575,13 +1598,13 @@ packages:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
 
-  loopzero-acp@0.1.7:
-    resolution: {integrity: sha512-ao7JgNyOTqYnDYibyW7HebspiZvmyo1U2gK1WiihISKrOmDyEYzstGxCgo66bKAhZ+v5MbSMbpTZDdmB3OeLaQ==}
-    engines: {node: '>=22.12.0'}
+  loopzero-acp@0.1.8:
+    resolution: {integrity: sha512-P/WsWNeyuqoIWVJr9uD4ghHjiwcTTMfl+MvWgMw4B1XEnz7SDG2aNC2YHKJRUHRNnXsor3fZtpV66t2+q93ANg==}
+    engines: {node: '>=22.19.0'}
     hasBin: true
     peerDependencies:
       '@agentclientprotocol/sdk': ^0.22.1
-      loopzero-sdk: ^0.7.0
+      loopzero-sdk: 0.8.0
 
   loopzero-agents-pty@0.1.0:
     resolution: {integrity: sha512-21T6nIj9lMjURmLnpH0OwQz4W31MA5WlJQbQ1UXTImlasYf9T68Bdz8bqRVgXRvDwOodm3WkfZxP+zQmuRaPMw==}
@@ -1716,12 +1739,12 @@ packages:
       ws:
         optional: true
 
-  loopzero-sdk@0.7.1:
-    resolution: {integrity: sha512-NLHKDu4LLRHHltKIY6K+JXkgnoK6Mtu0OjhpH6dVZmAjkHdepPY6KeKt+8QN81J0eJi3BisCr151fqzj9r6cfQ==}
-    engines: {node: '>=22.12.0'}
+  loopzero-sdk@0.8.0:
+    resolution: {integrity: sha512-lDP4iqeb3ZoAI/vWrWhNLK/KJUT2Ez3+3FFzcvVbx+xvo1ipNKzJkWO0rnkxRDXKLVUvP3vxY64ViOmqVQDR5A==}
+    engines: {node: '>=22.19.0'}
     peerDependencies:
       '@lancedb/lancedb': ^0.30.0
-      '@opentelemetry/api': ^1.9.0
+      '@opentelemetry/api': 1.9.1
       '@opentelemetry/exporter-metrics-otlp-http': ^0.223.0
       '@opentelemetry/exporter-prometheus': ^0.223.0
       '@opentelemetry/exporter-trace-otlp-http': ^0.223.0
@@ -1730,11 +1753,12 @@ packages:
       '@opentelemetry/sdk-metrics': ^2.0.0
       '@opentelemetry/sdk-trace-base': ^2.0.0
       '@types/ws': '>=8.0.0'
-      better-sqlite3: ^12.0.0
+      better-sqlite3: ^12.10.0
       onnxruntime-node: '>=1.17.0'
       proper-lockfile: ^4.1.2
       sqlite-vec: ^0.1.0
-      ws: '>=8.23.0'
+      vitest: '*'
+      ws: 8.23.1
     peerDependenciesMeta:
       '@lancedb/lancedb':
         optional: true
@@ -1764,12 +1788,14 @@ packages:
         optional: true
       sqlite-vec:
         optional: true
+      vitest:
+        optional: true
       ws:
         optional: true
 
-  loopzero-tui@0.1.0:
-    resolution: {integrity: sha512-aSd+MMIzMM7DGzh7pKWtirK0MjyAtepR6p9BEvJCo9V5kRb/rgCOJwG2Wzs1ww/23AQVMBvjM/TwZkVfumYGrQ==}
-    engines: {node: '>=22.12.0'}
+  loopzero-tui@0.2.0:
+    resolution: {integrity: sha512-o3htY4nkz8+e62bnWcfDLrGykviaJ+G+vZ2v0NuBQCeU0RfzhJHSWG65YyieVul0UcIS1PkmGNmj9X4a/Ax+XA==}
+    engines: {node: '>=22.19.0'}
     peerDependencies:
       figlet: ^1.7.0
       loopzero-presenter: '>=0.1.0 <1.0.0'
@@ -1898,6 +1924,10 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pkce-challenge@5.0.2:
+    resolution: {integrity: sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==}
+    engines: {node: '>=16.20.0'}
 
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
@@ -2601,12 +2631,29 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
+  '@modelcontextprotocol/client@2.5.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.5.0
+      '@opentelemetry/api': 1.9.1
+      cross-spawn: 7.0.6
+      eventsource: 3.0.7
+      eventsource-parser: 3.1.1
+      jose: 6.3.1
+      pkce-challenge: 5.0.2
+      zod: 4.6.7
+
+  '@modelcontextprotocol/core@2.5.0':
+    dependencies:
+      zod: 4.6.7
+
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)':
     dependencies:
       '@emnapi/core': 1.11.2
       '@emnapi/runtime': 1.11.2
       '@tybys/wasm-util': 0.10.5
     optional: true
+
+  '@opentelemetry/api@1.9.1': {}
 
   '@oxc-parser/binding-android-arm-eabi@0.156.0':
     optional: true
@@ -2923,7 +2970,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -3065,7 +3112,7 @@ snapshots:
   cli-truncate@6.1.0:
     dependencies:
       slice-ansi: 9.0.1
-      string-width: 8.2.1
+      string-width: 8.3.0
 
   cli-truncate@6.2.0:
     dependencies:
@@ -3271,6 +3318,12 @@ snapshots:
 
   esutils@2.0.3: {}
 
+  eventsource-parser@3.1.1: {}
+
+  eventsource@3.0.7:
+    dependencies:
+      eventsource-parser: 3.1.1
+
   expect-type@1.4.0: {}
 
   fast-deep-equal@3.1.3: {}
@@ -3456,6 +3509,8 @@ snapshots:
 
   jiti@2.7.0: {}
 
+  jose@6.3.1: {}
+
   js-tokens@10.0.2: {}
 
   js-tokens@4.0.0: {}
@@ -3548,23 +3603,23 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
-  loopzero-acp@0.1.7(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.7.1(ws@8.23.0)):
+  loopzero-acp@0.1.8(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)):
     dependencies:
       '@agentclientprotocol/sdk': 0.22.1(zod@4.6.7)
-      loopzero-sdk: 0.7.1(ws@8.23.0)
+      loopzero-sdk: 0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)
 
-  loopzero-agents-pty@0.1.0(loopzero-sdk@0.7.1(ws@8.23.0)):
+  loopzero-agents-pty@0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)):
     dependencies:
-      loopzero-sdk-pty: 0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))
+      loopzero-sdk-pty: 0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))
     transitivePeerDependencies:
       - loopzero-sdk
 
-  loopzero-agents@0.1.0(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7):
+  loopzero-agents@0.1.0(@opentelemetry/api@1.9.1)(loopzero-http@0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7))(react@19.3.1)(vitest@4.1.12)(ws@8.23.0)(zod@4.6.7):
     dependencies:
       loopzero-http: 0.1.0(react@19.3.1)(reflect-metadata@0.2.2)(zod@4.6.7)
-      loopzero-presenter: 0.1.0(loopzero-sdk@0.1.2(ws@8.23.0))(zod@4.6.7)
-      loopzero-sdk: 0.1.2(ws@8.23.0)
-      loopzero-sdk-tools: 0.1.0(loopzero-sdk@0.1.2(ws@8.23.0))(vitest@4.1.12)(zod@4.6.7)
+      loopzero-presenter: 0.1.0(loopzero-sdk@0.1.2(@opentelemetry/api@1.9.1))(zod@4.6.7)
+      loopzero-sdk: 0.1.2(@opentelemetry/api@1.9.1)(ws@8.23.0)
+      loopzero-sdk-tools: 0.1.0(loopzero-sdk@0.1.2(@opentelemetry/api@1.9.1)(ws@8.23.0))(vitest@4.1.12)(zod@4.6.7)
       yaml: 2.9.0
       zod: 4.6.7
     optionalDependencies:
@@ -3597,52 +3652,56 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  loopzero-presenter@0.1.0(loopzero-sdk@0.1.2(ws@8.23.0))(zod@4.6.7):
+  loopzero-presenter@0.1.0(loopzero-sdk@0.1.2(@opentelemetry/api@1.9.1))(zod@4.6.7):
     dependencies:
       diff: 8.0.4
       parse-diff: 0.12.0
     optionalDependencies:
-      loopzero-sdk: 0.1.2(ws@8.23.0)
+      loopzero-sdk: 0.1.2(@opentelemetry/api@1.9.1)(ws@8.23.0)
       zod: 4.6.7
 
-  loopzero-presenter@0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))(zod@4.6.7):
+  loopzero-presenter@0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))(zod@4.6.7):
     dependencies:
       diff: 8.0.4
       parse-diff: 0.12.0
     optionalDependencies:
-      loopzero-sdk: 0.7.1(ws@8.23.0)
+      loopzero-sdk: 0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)
       zod: 4.6.7
 
-  loopzero-sdk-pty@0.1.0(loopzero-sdk@0.7.1(ws@8.23.0)):
+  loopzero-sdk-pty@0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)):
     dependencies:
-      loopzero-sdk: 0.7.1(ws@8.23.0)
+      loopzero-sdk: 0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0)
     optionalDependencies:
       node-pty: 1.1.0
 
-  loopzero-sdk-tools@0.1.0(loopzero-sdk@0.1.2(ws@8.23.0))(vitest@4.1.12)(zod@4.6.7):
+  loopzero-sdk-tools@0.1.0(loopzero-sdk@0.1.2(@opentelemetry/api@1.9.1)(ws@8.23.0))(vitest@4.1.12)(zod@4.6.7):
     dependencies:
-      loopzero-sdk: 0.1.2(ws@8.23.0)
+      loopzero-sdk: 0.1.2(@opentelemetry/api@1.9.1)(ws@8.23.0)
       zod: 4.6.7
     optionalDependencies:
-      vitest: 4.1.12(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  loopzero-sdk@0.1.2(ws@8.23.0):
-    dependencies:
-      croner: 9.1.0
-      jsonrepair: 3.15.0
-      zod: 4.6.7
-    optionalDependencies:
-      ws: 8.23.0
-
-  loopzero-sdk@0.7.1(ws@8.23.0):
+  loopzero-sdk@0.1.2(@opentelemetry/api@1.9.1)(ws@8.23.0):
     dependencies:
       croner: 9.1.0
       jsonrepair: 3.15.0
       zod: 4.6.7
     optionalDependencies:
+      '@opentelemetry/api': 1.9.1
       ws: 8.23.0
 
-  loopzero-tui@0.1.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1):
+  loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12)(ws@8.23.0):
+    dependencies:
+      '@modelcontextprotocol/client': 2.5.0
+      croner: 9.1.0
+      jsonrepair: 3.15.0
+      zod: 4.6.7
+    optionalDependencies:
+      '@opentelemetry/api': 1.9.1
+      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      ws: 8.23.0
+
+  loopzero-tui@0.2.0(@types/react@19.3.3)(loopzero-presenter@0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))(zod@4.6.7))(lowlight@3.3.0)(react@19.3.1):
     dependencies:
       '@alcalzone/ansi-tokenize': 0.1.3
       chalk: 5.6.2
@@ -3660,7 +3719,7 @@ snapshots:
       wrap-ansi: 10.0.0
       yoga-layout: 3.2.1
     optionalDependencies:
-      loopzero-presenter: 0.1.0(loopzero-sdk@0.7.1(ws@8.23.0))(zod@4.6.7)
+      loopzero-presenter: 0.1.0(loopzero-sdk@0.8.0(@opentelemetry/api@1.9.1)(vitest@4.1.12))(zod@4.6.7)
       lowlight: 3.3.0
     transitivePeerDependencies:
       - '@types/react'
@@ -3808,6 +3867,8 @@ snapshots:
   picomatch@4.0.5: {}
 
   picomatch@4.0.7: {}
+
+  pkce-challenge@5.0.2: {}
 
   postcss@8.5.34:
     dependencies:
@@ -4046,7 +4107,7 @@ snapshots:
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vitest@4.1.12(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(@vitest/coverage-v8@4.1.12)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/mocker': 4.1.12(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -4069,6 +4130,7 @@ snapshots:
       vite: 8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
+      '@opentelemetry/api': 1.9.1
       '@types/node': 22.20.7
       '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
     transitivePeerDependencies:
@@ -4089,14 +4151,14 @@ snapshots:
 
   widest-line@6.0.0:
     dependencies:
-      string-width: 8.2.1
+      string-width: 8.3.0
 
   word-wrap@1.2.5: {}
 
   wrap-ansi@10.0.0:
     dependencies:
       ansi-styles: 6.2.3
-      string-width: 8.2.1
+      string-width: 8.3.0
       strip-ansi: 7.2.0
 
   wrap-ansi@10.0.2:
