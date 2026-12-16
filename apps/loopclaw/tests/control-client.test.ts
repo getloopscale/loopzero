@@ -180,7 +180,8 @@ describe("runWithOutputMask", () => {
     expect(all).toContain("failed with");
     expect(all).not.toContain(TOKEN);
     expect(all).not.toContain(key);
-  });
+    // A fresh Node process that loads tsx: the 5 s default ran out twice under the full suite.
+  }, 60_000);
 
   it("restores the streams once main settles, even when it throws", async () => {
     const writes: string[] = [];
