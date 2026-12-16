@@ -6,39 +6,41 @@
  *
  * Flow: @Agent decorator → compileAgent() → createSdkAgentStream() → SDK Agent.create() → Run.stream()
  */
-import type { ToolRefusal } from 'loopzero-presenter'
-// M96 — the rationale below, and the `prettier-ignore`, exist for lint budget: this file sits at the
-// `max-lines` ceiling (500 lines of code) and the break prettier would make in this import costs
-// +11 lines, enough to blow the gate. The `prettier-ignore` must be the LAST comment before the node.
-// When `sdk-adapter.ts` is split, the directive goes with it.
-// prettier-ignore
-import type { AgentDefinition, BudgetTracker, CostBreakdown, CustomTool, InlineSkill, InteractionUpdate, ModelSelection, Plugin, PluginsSettings, ProviderRoutingSettings, RunEventSink, SDKAgent, SDKMessage, SDKUserMessage, SendOptions } from 'loopzero-sdk'
+import type {
+  AgentDefinition,
+  BudgetTracker,
+  CostBreakdown,
+  CustomTool,
+  InlineSkill,
+  InteractionUpdate,
+  ModelSelection,
+  Plugin,
+  PluginsSettings,
+  ProviderRoutingSettings,
+  RunEventSink,
+  SendOptions,
+} from 'loopzero-sdk'
 import type { RetryOptions } from 'loopzero-sdk/retry'
 import type { Skill } from 'loopzero-sdk/skills'
 
 import { debugLog } from '../debug-log.js'
-import type { Guardrail } from '../guardrails/index.js'
-import { resolveSkillsSettings } from '../skills-resolver.js'
 import type { ReasoningEffort } from '../types.js'
 import { createRunUsageMeter, type RunUsageMeter } from '../usage/run-usage.js'
 
 import { wireInlineSkillRead } from './advertised-skill-read.js'
 import type { CompiledAgentOptions, CompiledTool } from './agent-compiler.js'
 import type { AgentStreamEvent } from './agent-stream-events.js'
-import { applyPosture, type ApprovalPosture } from './approval-posture.js'
 import { acquireSharedAgent, releaseSharedAgent } from './compiled-wiring.js'
-import { type AgentDefinition as LoopZeroAgentDefinition } from './define-agent.js'
-import { type DefinitionOrThunk, resolveProjection } from './definition-or-thunk.js'
 import type { SdkMessage } from './event-translator.js'
-import { withGuardrails, withTypedStream } from './handle-wrappers.js'
 import {
   buildModelSelection,
   contextWindowOf,
   modelIdOf,
   resolveReasoningEffort,
 } from './model-selection.js'
-import { dropRunRefusals, retainRun, takeRefusal } from './refusal-ledger.js'
-import { assembleM8CreateOptions, realUsageDone, withShell } from './sdk-adapter-create-options.js'
+import { type PendingRefusal, refusalFromRunEvent, resolveRefusal } from './pending-refusal.js'
+import { dropRunRefusals, retainRun } from './refusal-ledger.js'
+import { assembleM8CreateOptions, realUsageDone } from './sdk-adapter-create-options.js'
 import type { SdkRunUsage } from './sdk-adapter-create-options.js'
 import { sdkErrorEvent } from './sdk-error.js'
 import {
@@ -51,6 +53,8 @@ import { extractThinkTagStream } from './think-tag-extractor.js'
 import { withInjectedToolContext, type ToolContextInjection } from './tool-context-injection.js'
 import { stripToolDialectStream } from './tool-dialect-stripper.js'
 import { runTurnWithRetry, type TurnOutcome } from './turn-retry.js'
+
+export type { SdkAgentHandle, SdkSendOptions, SdkTurnHandle } from './sdk-handles.js'
 
 /**
  * Per-request overrides forwarded into `Agent.create` (V4-L.2 + V4-L.3). Bundled into
@@ -206,7 +210,7 @@ function withLeakedDialectRecovery(providers: ProviderRoutingSettings): Provider
  * loopzero#58: per-run `recoverLeakedToolCalls` (overrides compiled) opts the routed provider into
  * SDK leaked-dialect recovery by cloning the routes with `extractToolCallsFromContent`.
  */
-function buildExtraCreateOptions(
+export function buildExtraCreateOptions(
   overrides: RuntimeOverrides,
   compiled: CompiledAgentOptions,
 ): Record<string, unknown> {
@@ -351,7 +355,7 @@ interface SdkRuntime {
  * is not installed (the caller emits `SDK_NOT_INSTALLED`). SDK 4.0 (SE40) writes the session transcript
  * natively — there is no pluggable storage to load; persistence is automatic (see `local.baseDir`).
  */
-async function loadSdkRuntime(): Promise<SdkRuntime | null> {
+export async function loadSdkRuntime(): Promise<SdkRuntime | null> {
   try {
     const sdk = await import('loopzero-sdk')
     // SE36 (SDK v3.0) — the public factories became `X.create()`: `defineTool`→`Tool.create`,
@@ -418,7 +422,7 @@ function hasZodInputSchema(schema: unknown): boolean {
  * `meter` is set, the same wrapper adds `ctx.usage` (loopzero#475). With NEITHER, handlers are passed
  * through unwrapped and by the same reference — byte-identical to pre-M7.
  */
-function buildSdkTools(
+export function buildSdkTools(
   compiledTools: CompiledTool[],
   defineTool: (spec: {
     name: string
@@ -481,8 +485,9 @@ function runContextSource(overrides: RuntimeOverrides, compiled: CompiledAgentOp
 }
 
 /** M74 — resolves the credential when the stream/session STARTS; with a `string` the value arrived frozen. */
-const resolverApiKey = async (k: string | (() => string | Promise<string>)): Promise<string> =>
-  typeof k === 'function' ? await k() : k
+export const resolverApiKey = async (
+  k: string | (() => string | Promise<string>),
+): Promise<string> => (typeof k === 'function' ? await k() : k)
 
 export function createSdkAgentStream(
   compiled: CompiledAgentOptions,
@@ -592,7 +597,7 @@ export function createSdkAgentStream(
  * framework-resolved app root when known (mount-agent threads it), so sessions persist per-app;
  * unset ⇒ SDK default (`~/.loopzero`).
  */
-function applyLocalOverrides(
+export function applyLocalOverrides(
   m8: { local?: Record<string, unknown> },
   overrides: RuntimeOverrides,
 ): void {
@@ -621,57 +626,6 @@ function resolveCreateOptions(
     })
   }
   return { m8, extra }
-}
-
-/** SDK `permission_denied` `source` → who refused. `file_hook` is a hook; the rest are plugin vetoes. */
-function refusalFromRunEvent(ev: unknown): PendingRefusal | undefined {
-  if (typeof ev !== 'object' || ev === null) return undefined
-  const e = ev as {
-    type?: unknown
-    toolCallId?: unknown
-    toolName?: unknown
-    runId?: unknown
-    source?: unknown
-    message?: unknown
-  }
-  if (e.type !== 'permission_denied' || typeof e.toolCallId !== 'string' || e.toolCallId === '') {
-    return undefined
-  }
-  const by = e.source === 'file_hook' ? 'hook' : 'plugin'
-  return {
-    callId: e.toolCallId,
-    toolName: typeof e.toolName === 'string' ? e.toolName : '',
-    ...(typeof e.runId === 'string' ? { runId: e.runId } : {}),
-    ...(typeof e.message === 'string' ? { message: e.message } : {}),
-    ...(typeof e.source === 'string' ? { source: e.source } : {}),
-    fallback: { by, ...(typeof e.message === 'string' ? { reason: e.message } : {}) },
-  }
-}
-
-/**
- * A `permission_denied` the run reported. `fallback` is source-derived; a framework veto recorded in
- * the refusal ledger for the same run and tool replaces it (see `resolveRefusal`).
- */
-interface PendingRefusal {
-  callId: string
-  toolName: string
-  runId?: string
-  fallback: ToolRefusal
-  message?: string
-  /** The SDK's denial source: only a `plugin` denial can be a framework veto. */
-  source?: string
-  resolved?: ToolRefusal
-}
-
-/** Ledger entry for this denial when the framework made the veto, else the source-derived guess. */
-function resolveRefusal(p: PendingRefusal, handleRunId: string | undefined): ToolRefusal {
-  if (p.resolved !== undefined) return p.resolved
-  const runId = p.runId ?? handleRunId
-  p.resolved =
-    (runId !== undefined && p.message !== undefined && p.source === 'plugin'
-      ? takeRefusal(runId, p.toolName, p.message)
-      : undefined) ?? p.fallback
-  return p.resolved
 }
 
 function buildSendOptions(
@@ -895,319 +849,4 @@ async function* streamSdkAgent(
   } finally {
     await releaseSharedAgent(agent)
   }
-}
-
-/**
- * The minimal `SDKAgent` surface a serving host needs (ACP checks `agentId: string` + `send: fn`).
- * `Agent.getOrCreate` returns the real SDK agent — this alias just types what {@link toAgentFactory}
- * hands back without re-exporting the full `loopzero-sdk` `Agent` type.
- */
-/**
- * The minimum a turn returns. Structural on purpose (M91's ADR-2).
- *
- * Re-exporting the SDK's type would tie this layer's public signature to theirs — the opposite of
- * what the boundary exists to do, and the same reason `SdkAgentHandle` was already an alias rather
- * than a re-export.
- *
- * `status` and `error` are what the SDK eval runner reads: a row is scored only when
- * `status === 'finished'`, and otherwise errors with `error?.message ?? 'run <status>'` (B-413).
- * A guard block never resolves here: it rejects with `GuardrailViolationError` (`send` for input,
- * `wait` for output, loopzero#139). The ACP server (4.0.1) answers that with JSON-RPC -32603 carrying
- * the guard's name and reason, and no text; it keeps `refusal` for `error.code: 'safety_blocked'`.
- */
-export interface SdkTurnHandle<M = AgentStreamEvent> {
-  /** The SDK run id, when the handle has one (`Run.id`). */
-  readonly id?: string
-  wait: () => Promise<SdkTurnOutcome>
-  /**
-   * The turn's events. With the default `M`, the typed bridge contract: `AgentStreamEvent`.
-   *
-   * A handle served to an ACP host carries `SdkMessage` instead (`SdkAgentHandle<SdkMessage>`, what
-   * {@link toAgentFactory} returns): the ACP server dispatches exhaustively on `SDKMessage['type']`
-   * and throws on anything else, so that boundary keeps the SDK's own vocabulary.
-   * `withTypedStream` (`handle-wrappers.ts`) is the adapter between the two, built on
-   * `translateSdkEvent`. Optional: a wait-only handle has none.
-   */
-  stream?: () => AsyncIterable<M>
-  /** The SDK's ordered timeline (`Run.events()`): messages and deltas interleaved. */
-  events?: () => AsyncIterable<SdkTimelineEvent>
-  /** Optional: stops the run. `runAgentTurn` calls it when its signal aborts. */
-  cancel?: () => unknown
-}
-
-/** A message on the SDK's raw `Run.stream()`; discriminate on `type`. */
-export type SdkStreamMessage = SDKMessage
-
-/** What `wait()` resolves: the fields of the SDK's `RunResult` this layer and its consumers read. */
-export interface SdkTurnOutcome {
-  result?: string
-  usage?: { totalTokens?: number; inputTokens?: number; outputTokens?: number }
-  status?: string
-  error?: { message: string; code?: string }
-  /** The SDK's priced cost; an undefined `amountUsd` means unpriced, never free. */
-  cost?: CostBreakdown
-  durationMs?: number
-  /** loopzero#379 — the doom-loop guard stopped the run. */
-  stoppedByDoomLoop?: boolean
-  /** loopzero#379 — the run reached its iteration ceiling. */
-  stoppedAtIterationLimit?: boolean
-}
-
-/**
- * A full SDK run, as a consumer that streams, cancels and reads the timeline needs it: every member
- * is required and `status` is always set. A real SDK `Run` satisfies it; `SdkTurnHandle` stays the
- * lenient shape for injected doubles that implement only `wait()`.
- */
-export interface SdkRun extends SdkTurnHandle<SdkStreamMessage> {
-  wait: () => Promise<SdkTurnOutcome & { status: string }>
-  stream: () => AsyncIterable<SdkStreamMessage>
-  events: () => AsyncIterable<SdkTimelineEvent>
-  cancel: () => Promise<void>
-}
-
-/** Per-turn options: the SDK's own `SendOptions`. */
-export type SdkSendOptions = SendOptions
-
-export interface SdkAgentHandle<M = AgentStreamEvent> {
-  readonly agentId: string
-  /**
-   * B-062 — a tool-using run that returns schema-validated output.
-   *
-   * The SDK's `agent.generate(input, { output })` "runs the agent's NORMAL tool loop (the user's
-   * tools run first) and then coerces the final answer into a Zod schema". It existed and this
-   * handle did not declare it, so a consumer of `loopzero-agents` could reach it only by importing
-   * `loopzero-sdk` directly — the one thing this layer's doctrine forbids.
-   *
-   * The survey that filed this concluded the capability was absent, having measured `generateObject`
-   * — which is the TOOLLESS path by design: it builds a transient agent whose only tool is the
-   * synthetic output tool. Both paths exist and answer different questions.
-   *
-   * OPTIONAL, because a caller-injected handle (tests, a custom transport) need not implement it,
-   * and requiring it would break every such double to add a method most of them never call.
-   *
-   * BOTH wrappers (`handle-wrappers.ts`) forward it, and `pluginManager`. A wrapper that rebuilds the
-   * handle silently removes every method it does not name, and the consumer meets the loss at runtime
-   * as "the handle has no `generate`" after the types said it had one. Each forward is pinned by test.
-   *
-   * It is NOT put through the output guards, stated rather than assumed: `generate` resolves to a
-   * validated OBJECT and those guards moderate TEXT, so running them over a serialised object would
-   * moderate a shape no guard was written against. Guarding the structured path needs its own
-   * decision about what a redaction means to a schema, and inventing one would be the gate that
-   * reports without gating this module already refuses to build.
-   */
-  // The SDK's own generic signature: schema-validated options and the inferred result type.
-  generate?: SDKAgent['generate']
-  readonly pluginManager?: () => unknown
-  /**
-   * M91 — era `(msg: string, opts?: unknown) => unknown`.
-   *
-   * The `unknown` return cost the consumer a whole module: `agents/lib/goal/runner-facade.ts`, 38
-   * lines whose only job was to re-narrow this return into the `send → wait` contract the goal loop
-   * requires. That module's docstring records that, before it, the caller wrote `as never` — and that
-   * **it was under that cover that the goal surface diverged from the real agent for several
-   * milestones**. The layer always knew the shape; it simply did not declare it.
-   *
-   * The shape is **asynchronous**: `SDKAgent.send` returns `Promise<Run>`, and the SDK's
-   * `GoalLoopAgent` declares `send(prompt): Promise<{ wait(): Promise<…> }>`. This milestone's first
-   * attempt typed it as synchronous and the consumer's `tsc` would not have caught it — the facade's
-   * `as never` absorbed the difference. It is literally the divergence the facade's docstring
-   * described, met again while trying to remove it.
-   */
-  send: (msg: string | SDKUserMessage, opts?: SdkSendOptions) => Promise<SdkTurnHandle<M>>
-  dispose: () => Promise<void>
-}
-
-/**
- * An agent whose `send` resolves the strict {@link SdkRun}: what a consumer that streams, cancels
- * and reads priced outcomes (LoopClaw) needs. A real SDK agent satisfies it; `SdkAgentHandle` stays
- * the lenient shape for injected doubles.
- */
-export type SdkRunAgent = Omit<SdkAgentHandle, 'send'> & {
-  send: (msg: string | SDKUserMessage, opts?: SdkSendOptions) => Promise<SdkRun>
-}
-
-/**
- * #12 — bridge a builder/`defineAgent` {@link LoopZeroAgentDefinition} to a real `SDKAgent` FACTORY,
- * so surfaces that require an `SDKAgent` (or `(sessionId) => SDKAgent`) — notably `loopzero acp`,
- * whose entry default-export must be one — can serve an agent defined with the `AgentBuilder.create()` chain.
- *
- * The factory reuses the SAME projection the streaming path uses (`compileAgentDefinition` → tools /
- * model / `assembleM8CreateOptions`), so the served agent has identical tools, model, system prompt,
- * skills, and `mcpServers`. Keyed per `sessionId` via `Agent.getOrCreate` (matches the run path).
- *
- * M96 — the surface DECLARES its {@link ApprovalPosture} and the factory installs the plugin the
- * variant requires. Before, the `compiled.hitl` map was compiled and DISCARDED here. Rationale in
- * `./approval-posture.ts`.
- */
-export function toAgentFactory(
-  def: DefinitionOrThunk,
-  // M74 — the seam the consumer's surfaces actually use (ACP, autonomous loop, delegation).
-  // M96 — `approvals` is MANDATORY: absence was the defect, and an optional field would reintroduce it.
-  opts: {
-    apiKey: string | (() => string | Promise<string>)
-    approvals: ApprovalPosture
-    overrides?: RuntimeOverrides
-    /** Withhold the SDK default `shell`, which `approvals` does not gate. */
-    withholdBuiltinShell?: boolean
-  },
-): (sessionId: string) => Promise<SdkAgentHandle<SdkMessage>> {
-  const overrides = opts.overrides ?? {}
-  const projectPerSession = resolveProjection(def, overrides)
-  return async (sessionId: string): Promise<SdkAgentHandle<SdkMessage>> => {
-    // OBJECT shape: returns the projection already built. THUNK shape: projects now, for this session.
-    const { compiled, model, reasoningEffort, runContext } = await projectPerSession(sessionId)
-    const rt = await loadSdkRuntime()
-    if (!rt) {
-      throw new Error(
-        '[loopzero-agents] loopzero-sdk is not installed — run: pnpm add loopzero-sdk',
-      )
-    }
-    const sdkTools = buildSdkTools(compiled.tools, rt.defineTool, overrides.sdkTools, runContext)
-    // Auto-wire `skill_read` for inline skills (mirror createSdkAgentStream).
-    const skillRt = wireInlineSkillRead(sdkTools, rt, compiled)
-    // A function-valued selection must reach the SDK as static `skills` in every read mode, so the
-    // listing, `skill_read` and a settings-returning resolver (`bundledDirs`, `skillsDir`, …) agree.
-    const created = await withResolvedSkills(compiled, runContext)
-    const { options: m8 } = assembleM8CreateOptions(created)
-    applyLocalOverrides(m8, overrides)
-    const extra = buildExtraCreateOptions(overrides, compiled)
-    applyPosture(extra, m8, opts.approvals, compiled.hitl)
-    const createOptions = {
-      apiKey: await resolverApiKey(opts.apiKey),
-      model: buildModelSelection(model, reasoningEffort),
-      tools: sdkTools,
-      ...m8,
-      ...extra,
-      ...(opts.withholdBuiltinShell === true ? { withheldBuiltinTools: withShell(m8) } : {}),
-    }
-    // The owner's `dispose()` releases its hold; a stream sharing the handle keeps it alive.
-    const entry: ServedEntry = { guards: compiled.guardrails ?? [], max: compiled.maxIterations }
-    const agent = (await acquireSharedAgent(
-      skillRt.Agent,
-      sessionId,
-      createOptions,
-      'served',
-      () => {
-        releaseServedEntry(agent, entry)
-      },
-    )) as SdkAgentHandle<SdkMessage>
-    return servedHandle(agent, entry)
-  }
-}
-
-interface ServedEntry {
-  guards: readonly Guardrail[]
-  max: number | undefined
-}
-interface ServedConfig {
-  send: SdkAgentHandle<SdkMessage>['send']
-  /** Active served holders, oldest first; releases (`dispose()`) drop the oldest. */
-  entries: ServedEntry[]
-}
-const served = new WeakMap<object, ServedConfig>()
-
-/** A served holder released: its guardrails and ceiling stop applying; the others' remain. */
-function releaseServedEntry(agent: object, entry: ServedEntry): void {
-  const cfg = served.get(agent)
-  if (cfg === undefined) return
-  const at = cfg.entries.indexOf(entry)
-  if (at >= 0) cfg.entries.splice(at, 1)
-}
-
-/**
- * The SDK's own handle, always: declared guardrails and a step ceiling are installed on it as its
- * `send`, so every served caller gets the object `Agent.registry.get(id)` returns. As the handle is
- * shared, its `send` enforces what the ACTIVE served holders declared (all their guardrails, the
- * lowest ceiling), recomputed on every send: a caller without guards cannot strip another's, and a
- * released caller's constraints stop applying.
- */
-function servedHandle(
-  agent: SdkAgentHandle<SdkMessage>,
-  entry: ServedEntry,
-): SdkAgentHandle<SdkMessage> {
-  let cfg = served.get(agent)
-  if (cfg === undefined) {
-    const live: ServedConfig = { send: agent.send.bind(agent), entries: [] }
-    cfg = live
-    served.set(agent, live)
-    const base = {
-      agentId: agent.agentId,
-      dispose: () => agent.dispose(),
-      send: (msg: string, sendOpts?: SdkSendOptions) => {
-        const ceilings = live.entries.flatMap((e) => (e.max === undefined ? [] : [e.max]))
-        return live.send(
-          msg,
-          ceilings.length === 0 ? sendOpts : { maxIterations: Math.min(...ceilings), ...sendOpts },
-        )
-      },
-    } as SdkAgentHandle<SdkMessage>
-    Object.defineProperty(agent, 'send', {
-      value: (msg: string, sendOpts?: SdkSendOptions) =>
-        withGuardrails(base, [...new Set(live.entries.flatMap((e) => e.guards))]).send(
-          msg,
-          sendOpts,
-        ),
-      configurable: true,
-      writable: true,
-      enumerable: false,
-    })
-  }
-  cfg.entries.push(entry)
-  return agent
-}
-
-/**
- * {@link toAgentFactory} with the typed bridge contract: the handle's `stream()` yields
- * `AgentStreamEvent` (via `withTypedStream`) instead of the SDK messages ACP reads. Same projection,
- * guards and step ceiling; only the stream's vocabulary differs. Use `toAgentFactory` for a host that
- * dispatches on SDK messages (ACP), and this for a consumer that wants framework events.
- */
-export function toTypedAgentFactory(
-  def: DefinitionOrThunk,
-  opts: Parameters<typeof toAgentFactory>[1],
-): (sessionId: string) => Promise<SdkAgentHandle> {
-  const served = toAgentFactory(def, opts)
-  return async (sessionId: string) => withTypedStream(await served(sessionId))
-}
-
-/**
- * loopzero#139 — wrap a served handle so the declared guardrails actually run.
- *
- * The other half of the reported bypass. `compileAgentDefinition` produces `compiled.guardrails`
- * from `.guardrails([...])`, and only `loop/agent-runner.ts` ever read it — so the SAME definition
- * served over ACP ran with every input and output guard absent. An agent whose author declared
- * "block prompt injection" answered injected prompts; one that declared "redact secrets" returned
- * them. (The HITL half was closed by M96, which made `approvals` a mandatory `ApprovalPosture`.)
- *
- * ## Why here, and not as an SDK plugin
- *
- * The issue proposes compiling guardrails into a `Plugin` so enforcement is runtime-level. Measured
- * against the SDK's hook surface at 4.37.0, that is not achievable: `pre_user_send` returns only
- * `PreUserSendResult { recalledContext? }`, so a handler can add memory context but cannot block or
- * rewrite the prompt; and `post_assistant_reply` is documented fire-and-forget — its return value is
- * discarded and `wait()` never blocks on it. Neither can reject or redact, which is the entire job
- * of a guard. Enforcing there would produce a gate that reports without gating, which is worse than
- * the current honest absence.
- *
- * So it lands where the framework already owns the boundary (ADR-0040 § D2 — guards at the boundary
- * are framework core, not runtime), reusing `runInputGuards`/`runOutputGuards` rather than
- * reimplementing the policy: two copies of a security rule is how the two paths diverged in the
- * first place.
- *
- * ## The residual gap, stated
- *
- * The runner moderates the stream as it flows. The served turn's `stream()` (B-414) yields the
- * guarded completed reply as one message, or nothing on a block, so a block is not mid-token.
- */
-
-/** Fold a function-valued selection into a static `skills.enabled`; a static list is untouched. */
-async function withResolvedSkills(
-  compiled: CompiledAgentOptions,
-  runContext: Record<string, unknown> | undefined,
-): Promise<CompiledAgentOptions> {
-  if (!compiled.skillsResolver) return compiled
-  const settings = await resolveSkillsSettings(compiled.skillsResolver, runContext ?? {})
-  return settings === undefined
-    ? compiled
-    : { ...compiled, skills: { ...compiled.skills, ...settings } }
 }

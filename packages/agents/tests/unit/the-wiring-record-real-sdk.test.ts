@@ -10,7 +10,7 @@ import { z } from 'zod'
 
 import { AgentBuilder } from '../../src/bridge/agent-builder.js'
 import type { CompiledWiring } from '../../src/bridge/index.js'
-import { toAgentFactory } from '../../src/bridge/sdk-adapter.js'
+import { toAgentFactory } from '../../src/bridge/agent-factory.js'
 
 const POSTURE = {
   kind: 'auto-approve' as const,

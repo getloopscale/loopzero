@@ -19,7 +19,7 @@ import { GuardrailViolationError, runInputGuards, runOutputGuards } from '../gua
 import type { AgentStreamEvent } from './agent-stream-events.js'
 import { type SdkMessage, translateSdkEvent } from './event-translator.js'
 import { doneUsage } from './sdk-adapter-create-options.js'
-import type { SdkAgentHandle, SdkSendOptions, SdkTurnHandle } from './sdk-adapter.js'
+import type { SdkAgentHandle, SdkSendOptions, SdkTurnHandle } from './sdk-handles.js'
 
 /**
  * loopzero#363 — carry the declared step ceiling onto the handle {@link toAgentFactory} serves.
@@ -132,11 +132,10 @@ function guardTurn(
           ? out
           : { ...out, result: await runOutputGuards(out.result, guardrails) },
       ))
-  const cancelTurn = (turn as { cancel?: () => Promise<unknown> }).cancel
   return {
     wait: guardedOutcome,
     // Cancellation must reach the inner run: a guarded turn that dropped it could not be aborted.
-    ...(typeof cancelTurn === 'function' ? { cancel: () => cancelTurn.call(turn) } : {}),
+    ...(turn.cancel === undefined ? {} : { cancel: turn.cancel.bind(turn) }),
     async *stream() {
       // The inner stream is read only to learn that it carried an error event. Its text may hold
       // what a guard would redact, so none of it is forwarded: one fixed terminal status is.
@@ -193,7 +192,7 @@ export function withTypedStream(handle: SdkAgentHandle<SdkMessage>): SdkAgentHan
       const source = turn.stream
       return {
         ...(turn.id === undefined ? {} : { id: turn.id }),
-        ...(turn.cancel === undefined ? {} : { cancel: () => turn.cancel?.() }),
+        ...(turn.cancel === undefined ? {} : { cancel: turn.cancel.bind(turn) }),
         wait: () => turn.wait(),
         ...(source === undefined
           ? {}

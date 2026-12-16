@@ -173,7 +173,7 @@ describe('the standalone lockfile is one pnpm would accept frozen', () => {
   })
 
   it('names in each snapshot the same version of a package its key resolves against', () => {
-    const snapshots = [...lock.matchAll(/^ {2}'?[^'\s(]+\(loopzero-sdk@(\S+?)\(ws[^\n]*\n(?: {4}.*\n)*/gm)]
+    const snapshots = [...lock.matchAll(/^ {2}'?[^'\s(]+\(loopzero-sdk@([^\s()]+)[^\n]*\n(?: {4}.*\n)*/gm)]
     // An empty sweep would pass over nothing: the standalone agent does depend on the SDK.
     expect(snapshots.length).toBeGreaterThan(0)
     const stale = snapshots

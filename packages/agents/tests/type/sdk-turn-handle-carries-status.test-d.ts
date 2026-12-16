@@ -20,7 +20,8 @@ import type {
   translateSdkEvent,
 } from '../../src/bridge/event-translator.js'
 import type { withTypedStream } from '../../src/bridge/handle-wrappers.js'
-import type { SdkAgentHandle, SdkTurnHandle, toAgentFactory } from '../../src/bridge/sdk-adapter.js'
+import type { SdkAgentHandle, SdkTurnHandle } from '../../src/bridge/sdk-handles.js'
+import type { toAgentFactory } from '../../src/bridge/agent-factory.js'
 import type { SdkTimelineEvent } from '../../src/bridge/sdk-timeline.js'
 
 type ResolvedTurn = Awaited<ReturnType<SdkTurnHandle['wait']>>

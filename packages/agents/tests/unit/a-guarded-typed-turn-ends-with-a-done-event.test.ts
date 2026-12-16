@@ -29,7 +29,7 @@ vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
 }))
 
-const { toTypedAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { toTypedAgentFactory } = await import('../../src/bridge/agent-factory.js')
 import type { AgentStreamEvent } from '../../src/bridge/agent-stream-events.js'
 import type { Guardrail } from '../../src/guardrails/index.js'
 

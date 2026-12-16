@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `SdkTurnHandle.cancel` returns `Promise<void>`, as the SDK's `Run.cancel` does, so an agent from `toAgentFactory` can be passed to the goal loop of `loopzero-sdk` 0.8.0. A handle of your own whose `cancel` returns something else needs `async cancel() {}`.
 - The oldest supported Node is 22.19 for every package, and for LoopClaw and LoopCode. It was 22.12 (22.18 for LoopClaw). The `loopzero` and `create-loopzero` commands refuse to run on an older one.
 - `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.8.0 or later. An app that pins an older version has to move the pin. (getloopscale/loopzero-sdk#36, getloopscale/loopzero-sdk#38)
 - `loopzero`: a worker that stops gives back the jobs it had leased and not started, instead of running them all before it ends. (#117)

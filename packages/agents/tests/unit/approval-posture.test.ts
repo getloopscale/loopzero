@@ -58,7 +58,7 @@ vi.mock('loopzero-sdk', () => ({
 
 const { takeRefusal } = await import('../../src/bridge/refusal-ledger.js')
 const { defineAgent } = await import('../../src/bridge/define-agent.js')
-const { toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { toAgentFactory } = await import('../../src/bridge/agent-factory.js')
 const { streamAgentTurnInProcess, InProcessApprovalRequiredError } =
   await import('../../src/in-process-turn.js')
 

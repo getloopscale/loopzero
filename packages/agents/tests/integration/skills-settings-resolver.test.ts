@@ -26,7 +26,7 @@ vi.mock('loopzero-sdk', () => ({
 }))
 
 const { AgentBuilder } = await import('../../src/bridge/agent-builder.js')
-const { toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { toAgentFactory } = await import('../../src/bridge/agent-factory.js')
 
 const settings = { bundledDirs: ['/skills'], skillsDir: '/skills' }
 

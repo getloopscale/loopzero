@@ -51,7 +51,8 @@ vi.mock('loopzero-sdk', () => ({
   },
 }))
 
-const { createSdkAgentStream, toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { createSdkAgentStream } = await import('../../src/bridge/sdk-adapter.js')
+const { toAgentFactory } = await import('../../src/bridge/agent-factory.js')
 const { streamAgentUIMessages } = await import('../../src/bridge/agent-endpoint.js')
 const { AgentBuilder } = await import('../../src/bridge/agent-builder.js')
 const { defineAgent, compileAgentDefinition } = await import('../../src/bridge/define-agent.js')

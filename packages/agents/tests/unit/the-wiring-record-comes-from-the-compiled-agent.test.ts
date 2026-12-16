@@ -81,7 +81,7 @@ vi.mock('loopzero-sdk', async (importOriginal) => ({
 
 const { getOrCreateReporting, WIRED_LISTENER } = await import('../../src/bridge/compiled-wiring.js')
 const { AgentBuilder } = await import('../../src/bridge/agent-builder.js')
-const { toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { toAgentFactory } = await import('../../src/bridge/agent-factory.js')
 const { streamAgentTurnInProcess } = await import('../../src/in-process-turn.js')
 
 type Wiring = CompiledWiring

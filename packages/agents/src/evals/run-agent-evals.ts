@@ -21,14 +21,12 @@ import {
   type Scorer,
 } from 'loopzero-sdk/eval'
 
+import { toAgentFactory } from '../bridge/agent-factory.js'
 import type { ApprovalPosture } from '../bridge/approval-posture.js'
 import type { DefinitionOrThunk } from '../bridge/definition-or-thunk.js'
 import type { SdkMessage } from '../bridge/event-translator.js'
-import {
-  toAgentFactory,
-  type RuntimeOverrides,
-  type SdkAgentHandle,
-} from '../bridge/sdk-adapter.js'
+import type { RuntimeOverrides } from '../bridge/sdk-adapter.js'
+import type { SdkAgentHandle } from '../bridge/sdk-handles.js'
 
 /** One input the caller wants checked; the SDK calls it a dataset entry. */
 export interface AgentEvalCase {

@@ -55,7 +55,7 @@ vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
 }))
 
-const { toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { toAgentFactory } = await import('../../src/bridge/agent-factory.js')
 const { GuardrailViolationError } = await import('../../src/guardrails/index.js')
 import type { Guardrail } from '../../src/guardrails/index.js'
 

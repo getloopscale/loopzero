@@ -11,7 +11,8 @@ import { Agent } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'
-import { createSdkAgentStream, toAgentFactory } from '../../src/bridge/sdk-adapter.js'
+import { createSdkAgentStream } from '../../src/bridge/sdk-adapter.js'
+import { toAgentFactory } from '../../src/bridge/agent-factory.js'
 import {
   getOrCreateReporting,
   acquireSharedAgent,

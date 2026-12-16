@@ -28,7 +28,7 @@ vi.mock('loopzero-sdk', async (importOriginal) => {
 })
 
 const { AgentBuilder } = await import('../../src/bridge/agent-builder.js')
-const { toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
+const { toAgentFactory } = await import('../../src/bridge/agent-factory.js')
 const { createLegacySkillBinaries, createSkillLayers } = await import('../../src/skills-entry.js')
 
 function skillRoot(files: Record<string, string>): string {

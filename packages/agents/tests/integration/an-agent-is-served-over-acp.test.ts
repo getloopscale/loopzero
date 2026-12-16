@@ -35,7 +35,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AcpClient } from '../../src/acp/client.js'
 import type { AcpTransport } from '../../src/acp/client.js'
 import { defineAgent } from '../../src/bridge/define-agent.js'
-import { toAgentFactory } from '../../src/bridge/sdk-adapter.js'
+import { toAgentFactory } from '../../src/bridge/agent-factory.js'
 import type { Guardrail } from '../../src/guardrails/index.js'
 
 type ServeOptions = Parameters<typeof serveAcp>[0]
