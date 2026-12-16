@@ -3,7 +3,7 @@
 import { Readable } from 'node:stream'
 
 import type { FastifyPluginCallback, FastifyRequest } from 'fastify'
-import { createLoopZeroHandler, type LoopZeroHandlerOptions } from 'loopzero/server/agent'
+import { createLoopZeroHandler, type LoopZeroHandlerOptions } from 'loopzero/server/handler'
 
 /** The caller, as `subject` returns it. */
 export type AgentCaller = Awaited<ReturnType<NonNullable<LoopZeroHandlerOptions['subject']>>>

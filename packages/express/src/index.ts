@@ -2,7 +2,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-import { createLoopZeroHandler, type LoopZeroHandlerOptions } from 'loopzero/server/agent'
+import { createLoopZeroHandler, type LoopZeroHandlerOptions } from 'loopzero/server/handler'
 
 /** What the middleware reads of an Express request; a Connect one has the first two. */
 export interface ExpressLikeRequest extends IncomingMessage {

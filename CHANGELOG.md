@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `loopzero`: `createLoopZeroHandler` is imported from `loopzero/server/handler`, and `loopzero-express`, `loopzero-fastify` and `loopzero-next` import it from there. On `loopzero/server/agent` it put `tsx` and `esbuild` in the bundle of every app that uses the agent building blocks. (#126)
+
+### Fixed
+
+- `loopclaw`: the npm package builds again. It ships the code mode worker of `loopzero-agents` and leaves out `tsx` and `esbuild`. (#111)
+
 ## [loopzero-agent-store 0.1.0, loopzero-agents-pty 0.2.0, loopzero-agents 0.8.0, loopzero-board 0.1.0, loopzero-connect 0.1.0, create-loopzero 0.3.7, loopzero-express 0.1.0, loopzero-fastify 0.1.0, loopzero-host 0.7.0, loopzero-http 0.2.0, loopzero 0.9.0, loopzero-next 0.1.0, loopzero-presenter 0.2.0, loopzero-remote 0.3.0, loopzero-tauri 0.2.0] - 2026-12-16
 
 ### Added
@@ -18,7 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`: `export const mcpSkills` publishes skills of an agent to MCP clients through the Skills extension. (#121)
 - `loopzero`: `createWorkflowTool` takes `whenSuspended`, which continues a run that suspended. (#120)
 - `loopzero`: `export const feedback` lets people rate the runs of an agent and scores a share of them with scorers, kept in memory or in PostgreSQL. `loopzero feedback <agent>` lists it. (#124)
-- `loopzero`: `createLoopZeroHandler` in `loopzero/server/agent` serves an app's agents from a server that already exists, under a prefix of its choice. (#126)
+- `loopzero`: `createLoopZeroHandler` in `loopzero/server/handler` serves an app's agents from a server that already exists, under a prefix of its choice. (#126)
 - `loopzero-express`, `loopzero-fastify`, `loopzero-next`: new packages that do it as an Express middleware, a Fastify plugin and a Next.js route handler. (#126)
 - `loopzero-agent-store`: new package. Instructions, model and tools of an agent are saved as versions, the next run gets the active one, and activating an earlier version is the rollback, in memory or in PostgreSQL. (#128)
 - `loopzero-agents`: `defineAgentSource` lets a file in `agents/` look its definition up when a run starts. (#128)

@@ -39,6 +39,11 @@ function browserProxyEntry() {
   return join(dirname(fileURLToPath(import.meta.resolve('loopzero-host/browser'))), 'proxy-entry.js')
 }
 
+/** The QuickJS worker of code mode, which loopzero-agents starts from beside its own chunk. */
+function codeModeWorkerEntry() {
+  return join(dirname(fileURLToPath(import.meta.resolve('loopzero-agents'))), 'code-mode-quickjs-worker.js')
+}
+
 /** Every file the package runs, by its path under `dist/service/` without `.js`. */
 export function npmEntries() {
   return {
@@ -46,6 +51,7 @@ export function npmEntries() {
     cli: 'dist/cli.js',
     'skills-registry-main': 'dist/skills-registry-main.js',
     'proxy-entry': browserProxyEntry(),
+    'code-mode-quickjs-worker': codeModeWorkerEntry(),
   }
 }
 
@@ -54,6 +60,8 @@ export function npmEntries() {
  * only after a check that keeps a missing file harmless.
  */
 export const UNSHIPPED_REFERENCES = {
+  '../../dist/code-mode-quickjs-worker.js':
+    "where loopzero-agents looks for its code mode worker when it runs from its sources; it checks beside its chunk first, and the bundle places the worker there",
   '../package.json':
     'the version lookups of cli.js and Ink: LoopClaw inlines its version (__LOOPCLAW_VERSION__), and Ink reads its own only with DEV=true, inside a try',
 }

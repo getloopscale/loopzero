@@ -68,6 +68,10 @@
       "types": "./dist/server/define/index.d.ts",
       "import": "./dist/server/define/index.js"
     },
+    "./server/handler": {
+      "types": "./dist/server/handler/index.d.ts",
+      "import": "./dist/server/handler/index.js"
+    },
     "./server/http": {
       "types": "./dist/server/http/index.d.ts",
       "import": "./dist/server/http/index.js"

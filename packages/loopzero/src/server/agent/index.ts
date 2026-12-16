@@ -33,15 +33,6 @@ export type { Sandbox, CodeModeApi, CodeModeConfig, CodeModePermission } from '.
 export { handleChannelWebhook, parseChannelPath, isChannelPath } from './channel-webhook.js'
 export type { ChannelEnqueue, ChannelMessage, ChannelWebhookConfig } from './channel-webhook.js'
 
-// The app's agents as one `Request` to `Response` function, for a server that already exists.
-export { createLoopZeroHandler } from './loopzero-handler.js'
-export type {
-  LoopZeroCallOptions,
-  LoopZeroHandler,
-  LoopZeroHandlerOptions,
-  LoopZeroNodeCallOptions,
-} from './loopzero-handler.js'
-
 // In-process agent-turn seam (M35, Model A): drive an agent turn in one process with inline HITL.
 // M84 — the transport LIVES in `loopzero-agents`. A pass-through, not a copy (ADR-2).
 export { streamAgentTurnInProcess, InProcessApprovalRequiredError } from 'loopzero-agents'

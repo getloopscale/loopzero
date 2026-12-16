@@ -1,6 +1,6 @@
 /** `loopzero-next`: an app's agents as a Next.js route handler. */
 
-import { createLoopZeroHandler, type LoopZeroHandlerOptions } from 'loopzero/server/agent'
+import { createLoopZeroHandler, type LoopZeroHandlerOptions } from 'loopzero/server/handler'
 
 /** Options of {@link loopzeroRoutes}. */
 export interface LoopZeroNextOptions extends Omit<LoopZeroHandlerOptions, 'projectRoot'> {

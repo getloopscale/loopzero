@@ -223,8 +223,9 @@ describe('the LoopClaw manifest', () => {
 
   it('builds an entry for every process the command line starts', () => {
     expect(Object.keys(npmEntries()).sort()).toEqual(
-      ['cli', 'import-main', 'main', 'main-acp', 'proxy-entry', 'skills-registry-main', 'tui/main'].sort(),
+      ['cli', 'code-mode-quickjs-worker', 'import-main', 'main', 'main-acp', 'proxy-entry', 'skills-registry-main', 'tui/main'].sort(),
     )
     expect(existsSync(npmEntries()['proxy-entry'])).toBe(true)
+    expect(existsSync(npmEntries()['code-mode-quickjs-worker'])).toBe(true)
   })
 })

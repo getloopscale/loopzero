@@ -17,6 +17,8 @@ export default defineConfig([
       // templates) a non-deprecated import path instead of the umbrella.
       'server/agent/index': 'src/server/agent/index.ts',
       'server/auth/index': 'src/server/auth/index.ts',
+      // `createLoopZeroHandler` loads app modules through tsx, so it stays off `server/agent`.
+      'server/handler/index': 'src/server/handler/index.ts',
       'server/cost/index': 'src/server/cost/index.ts',
       // Its own door on purpose — `node:sqlite` must not ride the Web-Standards cost barrel
       // onto an edge runtime (getloopscale/loopzero#459).

@@ -485,7 +485,7 @@ Apache-2.0 — see `LICENSE`.
 routes, the CSRF check, the policies and the streaming of `loopzero start`:
 
 ```ts
-import { createLoopZeroHandler } from 'loopzero/server/agent'
+import { createLoopZeroHandler } from 'loopzero/server/handler'
 
 const agents = createLoopZeroHandler({
   projectRoot: process.cwd(),

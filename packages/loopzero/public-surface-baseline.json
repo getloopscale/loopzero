@@ -343,10 +343,10 @@
             "dist/adapters/agent-mount.d.ts#AgentAuxRoute",
             "dist/adapters/agent-mount.d.ts#ApiKeyResolver",
             "dist/adapters/agent-mount.d.ts#AuxRouteDeps",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/agent-scan-<hash>.d.ts#AgentNode",
             "dist/csrf-<hash>.d.ts#CsrfMode",
             "dist/feedback-<hash>.d.ts#AgentFeedback",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
             "dist/feedback-<hash>.d.ts#RunScore",
             "dist/feedback-<hash>.d.ts#RunScorer",
             "dist/feedback-<hash>.d.ts#ScoredRun",
@@ -356,10 +356,10 @@
             "dist/adapters/agent-mount.d.ts#AgentAuxRoute": "type AgentAuxRoute = {\n    readonly kind: 'card';\n    readonly agent: AgentNode;\n} | {\n    readonly kind: 'approvals';\n    readonly agent: AgentNode;\n} | {\n    readonly kind: 'run-stream';\n    readonly agent: AgentNode;\n    readonly runId: string;\n} | {\n    readonly kind: 'thread-stream';\n    readonly agent: AgentNode;\n    readonly sessionId: string;\n} | {\n    readonly kind: 'thread-message';\n    readonly agent: AgentNode;\n    readonly sessionId: string;\n} | {\n    readonly kind: 'mcp';\n    readonly agent: AgentNode;\n    readonly mod: unknown;\n} | {\n    readonly kind: 'feedback';\n    readonly agent: AgentNode;\n    readonly feedback: AgentFeedback;\n    readonly feedbackId?: string;\n} | {\n    readonly kind: 'mcp-server-card';\n    readonly agent: AgentNode;\n    readonly card: unknown;\n} | {\n    readonly kind: 'mcp-oauth-metadata';\n    readonly agent: AgentNode;\n    readonly declared: unknown;\n};",
             "dist/adapters/agent-mount.d.ts#ApiKeyResolver": "type ApiKeyResolver = (modelId: string | undefined, plugins?: readonly unknown[]) => string;",
             "dist/adapters/agent-mount.d.ts#AuxRouteDeps": "interface AuxRouteDeps {\n    agents: readonly AgentNode[];\n    loadModule: (filePath: string) => Promise<unknown>;\n    baseUrl: string;\n    csrfMode?: CsrfMode;\n    appVersion?: string;\n    resolveApiKey?: ApiKeyResolver;\n    resolveSubject?: AgentSubjectResolver;\n}",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/agent-scan-<hash>.d.ts#AgentNode": "interface AgentNode {\n    filePath: string;\n    agentPath: string;\n    name: string;\n}",
             "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
             "dist/feedback-<hash>.d.ts#AgentFeedback": "interface AgentFeedback {\n    readonly canReadAll?: (subject: RouteSubject) => boolean | Promise<boolean>;\n    readonly scorers?: readonly {\n        readonly scorer: RunScorer;\n        readonly sampleRate: number;\n    }[];\n}",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/feedback-<hash>.d.ts#RunScore": "interface RunScore {\n    readonly score: number;\n    readonly reason?: string;\n}",
             "dist/feedback-<hash>.d.ts#RunScorer": "interface RunScorer {\n    readonly name: string;\n    readonly score: (output: string, expected: undefined, run: ScoredRun) => RunScore | Promise<RunScore>;\n}",
             "dist/feedback-<hash>.d.ts#ScoredRun": "interface ScoredRun {\n    readonly input: string;\n    readonly conversation: readonly {\n        readonly role: 'user' | 'assistant';\n        readonly text: string;\n    }[];\n    readonly toolCalls: readonly {\n        readonly name: string;\n        readonly input: Record<string, unknown>;\n        readonly output?: string;\n        readonly isError: boolean;\n    }[];\n}",
@@ -374,8 +374,8 @@
           "references": [
             "dist/adapters/agent-mount.d.ts#ApiKeyResolver",
             "dist/adapters/agent-mount.d.ts#MountAgentOptions",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/csrf-<hash>.d.ts#CsrfMode",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
             "dist/route-policy-<hash>.d.ts#AccessDecision",
             "dist/route-policy-<hash>.d.ts#RoutePolicy",
             "dist/route-policy-<hash>.d.ts#RoutePolicyInput",
@@ -384,8 +384,8 @@
           "internals": {
             "dist/adapters/agent-mount.d.ts#ApiKeyResolver": "type ApiKeyResolver = (modelId: string | undefined, plugins?: readonly unknown[]) => string;",
             "dist/adapters/agent-mount.d.ts#MountAgentOptions": "interface MountAgentOptions {\n    source?: string;\n    csrfMode?: CsrfMode;\n    projectRoot?: string;\n    agentName?: string;\n    policy?: RoutePolicy;\n    resolveSubject?: AgentSubjectResolver;\n    continuation?: {\n        sessionId: string;\n        toolDecisions: readonly {\n            toolUseId: string;\n            behavior: 'allow' | 'deny';\n            message?: string;\n        }[];\n    };\n}",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/route-policy-<hash>.d.ts#AccessDecision": "type AccessDecision = {\n    allowed: true;\n} | {\n    allowed: false;\n    reason: string;\n};",
             "dist/route-policy-<hash>.d.ts#RoutePolicy": "type RoutePolicy<TQuery = unknown, TBody = unknown, TParams = unknown> = 'public' | ((input: RoutePolicyInput<TQuery, TBody, TParams>) => boolean | AccessDecision | Promise<boolean | AccessDecision>);",
             "dist/route-policy-<hash>.d.ts#RoutePolicyInput": "interface RoutePolicyInput<TQuery = unknown, TBody = unknown, TParams = unknown> {\n    subject: RouteSubject | null;\n    query: TQuery;\n    body: TBody;\n    params: TParams;\n}",
@@ -425,10 +425,10 @@
             "dist/adapters/agent-mount.d.ts#AgentAuxRoute",
             "dist/adapters/agent-mount.d.ts#ApiKeyResolver",
             "dist/adapters/agent-mount.d.ts#AuxRouteDeps",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/agent-scan-<hash>.d.ts#AgentNode",
             "dist/csrf-<hash>.d.ts#CsrfMode",
             "dist/feedback-<hash>.d.ts#AgentFeedback",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
             "dist/feedback-<hash>.d.ts#RunScore",
             "dist/feedback-<hash>.d.ts#RunScorer",
             "dist/feedback-<hash>.d.ts#ScoredRun",
@@ -438,10 +438,10 @@
             "dist/adapters/agent-mount.d.ts#AgentAuxRoute": "type AgentAuxRoute = {\n    readonly kind: 'card';\n    readonly agent: AgentNode;\n} | {\n    readonly kind: 'approvals';\n    readonly agent: AgentNode;\n} | {\n    readonly kind: 'run-stream';\n    readonly agent: AgentNode;\n    readonly runId: string;\n} | {\n    readonly kind: 'thread-stream';\n    readonly agent: AgentNode;\n    readonly sessionId: string;\n} | {\n    readonly kind: 'thread-message';\n    readonly agent: AgentNode;\n    readonly sessionId: string;\n} | {\n    readonly kind: 'mcp';\n    readonly agent: AgentNode;\n    readonly mod: unknown;\n} | {\n    readonly kind: 'feedback';\n    readonly agent: AgentNode;\n    readonly feedback: AgentFeedback;\n    readonly feedbackId?: string;\n} | {\n    readonly kind: 'mcp-server-card';\n    readonly agent: AgentNode;\n    readonly card: unknown;\n} | {\n    readonly kind: 'mcp-oauth-metadata';\n    readonly agent: AgentNode;\n    readonly declared: unknown;\n};",
             "dist/adapters/agent-mount.d.ts#ApiKeyResolver": "type ApiKeyResolver = (modelId: string | undefined, plugins?: readonly unknown[]) => string;",
             "dist/adapters/agent-mount.d.ts#AuxRouteDeps": "interface AuxRouteDeps {\n    agents: readonly AgentNode[];\n    loadModule: (filePath: string) => Promise<unknown>;\n    baseUrl: string;\n    csrfMode?: CsrfMode;\n    appVersion?: string;\n    resolveApiKey?: ApiKeyResolver;\n    resolveSubject?: AgentSubjectResolver;\n}",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/agent-scan-<hash>.d.ts#AgentNode": "interface AgentNode {\n    filePath: string;\n    agentPath: string;\n    name: string;\n}",
             "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
             "dist/feedback-<hash>.d.ts#AgentFeedback": "interface AgentFeedback {\n    readonly canReadAll?: (subject: RouteSubject) => boolean | Promise<boolean>;\n    readonly scorers?: readonly {\n        readonly scorer: RunScorer;\n        readonly sampleRate: number;\n    }[];\n}",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/feedback-<hash>.d.ts#RunScore": "interface RunScore {\n    readonly score: number;\n    readonly reason?: string;\n}",
             "dist/feedback-<hash>.d.ts#RunScorer": "interface RunScorer {\n    readonly name: string;\n    readonly score: (output: string, expected: undefined, run: ScoredRun) => RunScore | Promise<RunScore>;\n}",
             "dist/feedback-<hash>.d.ts#ScoredRun": "interface ScoredRun {\n    readonly input: string;\n    readonly conversation: readonly {\n        readonly role: 'user' | 'assistant';\n        readonly text: string;\n    }[];\n    readonly toolCalls: readonly {\n        readonly name: string;\n        readonly input: Record<string, unknown>;\n        readonly output?: string;\n        readonly isError: boolean;\n    }[];\n}",
@@ -4664,11 +4664,11 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/route-policy-<hash>.d.ts#RouteSubject"
           ],
           "internals": {
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}"
           }
         },
@@ -4694,16 +4694,16 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/route-policy-<hash>.d.ts#RouteSubject",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions"
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions"
           ],
           "internals": {
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
           }
         },
         "LoopZeroHandlerOptions": {
@@ -4752,14 +4752,14 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/route-policy-<hash>.d.ts#RouteSubject",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions"
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions"
           ],
           "internals": {
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}"
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}"
           }
         },
         "LoopZeroPlugin": {
@@ -7766,22 +7766,22 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
             "dist/csrf-<hash>.d.ts#CsrfMode",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
             "dist/route-policy-<hash>.d.ts#RouteSubject",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions",
-            "dist/server/agent/index.d.ts#LoopZeroHandler",
-            "dist/server/agent/index.d.ts#LoopZeroHandlerOptions",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions"
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions",
+            "dist/server/handler/index.d.ts#LoopZeroHandler",
+            "dist/server/handler/index.d.ts#LoopZeroHandlerOptions",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions"
           ],
           "internals": {
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
             "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroHandler": "interface LoopZeroHandler {\n    (request: Request, call?: LoopZeroCallOptions): Promise<Response>;\n    readonly prefix: string;\n    owns(pathname: string): boolean;\n    serveNode(req: IncomingMessage, res: ServerResponse, call?: LoopZeroNodeCallOptions): Promise<void>;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroHandlerOptions": "interface LoopZeroHandlerOptions {\n    readonly projectRoot: string;\n    readonly prefix?: string;\n    readonly agentsDir?: string;\n    readonly csrf?: CsrfMode;\n    readonly subject?: (request: Request) => RouteSubject | null | Promise<RouteSubject | null>;\n    readonly baseUrl?: string;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroHandler": "interface LoopZeroHandler {\n    (request: Request, call?: LoopZeroCallOptions): Promise<Response>;\n    readonly prefix: string;\n    owns(pathname: string): boolean;\n    serveNode(req: IncomingMessage, res: ServerResponse, call?: LoopZeroNodeCallOptions): Promise<void>;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroHandlerOptions": "interface LoopZeroHandlerOptions {\n    readonly projectRoot: string;\n    readonly prefix?: string;\n    readonly agentsDir?: string;\n    readonly csrf?: CsrfMode;\n    readonly subject?: (request: Request) => RouteSubject | null | Promise<RouteSubject | null>;\n    readonly baseUrl?: string;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
           }
         },
         "createNoOpLogger": {
@@ -11400,68 +11400,6 @@
           "references": [],
           "internals": {}
         },
-        "LoopZeroCallOptions": {
-          "tier": "stable",
-          "declaration": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
-          "runtime": false,
-          "deprecatedSince": null,
-          "references": [
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
-            "dist/route-policy-<hash>.d.ts#RouteSubject"
-          ],
-          "internals": {
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
-            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}"
-          }
-        },
-        "LoopZeroHandler": {
-          "tier": "stable",
-          "declaration": "interface LoopZeroHandler {\n    (request: Request, call?: LoopZeroCallOptions): Promise<Response>;\n    readonly prefix: string;\n    owns(pathname: string): boolean;\n    serveNode(req: IncomingMessage, res: ServerResponse, call?: LoopZeroNodeCallOptions): Promise<void>;\n}",
-          "runtime": false,
-          "deprecatedSince": null,
-          "references": [
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
-            "dist/route-policy-<hash>.d.ts#RouteSubject",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions"
-          ],
-          "internals": {
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
-            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
-          }
-        },
-        "LoopZeroHandlerOptions": {
-          "tier": "stable",
-          "declaration": "interface LoopZeroHandlerOptions {\n    readonly projectRoot: string;\n    readonly prefix?: string;\n    readonly agentsDir?: string;\n    readonly csrf?: CsrfMode;\n    readonly subject?: (request: Request) => RouteSubject | null | Promise<RouteSubject | null>;\n    readonly baseUrl?: string;\n}",
-          "runtime": false,
-          "deprecatedSince": null,
-          "references": [
-            "dist/csrf-<hash>.d.ts#CsrfMode",
-            "dist/route-policy-<hash>.d.ts#RouteSubject"
-          ],
-          "internals": {
-            "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
-            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}"
-          }
-        },
-        "LoopZeroNodeCallOptions": {
-          "tier": "stable",
-          "declaration": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}",
-          "runtime": false,
-          "deprecatedSince": null,
-          "references": [
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
-            "dist/route-policy-<hash>.d.ts#RouteSubject",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions"
-          ],
-          "internals": {
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
-            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}"
-          }
-        },
         "McpClientAnswer": {
           "tier": "stable",
           "declaration": "interface McpClientAnswer {\n    readonly action: 'accept' | 'decline' | 'cancel';\n    readonly content?: Readonly<Record<string, unknown>>;\n}",
@@ -12086,30 +12024,6 @@
           "references": ["dist/server/agent/index.d.ts#ThreadRunStore"],
           "internals": {
             "dist/server/agent/index.d.ts#ThreadRunStore": "interface ThreadRunStore {\n    setActive(sessionId: string, runId: string): Promise<void>;\n    clearActive(sessionId: string, runId: string): Promise<void>;\n    getActive(sessionId: string): Promise<string | null>;\n}"
-          }
-        },
-        "createLoopZeroHandler": {
-          "tier": "stable",
-          "declaration": "declare function createLoopZeroHandler(options: LoopZeroHandlerOptions): LoopZeroHandler;",
-          "runtime": true,
-          "deprecatedSince": null,
-          "references": [
-            "dist/csrf-<hash>.d.ts#CsrfMode",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver",
-            "dist/route-policy-<hash>.d.ts#RouteSubject",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions",
-            "dist/server/agent/index.d.ts#LoopZeroHandler",
-            "dist/server/agent/index.d.ts#LoopZeroHandlerOptions",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions"
-          ],
-          "internals": {
-            "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
-            "dist/feedback-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
-            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroHandler": "interface LoopZeroHandler {\n    (request: Request, call?: LoopZeroCallOptions): Promise<Response>;\n    readonly prefix: string;\n    owns(pathname: string): boolean;\n    serveNode(req: IncomingMessage, res: ServerResponse, call?: LoopZeroNodeCallOptions): Promise<void>;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroHandlerOptions": "interface LoopZeroHandlerOptions {\n    readonly projectRoot: string;\n    readonly prefix?: string;\n    readonly agentsDir?: string;\n    readonly csrf?: CsrfMode;\n    readonly subject?: (request: Request) => RouteSubject | null | Promise<RouteSubject | null>;\n    readonly baseUrl?: string;\n}",
-            "dist/server/agent/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
           }
         },
         "createPostgresApprovalStore": {
@@ -15022,6 +14936,96 @@
             "dist/define-websocket-<hash>.d.ts#WebSocketHandler": "interface WebSocketHandler {\n    onOpen?: (ws: WebSocketLike, req: IncomingMessage) => void;\n    onMessage?: (ws: WebSocketLike, data: string | Buffer) => void;\n    onClose?: (ws: WebSocketLike, code: number, reason: Buffer) => void;\n    onError?: (ws: WebSocketLike, error: Error) => void;\n}",
             "dist/define-websocket-<hash>.d.ts#WebSocketLike": "interface WebSocketLike {\n    send(data: string | Buffer): void;\n    close(code?: number, reason?: string): void;\n}",
             "dist/server/define/index.d.ts#WebSocketBuilder": "interface WebSocketBuilder {\n    onOpen(fn: NonNullable<WebSocketHandler['onOpen']>): WebSocketBuilder;\n    onMessage(fn: NonNullable<WebSocketHandler['onMessage']>): WebSocketBuilder;\n    onClose(fn: NonNullable<WebSocketHandler['onClose']>): WebSocketBuilder;\n    onError(fn: NonNullable<WebSocketHandler['onError']>): WebSocketBuilder;\n    build(): WebSocketHandler;\n}"
+          }
+        }
+      }
+    },
+    "./server/handler": {
+      "names": {
+        "LoopZeroCallOptions": {
+          "tier": "stable",
+          "declaration": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
+            "dist/route-policy-<hash>.d.ts#RouteSubject"
+          ],
+          "internals": {
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}"
+          }
+        },
+        "LoopZeroHandler": {
+          "tier": "stable",
+          "declaration": "interface LoopZeroHandler {\n    (request: Request, call?: LoopZeroCallOptions): Promise<Response>;\n    readonly prefix: string;\n    owns(pathname: string): boolean;\n    serveNode(req: IncomingMessage, res: ServerResponse, call?: LoopZeroNodeCallOptions): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
+            "dist/route-policy-<hash>.d.ts#RouteSubject",
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions"
+          ],
+          "internals": {
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
+          }
+        },
+        "LoopZeroHandlerOptions": {
+          "tier": "stable",
+          "declaration": "interface LoopZeroHandlerOptions {\n    readonly projectRoot: string;\n    readonly prefix?: string;\n    readonly agentsDir?: string;\n    readonly csrf?: CsrfMode;\n    readonly subject?: (request: Request) => RouteSubject | null | Promise<RouteSubject | null>;\n    readonly baseUrl?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/csrf-<hash>.d.ts#CsrfMode",
+            "dist/route-policy-<hash>.d.ts#RouteSubject"
+          ],
+          "internals": {
+            "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
+            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}"
+          }
+        },
+        "LoopZeroNodeCallOptions": {
+          "tier": "stable",
+          "declaration": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
+            "dist/route-policy-<hash>.d.ts#RouteSubject",
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions"
+          ],
+          "internals": {
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}"
+          }
+        },
+        "createLoopZeroHandler": {
+          "tier": "stable",
+          "declaration": "declare function createLoopZeroHandler(options: LoopZeroHandlerOptions): LoopZeroHandler;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver",
+            "dist/csrf-<hash>.d.ts#CsrfMode",
+            "dist/route-policy-<hash>.d.ts#RouteSubject",
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions",
+            "dist/server/handler/index.d.ts#LoopZeroHandler",
+            "dist/server/handler/index.d.ts#LoopZeroHandlerOptions",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions"
+          ],
+          "internals": {
+            "dist/agent-access-<hash>.d.ts#AgentSubjectResolver": "type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubject | null>;",
+            "dist/csrf-<hash>.d.ts#CsrfMode": "type CsrfMode = 'off' | 'warn' | 'strict';",
+            "dist/route-policy-<hash>.d.ts#RouteSubject": "interface RouteSubject {\n    id: string;\n    [claim: string]: unknown;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroCallOptions": "interface LoopZeroCallOptions {\n    readonly subject?: AgentSubjectResolver;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroHandler": "interface LoopZeroHandler {\n    (request: Request, call?: LoopZeroCallOptions): Promise<Response>;\n    readonly prefix: string;\n    owns(pathname: string): boolean;\n    serveNode(req: IncomingMessage, res: ServerResponse, call?: LoopZeroNodeCallOptions): Promise<void>;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroHandlerOptions": "interface LoopZeroHandlerOptions {\n    readonly projectRoot: string;\n    readonly prefix?: string;\n    readonly agentsDir?: string;\n    readonly csrf?: CsrfMode;\n    readonly subject?: (request: Request) => RouteSubject | null | Promise<RouteSubject | null>;\n    readonly baseUrl?: string;\n}",
+            "dist/server/handler/index.d.ts#LoopZeroNodeCallOptions": "interface LoopZeroNodeCallOptions extends LoopZeroCallOptions {\n    readonly url?: string;\n    readonly parsedBody?: unknown;\n}"
           }
         }
       }

@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 
-import { createLoopZeroHandler } from 'loopzero/server/agent'
+import { createLoopZeroHandler } from 'loopzero/server/handler'
 import { AgentBuilder, ContextualTool } from 'loopzero-agents'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
