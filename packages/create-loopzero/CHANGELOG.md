@@ -2,6 +2,8 @@
 
 ## 0.3.9
 
+Never published to npm: the release stopped on a development dependency advisory, and these changes ship in the next version.
+
 ### Patch Changes
 
 - The scaffold's pins now match what this release publishes, so a project created from it
