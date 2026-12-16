@@ -1,5 +1,13 @@
 # loopzero
 
+## 0.9.2
+
+### Patch Changes
+
+- 387e6f3: The package loads in an app that does not install its optional peer `loopzero-sdk`. The MCP handler loads the SDK only when plugins ask for a `pre_tool_call` check, and refuses the tool call with a message naming `loopzero-sdk` when it is missing ([#135](https://github.com/getloopscale/loopzero/issues/135)).
+- 190440b: The `loopzero-ui` peer range admits 0.5 ([#136](https://github.com/getloopscale/loopzero/issues/136)).
+- e1b71cd: On the Node server, a client that disconnects before a route's response finished aborts `request.signal` and cancels the response body stream. Neither happened, so an SSE route that releases its subscription on either one kept it, and every reconnect added another ([#134](https://github.com/getloopscale/loopzero/issues/134)).
+
 ## 0.9.1
 
 ### Patch Changes
@@ -1019,8 +1027,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                    were found and every /api/agents/* route will 404.
+                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

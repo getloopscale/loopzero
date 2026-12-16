@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.3.9, loopzero 0.9.2] - 2026-12-16
+
 ### Fixed
 
 - `loopzero`: on the Node server, a client that disconnects mid-response aborts `request.signal` and cancels the response body stream, so an SSE route releases its subscription. (#134)
