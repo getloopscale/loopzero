@@ -107,6 +107,20 @@ export class WorkspaceMirrorConflictError extends LoopZeroAgentError {
 
 const queues = new Map<string, Promise<unknown>>()
 
+/**
+ * Resolves keys one at a time, in call order. A queue slot is taken only once the key is known, so
+ * without this a later call whose `realpath` answered first would run first.
+ */
+let keyLookups: Promise<unknown> = Promise.resolve()
+function inCallOrder<T>(lookup: () => Promise<T>): Promise<T> {
+  const result = keyLookups.then(lookup, lookup)
+  keyLookups = result.then(
+    () => undefined,
+    () => undefined,
+  )
+  return result
+}
+
 /** Runs `task` after every earlier task of `key` settled. An earlier failure went to its own caller. */
 async function exclusive<T>(key: string, task: () => Promise<T>): Promise<T> {
   const previous = queues.get(key) ?? Promise.resolve()
@@ -153,7 +167,7 @@ export class WorkspaceMirror {
     let key: string
     try {
       // eslint-disable-next-line security/detect-non-literal-fs-filename -- the operator's own mirrored directory
-      key = await realpath(this.localDir)
+      key = await inCallOrder(() => realpath(this.localDir))
     } catch (error) {
       throw new WorkspaceMirrorError('snapshot', `${this.localDir}: ${messageOf(error)}`, {
         cause: error,

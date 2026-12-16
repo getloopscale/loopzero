@@ -13,6 +13,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
+import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -26,6 +27,21 @@ import {
 import type { RemoteShellChannel, SshRunResult } from '../../src/sandbox-backends-entry.js'
 import { readMirrorArchive } from '../../src/sandbox-backends/mirror-archive.js'
 import { MirrorMerge } from '../../src/sandbox-backends/mirror-merge.js'
+
+// `realpath` passes through, except that a test can make the next call answer late.
+const realpathDelay = vi.hoisted(() => ({ nextMs: 0 }))
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof FsPromises>()
+  return {
+    ...actual,
+    realpath: async (...args: Parameters<typeof actual.realpath>) => {
+      const delay = realpathDelay.nextMs
+      realpathDelay.nextMs = 0
+      if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay))
+      return actual.realpath(...args)
+    },
+  }
+})
 
 const dirs: string[] = []
 afterEach(() => {
@@ -354,6 +370,18 @@ describe('WorkspaceMirror copy back', () => {
     }
     await Promise.all([mirror.around(step('first')), mirror.around(step('second'))])
     expect(order).toEqual(['first:start', 'first:end', 'second:start', 'second:end'])
+  })
+
+  it('keeps the call order when the first call resolves its directory last', async () => {
+    const { remote, mirror } = setup({ 'n.txt': '0' })
+    const order: string[] = []
+    const step = (name: string) => async () => {
+      order.push(name)
+      writeFileSync(join(remote, 'n.txt'), name)
+    }
+    realpathDelay.nextMs = 50
+    await Promise.all([mirror.around(step('first')), mirror.around(step('second'))])
+    expect(order).toEqual(['first', 'second'])
   })
 })
 
