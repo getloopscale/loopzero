@@ -27,7 +27,7 @@ describe.skipIf(!hasChromium)('browser capability against a real Chromium', () =
     url = `http://127.0.0.1:${(http.address() as AddressInfo).port}/`
     scratch = mkdtempSync(join(tmpdir(), 'host-browser-it-'))
     proxyPath = await buildProxy(scratch)
-  })
+  }, 60_000)
   afterAll(() => {
     http.close()
     rmSync(scratch, { recursive: true, force: true })

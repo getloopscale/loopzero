@@ -30163,6 +30163,46 @@
           "references": [],
           "internals": {}
         },
+        "HostedCommandOptions": {
+          "tier": "stable",
+          "declaration": "export interface HostedCommandOptions {\n    readonly cwd: string;\n    readonly env: Readonly<Record<string, string>>;\n    readonly timeoutMs: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "HostedCommandResult": {
+          "tier": "stable",
+          "declaration": "export interface HostedCommandResult {\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly exitCode: number;\n    readonly timedOut?: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "HostedSandbox": {
+          "tier": "stable",
+          "declaration": "export declare class HostedSandbox<Instance = unknown> extends SandboxBackend {\n    private readonly driver;\n    private readonly lifecycle;\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    private readonly envs;\n    start: () => Promise<SandboxStartResult>;\n    restart: () => Promise<SandboxStartResult>;\n    reset: () => Promise<SandboxStartResult>;\n    private constructor();\n    static connect<Instance>(driver: HostedSandboxDriver<Instance>, options?: HostedSandboxOptions): Promise<HostedSandbox<Instance>>;\n    get sandboxId(): string;\n    get instance(): Instance;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    dispose(): Promise<void>;\n    private orNotAvailable;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "HostedSandboxDriver": {
+          "tier": "stable",
+          "declaration": "export interface HostedSandboxDriver<Instance> {\n    readonly provider: string;\n    create(): Promise<Instance>;\n    find(sandboxId: string): Promise<Instance>;\n    idOf(instance: Instance): string;\n    run(instance: Instance, command: string, options: HostedCommandOptions): Promise<HostedCommandResult>;\n    write(instance: Instance, path: string, content: Uint8Array): Promise<void>;\n    destroy(instance: Instance): Promise<void>;\n    isGone(error: unknown): boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "HostedSandboxOptions": {
+          "tier": "stable",
+          "declaration": "export interface HostedSandboxOptions extends SandboxConfig {\n    sandboxId?: string;\n    reattach?: \"best-effort\" | \"required\";\n    envs?: Record<string, string>;\n    networkPolicy?: SandboxNetworkPolicy;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "InteractiveWrapOptions": {
           "tier": "stable",
           "declaration": "export interface InteractiveWrapOptions {\n    mode: SandboxMode;\n    network?: boolean;\n    denyReadPaths?: readonly string[];\n    detect?: () => BwrapDetection;\n    warn?: (message: string) => void;\n}",

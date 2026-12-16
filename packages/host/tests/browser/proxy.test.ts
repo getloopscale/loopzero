@@ -16,7 +16,7 @@ let proxyPath: string
 beforeAll(async () => {
   scratch = mkdtempSync(join(tmpdir(), 'host-browser-test-'))
   proxyPath = await buildProxy(scratch)
-})
+}, 60_000)
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))
 
 const serverFor = (opts: Parameters<typeof browserMcpServer>[0]) =>
