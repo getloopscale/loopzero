@@ -89,6 +89,18 @@ async function pipeWebStreamToResponse(
   ctx: StreamPipeCtx,
 ): Promise<boolean> {
   const reader = body.getReader()
+  // A client that disconnects leaves `reader.read()` waiting on a stream that may never produce
+  // again. Cancelling the reader settles that read and runs the stream's own `cancel()`, which is
+  // where a route releases what it holds for the client.
+  let disconnected = false
+  const onClose = (): void => {
+    if (res.writableFinished) return
+    disconnected = true
+    reader.cancel().catch(() => {
+      /* the stream may already be closed or errored */
+    })
+  }
+  if (typeof res.once === 'function') res.once('close', onClose)
   try {
     let done = false
     while (!done) {
@@ -122,13 +134,15 @@ async function pipeWebStreamToResponse(
     res.destroy(streamErr instanceof Error ? streamErr : new Error(String(streamErr)))
     return false
   } finally {
+    if (typeof res.off === 'function') res.off('close', onClose)
     try {
       reader.releaseLock()
     } catch {
       /* lock may already be released by abort */
     }
   }
-  return true
+  // A cancelled body was not delivered in full, and there is no client left to end it for.
+  return !disconnected
 }
 
 // sendError moved to send-response.ts (T5.1) — re-exported above.
@@ -159,7 +173,7 @@ export async function executeRoute(ctx: ExecuteRouteContext): Promise<void> {
   // ADR-0028 R3a / #117 / #119 — handlers AND plugin hooks see a Web `Request` in every runtime. Built
   // once from the Node `IncomingMessage` (headers/URL/method; body stays on the parsed `ctx.body`) and
   // shared by every buildPluginCtx call + the handler invocation below.
-  const webRequest = incomingMessageToHandlerRequest(req)
+  const webRequest = incomingMessageToHandlerRequest(req, res)
   const buildPluginCtx = (ctxObj: Record<string, unknown>): PluginContext => ({
     request: webRequest,
     response: res,

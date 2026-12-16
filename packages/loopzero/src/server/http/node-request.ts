@@ -7,7 +7,7 @@
  * Node adapter is the ONLY place IncomingMessage ↔ Request conversion lives;
  * these are the primitive converters it and the executor share).
  */
-import type { IncomingMessage } from 'node:http'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 
 /** Pick the first usable string from Node's `string | string[] | undefined` headers. */
@@ -120,13 +120,37 @@ export function createWebRequestSource(req: IncomingMessage): WebRequestSource {
  * via `ctx.body`; `ctx.request` is for the Web-standard header/cookie/URL/method
  * surface (e.g. `createSessionManagerWeb.getSession(ctx.request)`).
  *
+ * Pass `res` and `request.signal` aborts when the client disconnects before the response finished.
+ *
  * Per ADR-0028 R3a, handlers see a Web `Request` in every runtime — this closes
  * the gap where the Node path leaked the raw `IncomingMessage` (whose `.headers`
  * is a plain object, so `.headers.get(...)` threw for Web-standard consumers).
  */
-export function incomingMessageToHandlerRequest(req: IncomingMessage): Request {
+export function incomingMessageToHandlerRequest(
+  req: IncomingMessage,
+  res?: ServerResponse,
+): Request {
   return new Request(synthesizeAbsoluteUrl(req), {
     method: (req.method ?? 'GET').toUpperCase(),
     headers: nodeHeadersToWeb(req),
+    ...(res === undefined ? {} : { signal: abortOnClientDisconnect(res) }),
   })
+}
+
+/**
+ * A signal that aborts when the response closes before it finished, which on a real
+ * `ServerResponse` means the client went away. A handler that holds something for the client (an
+ * SSE subscription, an upstream request) releases it on this signal, as it would on any other
+ * runtime. A response that finished normally never aborts it.
+ *
+ * A `res` without an event emitter (a test stub) gives a signal that never aborts.
+ */
+function abortOnClientDisconnect(res: ServerResponse): AbortSignal {
+  const controller = new AbortController()
+  if (typeof res.once === 'function') {
+    res.once('close', () => {
+      if (!res.writableFinished) controller.abort()
+    })
+  }
+  return controller.signal
 }
