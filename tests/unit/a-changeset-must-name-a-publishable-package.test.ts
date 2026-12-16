@@ -378,6 +378,20 @@ describe('a publishable package whose source changed needs a changeset', () => {
     expect(out.stdout).toMatch(/0 publishable package\(s\) changed since HEAD~1, all declared/)
   })
 
+  it('test_a_package_the_base_did_not_have_needs_no_changeset', () => {
+    const out = run(
+      fixture({
+        changed: {
+          'packages/fresh/package.json': JSON.stringify({ name: 'fresh-pkg', version: '0.1.0' }),
+          'packages/fresh/src/index.ts': 'export const fresh = 1\n',
+        },
+      }),
+      'HEAD~1',
+    )
+
+    expect(out.status, out.stderr).toBe(0)
+  })
+
   it('test_a_manifest_change_that_keeps_the_version_is_still_refused', () => {
     const out = run(
       fixture({

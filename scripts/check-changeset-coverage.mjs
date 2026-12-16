@@ -332,8 +332,9 @@ for (const d of touched) {
   if (pkg.private === true || isIgnored(pkg.name)) continue
   // A version commit (`pnpm version-packages`) consumes the changesets and bumps the version, and
   // since releases stage from `main` after the commit passed on `develop`, that commit meets this
-  // check before it reaches `main`. A version that moved since the base is the release itself.
-  if (versionAtBase(manifest) !== undefined && versionAtBase(manifest) !== pkg.version) continue
+  // check before it reaches `main`. A version that moved since the base is the release itself, and
+  // so is a package the base did not have: its first publish is the version its manifest declares.
+  if (versionAtBase(manifest) !== pkg.version) continue
   needing.set(pkg.name, d)
 }
 
