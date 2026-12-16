@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.8.1, create-loopzero 0.3.8, loopzero-express 0.1.1, loopzero-fastify 0.1.1, loopzero 0.9.1, loopzero-next 0.1.1] - 2026-12-16
+
 ### Changed
 
 - `loopzero`: `createLoopZeroHandler` is imported from `loopzero/server/handler`, and `loopzero-express`, `loopzero-fastify` and `loopzero-next` import it from there. On `loopzero/server/agent` it put `tsx` and `esbuild` in the bundle of every app that uses the agent building blocks. (#126)

@@ -1,5 +1,13 @@
 # loopzero
 
+## 0.9.1
+
+### Patch Changes
+
+- 94a7ab1: `createLoopZeroHandler` and its types are imported from `loopzero/server/handler`, and the Express, Fastify and Next.js adapters import it from there. On `loopzero/server/agent` the handler put `tsx` and `esbuild` in the bundle of every app that uses the agent building blocks. `loopzero/server` still exports it.
+- Updated dependencies [caa0af6]
+  - loopzero-agents@0.8.1
+
 ## 0.9.0
 
 ### Minor Changes
@@ -1011,8 +1019,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                  were found and every /api/agents/* route will 404.
+                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                    were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

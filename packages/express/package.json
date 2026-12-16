@@ -1,6 +1,6 @@
 {
   "name": "loopzero-express",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An Express app that serves its LoopZero agents: a middleware over the same routes, CSRF check and policies as `loopzero start`.",
   "repository": {
     "type": "git",

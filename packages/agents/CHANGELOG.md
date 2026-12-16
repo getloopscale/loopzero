@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.8.1
+
+### Patch Changes
+
+- caa0af6: `WorkspaceMirror` runs two commands on the same directory in the order they were called. A later call whose directory lookup answered first used to run first.
+
 ## 0.8.0
 
 ### Minor Changes
