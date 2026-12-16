@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.1
+
+### Patch Changes
+
+- 72efe3d: LoopCode prints the version it is in its banner and in the ACP handshake. The release step that bumps the manifest now writes the same number into the literal those two read.
+
 ## 0.30.0
 
 ### Minor Changes
