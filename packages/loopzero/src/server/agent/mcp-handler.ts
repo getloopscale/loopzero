@@ -6,8 +6,12 @@
  * 2026-07-28 (which do not). Unknown methods return `-32601`. Web Standards Response (G8).
  */
 import { type CompiledTool, compileLoadedAgentModule, resolveAgentModule } from 'loopzero-agents'
-import { runPreToolCall } from 'loopzero-sdk'
-import type { CustomTool, Plugin, PreToolCallContext } from 'loopzero-sdk'
+import type {
+  CustomTool,
+  Plugin,
+  PreToolCallContext,
+  runPreToolCall as RunPreToolCall,
+} from 'loopzero-sdk'
 
 import { version as LOOPZERO_VERSION } from '../../../package.json'
 
@@ -78,11 +82,26 @@ export interface McpToolsOptions {
   subject?: string
 }
 
-/** Run the plugins' `pre_tool_call` hooks; the refusal text, or `undefined` to allow. A throwing hook refuses (fail closed). */
+/**
+ * Run the plugins' `pre_tool_call` hooks; the refusal text, or `undefined` to allow. A throwing hook
+ * refuses (fail closed), and so does a missing `loopzero-sdk`.
+ *
+ * The SDK is an optional peer of `loopzero`, so it is loaded here, where plugins need it, and never
+ * at module level: a static import put it on the path of the main entry, and an app without the SDK
+ * could not import `loopzero` at all.
+ */
 async function preToolCallRefusal(
   plugins: readonly Plugin[],
   ctx: PreToolCallContext,
 ): Promise<string | undefined> {
+  let runPreToolCall: typeof RunPreToolCall
+  try {
+    ;({ runPreToolCall } = await import('loopzero-sdk'))
+  } catch (err) {
+    return `A pre_tool_call plugin is configured but loopzero-sdk could not be loaded, so the call was refused: ${
+      err instanceof Error ? err.message : String(err)
+    }`
+  }
   try {
     return (await runPreToolCall(plugins, ctx))?.message
   } catch (err) {
