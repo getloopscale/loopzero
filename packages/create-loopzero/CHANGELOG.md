@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.3.7
+
+### Patch Changes
+
+- ab938bc: A new project installs `loopzero-sdk` 0.8 and `loopzero-ui` 0.4.
+
 ## 0.3.6
 
 ### Patch Changes

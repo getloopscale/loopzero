@@ -1,5 +1,13 @@
 # loopzero-host
 
+## 0.7.0
+
+### Minor Changes
+
+- 0450da8: `startBrowserScreencast` in `loopzero-host/browser` (#127) yields pictures of a tab over the CDP endpoint of `createSharedBrowser`, and with `control: true` replays a person's mouse and keyboard in it. `listBrowserTabs` lists the tabs. No container is needed.
+- 0450da8: `loopzero-host/qa-lab` scenarios take a `judge` step, `{ "judge": { "criteria": "...", "min": 0.7 } }`, which scores the conversation so far and fails the scenario below `min`. `runScenarios` and `createQaLab` take the judge as `judge`, and a run that needs one and has none is refused with `judge_missing` before it sends anything (#123).
+- 0450da8: Talk mode on a realtime voice ([#125](https://github.com/getloopscale/loopzero/issues/125)). `createTalkSession({ realtime })` takes a factory for a voice that hears, answers and speaks on one connection, such as `createOpenAiRealtimeVoice` of `loopzero-sdk-tools/voice`, and works behind the same routes. The answer reaches the browser in pieces while it is being spoken: a `speech` event with `continues` follows the one before it, and `loopzero-host/talk-capture` plays them back to back. Speech over the answer stops it, and the model is told how much of it was heard.
+
 ## 0.6.0
 
 ### Minor Changes

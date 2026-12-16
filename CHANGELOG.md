@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agent-store 0.1.0, loopzero-agents-pty 0.2.0, loopzero-agents 0.8.0, loopzero-board 0.1.0, loopzero-connect 0.1.0, create-loopzero 0.3.7, loopzero-express 0.1.0, loopzero-fastify 0.1.0, loopzero-host 0.7.0, loopzero-http 0.2.0, loopzero 0.9.0, loopzero-next 0.1.0, loopzero-presenter 0.2.0, loopzero-remote 0.3.0, loopzero-tauri 0.2.0] - 2026-12-16
+
 ### Added
 
 - `loopzero`: `setRunEventStore` and `setThreadRunStore` let another server instance resume an agent run's stream, with in-memory and PostgreSQL stores. (#112)

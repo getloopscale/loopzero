@@ -1,6 +1,6 @@
 {
   "name": "loopzero-board",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A work board for LoopZero agents: cards enter from webhooks, each phase has an agent with a goal, and a card moves only where its phase allows.",
   "repository": {
     "type": "git",

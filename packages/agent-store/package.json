@@ -1,6 +1,6 @@
 {
   "name": "loopzero-agent-store",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Agents of a LoopZero app whose instructions, model and tools are edited while it runs: versions, activation and rollback, in memory or in PostgreSQL.",
   "repository": {
     "type": "git",

@@ -1,6 +1,6 @@
 {
   "name": "loopzero-connect",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Connected accounts for LoopZero agents: each user signs in to a provider with OAuth, and the agent's MCP tools run with that user's token.",
   "repository": {
     "type": "git",

@@ -3,7 +3,7 @@
   "exports": {
     "./main": "./src/main.tsx"
   },
-  "version": "0.1.43",
+  "version": "0.1.44",
   "private": true,
   "type": "module",
   "description": "Surface 1 — the terminal UI.",

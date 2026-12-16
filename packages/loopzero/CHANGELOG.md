@@ -1,5 +1,47 @@
 # loopzero
 
+## 0.9.0
+
+### Minor Changes
+
+- 6ec2103: People can rate the runs of an agent, and scorers can score a share of them in production (#124). `export const feedback = {}` turns on `POST`, `GET` and `PUT` at `/api/agents/<name>/feedback`, under the agent's policy; its `scorers` take a `sampleRate` from 0 to 1. A run answers with its trace id in `x-loopzero-trace-id`, `HttpTransport.sendFeedback` rates the last run, and `loopzero feedback <agent>` lists what was said. `setFeedbackStore` with `createPostgresFeedbackStore` keeps it in PostgreSQL.
+
+  `AgentEndpoint` gains `feedback`, so a policy that switches over every endpoint of an agent that exports `feedback` has one more case.
+
+- 6ec2103: `createLoopZeroHandler` in `loopzero/server/agent` serves the agents of a directory from a server that already exists (#126): one function from a Web `Request` to a `Response`, with the routes, the CSRF check, the policies and the streaming of `loopzero start`, under a prefix of your choice. `serveNode` does it over `node:http`.
+- 6ec2103: The devtools have a tab for the agents kept in `loopzero-agent-store`: it lists their versions and activates them (#128). An agent module may export an agent source, whose definition is looked up for each run. The devtools also open again on the Agents or Actions tab after a reload.
+- 40c21d6: `loopzero` needs `loopzero-sdk` 0.8.0 or later as its peer, the floor of the `loopzero-agents` it depends on. An app that pins an older `loopzero-sdk` has to move the pin, or npm reports the peer conflict.
+- 80dc3e2: An agent's MCP route can tell an MCP client how to sign in. With `export const mcpOAuth = { authorizationServers: ['https://auth.example'], scopes: ['agents:run'] }` beside `export const mcp = true`, `GET /.well-known/oauth-protected-resource/api/agents/<name>/mcp` answers the protected resource metadata (RFC 9728) to any origin, and an anonymous caller the agent's `policy` refuses gets 401 with `WWW-Authenticate: Bearer resource_metadata="..."` instead of 403. A caller the policy refuses by identity still gets 403, and an agent without `mcpOAuth` answers as before. Checking the token stays with the app's `server/context.ts` (#113).
+- 6ec2103: The MCP server answers clients that speak revision `2026-07-28`, over HTTP and stdio (#119). Those clients never send `initialize`; they get the same tools, app resources, approval rule and `pre_tool_call` plugins as the 2025 ones, whose replies do not change. `protocolVersions` of `handleMcpToolsHttp` now has `2026-07-28` in its default; leave it out to serve the older revisions only. The new requests are handled by `@modelcontextprotocol/server` 2.x, a new dependency.
+- 6ec2103: An agent can publish skills over MCP (#121). `export const mcpSkills = { dirs, inline }`, or `skills` in the options of `handleMcpToolsHttp` and the other MCP helpers, serves them through the Skills extension to clients of revision `2026-07-28`. Nothing is published without it.
+- 6ec2103: The MCP server answers a long `tools/call` with a task (#120). `export const mcpTasks = {}` in an agent, or `tasks` in the options of `handleMcpToolsHttp` and the other MCP helpers, turns on the Tasks extension for clients of revision `2026-07-28` that declare it: the client polls with `tasks/get`, answers with `tasks/update` and cancels with `tasks/cancel`. `askMcpClient` asks the person behind the client from inside a tool. `setMcpTaskStore` with `createPostgresMcpTaskStore` lets every instance answer for a task.
+
+  `createWorkflowTool` takes `whenSuspended`, which continues a run that suspended. Without it such a run now fails the call; it used to answer with no output.
+
+- 80dc3e2: Resume an agent run's stream on another server instance (#112). `setRunEventStore(store)` from `loopzero/server/agent` makes each instance write the runs it streams (start, frames, end) into a shared store, and a reconnect that lands on an instance without the run replays it from `Last-Event-ID` out of that store and follows it until it ends. `setThreadRunStore(store)` does the same for each thread's active run, so a thread subscriber on another instance finds it. Both ship in memory (`createInMemoryRunEventStore`, `createInMemoryThreadRunStore`) and in PostgreSQL (`createPostgresRunEventStore`, `createPostgresThreadRunStore`, over a `pg.Pool`, tables created on first use, ended runs pruned after `retainEndedRunsMs`, default 5 minutes). Without a store nothing changes: an unknown run still answers 404.
+- 6ec2103: Jobs and workflows survive a deploy (#117). `defineWorkflowJob(name, { workflow })` in `loopzero/server/jobs` runs a `loopzero-sdk` workflow with the job id as run id: the first attempt starts the run and a later one continues it after the last completed step, on any worker that shares the workflow's store. `defineJob` takes `handOffOnShutdown: true`: when the worker stops, `ctx.signal` aborts with a `JobWorkerStoppingError`, and if the handler then throws, another worker can take the job at once and the attempt is not counted. `JobContext` gains `jobId`, and `JobBackend` an optional `release`, which both first-party backends implement.
+
+  A worker that stops now gives back the jobs it had leased and not started. It used to run all of them before `stop()` resolved.
+
+### Patch Changes
+
+- 6ec2103: Security: an approval is settled only through the path of the agent that raised it (#126). The approve endpoint read the policy of the agent named in the path and never checked that the approval was that agent's, so the person who started a run could approve its gated tool through another agent's path, even when the policy of the agent that asked refused them. Approvals kept in a durable registry already had the check. An approval of an agent in a subdirectory is now judged by that agent's policy too.
+- ab938bc: `loopzero` accepts `loopzero-ui` 0.4 as its peer.
+- Updated dependencies [6ec2103]
+- Updated dependencies [9ca35d9]
+- Updated dependencies [40c21d6]
+- Updated dependencies [72e625d]
+- Updated dependencies [9ca35d9]
+- Updated dependencies [9ca35d9]
+- Updated dependencies [2cabc09]
+- Updated dependencies [9ca35d9]
+- Updated dependencies [3bf6157]
+- Updated dependencies [9ca35d9]
+- Updated dependencies [b292378]
+  - loopzero-agents@0.8.0
+  - loopzero-http@0.2.0
+  - loopzero-presenter@0.2.0
+
 ## 0.8.0
 
 ### Minor Changes
@@ -969,8 +1011,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                were found and every /api/agents/* route will 404.
+                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                  were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
