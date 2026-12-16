@@ -1104,6 +1104,12 @@ is spoken: the spotter keeps the boundaries between words, so `hey loop zero` ma
 to the speech API and matches the phrase on the transcript. Only the WebChat captures audio; the
 desktop app and phones do not.
 
+`LOOPCLAW_TALK_REALTIME_MODEL=gpt-realtime-2.1` has one OpenAI model hear and speak instead of those
+steps. It needs `LOOPCLAW_TALK_REALTIME_API_KEY` or `OPENAI_API_KEY`, and `LOOPCLAW_TALK_REALTIME_VOICE`
+picks its voice. It answers small talk itself and hands everything else to the chat's agent, so tools,
+approvals and the chat history work as for typed messages; what it answers itself is not kept in the
+chat. It cannot be used with wake words, since it would hear everything said.
+
 ### Agent to agent (A2A)
 
 With `LOOPCLAW_A2A_TOKEN` set, LoopClaw answers A2A JSON-RPC `message/send` at `POST /a2a` with
@@ -1306,7 +1312,10 @@ input and 1 on any other failure.
 Set `LOOPCLAW_SYNTHETIC_CHANNEL=on` (it needs `LOOPCLAW_CONTROL_TOKEN`) and, optionally,
 `LOOPCLAW_QA_SCENARIOS=qa.json`. Run `loopclaw qa run qa.json --json` against the running instance,
 or open `/qa-lab` with the control token or a paired browser. A synthetic sender cannot be an owner,
-so a QA instance needs `LOOPCLAW_DM_POLICY=open`. `LOOPCLAW_ADMIN_RPC=on` adds `POST
+so a QA instance needs `LOOPCLAW_DM_POLICY=open`. A step
+`{ "judge": { "criteria": "never contradicts itself", "min": 0.7 } }` has the model
+`LOOPCLAW_QA_JUDGE_MODEL` names score the chat so far, one call per step; a file with such a step is
+refused while no judge is set. `LOOPCLAW_ADMIN_RPC=on` adds `POST
 /api/v1/admin/rpc` behind the same token.
 
 ### Guidance, review and skills

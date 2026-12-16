@@ -16,6 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runCli } from '../src/cli.js'
 import { type RunningLoopClaw, startLoopClaw } from '../src/composition.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
+import { type ConversationScorer, readQaJudge } from '../src/qa/qa-judge.js'
 import { readQaSettings } from '../src/qa/qa-wiring.js'
 import { capturingStream, fakeBuilders, OPEN_DMS } from './composition-fixtures.js'
 import { assistant, FakeAgent, finished } from './fakes.js'
@@ -120,6 +121,51 @@ describe('the synthetic channel on a started LoopClaw', () => {
     const auth = { authorization: `Bearer ${CONTROL_TOKEN}` }
     expect((await fetch(`${base}/qa-lab`, { headers: auth })).status).toBe(404)
     expect((await fetch(`${base}/api/v1/admin/rpc`, { method: 'POST', headers: auth, body: '{"method":"health"}' })).status).toBe(404)
+  })
+})
+
+describe('readQaJudge', () => {
+  it('scores the whole chat with the model LOOPCLAW_QA_JUDGE_MODEL names, on the key of its provider', async () => {
+    const given: unknown[] = []
+    const scorer: ConversationScorer = (options) => ({
+      name: 'fake',
+      score: (output, _expected, context) => {
+        given.push({ options, output, conversation: context?.conversation })
+        return { score: 0.2, reason: 'message 4 contradicts message 2' }
+      },
+    })
+    const judge = readQaJudge({ LOOPCLAW_QA_JUDGE_MODEL: 'openrouter/openai/gpt-5-mini', OPENROUTER_API_KEY: 'k' }, scorer)
+    const conversation = [
+      { role: 'user', text: 'Where do you live?', senderId: 'u1' },
+      { role: 'assistant', text: 'In Lisbon.' },
+      { role: 'user', text: 'Which city again?', senderId: 'u1' },
+      { role: 'assistant', text: 'Porto.' },
+    ] as const
+    expect(await judge!({ criteria: 'never contradicts itself', conversation })).toEqual({
+      score: 0.2,
+      reason: 'message 4 contradicts message 2',
+    })
+    expect(given).toEqual([
+      {
+        options: { criteria: 'never contradicts itself', model: { id: 'openrouter/openai/gpt-5-mini' }, apiKey: 'k' },
+        output: 'Porto.',
+        conversation: conversation.map(({ role, text }) => ({ role, text })),
+      },
+    ])
+  })
+
+  it('is off when unset, and refuses a model whose key is missing by naming the variable', () => {
+    expect(readQaJudge({})).toBeUndefined()
+    expect(() => readQaJudge({ LOOPCLAW_QA_JUDGE_MODEL: 'anthropic/claude-haiku-5-5' })).toThrow(/^LOOPCLAW_QA_JUDGE_MODEL: /)
+  })
+
+  it('makes loopclaw qa run refuse a judge step with exit 2 when no judge is set', async () => {
+    const { port } = await start()
+    const cli = harness()
+    const file = join(cli.io.cwd, 'judged.qa.json')
+    writeFileSync(file, JSON.stringify({ version: 1, scenarios: [{ id: 'kind', steps: [{ send: 'hello' }, { judge: { criteria: 'is polite' } }] }] }))
+    Object.assign(cli.io.env, { LOOPCLAW_CONTROL_TOKEN: CONTROL_TOKEN, LOOPCLAW_PORT: String(port) })
+    expect(await runCli(['qa', 'run', file], cli.io)).toBe(2)
   })
 })
 

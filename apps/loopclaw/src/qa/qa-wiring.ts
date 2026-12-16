@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { type BrowserAccess, createBrowserAccess } from 'loopzero-host/browser-access'
 import { ChannelAccountsError, labelledAccounts } from 'loopzero-host/channel-accounts'
-import { createQaLab, parseScenarioFile, QaLabError, type ScenarioFile } from 'loopzero-host/qa-lab'
+import { createQaLab, parseScenarioFile, QaLabError, type ScenarioFile, type ScenarioJudge } from 'loopzero-host/qa-lab'
 import {
   createSyntheticChannel,
   type SyntheticChannel,
@@ -109,6 +109,8 @@ export interface QaRoutesOptions {
   /** The labelled synthetic accounts, by account; each is driven at `/synthetic/accounts/<account>`, ahead of `/synthetic`. */
   readonly accounts?: ReadonlyMap<string, SyntheticChannel>
   readonly settings: QaSettings
+  /** Answers the `judge` steps of the scenario file (`LOOPCLAW_QA_JUDGE_MODEL`). */
+  readonly judge?: ScenarioJudge
   /** The instance's browser sessions (OC-129); with them a paired browser opens the lab. */
   readonly browserAccess?: BrowserAccess
   readonly write: (line: string) => void
@@ -140,6 +142,7 @@ export function qaRoutesFirst(options: QaRoutesOptions, next: PartialHandler | u
     title: 'LoopClaw QA Lab',
     ...(access === undefined ? {} : { access }),
     ...(options.settings.scenariosFile === undefined ? {} : { scenarios: scenarioFileReader(options.settings.scenariosFile) }),
+    ...(options.judge === undefined ? {} : { judge: options.judge }),
     onError: (error) => options.write(`qa-lab: ${error instanceof Error ? error.message : String(error)}`),
   })
   return async (request) => {

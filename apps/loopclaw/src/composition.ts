@@ -108,6 +108,7 @@ import {
   readQaSettings,
   syntheticAccountPath,
 } from './qa/qa-wiring.js'
+import { readQaJudge } from './qa/qa-judge.js'
 import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
 import {
   openPortals,
@@ -1443,6 +1444,7 @@ async function startComposed(
     options.env,
     options.cwd ?? options.instance?.workspace ?? process.cwd(),
   )
+  const qaJudge = qa === undefined ? undefined : readQaJudge(options.env)
   const syntheticChannel =
     options.syntheticChannel ?? (qa === undefined ? undefined : openSyntheticChannel())
   // OC-81: one more synthetic platform per labelled account, a QA stand-in for a second bot.
@@ -1952,6 +1954,7 @@ async function startComposed(
               channel: syntheticChannel,
               accounts: syntheticAccounts,
               settings: qa,
+              ...(qaJudge === undefined ? {} : { judge: qaJudge }),
               write: stderr,
               ...(browserAccess === undefined ? {} : { browserAccess: browserAccess.access }),
             },

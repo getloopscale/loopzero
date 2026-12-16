@@ -13,6 +13,7 @@ import {
 import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'
 import { readControlClientSettings } from '../control-client/settings.js'
+import { readQaJudge } from './qa-judge.js'
 import { SYNTHETIC_PATH } from './qa-wiring.js'
 
 interface QaIo {
@@ -71,7 +72,8 @@ function summary(report: QaRunReport): string {
 /**
  * `loopclaw qa validate <file>` checks a scenario file offline. `loopclaw qa run <file>` drives the
  * running instance's synthetic channel (`LOOPCLAW_SYNTHETIC_CHANNEL=on`) over its `/synthetic`
- * routes with the control token; `--json` prints the whole report. Exit 0 when every scenario
+ * routes with the control token; `--json` prints the whole report. `judge` steps are scored here, by
+ * the model `LOOPCLAW_QA_JUDGE_MODEL` names. Exit 0 when every scenario
  * passed, 1 when one failed or the instance did not answer, 2 for a bad file or scenario id.
  */
 export async function qaCommand(args: readonly string[], io: QaIo): Promise<number> {
@@ -81,7 +83,7 @@ export async function qaCommand(args: readonly string[], io: QaIo): Promise<numb
     if (!(error instanceof QaLabError)) throw error
     io.stderr.write(`loopclaw qa: ${error.message}\n`)
     // A file or scenario id the person got wrong is a usage error; an instance that did not answer is not.
-    return error.code === 'scenario_file_invalid' || error.code === 'scenario_not_found' ? 2 : 1
+    return error.code === 'scenario_file_invalid' || error.code === 'scenario_not_found' || error.code === 'judge_missing' ? 2 : 1
   }
 }
 
@@ -100,7 +102,9 @@ async function qaVerb(args: readonly string[], io: QaIo): Promise<number> {
   const { url, token } = readControlClientSettings(io.env)
   const baseUrl = `${url.replace(/^ws:/, 'http:').replace(/\/control$/, '')}${SYNTHETIC_PATH}`
   const driver = httpScenarioDriver({ baseUrl, token, ...(io.fetch === undefined ? {} : { fetch: io.fetch }) })
+  const judge = readQaJudge(io.env)
   const report = await runScenarios(file, driver, {
+    ...(judge === undefined ? {} : { judge }),
     ...(flags.only.length === 0 ? {} : { only: flags.only }),
     failFast: flags.failFast,
   })

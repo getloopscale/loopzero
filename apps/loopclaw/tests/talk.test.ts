@@ -1,5 +1,6 @@
 import { createTalkRoutes, type WakeAssets } from 'loopzero-host/talk'
-import { describe, expect, it } from 'vitest'
+import type { OpenAiRealtimeVoiceOptions } from 'loopzero-sdk-tools/voice'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { TurnEvent, TurnOutcome, TurnRunner } from '../src/control-plane/turn.js'
 import {
@@ -86,6 +87,75 @@ describe('readTalkSettings', () => {
     expect(() => readTalkSettings({ LOOPCLAW_TALK: 'on', OPENROUTER_API_KEY: 'k', LOOPCLAW_TALK_SILENCE_MS: '5' })).toThrow(
       expect.objectContaining({ variable: 'LOOPCLAW_TALK_SILENCE_MS' }),
     )
+  })
+})
+
+describe('a realtime voice', () => {
+  const ON = { LOOPCLAW_TALK: 'on', LOOPCLAW_TALK_REALTIME_MODEL: 'gpt-realtime-2.1' }
+
+  it('needs its own key or the OpenAI one, and no key for the speech endpoints', () => {
+    expect(readTalkSettings({ ...ON, OPENAI_API_KEY: 'o' })?.realtime).toEqual({ model: 'gpt-realtime-2.1', apiKey: 'o' })
+    expect(
+      readTalkSettings({ ...ON, OPENAI_API_KEY: 'o', LOOPCLAW_TALK_REALTIME_API_KEY: 'r', LOOPCLAW_TALK_REALTIME_VOICE: 'marin' })?.realtime,
+    ).toEqual({ model: 'gpt-realtime-2.1', apiKey: 'r', voice: 'marin' })
+    expect(() => readTalkSettings({ ...ON, OPENROUTER_API_KEY: 'k' })).toThrow(
+      expect.objectContaining({ variable: 'LOOPCLAW_TALK_REALTIME_API_KEY' }),
+    )
+  })
+
+  it('is refused with wake words, which it would ignore', () => {
+    expect(() => readTalkSettings({ ...ON, OPENAI_API_KEY: 'o', LOOPCLAW_TALK_WAKE_WORDS: 'computer' })).toThrow(
+      expect.objectContaining({ variable: 'LOOPCLAW_TALK_REALTIME_MODEL' }),
+    )
+  })
+
+  it('hears the WebChat audio and reaches the chat only through a turn of its agent', async () => {
+    const listeners = new Set<(event: { readonly type: string }) => void>()
+    const heard: number[] = []
+    const asked: string[] = []
+    let options: OpenAiRealtimeVoiceOptions | undefined
+    const routes = createWebchatTalk(
+      { ...SETTINGS, wakeWords: [], silenceMs: 200, realtime: { model: 'gpt-realtime-2.1', apiKey: 'o' } },
+      () => async (message, emit) => {
+        asked.push(message)
+        emit({ type: 'text_delta', content: 'Nothing today.' } as TurnEvent)
+        return { ok: true }
+      },
+      () => undefined,
+      undefined,
+      (given) => {
+        options = given
+        return {
+          sampleRate: 24_000,
+          connect: async () => undefined,
+          send: (audio) => heard.push(audio.byteLength),
+          answer: () => undefined,
+          interrupt: () => undefined,
+          on: (listener) => {
+            listeners.add(listener)
+            return () => listeners.delete(listener)
+          },
+          close: async () => undefined,
+        }
+      },
+    )
+    const speech = Int16Array.from({ length: 16_000 }, (_, i) => Math.round(Math.sin(i / 8) * 12_000))
+    const post = (samples: Int16Array) =>
+      routes.handle(
+        new Request(`http://localhost${WEBCHAT_TALK_PATH}/audio?chat=c1&rate=16000`, { method: 'POST', body: Buffer.from(samples.buffer) }),
+      )
+    // Quiet first: speech is what rises above the noise of the room.
+    await post(new Int16Array(16_000))
+    expect((await post(speech))?.status).toBe(204)
+    await post(new Int16Array(16_000))
+    await vi.waitFor(() => {
+      expect(heard.length).toBeGreaterThan(0)
+    })
+    expect(options).toMatchObject({ model: 'gpt-realtime-2.1', turnDetection: 'manual' })
+    expect(options?.tools?.map((tool) => tool.name)).toEqual(['ask_loopclaw'])
+    expect(await options!.tools![0]!.handler({ request: 'What is on today?' })).toBe('Nothing today.')
+    expect(asked).toEqual(['What is on today?'])
+    routes.close()
   })
 })
 

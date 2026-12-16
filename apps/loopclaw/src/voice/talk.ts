@@ -20,6 +20,7 @@ import {
 import type { TurnRunner } from '../control-plane/turn.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { WEBCHAT_ROUTE } from '../webchat/paths.js'
+import { createChatVoice, readRealtimeTalk, type RealtimeTalkSettings, type RealtimeVoiceFactory } from './realtime-voice.js'
 
 /** Where the WebChat's talk routes live; the page's talk button uses the same path. */
 export const WEBCHAT_TALK_PATH = `${WEBCHAT_ROUTE}/talk`
@@ -52,13 +53,16 @@ export interface TalkSettings {
   /** Where the fetched wake model is; default the framework's (`~/.loopzero/talk-wake/models/...`). */
   readonly wakeModelDir?: string
   readonly silenceMs?: number
+  /** One model hears and speaks; the transcription and speech settings are then not used. */
+  readonly realtime?: RealtimeTalkSettings
 }
 
 type Env = Readonly<Record<string, string | undefined>>
 
 /**
  * Talk mode is off unless `LOOPCLAW_TALK=on`. It then needs a key for the speech endpoints:
- * `LOOPCLAW_TALK_API_KEY`, or `OPENROUTER_API_KEY` when the base URL is OpenRouter's.
+ * `LOOPCLAW_TALK_API_KEY`, or `OPENROUTER_API_KEY` when the base URL is OpenRouter's. A realtime voice
+ * ({@link readRealtimeTalk}) has a key of its own and needs neither.
  */
 export function readTalkSettings(env: Env): TalkSettings | undefined {
   const switched = (env.LOOPCLAW_TALK ?? '').trim()
@@ -75,7 +79,12 @@ export function readTalkSettings(env: Env): TalkSettings | undefined {
   const apiKey = (
     env.LOOPCLAW_TALK_API_KEY ?? (baseUrl === DEFAULT_TALK_BASE_URL ? env.OPENROUTER_API_KEY : undefined) ?? ''
   ).trim()
-  if (apiKey === '') {
+  const wakeWords = (env.LOOPCLAW_TALK_WAKE_WORDS ?? '')
+    .split(',')
+    .map((word) => word.trim())
+    .filter((word) => word !== '')
+  const realtime = readRealtimeTalk(env, wakeWords)
+  if (apiKey === '' && realtime === undefined) {
     throw new LoopClawConfigError(
       'LOOPCLAW_TALK=on needs LOOPCLAW_TALK_API_KEY (or OPENROUTER_API_KEY for the default OpenRouter endpoint)',
       { variable: 'LOOPCLAW_TALK_API_KEY' },
@@ -87,10 +96,6 @@ export function readTalkSettings(env: Env): TalkSettings | undefined {
       variable: 'LOOPCLAW_TALK_SILENCE_MS',
     })
   }
-  const wakeWords = (env.LOOPCLAW_TALK_WAKE_WORDS ?? '')
-    .split(',')
-    .map((word) => word.trim())
-    .filter((word) => word !== '')
   const detection = (env.LOOPCLAW_TALK_WAKE_DETECTION ?? '').trim() || 'device'
   if (detection !== 'device' && detection !== 'server') {
     throw new LoopClawConfigError('LOOPCLAW_TALK_WAKE_DETECTION must be "device" or "server"', {
@@ -110,6 +115,7 @@ export function readTalkSettings(env: Env): TalkSettings | undefined {
     ...(engineDir === '' ? {} : { wakeEngineDir: engineDir }),
     ...(modelDir === '' ? {} : { wakeModelDir: modelDir }),
     ...(silence === '' ? {} : { silenceMs: Number(silence) }),
+    ...(realtime === undefined ? {} : { realtime }),
   }
 }
 
@@ -238,6 +244,7 @@ export function createWebchatTalk(
   turnFor: (chatId: string) => TurnRunner,
   write: (line: string) => void,
   request?: Fetch,
+  openVoice?: RealtimeVoiceFactory,
 ): TalkRoutes {
   const backends = createTalkBackends(settings, request)
   const wake = wakeAssetsFor(settings)
@@ -252,6 +259,11 @@ export function createWebchatTalk(
     ...(wake === undefined ? {} : { wake }),
     sessionFor: (chatId) => {
       const runner = turnFor(chatId)
+      const { realtime } = settings
+      if (realtime !== undefined) {
+        const ask = (text: string, signal: AbortSignal): Promise<string> => respondWithTurn(runner, text, signal)
+        return { realtime: () => createChatVoice(realtime, ask, openVoice), onError: report }
+      }
       return {
         transcribe: backends.transcribe,
         speak: backends.speak,
