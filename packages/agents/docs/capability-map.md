@@ -11,9 +11,9 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2453 export(s) across 37 entry point(s).
+2459 export(s) across 37 entry point(s).
 
-Measured against `loopzero-sdk@0.7.1`.
+Measured against `loopzero-sdk@0.8.0`.
 
 ## `loopzero-agents`
 
@@ -901,6 +901,7 @@ Measured against `loopzero-sdk@0.7.1`.
 | `GitHubDelivery` | type |
 | `GitHubSignals` | type |
 | `GitHubSignalsOptions` | type |
+| `McpServerNotification` | type |
 | `McpSignalEvent` | type |
 | `NotificationCenter` | type |
 | `NotificationCenterOptions` | type |
@@ -996,6 +997,7 @@ Measured against `loopzero-sdk@0.7.1`.
 | `DockerSandbox` | value |
 | `E2B_CA_BUNDLE` | value |
 | `E2BSandbox` | value |
+| `HostedSandbox` | value |
 | `interactiveWrapCommand` | value |
 | `LinuxSandbox` | value |
 | `listSandboxContainers` | value |
@@ -1039,6 +1041,10 @@ Measured against `loopzero-sdk@0.7.1`.
 | `EgressProxy` | type |
 | `EgressRule` | type |
 | `ExecuteResult` | type |
+| `HostedCommandOptions` | type |
+| `HostedCommandResult` | type |
+| `HostedSandboxDriver` | type |
+| `HostedSandboxOptions` | type |
 | `InteractiveWrapOptions` | type |
 | `ProvisionRepoOptions` | type |
 | `SandboxConfig` | type |

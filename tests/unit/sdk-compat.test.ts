@@ -50,12 +50,11 @@ describe('satisfiesSdkRange', () => {
   })
 
   it('test_supported_range_rejects_sdk_below_the_peer_floor', () => {
-    // 0.7.1 is the floor of the loopzero-agents this package depends on.
-    expect(SUPPORTED_SDK_RANGE).toBe('>=0.7.1 <1.0.0')
+    // 0.8.0 is the floor of the loopzero-agents this package depends on.
+    expect(SUPPORTED_SDK_RANGE).toBe('>=0.8.0 <1.0.0')
     expect(satisfiesSdkRange('0.0.1', SUPPORTED_SDK_RANGE)).toBe(false)
     expect(satisfiesSdkRange('0.1.0', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('0.7.0', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('0.7.1', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(satisfiesSdkRange('0.7.1', SUPPORTED_SDK_RANGE)).toBe(false)
     expect(satisfiesSdkRange('0.8.0', SUPPORTED_SDK_RANGE)).toBe(true)
     expect(satisfiesSdkRange('0.99.0', SUPPORTED_SDK_RANGE)).toBe(true)
     expect(satisfiesSdkRange('1.0.0', SUPPORTED_SDK_RANGE)).toBe(false)

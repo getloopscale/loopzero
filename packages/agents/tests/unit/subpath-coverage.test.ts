@@ -353,6 +353,12 @@ const DECISIONS: Record<string, Decision> = {
       'Moved off the SDK root in 0.4.0 (the decision providers and their errors). No `src` here ' +
       'calls them; an app that answers decisions imports `loopzero-sdk/decision` directly, as LoopClaw does.',
   },
+  './eval/vitest': {
+    verdict: 'out',
+    reason:
+      'Added by SDK 0.8. Matchers and a reporter for a vitest suite, so the import belongs in a test ' +
+      'file and a vitest config. Crossing the layer would give it an optional peer on vitest.',
+  },
   './testing': {
     verdict: 'out',
     reason: 'Added by SDK 8. Test doubles for SDK consumers; no consumer here asked for them.',

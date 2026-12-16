@@ -93,7 +93,7 @@
     "knip": "^6.53.0",
     "lint-staged": "^15.5.2",
     "loopzero-presenter": "workspace:*",
-    "loopzero-sdk": ">=0.7.1 <1.0.0",
+    "loopzero-sdk": ">=0.8.0 <1.0.0",
     "npm-run-all2": "9.0.3",
     "pg": "^8.23.0",
     "pg-mem": "^3.0.14",

@@ -38,7 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The oldest supported Node is 22.19 for every package, and for LoopClaw and LoopCode. It was 22.12 (22.18 for LoopClaw). The `loopzero` and `create-loopzero` commands refuse to run on an older one.
-- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.7.1 or later. An app that pins an older version has to move the pin. (getloopscale/loopzero-sdk#36, getloopscale/loopzero-sdk#38)
+- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.8.0 or later. An app that pins an older version has to move the pin. (getloopscale/loopzero-sdk#36, getloopscale/loopzero-sdk#38)
 - `loopzero`: a worker that stops gives back the jobs it had leased and not started, instead of running them all before it ends. (#117)
 - `loopzero-host`: a `speech` event of a talk session may carry `continues`, for the next piece of the answer already playing. `loopzero-host/talk-capture` plays the pieces back to back; a client with a player of its own has to queue them when the session runs on a realtime voice. (#125)
 - `loopzero-agents`: a knowledge search hit has a `snippet`, and the `knowledge_search` tool answers with it instead of the whole body. (#122)

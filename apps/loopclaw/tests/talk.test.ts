@@ -142,7 +142,7 @@ describe('a realtime voice', () => {
     const speech = Int16Array.from({ length: 16_000 }, (_, i) => Math.round(Math.sin(i / 8) * 12_000))
     const post = (samples: Int16Array) =>
       routes.handle(
-        new Request(`http://localhost${WEBCHAT_TALK_PATH}/audio?chat=c1&rate=16000`, { method: 'POST', body: Buffer.from(samples.buffer) }),
+        new Request(`http://localhost${WEBCHAT_TALK_PATH}/audio?chat=c1&rate=16000`, { method: 'POST', body: samples.buffer as ArrayBuffer }),
       )
     // Quiet first: speech is what rises above the noise of the room.
     await post(new Int16Array(16_000))

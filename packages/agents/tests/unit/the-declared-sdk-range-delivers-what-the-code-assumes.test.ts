@@ -358,11 +358,10 @@ describe('the declared SDK range delivers the parity the package advertises', ()
     const floors = floorsOf(declaredSdkRange('packages/agents', 'dependencies'))
     expect(floors).toHaveLength(1)
     expect(floors[0]?.major).toBe(0)
-    // 0.7.1 since `sandbox` re-exports `SandboxReattachError`, which 0.7.0 added: importing it from an
-    // older SDK fails at load. 0.7.0 itself ends a run when an MCP tool returns an image on a provider
-    // that takes text only (getloopscale/loopzero-sdk#38).
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.7.0')).toBe(false)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.7.1')).toBe(true)
+    // 0.8.0 since `sandbox` re-exports `HostedSandbox`, which that release added: importing it from an
+    // older SDK fails at load.
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.7.1')).toBe(false)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.8.0')).toBe(true)
     expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.9.0')).toBe(true)
     expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '1.0.0')).toBe(false)
     expect(

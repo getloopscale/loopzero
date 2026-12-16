@@ -205,7 +205,8 @@ describe('the tool catalogue', () => {
 
   it('every tool comes from loopzero-agents/tools', () => {
     const src = fileURLToPath(new URL('../src', import.meta.url))
-    expect(handRolledToolFiles(src)).toEqual([])
+    // The one exception is no tool of the agent: it is how a realtime voice asks the agent for a turn.
+    expect(handRolledToolFiles(src)).toEqual([join(src, 'voice', 'realtime-voice.ts')])
   })
 
   it('the source scan reports a fixture that calls defineTool', () => {
