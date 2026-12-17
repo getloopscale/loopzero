@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.10.2
+
+### Patch Changes
+
+- f984d4b: A `LoopZeroError` thrown in a route answers with its own status and code under `loopzero dev`, `loopzero start` and the deploy adapters. Their route pipeline sent every error that was not an auth error as a 500 `INTERNAL_ERROR`; it now shares the mapping the other request pipelines use, so `CONFLICT` answers 409 and `NOT_FOUND` 404. (#140)
+
 ## 0.10.1
 
 ### Patch Changes
@@ -1052,8 +1058,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                            were found and every /api/agents/* route will 404.
+                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                              were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

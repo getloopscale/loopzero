@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.4.2, loopzero 0.10.2] - 2026-12-17
+
 ### Fixed
 
 - `loopzero`: a `LoopZeroError` thrown in a route answers with its own status under `loopzero dev`, `loopzero start` and the deploy adapters. 0.10.1 fixed the class check but the route pipeline still sent every error other than an auth error as a 500 `INTERNAL_ERROR`; it now uses the same mapping as the other pipelines. (#140)
