@@ -201,6 +201,7 @@ export default defineConfig({
         './packages/next/vitest.config.ts',
         './packages/presenter/vitest.config.ts',
         './packages/remote/vitest.config.ts',
+        './packages/team/vitest.config.ts',
         './packages/loopzero/vitest.config.ts',
         './packages/create-loopzero/vitest.config.ts',
         './packages/tauri/vitest.config.ts',

@@ -1,0 +1,67 @@
+{
+  "name": "loopzero-team",
+  "version": "0.0.0",
+  "description": "A team of bots for LoopZero apps: declare the cast and the gates, and each gate is decided by the owner, by a bot or on its own, with an autopilot switch.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "packages/team"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/packages/team#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./postgres": {
+      "types": "./dist/postgres.d.ts",
+      "default": "./dist/postgres.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.21.0",
+    "pg": "^8.23.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "zod": "^4.4.3"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "loopzero",
+    "agents",
+    "bots",
+    "approvals",
+    "autopilot"
+  ]
+}

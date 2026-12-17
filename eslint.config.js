@@ -91,6 +91,8 @@ export default tseslint.config(
       'packages/agent-store/vitest.config.ts',
       'packages/board/tsup.config.ts',
       'packages/board/vitest.config.ts',
+      'packages/team/tsup.config.ts',
+      'packages/team/vitest.config.ts',
       'packages/connect/tsup.config.ts',
       'packages/connect/vitest.config.ts',
       'packages/express/tsup.config.ts',
