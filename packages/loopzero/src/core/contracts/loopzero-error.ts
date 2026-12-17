@@ -15,6 +15,9 @@
 
 import type { LoopZeroErrorCode, LoopZeroErrorEnvelope } from './error-envelope.js'
 
+/** Shared through the global symbol registry, so every copy of this module marks and reads the same key. */
+const LOOPZERO_ERROR_BRAND = Symbol.for('loopzero.error')
+
 /**
  * Constructor options. `code` and `message` are required; `cause` follows TC39
  * proposal-error-cause; `meta` and `ext` are opt-in per blueprint ADR D2.
@@ -36,6 +39,17 @@ export interface LoopZeroErrorOptions<TExt = unknown> {
  * code if omitted, `cause` chain is preserved via TC39 proposal-error-cause.
  */
 export class LoopZeroError<TExt = unknown> extends Error {
+  /**
+   * The published package bundles the library entries and the CLI server apart, so an app's
+   * `LoopZeroError` and the one the server checks are different classes. The registry symbol marks
+   * every instance of every copy, and `instanceof LoopZeroError` reads it. A subclass keeps the
+   * ordinary prototype check.
+   */
+  static [Symbol.hasInstance](value: unknown): boolean {
+    if (this !== LoopZeroError) return Function.prototype[Symbol.hasInstance].call(this, value)
+    return typeof value === 'object' && value !== null && LOOPZERO_ERROR_BRAND in value
+  }
+
   override readonly name = 'LoopZeroError'
   readonly code: LoopZeroErrorCode
   readonly meta?: Record<string, unknown>
@@ -43,6 +57,7 @@ export class LoopZeroError<TExt = unknown> extends Error {
 
   constructor(opts: LoopZeroErrorOptions<TExt>) {
     super(opts.message, opts.cause !== undefined ? { cause: opts.cause } : undefined)
+    Object.defineProperty(this, LOOPZERO_ERROR_BRAND, { value: true })
     this.code = opts.code
     this.meta = opts.meta
     this.ext = opts.ext
