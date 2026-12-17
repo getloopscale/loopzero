@@ -10,8 +10,16 @@
 
 // Definition
 export { defineJob } from './define-job.js'
-export { defineWorkflowJob, WorkflowJobFailedError } from './workflow-job.js'
-export type { WorkflowJobOptions } from './workflow-job.js'
+export {
+  defineWorkflowJob,
+  defineWorkflowResumeJob,
+  WorkflowJobFailedError,
+} from './workflow-job.js'
+export type {
+  WorkflowJobOptions,
+  WorkflowResumeJobInput,
+  WorkflowResumeJobOptions,
+} from './workflow-job.js'
 export type { JobOptions, JobContext, JobDefinition, JobRegistry } from './job-types.js'
 
 // Errors

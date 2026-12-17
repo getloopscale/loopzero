@@ -6,9 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero`: `defineWorkflowJob` takes a `runId` option that reads the run id from the job input, so a route can answer with the id before the job runs, and `defineWorkflowResumeJob` continues a suspended workflow run with a decision in a worker, applying it once even when the job is delivered again. (#138)
+
 ### Fixed
 
-- `loopzero`: a tool called over MCP is aborted when the HTTP client disconnects, for clients of the 2025 revisions and of 2026-07-28. Its handler gets the request's `signal`. A tool that runs as an MCP task keeps running.
+- `loopzero`: a tool called over MCP is aborted when the HTTP client disconnects, for clients of the 2025 revisions and of 2026-07-28. Its handler gets the request's `signal`. A tool that runs as an MCP task keeps running. (#139)
 
 ## [create-loopzero 0.3.10, loopzero 0.9.3] - 2026-12-16
 
