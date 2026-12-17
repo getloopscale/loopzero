@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero`: `defineWorkflowJob` takes a `runId` option that reads the run id from the job input, so a route can answer with the id before the job runs, and `defineWorkflowResumeJob` continues a suspended workflow run with a decision in a worker, applying it once even when the job is delivered again. Both take `onSuspended`, told the step a run stopped at so the app can ask a person or a bot for the decision. (#138)
 
+### Changed
+
+- `create-loopzero`: the default template's message box starts as one line, grows with the text up to eight lines or 40% of the window and then scrolls, and has a round send button that turns into Stop, with the model name beside it. The empty chat lists its suggestions as one-line rows. It uses the `compact` variant of `ChatComposer` and the `list` variant of `QuickActionChips`, so the template asks for `loopzero-ui` `^0.6.0`.
+- `loopzero`: the optional `loopzero-ui` peer range accepts `^0.6.0`.
+
 ### Fixed
 
 - `loopzero`: a tool called over MCP is aborted when the HTTP client disconnects, for clients of the 2025 revisions and of 2026-07-28. Its handler gets the request's `signal`. A tool that runs as an MCP task keeps running. (#139)
