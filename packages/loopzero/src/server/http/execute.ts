@@ -1,6 +1,5 @@
 import type { ServerResponse } from 'node:http'
 
-import { isAuthRequiredError } from '../../core/contracts/auth-error-guard.js'
 import { LoopZeroError } from '../../core/contracts/loopzero-error.js'
 import {
   evaluateRoutePolicy,
@@ -16,6 +15,7 @@ import { enforceCsrf } from '../security/csrf.js'
 import { attachJobQueue } from './attach-job-queue.js'
 import type { ExecuteRouteContext } from './execute-context.js'
 import { isZodLike, parseQueryAndBody, runZodValidation } from './execute-stages.js'
+import { sendThrownError } from './handle-request-error.js'
 import { runMiddlewareAndContext } from './middleware-runner.js'
 import { incomingMessageToHandlerRequest } from './node-request.js'
 import { sendError, sendJson } from './send-response.js'
@@ -440,26 +440,8 @@ export async function executeRoute(ctx: ExecuteRouteContext): Promise<void> {
         return
       }
     }
-    // Auth error detection (shape-based guard from core/contracts — Vite HMR
-    // can break instanceof, so shape check is the canonical path).
-    if (isAuthRequiredError(err)) {
-      const authErr = err as { code: string; message: string; status: number }
-      sendError(res, authErr.code, authErr.message, authErr.status, undefined, requestId)
-      if (pluginRunner) {
-        const errCtxObj: Record<string, unknown> = {}
-        pluginRunner.applyDecorations(errCtxObj)
-        await pluginRunner.runOnResponse(buildPluginCtx(errCtxObj), { inErrorPath: true })
-      }
-      return
-    }
-    sendError(
-      res,
-      'INTERNAL_ERROR',
-      err instanceof Error && err.message ? err.message : 'Internal server error',
-      500,
-      undefined,
-      requestId,
-    )
+    // An auth error and a LoopZeroError keep their code and status; anything else is a 500.
+    sendThrownError(res, err, requestId)
     if (pluginRunner) {
       const errCtxObj: Record<string, unknown> = {}
       pluginRunner.applyDecorations(errCtxObj)

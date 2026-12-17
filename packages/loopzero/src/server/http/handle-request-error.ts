@@ -56,38 +56,8 @@ export async function handleRequestError(err: unknown, c: HandleRequestErrorCtx)
     }
   }
 
-  // 2. Auth error detection (shape-based guard from core/contracts)
-  if (isAuthRequiredError(err)) {
-    const authErr = err as { code: string; message: string; status: number }
-    sendError(c.res, authErr.code, authErr.message, authErr.status, undefined, c.requestId)
-  } else {
-    // M7-1: a thrown LoopZeroError (incl. NotFoundError) carries a typed code that
-    // maps to a real status — emit it. An untyped/unknown error has no typed
-    // code (serverErrorToEnvelope falls back to INTERNAL_SERVER_ERROR), so we
-    // preserve the legacy INTERNAL_ERROR path, which `sendError` special-cases
-    // for production message masking + structured logging. This keeps generic
-    // 500s backward-compatible while giving typed errors their proper envelope.
-    const envelope = serverErrorToEnvelope(err)
-    if (envelope.code === 'INTERNAL_SERVER_ERROR') {
-      sendError(
-        c.res,
-        'INTERNAL_ERROR',
-        err instanceof Error ? err.message : 'Internal server error',
-        500,
-        undefined,
-        c.requestId,
-      )
-    } else {
-      sendError(
-        c.res,
-        envelope.code,
-        envelope.message,
-        envelopeCodeToStatus(envelope.code),
-        undefined,
-        c.requestId,
-      )
-    }
-  }
+  // 2. The response: a typed error keeps its code and status, anything else is a 500.
+  sendThrownError(c.res, err, c.requestId)
 
   // 3. onResponse(inErrorPath) — swallowed on failure (EC-9)
   if (c.pluginRunner) {
@@ -172,3 +142,42 @@ export async function handleWebRequestError(
 
 // envelopeCodeToStatus extracted to core/contracts/envelope-code-to-status.ts
 // (architecture-remediation T1.2, 2026-06-12)
+
+/**
+ * Answer a thrown value. An auth error and a `LoopZeroError` keep their code and status; anything
+ * else is a 500 `INTERNAL_ERROR`, which `sendError` masks in production. Shared by every request
+ * pipeline so a typed error means the same status on all of them.
+ */
+export function sendThrownError(
+  res: ServerResponse,
+  err: unknown,
+  requestId: string | undefined,
+): void {
+  if (isAuthRequiredError(err)) {
+    const authErr = err as { code: string; message: string; status: number }
+    sendError(res, authErr.code, authErr.message, authErr.status, undefined, requestId)
+    return
+  }
+  // An untyped error has no code of its own (serverErrorToEnvelope falls back to
+  // INTERNAL_SERVER_ERROR), so it keeps the INTERNAL_ERROR path `sendError` masks and logs.
+  const envelope = serverErrorToEnvelope(err)
+  if (envelope.code === 'INTERNAL_SERVER_ERROR') {
+    sendError(
+      res,
+      'INTERNAL_ERROR',
+      err instanceof Error && err.message ? err.message : 'Internal server error',
+      500,
+      undefined,
+      requestId,
+    )
+    return
+  }
+  sendError(
+    res,
+    envelope.code,
+    envelope.message,
+    envelopeCodeToStatus(envelope.code),
+    undefined,
+    requestId,
+  )
+}
