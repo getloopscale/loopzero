@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `loopzero`: `defineWorkflowJob` takes a `runId` option that reads the run id from the job input, so a route can answer with the id before the job runs, and `defineWorkflowResumeJob` continues a suspended workflow run with a decision in a worker, applying it once even when the job is delivered again. (#138)
+- `loopzero`: `defineWorkflowJob` takes a `runId` option that reads the run id from the job input, so a route can answer with the id before the job runs, and `defineWorkflowResumeJob` continues a suspended workflow run with a decision in a worker, applying it once even when the job is delivered again. Both take `onSuspended`, told the step a run stopped at so the app can ask a person or a bot for the decision. (#138)
 
 ### Fixed
 

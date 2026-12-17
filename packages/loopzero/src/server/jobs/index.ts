@@ -19,6 +19,7 @@ export type {
   WorkflowJobOptions,
   WorkflowResumeJobInput,
   WorkflowResumeJobOptions,
+  WorkflowSuspendedHook,
 } from './workflow-job.js'
 export type { JobOptions, JobContext, JobDefinition, JobRegistry } from './job-types.js'
 

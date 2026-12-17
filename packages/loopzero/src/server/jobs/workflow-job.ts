@@ -28,7 +28,30 @@ export interface WorkflowJobOptions<TInput> extends Pick<
    * answers with it. Two jobs whose input gives the same id work on the same run. Default: the job id.
    */
   runId?: (input: TInput) => string
+  /** Called when the run stops at a suspend step: see {@link WorkflowSuspendedHook}. */
+  onSuspended?: WorkflowSuspendedHook<TInput>
 }
+
+/**
+ * Told which suspend step a run stopped at, so the app can ask a person or a bot for the decision,
+ * for instance by enqueueing a job that ends in a {@link defineWorkflowResumeJob} job. It runs before
+ * the job is acknowledged, and again whenever the job is delivered for a run still suspended there,
+ * so it may run more than once for one stop: key what it enqueues on `runId` and `stepId`. A throw
+ * fails the attempt and the job is retried.
+ */
+export type WorkflowSuspendedHook<TInput = unknown> = (
+  suspension: { runId: string; stepId: string },
+  ctx: JobContext<TInput>,
+) => void | Promise<void>
+
+/** A run the attempt left suspended at `stepId` without running it (it was already waiting there). */
+interface StillSuspended {
+  readonly stillSuspendedAt: string
+  readonly runId: string
+}
+
+/** What one attempt did: ran the workflow, found it waiting at a gate, or found nothing to do. */
+type AttemptOutcome = WorkflowRun | StillSuspended | undefined
 
 /** The workflow run of a job ended as `failed`; the job is retried while it has attempts left. */
 export class WorkflowJobFailedError extends Error {
@@ -46,14 +69,14 @@ export class WorkflowJobFailedError extends Error {
 async function startOrContinue<TInput>(
   options: WorkflowJobOptions<TInput>,
   ctx: JobContext<TInput>,
-): Promise<WorkflowRun | undefined> {
+): Promise<AttemptOutcome> {
   const { workflow } = options
   const { signal } = ctx
   const runId = options.runId === undefined ? ctx.jobId : options.runId(ctx.input)
   const stored = (await workflow.listRuns()).find((run) => run.runId === runId)
   if (stored === undefined) return workflow.run(ctx.input, { runId, signal })
   // It waits for `Workflow.resume()` with a payload: an attempt must not answer for a person.
-  if (stored.status === 'suspended') return undefined
+  if (stored.status === 'suspended') return { stillSuspendedAt: stored.currentStepId, runId }
   return resumeWith(workflow, { runId, signal })
 }
 
@@ -69,23 +92,46 @@ function resumeWith(
   return sdkWorkflow.resume({ workflow: workflow as Workflow, ...opts })
 }
 
-/** Run one attempt and turn the outcome into the job's: a held run retries later, a failed one throws. */
-async function settle(
-  ctx: { signal: AbortSignal },
-  attempt: () => Promise<WorkflowRun | undefined>,
+/** The suspend step a run stopped at: the last step whose result is `suspended`. */
+function suspendedStepOf(run: WorkflowRun): string | undefined {
+  for (let index = run.stepResults.length - 1; index >= 0; index -= 1) {
+    const step = run.stepResults[index]
+    if (step.status === 'suspended') return step.stepId
+  }
+  return undefined
+}
+
+/**
+ * Run one attempt and turn the outcome into the job's: a held run retries later, a failed one
+ * throws, and a run waiting at a suspend step is reported to `onSuspended`.
+ */
+async function settle<TInput>(
+  ctx: JobContext<TInput>,
+  onSuspended: WorkflowSuspendedHook<TInput> | undefined,
+  attempt: () => Promise<AttemptOutcome>,
 ): Promise<void> {
-  let run: WorkflowRun | undefined
+  let outcome: AttemptOutcome
   try {
-    run = await attempt()
+    outcome = await attempt()
   } catch (err) {
     if (err instanceof Error && err.name === 'WorkflowAlreadyRunningError') {
       throw new RetryLaterError(err.message, HELD_RUN_RETRY_SECONDS)
     }
     throw err
   }
-  if (run === undefined || run.status === 'completed' || run.status === 'suspended') return
+  if (outcome === undefined) return
+  if ('stillSuspendedAt' in outcome) {
+    await onSuspended?.({ runId: outcome.runId, stepId: outcome.stillSuspendedAt }, ctx)
+    return
+  }
+  if (outcome.status === 'completed') return
+  if (outcome.status === 'suspended') {
+    const stepId = suspendedStepOf(outcome)
+    if (stepId !== undefined) await onSuspended?.({ runId: outcome.id, stepId }, ctx)
+    return
+  }
   ctx.signal.throwIfAborted()
-  throw new WorkflowJobFailedError(run)
+  throw new WorkflowJobFailedError(outcome)
 }
 
 /**
@@ -113,7 +159,7 @@ export function defineWorkflowJob<TInput = unknown>(
     maxAttempts: options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS,
     maxRunSeconds: options.maxRunSeconds ?? DEFAULT_MAX_RUN_SECONDS,
     handOffOnShutdown: true,
-    handler: (ctx) => settle(ctx, () => startOrContinue(options, ctx)),
+    handler: (ctx) => settle(ctx, options.onSuspended, () => startOrContinue(options, ctx)),
   })
 }
 
@@ -134,6 +180,11 @@ export interface WorkflowResumeJobOptions<TPayload> extends Pick<
   /** The workflow the run belongs to, with the same persistence the run was started with. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the output is not read here
   workflow: Pick<Workflow<any, any>, 'run' | 'listRuns'>
+  /**
+   * Called when the resumed run stops at the next suspend step. It is not called for a delivery that
+   * found the run at another step and did nothing. See {@link WorkflowSuspendedHook}.
+   */
+  onSuspended?: WorkflowSuspendedHook<WorkflowResumeJobInput<TPayload>>
 }
 
 /** Resume the run at the decided step, continue it after a lost worker, or do nothing. */
@@ -182,6 +233,7 @@ export function defineWorkflowResumeJob<TPayload = unknown>(
     maxAttempts: options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS,
     maxRunSeconds: options.maxRunSeconds ?? DEFAULT_MAX_RUN_SECONDS,
     handOffOnShutdown: true,
-    handler: (ctx) => settle(ctx, () => resumeOrContinue(options.workflow, ctx)),
+    handler: (ctx) =>
+      settle(ctx, options.onSuspended, () => resumeOrContinue(options.workflow, ctx)),
   })
 }

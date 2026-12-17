@@ -119,3 +119,54 @@ describe('defineWorkflowResumeJob', () => {
     expect(seen).toEqual([['render', { approved: true }]])
   })
 })
+
+describe('onSuspended', () => {
+  it('reports each gate the run stops at, from the start job and from the resume job', async () => {
+    backend = new InMemoryJobBackend()
+    const workflow = twoGates('gates-reported', [])
+    const stops: string[] = []
+    const onSuspended = ({ runId, stepId }: { runId: string; stepId: string }) => {
+      stops.push(`${runId}:${stepId}`)
+    }
+    const runner = createJobRunner(backend, [
+      defineWorkflowJob('gates-reported', {
+        workflow,
+        runId: (input: { videoId: string }) => input.videoId,
+        onSuspended,
+      }) as JobDefinition,
+      defineWorkflowResumeJob('gates-reported-resume', { workflow, onSuspended }) as JobDefinition,
+    ])
+
+    await backend.enqueue({ name: 'gates-reported', input: { videoId: 'v9' } })
+    await runner.tick()
+    await backend.enqueue({
+      name: 'gates-reported-resume',
+      input: { runId: 'v9', stepId: 'script-gate', payload: { approved: true } },
+    })
+    await runner.tick()
+
+    expect(stops).toEqual(['v9:script-gate', 'v9:publish-gate'])
+  })
+
+  it('reports the gate again when the start job is delivered again', async () => {
+    backend = new InMemoryJobBackend()
+    const workflow = twoGates('gates-redelivered', [])
+    const stops: string[] = []
+    const runner = createJobRunner(backend, [
+      defineWorkflowJob('gates-redelivered', {
+        workflow,
+        runId: (input: { videoId: string }) => input.videoId,
+        onSuspended: ({ stepId }) => {
+          stops.push(stepId)
+        },
+      }) as JobDefinition,
+    ])
+
+    await backend.enqueue({ name: 'gates-redelivered', input: { videoId: 'v3' } })
+    await runner.tick()
+    await backend.enqueue({ name: 'gates-redelivered', input: { videoId: 'v3' } })
+    await runner.tick()
+
+    expect(stops).toEqual(['script-gate', 'script-gate'])
+  })
+})
