@@ -4674,7 +4674,7 @@
         },
         "LoopZeroError": {
           "tier": "stable",
-          "declaration": "declare class LoopZeroError<TExt = unknown> extends Error {\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
+          "declaration": "declare class LoopZeroError<TExt = unknown> extends Error {\n    static [Symbol.hasInstance](value: unknown): boolean;\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -5124,7 +5124,7 @@
           "internals": {
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorCode": "type LoopZeroErrorCode = 'BAD_REQUEST' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_ENTITY' | 'TOO_MANY_REQUESTS' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'AGENT_RUN_ERROR' | 'PROVIDER_KEY_MISSING' | 'BUDGET_EXCEEDED' | 'RATE_LIMITED' | 'CREDENTIAL_POOL_EXHAUSTED';",
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorEnvelope": "interface LoopZeroErrorEnvelope<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}",
-            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
+            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    static [Symbol.hasInstance](value: unknown): boolean;\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
             "dist/index-<hash>.d.ts#LoopZeroErrorOptions": "interface LoopZeroErrorOptions<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}"
           }
         },
@@ -9164,7 +9164,7 @@
           "internals": {
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorCode": "type LoopZeroErrorCode = 'BAD_REQUEST' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_ENTITY' | 'TOO_MANY_REQUESTS' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'AGENT_RUN_ERROR' | 'PROVIDER_KEY_MISSING' | 'BUDGET_EXCEEDED' | 'RATE_LIMITED' | 'CREDENTIAL_POOL_EXHAUSTED';",
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorEnvelope": "interface LoopZeroErrorEnvelope<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}",
-            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
+            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    static [Symbol.hasInstance](value: unknown): boolean;\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
             "dist/index-<hash>.d.ts#LoopZeroErrorOptions": "interface LoopZeroErrorOptions<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}"
           }
         },
@@ -15470,7 +15470,7 @@
         },
         "LoopZeroError": {
           "tier": "stable",
-          "declaration": "declare class LoopZeroError<TExt = unknown> extends Error {\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
+          "declaration": "declare class LoopZeroError<TExt = unknown> extends Error {\n    static [Symbol.hasInstance](value: unknown): boolean;\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -15522,7 +15522,7 @@
           "internals": {
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorCode": "type LoopZeroErrorCode = 'BAD_REQUEST' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_ENTITY' | 'TOO_MANY_REQUESTS' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'AGENT_RUN_ERROR' | 'PROVIDER_KEY_MISSING' | 'BUDGET_EXCEEDED' | 'RATE_LIMITED' | 'CREDENTIAL_POOL_EXHAUSTED';",
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorEnvelope": "interface LoopZeroErrorEnvelope<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}",
-            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
+            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    static [Symbol.hasInstance](value: unknown): boolean;\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
             "dist/index-<hash>.d.ts#LoopZeroErrorOptions": "interface LoopZeroErrorOptions<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}"
           }
         },
@@ -15948,7 +15948,7 @@
           "internals": {
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorCode": "type LoopZeroErrorCode = 'BAD_REQUEST' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_ENTITY' | 'TOO_MANY_REQUESTS' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'AGENT_RUN_ERROR' | 'PROVIDER_KEY_MISSING' | 'BUDGET_EXCEEDED' | 'RATE_LIMITED' | 'CREDENTIAL_POOL_EXHAUSTED';",
             "dist/error-envelope-<hash>.d.ts#LoopZeroErrorEnvelope": "interface LoopZeroErrorEnvelope<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}",
-            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
+            "dist/index-<hash>.d.ts#LoopZeroError": "declare class LoopZeroError<TExt = unknown> extends Error {\n    static [Symbol.hasInstance](value: unknown): boolean;\n    readonly name = \"LoopZeroError\";\n    readonly code: LoopZeroErrorCode;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n    constructor(opts: LoopZeroErrorOptions<TExt>);\n    get envelope(): LoopZeroErrorEnvelope<TExt>;\n    toJSON(): LoopZeroErrorEnvelope<TExt>;\n}",
             "dist/index-<hash>.d.ts#LoopZeroErrorOptions": "interface LoopZeroErrorOptions<TExt = unknown> {\n    readonly code: LoopZeroErrorCode;\n    readonly message: string;\n    readonly cause?: unknown;\n    readonly meta?: Record<string, unknown>;\n    readonly ext?: TExt;\n}"
           }
         },
