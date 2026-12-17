@@ -1,5 +1,16 @@
 # loopzero
 
+## 0.10.0
+
+### Minor Changes
+
+- 623d54e: `defineWorkflowJob` takes a `runId` option that reads the run id from the job input, so a route can pick the id, enqueue the job and answer with it. `defineWorkflowResumeJob` continues a run suspended at an approval gate in a worker: enqueue it with `{ runId, stepId, payload }`, and a redelivery does not apply the decision twice. Both take `onSuspended`, told the step a run stopped at so the app can ask for the decision ([#138](https://github.com/getloopscale/loopzero/issues/138)).
+
+### Patch Changes
+
+- 6751956: The optional `loopzero-ui` peer range accepts `^0.6.0`, so an app on `loopzero-ui` 0.6 installs without a peer conflict.
+- 87d3644: A tool called over MCP is aborted when the HTTP client disconnects, for clients of the 2025 revisions and of 2026-07-28. Its handler gets the request's `signal`, which on 2026-07-28 also aborts on `notifications/cancelled`. A tool that the Tasks extension runs as a task keeps running, as before ([#139](https://github.com/getloopscale/loopzero/issues/139)).
+
 ## 0.9.3
 
 ### Patch Changes
@@ -1035,8 +1046,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                        were found and every /api/agents/* route will 404.
+                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
