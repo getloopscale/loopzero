@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.4.1, loopzero 0.10.1] - 2026-12-17
+
 ### Fixed
 
 - `loopzero`: a `LoopZeroError` thrown in a route keeps its status (409 for `CONFLICT`, 404 for `NOT_FOUND`) under `loopzero dev` and `loopzero start`. The CLI server checked the error against its own copy of the class and answered 500. (#140)

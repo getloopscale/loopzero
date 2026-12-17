@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.10.1
+
+### Patch Changes
+
+- 92fe057: A `LoopZeroError` thrown in a route keeps its status under `loopzero dev` and `loopzero start`. The CLI server and `loopzero/server/http` hold different copies of the class, so the server treated the error as unknown and answered 500. Every instance now carries a registry symbol that `instanceof LoopZeroError` reads, whichever copy built it. (#140)
+
 ## 0.10.0
 
 ### Minor Changes
@@ -1046,8 +1052,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                          were found and every /api/agents/* route will 404.
+                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                            were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
