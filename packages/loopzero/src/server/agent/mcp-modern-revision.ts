@@ -81,6 +81,8 @@ function asHttp(body: unknown, request: Request | undefined): Request {
   return new Request(request?.url ?? 'http://localhost/mcp', {
     method: 'POST',
     headers: request?.headers ?? headersOf(body),
+    // The official server closes the exchange when this aborts, which aborts the method's signal.
+    ...(request === undefined ? {} : { signal: request.signal }),
   })
 }
 
@@ -125,9 +127,12 @@ function serverFor(
   const server = new McpServer(serverInfo, { capabilities })
   skills?.attach(server)
   for (const [method, answer] of Object.entries(methods)) {
-    const respond = async (params: unknown): Promise<Record<string, unknown>> => {
+    const respond = async (
+      params: unknown,
+      signal?: AbortSignal,
+    ): Promise<Record<string, unknown>> => {
       try {
-        return (await answer(params)) as Record<string, unknown>
+        return (await answer(params, signal)) as Record<string, unknown>
       } catch (error) {
         if (error instanceof McpMethodError) throw new ProtocolError(error.code, error.message)
         throw error
@@ -149,9 +154,11 @@ function serverFor(
     // `resources/list` belongs to the `resources` capability; without it the method does not exist.
     if (!Object.hasOwn(capabilities, method.split('/')[0])) continue
     // The tools come with a JSON Schema and their own checks, so they are not registered one by one.
+    // The request's own signal aborts both when the HTTP client goes away and on
+    // `notifications/cancelled`.
     server.server.setRequestHandler(
       method as 'tools/list',
-      ({ params }) => respond(params) as Promise<ListToolsResult>,
+      ({ params }, ctx) => respond(params, ctx.mcpReq.signal) as Promise<ListToolsResult>,
     )
   }
   return server

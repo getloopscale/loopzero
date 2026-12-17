@@ -366,7 +366,8 @@ async function dispatchMcp(
   const { id, method, params } = body
   const answer = Object.hasOwn(legacyMethods, method) ? legacyMethods[method] : undefined
   if (answer === undefined) throw new McpMethodError(-32601, `Method not found: ${method}`)
-  return rpcResult(id, await answer(params))
+  // A client that drops the HTTP request aborts its signal, and with it the tool the call runs.
+  return rpcResult(id, await answer(params, request?.signal))
 }
 
 /** Validate the envelope, then run `serve` and map any throw to a `-32603` error envelope. */

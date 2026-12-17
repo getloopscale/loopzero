@@ -277,12 +277,14 @@ async function callAsTask(
   owner: string,
   call: { readonly toolName: string; readonly client: ClientCapabilities },
   run: (signal?: AbortSignal) => Promise<unknown>,
+  requestSignal?: AbortSignal,
 ): Promise<unknown> {
   const { client, toolName } = call
   const named = options.tools ?? {}
   const mode = Object.hasOwn(named, toolName) ? named[toolName] : (options.mode ?? 'auto')
   if (!client.tasks || mode === 'off' || RunningTask.byId.size >= MAX_RUNNING) {
-    return run()
+    // Run inline, the tool lives as long as the request that called it.
+    return run(requestSignal)
   }
   const task = new RunningTask()
   const start = () => run(task.signal)
@@ -381,10 +383,14 @@ export function withTasks(
     methods: {
       ...methods,
       ...taskMethods(owner),
-      'tools/call': (params) => {
+      'tools/call': (params, requestSignal) => {
         const toolName = String((params as { name?: unknown }).name)
-        return callAsTask(tasks, owner, { toolName, client }, (signal) =>
-          Promise.resolve(methods['tools/call'](params, signal)),
+        return callAsTask(
+          tasks,
+          owner,
+          { toolName, client },
+          (signal) => Promise.resolve(methods['tools/call'](params, signal)),
+          requestSignal,
         )
       },
     },

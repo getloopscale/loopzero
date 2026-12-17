@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero`: a tool called over MCP is aborted when the HTTP client disconnects, for clients of the 2025 revisions and of 2026-07-28. Its handler gets the request's `signal`. A tool that runs as an MCP task keeps running.
+
 ## [create-loopzero 0.3.10, loopzero 0.9.3] - 2026-12-16
 
 ### Security
