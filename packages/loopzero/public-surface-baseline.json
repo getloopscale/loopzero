@@ -6984,7 +6984,7 @@
         },
         "WorkflowJobOptions": {
           "tier": "stable",
-          "declaration": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n}",
+          "declaration": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n    runId?: (input: TInput) => string;\n    onSuspended?: WorkflowSuspendedHook<TInput>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -6994,6 +6994,7 @@
             "dist/job-types-<hash>.d.ts#JobOptions",
             "dist/job-types-<hash>.d.ts#JobRegistry",
             "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
@@ -7003,6 +7004,7 @@
             "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
             "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -7014,6 +7016,64 @@
           "references": ["dist/server/agent/index.d.ts#WorkflowToolRun"],
           "internals": {
             "dist/server/agent/index.d.ts#WorkflowToolRun": "interface WorkflowToolRun {\n    readonly status: string;\n    readonly output?: unknown;\n    readonly runId?: string;\n    readonly id?: string;\n}"
+          }
+        },
+        "WorkflowResumeJobInput": {
+          "tier": "stable",
+          "declaration": "interface WorkflowResumeJobInput<TPayload = unknown> {\n    runId: string;\n    stepId: string;\n    payload?: TPayload;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkflowResumeJobOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkflowResumeJobOptions<TPayload> extends Pick<JobOptions<WorkflowResumeJobInput<TPayload>>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<any, any>, 'run' | 'listRuns'>;\n    onSuspended?: WorkflowSuspendedHook<WorkflowResumeJobInput<TPayload>>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput": "interface WorkflowResumeJobInput<TPayload = unknown> {\n    runId: string;\n    stepId: string;\n    payload?: TPayload;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "WorkflowSuspendedHook": {
+          "tier": "stable",
+          "declaration": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
         "WorkflowToolConfig": {
@@ -8628,6 +8688,7 @@
             "dist/job-types-<hash>.d.ts#JobRegistry",
             "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#WorkflowJobOptions",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
@@ -8638,7 +8699,40 @@
             "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
             "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
-            "dist/server/jobs/index.d.ts#WorkflowJobOptions": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowJobOptions": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n    runId?: (input: TInput) => string;\n    onSuspended?: WorkflowSuspendedHook<TInput>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "defineWorkflowResumeJob": {
+          "tier": "stable",
+          "declaration": "declare function defineWorkflowResumeJob<TPayload = unknown>(name: string, options: WorkflowResumeJobOptions<TPayload>): JobDefinition<WorkflowResumeJobInput<TPayload>>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobDefinition",
+            "dist/job-types-<hash>.d.ts#JobOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobOptions",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly batch?: {\n        readonly max: number;\n    };\n    readonly maxRunSeconds?: number;\n    readonly handOffOnShutdown?: boolean;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
+            "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput": "interface WorkflowResumeJobInput<TPayload = unknown> {\n    runId: string;\n    stepId: string;\n    payload?: TPayload;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobOptions": "interface WorkflowResumeJobOptions<TPayload> extends Pick<JobOptions<WorkflowResumeJobInput<TPayload>>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<any, any>, 'run' | 'listRuns'>;\n    onSuspended?: WorkflowSuspendedHook<WorkflowResumeJobInput<TPayload>>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -16736,7 +16830,7 @@
         },
         "WorkflowJobOptions": {
           "tier": "stable",
-          "declaration": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n}",
+          "declaration": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n    runId?: (input: TInput) => string;\n    onSuspended?: WorkflowSuspendedHook<TInput>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -16746,6 +16840,7 @@
             "dist/job-types-<hash>.d.ts#JobOptions",
             "dist/job-types-<hash>.d.ts#JobRegistry",
             "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
@@ -16753,6 +16848,65 @@
             "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
             "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
             "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "WorkflowResumeJobInput": {
+          "tier": "stable",
+          "declaration": "interface WorkflowResumeJobInput<TPayload = unknown> {\n    runId: string;\n    stepId: string;\n    payload?: TPayload;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkflowResumeJobOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkflowResumeJobOptions<TPayload> extends Pick<JobOptions<WorkflowResumeJobInput<TPayload>>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<any, any>, 'run' | 'listRuns'>;\n    onSuspended?: WorkflowSuspendedHook<WorkflowResumeJobInput<TPayload>>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput": "interface WorkflowResumeJobInput<TPayload = unknown> {\n    runId: string;\n    stepId: string;\n    payload?: TPayload;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "WorkflowSuspendedHook": {
+          "tier": "stable",
+          "declaration": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
             "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -17012,6 +17166,7 @@
             "dist/job-types-<hash>.d.ts#JobRegistry",
             "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#WorkflowJobOptions",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
@@ -17022,7 +17177,40 @@
             "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
             "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
-            "dist/server/jobs/index.d.ts#WorkflowJobOptions": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowJobOptions": "interface WorkflowJobOptions<TInput> extends Pick<JobOptions<TInput>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<TInput, any>, 'run' | 'listRuns'>;\n    runId?: (input: TInput) => string;\n    onSuspended?: WorkflowSuspendedHook<TInput>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "defineWorkflowResumeJob": {
+          "tier": "stable",
+          "declaration": "declare function defineWorkflowResumeJob<TPayload = unknown>(name: string, options: WorkflowResumeJobOptions<TPayload>): JobDefinition<WorkflowResumeJobInput<TPayload>>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobDefinition",
+            "dist/job-types-<hash>.d.ts#JobOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobOptions",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly jobId: string;\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly inputs: readonly TInput[];\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly batch?: {\n        readonly max: number;\n    };\n    readonly maxRunSeconds?: number;\n    readonly handOffOnShutdown?: boolean;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
+            "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    batch?: {\n        max: number;\n    };\n    maxRunSeconds?: number;\n    handOffOnShutdown?: boolean;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobInput": "interface WorkflowResumeJobInput<TPayload = unknown> {\n    runId: string;\n    stepId: string;\n    payload?: TPayload;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowResumeJobOptions": "interface WorkflowResumeJobOptions<TPayload> extends Pick<JobOptions<WorkflowResumeJobInput<TPayload>>, 'input' | 'maxAttempts' | 'maxRunSeconds'> {\n    workflow: Pick<Workflow<any, any>, 'run' | 'listRuns'>;\n    onSuspended?: WorkflowSuspendedHook<WorkflowResumeJobInput<TPayload>>;\n}",
+            "dist/server/jobs/index.d.ts#WorkflowSuspendedHook": "type WorkflowSuspendedHook<TInput = unknown> = (suspension: {\n    runId: string;\n    stepId: string;\n}, ctx: JobContext<TInput>) => void | Promise<void>;",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
