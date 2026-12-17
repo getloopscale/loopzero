@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero-team`: a new package for a team of bots. `defineTeam` declares the cast and the gates where work stops for a decision, each with a Zod schema for the outcome and a policy (the owner, a bot of the cast or a fixed outcome) for the autopilot on and off. `createTeamRuntime` decides a gate, asks the bot with the context marked as untrusted data, refuses a bot reply that does not fit the schema, and applies the owner's answer once. Requests and decisions are kept in memory or in PostgreSQL (`loopzero-team/postgres`).
+
 ## [create-loopzero 0.4.0, loopzero 0.10.0] - 2026-12-17
 
 ### Added
