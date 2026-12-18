@@ -8,13 +8,14 @@ import {
 import {
   type JobBackend,
   JobLeaseExtensionUnsupportedError,
+  type JobExpiredOnLastLease,
   type JobLease,
   JobWorkerStoppingError,
   JobLeaseLostError,
   isNonRetryable,
   retryAfterSecondsOf,
 } from './job-backend.js'
-import type { JobContext, JobDefinition } from './job-types.js'
+import type { JobContext, JobDefinition, JobFailure } from './job-types.js'
 import { type LeaseWatch, watchLease } from './lease-heartbeat.js'
 import { createHandlerQueue } from './queue-client.js'
 
@@ -48,9 +49,10 @@ async function finish(
   lease: JobLease,
   outcome: 'ack' | 'nack' | 'release',
   write: () => Promise<void>,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await write()
+    return true
   } catch (err) {
     if (!(err instanceof JobLeaseLostError)) throw err
     runnerLogger.warn('job lease lost before the outcome was written; the new holder decides it', {
@@ -60,7 +62,31 @@ async function finish(
       outcome,
       code: err.code,
     })
+    return false
   }
+}
+
+/**
+ * Tell the job's `onFailed` that it failed for good. The failure is already written, so a throw
+ * here changes nothing: it is logged with the job and the hook's error, and the worker goes on.
+ */
+async function reportFailure(def: JobDefinition | undefined, failure: JobFailure): Promise<void> {
+  if (def?.onFailed === undefined) return
+  try {
+    await def.onFailed(failure)
+  } catch (err) {
+    runnerLogger.error('onFailed threw; the job stays failed', {
+      jobId: failure.jobId,
+      job: failure.name,
+      reason: failure.reason,
+      error: err instanceof Error ? err.message : String(err),
+    })
+  }
+}
+
+/** Each job a lease holds: the job itself, or every job of its batch. */
+function jobsOf(lease: JobLease): readonly { jobId: string; input: unknown }[] {
+  return lease.batch ?? [{ jobId: lease.jobId, input: lease.input }]
 }
 
 /** Give the job back so another worker runs it; a backend that cannot retries it as a failure. */
@@ -134,6 +160,99 @@ function parseInputs(
   }
 }
 
+/** Everything a handler sees: the input, its trace, a queue whose sends wait for success, its lease. */
+function jobContextFor(args: {
+  backend: JobBackend
+  lease: JobLease
+  lockSeconds: number
+  watch: ReturnType<typeof watchLease>
+  traceId: string
+  queue: JobContext['queue']
+  inputs: unknown[]
+}): JobContext {
+  const { backend, lease, lockSeconds, watch, traceId, queue, inputs } = args
+  return {
+    jobId: lease.jobId,
+    traceId,
+    queue,
+    input: inputs[0],
+    inputs,
+    signal: watch.signal,
+    attempt: lease.attempts,
+    async extendLease(seconds = lockSeconds) {
+      if (backend.extendLease === undefined || lease.leaseToken === undefined) {
+        throw new JobLeaseExtensionUnsupportedError(backend.name)
+      }
+      try {
+        const until = await backend.extendLease(lease.jobId, {
+          leaseToken: lease.leaseToken,
+          lockSeconds: seconds,
+        })
+        watch.rearm(until)
+      } catch (err) {
+        // Another worker holds the job now: this handler must stop.
+        if (err instanceof JobLeaseLostError) watch.abort()
+        throw err
+      }
+    },
+  }
+}
+
+/** Fail a lease whose input did not parse: it never runs, and each of its jobs is reported. */
+async function rejectInvalidInput(
+  backend: JobBackend,
+  def: JobDefinition,
+  lease: JobLease,
+  error: string,
+): Promise<void> {
+  const written = await finish(lease, 'nack', () =>
+    backend.nack(lease.jobId, { error, nonRetryable: true, leaseToken: lease.leaseToken }),
+  )
+  if (!written) return
+  for (const job of jobsOf(lease)) {
+    await reportFailure(def, {
+      ...job,
+      name: lease.name,
+      attempt: lease.attempts,
+      error,
+      reason: 'invalid_input',
+    })
+  }
+}
+
+/** Write a failed handler's outcome, and report its jobs when no attempt is left. */
+async function settleFailure(
+  backend: JobBackend,
+  def: JobDefinition,
+  lease: JobLease,
+  failure: unknown,
+): Promise<void> {
+  const error = failure instanceof Error ? failure.message : String(failure)
+  const nonRetryable = isNonRetryable(failure)
+  const written = await finish(lease, 'nack', () =>
+    backend.nack(lease.jobId, {
+      error,
+      nonRetryable,
+      retryAfterSeconds: retryAfterSecondsOf(failure),
+      leaseToken: lease.leaseToken,
+      // The definition is the source of truth: a job enqueued through the queue client was stored
+      // with the backend default of 1 (getloopscale/loopzero#1013).
+      maxAttempts: def.maxAttempts,
+    }),
+  )
+  // The same rule the backend applies in `nack`: no retry once the definition's attempts ran out.
+  if (!written || !(nonRetryable || lease.attempts >= def.maxAttempts)) return
+  for (const job of jobsOf(lease)) {
+    await reportFailure(def, {
+      ...job,
+      name: lease.name,
+      attempt: lease.attempts,
+      error,
+      reason: nonRetryable ? 'non_retryable' : 'attempts_exhausted',
+    })
+  }
+}
+
 export interface JobRunner {
   /**
    * Run one dequeue+dispatch cycle. Once `stopping` aborts, a job with `handOffOnShutdown` is
@@ -176,13 +295,7 @@ export function createJobRunner(
 
     const parsed = parseInputs(def, lease)
     if ('error' in parsed) {
-      await finish(lease, 'nack', () =>
-        backend.nack(lease.jobId, {
-          error: parsed.error,
-          nonRetryable: true,
-          leaseToken: lease.leaseToken,
-        }),
-      )
+      await rejectInvalidInput(backend, def, lease, parsed.error)
       return
     }
     const parsedInputs = parsed.inputs
@@ -197,31 +310,15 @@ export function createJobRunner(
     const unwatchStop = def.handOffOnShutdown
       ? abortWhenStopping(stopping, lease.jobId, watch)
       : undefined
-    const jobCtx: JobContext = {
-      jobId: lease.jobId,
+    const jobCtx = jobContextFor({
+      backend,
+      lease,
+      lockSeconds,
+      watch,
       traceId,
       queue: handlerQueue.queue,
-      input: parsedInputs[0],
       inputs: parsedInputs,
-      signal: watch.signal,
-      attempt: lease.attempts,
-      async extendLease(seconds = lockSeconds) {
-        if (backend.extendLease === undefined || lease.leaseToken === undefined) {
-          throw new JobLeaseExtensionUnsupportedError(backend.name)
-        }
-        try {
-          const until = await backend.extendLease(lease.jobId, {
-            leaseToken: lease.leaseToken,
-            lockSeconds: seconds,
-          })
-          watch.rearm(until)
-        } catch (err) {
-          // Another worker holds the job now: this handler must stop.
-          if (err instanceof JobLeaseLostError) watch.abort()
-          throw err
-        }
-      },
-    }
+    })
 
     let failure: unknown
     let failed = false
@@ -246,28 +343,30 @@ export function createJobRunner(
       await handBack(backend, lease, def)
       return
     }
-    await finish(lease, 'nack', () =>
-      backend.nack(lease.jobId, {
-        error: failure instanceof Error ? failure.message : String(failure),
-        nonRetryable: isNonRetryable(failure),
-        retryAfterSeconds: retryAfterSecondsOf(failure),
-        leaseToken: lease.leaseToken,
-        // The definition is the source of truth: a job enqueued through the queue client was stored
-        // with the backend default of 1 (getloopscale/loopzero#1013).
-        maxAttempts: def.maxAttempts,
-      }),
-    )
+    await settleFailure(backend, def, lease, failure)
   }
 
   return {
     async tick(opts) {
       const lockSeconds = opts?.lockSeconds ?? 30
+      const expired: JobExpiredOnLastLease[] = []
       const leases = await backend.dequeue({
         batchSize: opts?.batchSize ?? 10,
         lockSeconds,
         maxAttemptsByName,
         ...(batching ? { batchByName } : {}),
+        onExpiredLastLease: (job) => expired.push(job),
       })
+      for (const job of expired) {
+        await reportFailure(byName.get(job.name), {
+          jobId: job.jobId,
+          name: job.name,
+          input: job.input,
+          attempt: job.attempts,
+          error: job.error,
+          reason: 'lease_expired',
+        })
+      }
       // Process leases sequentially — caller controls concurrency via
       // batchSize and tick frequency.
       for (const lease of leases) {

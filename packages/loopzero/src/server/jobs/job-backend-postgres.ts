@@ -11,8 +11,11 @@ import type { PoolLike } from '../storage/storage-types.js'
 
 import {
   type BatchMemberRow,
+  type ExpiredRow,
   type LeasedRow,
   batchSql,
+  effectiveMaxAttempts,
+  lastLeaseExpired,
   holdBurstSql,
   insertJobSql,
   concurrencyAndKeptKeyMigrations,
@@ -33,31 +36,6 @@ import {
   JobLeaseLostError,
   settleWindowOf,
 } from './job-backend.js'
-
-/**
- * A job's retry ceiling as SQL: the definition's, matched by name against `ceilings`, else the value
- * stored at enqueue. The ceilings are bound as parameters from `$first` on. A `CASE` keeps it within
- * what pg-mem parses, which runs this backend in the default suite and reads no `jsonb ->> column`.
- */
-function effectiveMaxAttempts(
-  ceilings: Readonly<Record<string, number>>,
-  first: number,
-): { sql: string; params: unknown[] } {
-  const params: unknown[] = []
-  let sql = 'CASE name'
-  for (const [name, ceiling] of Object.entries(ceilings)) {
-    params.push(name, ceiling)
-    sql += ` WHEN $${String(first + params.length - 2)}::text THEN $${String(first + params.length - 1)}::int`
-  }
-  return params.length === 0
-    ? { sql: 'max_attempts', params }
-    : { sql: `${sql} ELSE max_attempts END`, params }
-}
-
-/** The row was leased, that lease ran out, and it was the job's last attempt. */
-function lastLeaseExpired(maxAttempts: string): string {
-  return `locked_until IS NOT NULL AND locked_until < NOW() AND attempts >= ${maxAttempts}`
-}
 
 /**
  * Postgres-backed `JobBackend` (T3.1).
@@ -503,7 +481,7 @@ export class PostgresJobBackend implements JobBackend {
     // was already decided there. The lease below leaves out the same rows, so a lease that expires
     // between the two statements is failed on the next poll, never leased. pg-mem, which runs the
     // backend in the default suite, has no data-modifying CTE, hence two statements.
-    await this.#pool.query(
+    const expired = await this.#pool.query<ExpiredRow>(
       `UPDATE ${t}
        SET failed_at = NOW(), locked_until = NULL, lease_token = NULL, running_key = NULL,
            last_error = 'lease expired on the last attempt (' || attempts::text || ' of ' ||
@@ -513,9 +491,21 @@ export class PostgresJobBackend implements JobBackend {
          WHERE ${lastLeaseExpired(failing.sql)}
            AND failed_at IS NULL AND completed_at IS NULL
          FOR UPDATE SKIP LOCKED
-       ))`,
+       ))
+       RETURNING id, name, input, attempts, last_error`,
       failing.params,
     )
+    if (opts.onExpiredLastLease !== undefined) {
+      for (const row of expired.rows) {
+        opts.onExpiredLastLease({
+          jobId: row.id,
+          name: row.name,
+          input: row.input,
+          attempts: row.attempts,
+          error: row.last_error,
+        })
+      }
+    }
 
     // A lease that ran out no longer holds its concurrency key: the worker is presumed gone, its
     // late ack or nack is refused by the lease token, and the oldest job of the key may run again.

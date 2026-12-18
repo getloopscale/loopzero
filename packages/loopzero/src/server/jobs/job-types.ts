@@ -166,6 +166,38 @@ export interface JobOptions<TInput = unknown> {
   handOffOnShutdown?: boolean
   /** Handler. Returns `void`: there is no workflow API. */
   handler: (ctx: JobContext<TInput>) => Promise<void> | void
+  /**
+   * Called once when the job has failed for good, so the app can mark its record failed or raise an
+   * alert: see {@link JobFailure} for when. A failure that will be retried does not call it, and
+   * neither does a job handed to another worker at shutdown. It runs at most once: a process that
+   * dies while calling it does not call it again, and the backend still holds the failed job. A
+   * throw is logged and changes nothing.
+   */
+  onFailed?: (failure: JobFailure) => Promise<void> | void
+}
+
+/** Why a job failed for good. */
+export type JobFailureReason =
+  /** The handler threw on the last attempt `maxAttempts` allows. */
+  | 'attempts_exhausted'
+  /** The handler threw `NonRetryableError`, whatever attempts were left. */
+  | 'non_retryable'
+  /** The input did not pass the job's `input` schema; the handler never ran. */
+  | 'invalid_input'
+  /** The worker running the last attempt stopped without ack or nack, and its lease ran out. */
+  | 'lease_expired'
+
+/** What `onFailed` receives. */
+export interface JobFailure {
+  readonly jobId: string
+  readonly name: string
+  /** The input as stored at enqueue, not parsed: it may be the input that failed to parse. */
+  readonly input: unknown
+  /** The attempt that failed, counted from 1. */
+  readonly attempt: number
+  /** The last error's message. */
+  readonly error: string
+  readonly reason: JobFailureReason
 }
 
 export interface JobDefinition<TInput = unknown> {
@@ -177,4 +209,5 @@ export interface JobDefinition<TInput = unknown> {
   readonly hasInputSchema: boolean
   readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void
   readonly inputSchema?: { parse: (value: unknown) => TInput }
+  readonly onFailed?: (failure: JobFailure) => Promise<void> | void
 }

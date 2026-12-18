@@ -279,11 +279,17 @@ export class InMemoryJobBackend implements JobBackend {
       const ceiling = opts.maxAttemptsByName?.[entry.name] ?? entry.maxAttempts
       const expired = entry.lockExpiresAt !== null && entry.lockExpiresAt <= now
       if (expired && entry.attempts >= ceiling) {
-        this.#drop(
-          entry,
+        const error =
           `lease expired on the last attempt (${String(entry.attempts)} of ${String(ceiling)}): ` +
-            'the worker stopped without ack or nack',
-        )
+          'the worker stopped without ack or nack'
+        this.#drop(entry, error)
+        opts.onExpiredLastLease?.({
+          jobId: entry.jobId,
+          name: entry.name,
+          input: entry.input,
+          attempts: entry.attempts,
+          error,
+        })
       }
     }
   }

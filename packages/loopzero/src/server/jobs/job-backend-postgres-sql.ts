@@ -17,6 +17,15 @@ export interface LeasedRow {
   concurrency_key: string | null
 }
 
+/** A row the statement that fails expired last leases returns. */
+export interface ExpiredRow {
+  id: string
+  name: string
+  input: unknown
+  attempts: number
+  last_error: string
+}
+
 /** A job taken into a batch under its leader's lease. */
 export interface BatchMemberRow {
   id: string
@@ -168,4 +177,29 @@ export function concurrencyAndKeptKeyMigrations(table: string): string[] {
     `CREATE INDEX IF NOT EXISTS ${table}_key_kept_until_idx
      ON ${table} (key_kept_until) WHERE completed_at IS NOT NULL`,
   ]
+}
+
+/**
+ * A job's retry ceiling as SQL: the definition's, matched by name against `ceilings`, else the value
+ * stored at enqueue. The ceilings are bound as parameters from `$first` on. A `CASE` keeps it within
+ * what pg-mem parses, which runs this backend in the default suite and reads no `jsonb ->> column`.
+ */
+export function effectiveMaxAttempts(
+  ceilings: Readonly<Record<string, number>>,
+  first: number,
+): { sql: string; params: unknown[] } {
+  const params: unknown[] = []
+  let sql = 'CASE name'
+  for (const [name, ceiling] of Object.entries(ceilings)) {
+    params.push(name, ceiling)
+    sql += ` WHEN $${String(first + params.length - 2)}::text THEN $${String(first + params.length - 1)}::int`
+  }
+  return params.length === 0
+    ? { sql: 'max_attempts', params }
+    : { sql: `${sql} ELSE max_attempts END`, params }
+}
+
+/** The row was leased, that lease ran out, and it was the job's last attempt. */
+export function lastLeaseExpired(maxAttempts: string): string {
+  return `locked_until IS NOT NULL AND locked_until < NOW() AND attempts >= ${maxAttempts}`
 }

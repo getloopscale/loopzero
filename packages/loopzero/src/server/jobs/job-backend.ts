@@ -167,6 +167,22 @@ export interface JobDequeueOptions {
    * `concurrencyKey` takes along the other pending jobs of its name and key (see `JobLease.batch`).
    */
   batchByName?: Readonly<Record<string, number>>
+  /**
+   * Told about each job `dequeue` failed because its lease expired on the last attempt, after the
+   * failure is written. The runner uses it to call the job's `onFailed`. Optional for a backend:
+   * one that never calls it leaves `onFailed` unaware of a worker that died.
+   */
+  onExpiredLastLease?: (job: JobExpiredOnLastLease) => void
+}
+
+/** A job `dequeue` failed because its worker stopped on the last attempt. */
+export interface JobExpiredOnLastLease {
+  readonly jobId: string
+  readonly name: string
+  readonly input: unknown
+  readonly attempts: number
+  /** The error recorded with the failure. */
+  readonly error: string
 }
 
 /** Fences `ack`/`nack` to the lease that is finishing the job. */

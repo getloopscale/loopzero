@@ -61,5 +61,6 @@ export function defineJob<TInput = unknown>(
     hasInputSchema: options.input !== undefined,
     handler: options.handler,
     inputSchema: options.input,
+    ...(options.onFailed === undefined ? {} : { onFailed: options.onFailed }),
   }
 }

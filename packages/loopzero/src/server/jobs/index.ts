@@ -16,12 +16,20 @@ export {
   WorkflowJobFailedError,
 } from './workflow-job.js'
 export type {
+  WorkflowJobFailure,
   WorkflowJobOptions,
   WorkflowResumeJobInput,
   WorkflowResumeJobOptions,
   WorkflowSuspendedHook,
 } from './workflow-job.js'
-export type { JobOptions, JobContext, JobDefinition, JobRegistry } from './job-types.js'
+export type {
+  JobOptions,
+  JobContext,
+  JobDefinition,
+  JobFailure,
+  JobFailureReason,
+  JobRegistry,
+} from './job-types.js'
 
 // Errors
 export {
@@ -40,6 +48,7 @@ export type {
   JobDeferInput,
   JobDequeueOptions,
   JobEnqueueInput,
+  JobExpiredOnLastLease,
   JobLease,
   JobLeaseFence,
   JobNackOptions,

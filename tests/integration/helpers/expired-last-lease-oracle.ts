@@ -1,6 +1,9 @@
 import { expect } from 'vitest'
 
-import type { JobBackend } from '../../../packages/loopzero/src/server/jobs/job-backend.js'
+import type {
+  JobBackend,
+  JobExpiredOnLastLease,
+} from '../../../packages/loopzero/src/server/jobs/job-backend.js'
 
 /** Lets a clock with millisecond resolution move past a lease taken with `lockSeconds: 0`. */
 export function afterTheLeaseExpires(): Promise<void> {
@@ -43,11 +46,21 @@ export async function assertExpiredLastLeaseFailsTheJob({
   ).toEqual([[jobId, 1]])
   await afterTheLeaseExpires()
 
-  const second = await backend.dequeue({ batchSize: 10, lockSeconds: 0 })
+  const reported: JobExpiredOnLastLease[] = []
+  const second = await backend.dequeue({
+    batchSize: 10,
+    lockSeconds: 0,
+    onExpiredLastLease: (job) => reported.push(job),
+  })
   expect(
     second.map((l) => l.attempts),
     'a job whose lease expired on its last attempt is not leased again',
   ).toEqual([])
+  expect(
+    reported.map((job) => [job.jobId, job.name, job.attempts]),
+    'dequeue reports the job it failed, so the runner can call onFailed',
+  ).toEqual([[jobId, 'crashes', 1]])
+  expect(reported[0].error).toMatch(/lease expired/)
 
   const record = await readFailure(jobId)
   expect(record.failed, 'the job is recorded as failed').toBe(true)

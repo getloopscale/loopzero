@@ -2,7 +2,7 @@ import type { Workflow, WorkflowRun } from 'loopzero-sdk/workflow'
 
 import { defineJob } from './define-job.js'
 import { RetryLaterError } from './job-backend.js'
-import type { JobContext, JobDefinition, JobOptions } from './job-types.js'
+import type { JobContext, JobDefinition, JobFailure, JobOptions } from './job-types.js'
 
 /** Long enough for the default run lease of a worker that died (30 s) to end within a few attempts. */
 const HELD_RUN_RETRY_SECONDS = 10
@@ -30,6 +30,37 @@ export interface WorkflowJobOptions<TInput> extends Pick<
   runId?: (input: TInput) => string
   /** Called when the run stops at a suspend step: see {@link WorkflowSuspendedHook}. */
   onSuspended?: WorkflowSuspendedHook<TInput>
+  /**
+   * Called once when the job gives up on the run: the last attempt failed, or the worker of the
+   * last attempt died. The run's own status may still say
+   * `running` when the worker died, so this is the signal to mark the app's record failed. Same rules
+   * as the job's `onFailed`.
+   */
+  onFailed?: (failure: WorkflowJobFailure) => Promise<void> | void
+}
+
+/** What a workflow job's `onFailed` receives: the job's failure and the run it gave up on. */
+export interface WorkflowJobFailure extends JobFailure {
+  /**
+   * The run the job worked on, from `runId` or the job id. Absent only when `runId` threw on an
+   * input that did not parse, so no run was started.
+   */
+  readonly runId?: string
+}
+
+/** The run id of a failed job, or undefined when the input it was given cannot name one. */
+function runIdOfFailure(
+  // `never`: the input arrives untyped from the store, and any job's `runId` accepts it here.
+  runId: ((input: never) => string) | undefined,
+  failure: JobFailure,
+): string | undefined {
+  if (runId === undefined) return failure.jobId
+  try {
+    return runId(failure.input as never)
+  } catch {
+    // Only an input that failed its schema reaches here; the failure itself says so.
+    return undefined
+  }
 }
 
 /**
@@ -160,6 +191,14 @@ export function defineWorkflowJob<TInput = unknown>(
     maxRunSeconds: options.maxRunSeconds ?? DEFAULT_MAX_RUN_SECONDS,
     handOffOnShutdown: true,
     handler: (ctx) => settle(ctx, options.onSuspended, () => startOrContinue(options, ctx)),
+    ...(options.onFailed === undefined
+      ? {}
+      : {
+          onFailed: (failure: JobFailure) => {
+            const runId = runIdOfFailure(options.runId, failure)
+            return options.onFailed?.(runId === undefined ? failure : { ...failure, runId })
+          },
+        }),
   })
 }
 
@@ -185,6 +224,19 @@ export interface WorkflowResumeJobOptions<TPayload> extends Pick<
    * found the run at another step and did nothing. See {@link WorkflowSuspendedHook}.
    */
   onSuspended?: WorkflowSuspendedHook<WorkflowResumeJobInput<TPayload>>
+  /**
+   * Called once when the job has failed for good: its last attempt failed or the worker of its last
+   * attempt died. `runId` is the run from the job's input, absent only when that input did not parse.
+   * A throw here is logged and the job stays failed.
+   */
+  onFailed?: (failure: WorkflowJobFailure) => Promise<void> | void
+}
+
+/** The run id in a resume job's input, when the input carries one. */
+function runIdOfResumeInput(input: unknown): string | undefined {
+  if (typeof input !== 'object' || input === null) return undefined
+  const runId = (input as { runId?: unknown }).runId
+  return typeof runId === 'string' ? runId : undefined
 }
 
 /** Resume the run at the decided step, continue it after a lost worker, or do nothing. */
@@ -235,5 +287,13 @@ export function defineWorkflowResumeJob<TPayload = unknown>(
     handOffOnShutdown: true,
     handler: (ctx) =>
       settle(ctx, options.onSuspended, () => resumeOrContinue(options.workflow, ctx)),
+    ...(options.onFailed === undefined
+      ? {}
+      : {
+          onFailed: (failure: JobFailure) => {
+            const runId = runIdOfResumeInput(failure.input)
+            return options.onFailed?.(runId === undefined ? failure : { ...failure, runId })
+          },
+        }),
   })
 }
