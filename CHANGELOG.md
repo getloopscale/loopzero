@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero`: a request's subject resolver runs once even when an agent's code looks up `subject()` twice at the same time. Concurrent lookups share the pending answer, as `LoopZeroHandlerOptions.subject` promises. (#146)
+
 ## [loopzero-agents 0.9.0, create-loopzero 0.4.3, loopzero 0.11.0, loopzero-team 0.2.0] - 2026-12-18
 
 ### Added

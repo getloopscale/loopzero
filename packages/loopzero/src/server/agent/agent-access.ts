@@ -206,7 +206,7 @@ export function agentAccessDenied(decision: AccessDecision, params: AgentAccessP
 }
 
 /**
- * Wrap a subject resolver so one request resolves at most once (B-016).
+ * Wrap a subject resolver so one request resolves at most once, concurrent lookups included.
  *
  * The gate needs the caller's identity, and so does the approval ledger when the run pauses on a
  * gated tool. Resolving twice would double whatever the application's `server/context.ts` does — a
@@ -216,9 +216,9 @@ export function memoizeSubject(
   resolveSubject: AgentSubjectResolver | undefined,
 ): AgentSubjectResolver | undefined {
   if (resolveSubject === undefined) return undefined
-  let resolved: { subject: Awaited<ReturnType<AgentSubjectResolver>> } | undefined
-  return async () => {
-    resolved ??= { subject: await resolveSubject() }
-    return resolved.subject
-  }
+  // The promise is kept, not its value: lookups made while the first is still pending share it, so
+  // the resolver runs once even when the agent's code asks twice at the same time. A failure is kept
+  // too, because a second call would be a second identity lookup in the same request.
+  let resolved: ReturnType<AgentSubjectResolver> | undefined
+  return () => (resolved ??= Promise.resolve().then(resolveSubject))
 }
