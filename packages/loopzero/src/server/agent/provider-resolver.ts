@@ -47,6 +47,12 @@ export interface ProviderDescriptor {
    * cloud key was set (getloopscale/loopzero#407).
    */
   envKey?: string
+  /**
+   * How a provider without {@link envKey} authenticates, from its SDK profile: an OAuth kind
+   * (`oauth_device_code`, `oauth_external`) reads a stored sign-in, and absent means none at all.
+   * Only the boot line reads it.
+   */
+  signIn?: string
   /** Base URL for the provider's OpenAI-compatible (or native) API. */
   baseUrl: string
   /**
@@ -236,7 +242,11 @@ function announce(
 ): void {
   if (announced.has(desc.name)) return
   announced.add(desc.name)
-  const source = desc.envKey ?? 'none (this provider takes no credential)'
+  const source =
+    desc.envKey ??
+    (desc.signIn === undefined
+      ? 'none (this provider takes no credential)'
+      : `stored sign-in (${desc.signIn})`)
   const line = `[loopzero] provider=${desc.name} (${how}) source=${source} baseUrl=${baseUrlOf(desc)}`
   if (options?.announce) options.announce(line)
   // `warn` rather than `info` because the repo's lint rule allows only `warn`/`error` — and this
@@ -405,6 +415,10 @@ function declaredPluginProviderFor(
     return {
       name: profile.name,
       ...(needsCredential ? { envKey: profile.envVars[0] } : {}),
+      // An OAuth profile reads no env var but still needs a credential: its own stored sign-in.
+      ...(!needsCredential && profile.authType?.startsWith('oauth') === true
+        ? { signIn: profile.authType }
+        : {}),
       baseUrl: profile.baseUrl,
       // Last in the priority walk, and reachable only through the declared branch anyway: a plugin
       // provider must never win a BARE model id away from an entry this project declares.
