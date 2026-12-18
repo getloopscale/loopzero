@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `loopzero`: `defineJob`, `defineWorkflowJob` and `defineWorkflowResumeJob` take an `onFailed` hook that runs once when a job has failed for good (last attempt, `NonRetryableError`, an input that does not parse, or a worker that died on the last attempt), so an app can mark its record failed instead of leaving it "working". Workflow and resume jobs pass the run id. (#142)
+- `loopzero-team`: `decide` takes a `key` that makes it idempotent, so a job delivered twice neither asks the bot again nor leaves the owner two pending requests. Custom stores implement the new `TeamStore.insertIfAbsent`. (#143)
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import { type ZodType, z } from 'zod'
 
@@ -28,6 +28,15 @@ export interface GateRequest<Handle extends string = string, Outcome = unknown> 
   readonly context?: unknown
   /** Use this policy on this call, in place of the gate's. The autopilot switch is not read. */
   readonly policy?: GatePolicy<Handle, Outcome>
+  /**
+   * Makes the call idempotent: a later `decide` of the same gate, scope and key returns the first
+   * call's result instead of asking again, so a job delivered twice neither asks the bot twice nor
+   * leaves the owner two requests. A request still waiting for the owner is put in front of them
+   * again through `notifyOwner`, with the same id, in case the first delivery died before that.
+   * Two calls running at the same moment may both ask the bot; the first stored answer wins. Use
+   * something like `<runId>:<stepId>:<round>`. Without a key, every call records a new request.
+   */
+  readonly key?: string
 }
 
 export type GateDecision<Handle extends string = string, Outcome = unknown> =
@@ -117,6 +126,45 @@ export function createTeamRuntime<Handle extends string, Gates extends GateSchem
     return parseBotReply(reply, schema, gate, handle)
   }
 
+  /** The result a keyed `decide` gave the first time, from its stored record. */
+  async function replay(record: GateRecord): Promise<GateDecision> {
+    if (record.decision === undefined) {
+      await notifyOwner?.(withoutDecision(record))
+      return { status: 'waiting', requestId: record.id }
+    }
+    const { outcome, by, reason } = record.decision
+    return { status: 'decided', outcome, by, ...(reason === undefined ? {} : { reason }) }
+  }
+
+  /** A fresh id, or for a keyed request the one id its scope, gate and key always name. */
+  function requestIdFor(gate: string, request: { scope: string; key?: string }): string {
+    if (request.key === undefined) return randomUUID()
+    if (request.key.length === 0) {
+      throw new TeamError('invalid_key', `decide("${gate}"): key must not be empty.`)
+    }
+    return keyedId(request.scope, gate, request.key)
+  }
+
+  /** The outcome of a gate an owner does not decide: a fixed one, or a bot's answer. */
+  async function decideWithoutOwner(
+    policy: Exclude<GatePolicy<Handle>, { by: 'owner' }>,
+    gate: string,
+    outcomes: Parameters<typeof parseOutcome>[0],
+    request: Parameters<typeof askBot>[3],
+  ) {
+    if (policy.by === 'auto') {
+      return {
+        outcome: parseOutcome(outcomes, policy.outcome, gate),
+        reason: undefined,
+        by: 'auto' as const,
+      }
+    }
+    return {
+      ...(await askBot(policy.bot, gate, outcomes, request)),
+      by: `bot:${policy.bot}` as const,
+    }
+  }
+
   return {
     async decide(gate, request) {
       const spec = team.gate(gate)
@@ -124,8 +172,14 @@ export function createTeamRuntime<Handle extends string, Gates extends GateSchem
       const policy: GatePolicy<Handle> =
         request.policy ?? team.policy(gate, await options.autopilot(request.scope))
 
+      const id = requestIdFor(gate, request)
+      if (request.key !== undefined) {
+        const existing = await store.get(id)
+        if (existing !== undefined) return replay(existing) as never
+      }
+
       const base = {
-        id: randomUUID(),
+        id,
         gate,
         scope: request.scope,
         subject: request.subject,
@@ -139,24 +193,20 @@ export function createTeamRuntime<Handle extends string, Gates extends GateSchem
           ...base,
           ...(policy.via === undefined ? {} : { via: policy.via }),
         }
-        await store.insert(pending)
+        if (request.key === undefined) await store.insert(pending)
+        else {
+          const stored = await store.insertIfAbsent(pending)
+          if (stored.decision !== undefined) return replay(stored) as never
+        }
         await notifyOwner?.(pending)
         return { status: 'waiting', requestId: pending.id }
       }
 
-      const { outcome, reason, by } =
-        policy.by === 'auto'
-          ? {
-              outcome: parseOutcome(spec.outcome, policy.outcome, gate),
-              reason: undefined,
-              by: 'auto' as const,
-            }
-          : {
-              ...(await askBot(policy.bot, gate, spec.outcome, request)),
-              by: `bot:${policy.bot}` as const,
-            }
+      const { outcome, reason, by } = await decideWithoutOwner(policy, gate, spec.outcome, request)
       const decision = { outcome, by, ...(reason === undefined ? {} : { reason }) }
-      await store.insert({ ...base, decision: { ...decision, decidedAt: now() } })
+      const record = { ...base, decision: { ...decision, decidedAt: now() } }
+      if (request.key === undefined) await store.insert(record)
+      else return replay(await store.insertIfAbsent(record)) as never
       return { status: 'decided', ...decision } as never
     },
 
@@ -179,6 +229,13 @@ export function createTeamRuntime<Handle extends string, Gates extends GateSchem
       return 'settled'
     },
   }
+}
+
+/** The record id of a keyed request: the same for the same scope, gate and key, and nothing else. */
+function keyedId(scope: string, gate: string, key: string): string {
+  return `key-${createHash('sha256')
+    .update(JSON.stringify([scope, gate, key]))
+    .digest('hex')}`
 }
 
 function withoutDecision({ decision: _decision, ...request }: GateRecord): OwnerRequest {

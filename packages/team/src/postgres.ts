@@ -51,6 +51,21 @@ export function createPostgresTeamStore(options: PostgresTeamStoreOptions): Team
         [record.id, record.scope, record.decision !== undefined, JSON.stringify(record)],
       )
     },
+    async insertIfAbsent(record) {
+      const inserted = await query(
+        `INSERT INTO ${gates} (id, scope, decided, record) VALUES ($1, $2, $3, $4::jsonb)
+         ON CONFLICT (id) DO NOTHING RETURNING record`,
+        [record.id, record.scope, record.decision !== undefined, JSON.stringify(record)],
+      )
+      const stored =
+        inserted.at(0) ??
+        (await query(`SELECT record FROM ${gates} WHERE id = $1`, [record.id])).at(0)
+      if (stored === undefined) {
+        // ON CONFLICT saw a row that is gone by the SELECT: only a delete between them does that.
+        throw new Error(`Gate record "${record.id}" vanished between its insert and its read.`)
+      }
+      return stored
+    },
     get: async (id) => (await query(`SELECT record FROM ${gates} WHERE id = $1`, [id])).at(0),
     async settle(id, decision) {
       const settled = await query(

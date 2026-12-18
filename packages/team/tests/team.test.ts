@@ -393,3 +393,66 @@ describe('TeamRuntime.answer', () => {
     ).toMatchObject({ code: 'unknown_request' })
   })
 })
+
+describe('decide with a key', () => {
+  it('asks the bot once when the same gate is decided again under the same key', async () => {
+    const { runtime, ask, store } = setup()
+    const request = { scope: 's1', subject, key: 'video-v1:approve-script' }
+
+    const first = await runtime.decide('approve-script', request)
+    const again = await runtime.decide('approve-script', request)
+
+    expect(again).toEqual(first)
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(await store.list('s1')).toHaveLength(1)
+  })
+
+  it('stores one pending request for the owner and returns its id again', async () => {
+    const { runtime, store, notifyOwner } = setup({ autopilot: false })
+    const request = { scope: 's1', subject, key: 'blog-7' }
+
+    const first = await runtime.decide('publish-blog', request)
+    const again = await runtime.decide('publish-blog', request)
+
+    expect(first.status).toBe('waiting')
+    expect(again).toEqual(first)
+    expect(await store.list('s1')).toHaveLength(1)
+    // A delivery that died after storing the request and before telling the owner tells them now.
+    expect(notifyOwner).toHaveBeenCalledTimes(2)
+    expect(notifyOwner.mock.calls[1][0].id).toBe(notifyOwner.mock.calls[0][0].id)
+  })
+
+  it('returns the owner decision once the pending request is answered', async () => {
+    const { runtime } = setup({ autopilot: false })
+    const request = { scope: 's1', subject, key: 'blog-8' }
+    const waiting = await runtime.decide('publish-blog', request)
+    if (waiting.status !== 'waiting') throw new Error('expected waiting')
+    await runtime.answer(waiting.requestId, { outcome: { approved: false }, by: 'paulo' })
+
+    expect(await runtime.decide('publish-blog', request)).toEqual({
+      status: 'decided',
+      outcome: { approved: false },
+      by: 'owner:paulo',
+    })
+  })
+
+  it('keeps one record per key, scope and gate', async () => {
+    const { runtime, store } = setup()
+
+    await runtime.decide('approve-script', { scope: 's1', subject, key: 'a' })
+    await runtime.decide('approve-script', { scope: 's1', subject, key: 'b' })
+    await runtime.decide('approve-script', { scope: 's2', subject, key: 'a' })
+
+    expect(await store.list('s1')).toHaveLength(2)
+    expect(await store.list('s2')).toHaveLength(1)
+  })
+
+  it('still records a new request on every call without a key', async () => {
+    const { runtime, store } = setup()
+
+    await runtime.decide('approve-script', { scope: 's1', subject })
+    await runtime.decide('approve-script', { scope: 's1', subject })
+
+    expect(await store.list('s1')).toHaveLength(2)
+  })
+})

@@ -38,6 +38,11 @@ export interface GateRecord extends OwnerRequest {
 /** Where gate requests and the decisions on them are kept. Each method takes effect whole or not at all. */
 export interface TeamStore {
   insert(record: GateRecord): Promise<void>
+  /**
+   * Insert the record unless one with its id exists, and return the stored one: this record, or the
+   * one already there. Concurrent callers with the same id all get the same record.
+   */
+  insertIfAbsent(record: GateRecord): Promise<GateRecord>
   get(id: string): Promise<GateRecord | undefined>
   /** Record the decision of a pending request. `false` when it is not pending, or not there. */
   settle(id: string, decision: RecordedDecision): Promise<boolean>
@@ -52,6 +57,12 @@ export function createInMemoryTeamStore(): TeamStore {
     insert: (record) => {
       records.set(record.id, structuredClone(record))
       return Promise.resolve()
+    },
+    insertIfAbsent: (record) => {
+      const existing = records.get(record.id)
+      if (existing !== undefined) return Promise.resolve(structuredClone(existing))
+      records.set(record.id, structuredClone(record))
+      return Promise.resolve(structuredClone(record))
     },
     get: (id) => Promise.resolve(structuredClone(records.get(id))),
     settle: (id, decision) => {

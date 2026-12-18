@@ -12,6 +12,8 @@ export type TeamErrorCode =
   | 'invalid_bot_outcome'
   /** A request id the store does not have. */
   | 'unknown_request'
+  /** A `decide` key that is empty. */
+  | 'invalid_key'
 
 export class TeamError extends Error {
   override readonly name = 'TeamError'

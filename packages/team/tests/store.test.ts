@@ -46,6 +46,21 @@ function describeStore(name: string, open: () => TeamStore): void {
       expect(await store.settle('a', decision('caio'))).toBe(false)
       expect(await store.settle('missing', decision('caio'))).toBe(false)
     })
+
+    it('inserts a record once and hands every later caller the first one', async () => {
+      const store = open()
+
+      const stored = await Promise.all(
+        ['first', 'second', 'third'].map((question) =>
+          store.insertIfAbsent(record('k1', { question })),
+        ),
+      )
+
+      const winner = stored[0].question
+      expect(stored.map((r) => r.question)).toEqual([winner, winner, winner])
+      expect((await store.list('s1')).map(({ id }) => id)).toEqual(['k1'])
+      expect((await store.get('k1'))?.question).toBe(winner)
+    })
   })
 }
 
