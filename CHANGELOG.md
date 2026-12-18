@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.9.0, create-loopzero 0.4.3, loopzero 0.11.0, loopzero-team 0.2.0] - 2026-12-18
+
 ### Added
 
 - `loopzero`: `defineJob`, `defineWorkflowJob` and `defineWorkflowResumeJob` take an `onFailed` hook that runs once when a job has failed for good (last attempt, `NonRetryableError`, an input that does not parse, or a worker that died on the last attempt), so an app can mark its record failed instead of leaving it "working". Workflow and resume jobs pass the run id. (#142)

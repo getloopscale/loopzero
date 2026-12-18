@@ -1,6 +1,6 @@
 {
   "name": "loopzero-team",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A team of bots for LoopZero apps: declare the cast and the gates, and each gate is decided by the owner, by a bot or on its own, with an autopilot switch.",
   "repository": {
     "type": "git",
