@@ -14,7 +14,7 @@
 import { mkdirSync, mkdtempSync, utimesSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { transcriptPath } from 'loopzero-sdk/persistence'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -31,7 +31,7 @@ import {
 function agedProject(count: number): { cwd: string; root: string; dir: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-int-root-'))
   const cwd = mkdtempSync(join(tmpdir(), 'gc-int-cwd-'))
-  const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
+  const dir = dirname(transcriptPath(root, cwd, 's0'))
   mkdirSync(dir, { recursive: true })
   const old = new Date(Date.now() - 400 * 86_400_000)
   for (let i = 0; i < count; i += 1) {

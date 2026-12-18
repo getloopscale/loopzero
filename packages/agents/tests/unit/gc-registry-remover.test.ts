@@ -30,7 +30,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, utimesSync } from 'node:fs'
 import { transcriptPath } from 'loopzero-sdk/persistence'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -43,18 +43,15 @@ import {
 import { runTranscriptGC, type TranscriptGCPlan } from '../../src/session/gc/transcript-gc.js'
 
 /** A transcript on disk at the layout `deleteSession` expects, so nothing here is mocked. */
-function seedSession(id: string): { cwd: string; root: string } {
+function seedSession(id: string, cwdPrefix = 'gc-project-'): { cwd: string; root: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-remover-'))
-  const cwd = mkdtempSync(join(tmpdir(), 'gc-project-'))
-  const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
-  mkdirSync(dir, { recursive: true })
-  // Through the SDK's own path builder, not a hand-rolled name. SDK 5.x names the file with a
-  // one-way hash of the id, so a fixture that spells the name itself writes where production code
-  // no longer looks — and the record carries the id, which is where it now survives (#654).
-  writeFileSync(
-    transcriptPath(root, cwd, id),
-    `${JSON.stringify({ type: 'user', sessionId: id })}\n`,
-  )
+  const cwd = mkdtempSync(join(tmpdir(), cwdPrefix))
+  const file = transcriptPath(root, cwd, id)
+  mkdirSync(dirname(file), { recursive: true })
+  // Through the SDK's own path builder, not a hand-rolled name or directory encoding. SDK 5.x
+  // names the file with a one-way hash of the id and encodes non-alphanumerics in cwd as '-',
+  // so deriving the directory from transcriptPath keeps fixtures aligned under any TMPDIR.
+  writeFileSync(file, `${JSON.stringify({ type: 'user', sessionId: id })}\n`)
   return { cwd, root }
 }
 
@@ -201,8 +198,7 @@ describe('deleteSession — the registry seam accepts what the ecosystem actuall
 function projectWithTwoSessions(): { cwd: string; root: string; older: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-sweep-'))
   const cwd = mkdtempSync(join(tmpdir(), 'gc-project-'))
-  const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
-  mkdirSync(dir, { recursive: true })
+  mkdirSync(dirname(transcriptPath(root, cwd, 'older')), { recursive: true })
   for (const id of ['older', 'newer']) {
     writeFileSync(
       transcriptPath(root, cwd, id),
@@ -332,5 +328,20 @@ describe('awaitRegistryRemoval — the default is bounded', () => {
       Number.POSITIVE_INFINITY,
     )
     expect(done).toBe(true)
+  })
+})
+
+describe('fixture path encoding under dotted/underscored TMPDIR', () => {
+  it('deletes a session when cwd contains dots and underscores', async () => {
+    const { cwd, root } = seedSession('dotted-1', 'gc.project_with.dots-')
+    const file = transcriptPath(root, cwd, 'dotted-1')
+    expect(existsSync(file)).toBe(true)
+    const outcome = await deleteSession('dotted-1', {
+      cwd,
+      root,
+      removeFromRegistry: async () => {},
+    })
+    expect(outcome).toMatchObject({ deleted: true, registryRemoved: true })
+    expect(existsSync(file)).toBe(false)
   })
 })
