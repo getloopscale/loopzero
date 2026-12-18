@@ -3,6 +3,8 @@
 A personal AI assistant that lives where its user already writes: one agent answering on Telegram,
 Discord, Slack, Matrix, Mattermost, e-mail, LINE, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Raft, X (Twitter), WeChat, WeCom, Yuanbao, QQ Bot, Zalo, SMS, IRC, Nextcloud Talk, Nostr, Feishu/Lark, Synology Chat, Twitch, Zalo Personal, ClickClack and Buzz.
 
+What it does, how to install it and its limits, on one page: [getloopscale.com/loopclaw](https://www.getloopscale.com/loopclaw/).
+
 ## Install
 
 From the npm registry (Node 22.19.0+ or 24.11.0+):

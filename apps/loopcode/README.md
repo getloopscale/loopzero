@@ -2,6 +2,8 @@
 
 A terminal coding agent: one agent core, two surfaces.
 
+What it does, how to install it and its limits, on one page: [getloopscale.com/loopcode](https://www.getloopscale.com/loopcode/).
+
 ```
 packages/
 ├── agent/     the agent and everything that composes it — context, tools, delegation,
