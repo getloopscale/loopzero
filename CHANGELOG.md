@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.4.4, loopzero 0.11.1] - 2026-12-18
+
 ### Fixed
 
 - `loopzero`: `startTestServer` no longer fails a boot with "port N was taken by another process" when the dev server closes a file while its listener is checked. (#148)

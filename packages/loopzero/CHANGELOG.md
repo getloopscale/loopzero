@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.11.1
+
+### Patch Changes
+
+- 0371e93: A request's subject resolver now runs once even when an agent's code looks up `subject()` twice at the same time. Concurrent lookups share the pending answer, so the handler keeps its promise of at most one call per request and both lookups see the same caller ([#146](https://github.com/getloopscale/loopzero/issues/146)).
+- bef36d4: `startTestServer` no longer mistakes the dev server's own listener for a foreign one on a busy machine. It reads the process's open files one at a time, so a file that closes during the check no longer hides the listening socket, and the boot no longer fails with "port N was taken by another process" ([#148](https://github.com/getloopscale/loopzero/issues/148)).
+
 ## 0.11.0
 
 ### Minor Changes
@@ -1070,8 +1077,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                were found and every /api/agents/* route will 404.
+                                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                  were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
