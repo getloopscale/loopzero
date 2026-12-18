@@ -93,9 +93,11 @@ describe.skipIf(!LIVE)('OpenTelemetry export against a real model', () => {
     await receiver.close()
     expect(await turn(agent)).toBe('finished')
     await registered.flush()
-    await waitFor(() => lines.length >= 1, 20_000, 'an export failure line')
-    // The cause names the collector that went away, and no line carries the model key.
-    expect(lines.join('\n')).toMatch(new RegExp(`ECONNREFUSED|${new URL(receiver.endpoint).port}`))
+    // The cause names the collector that went away, and no line carries the model key. The metrics
+    // exporter can report first with a timeout that names no endpoint (its request was in flight
+    // when the receiver closed), so wait for the line that names it rather than read the first one.
+    const namesTheCollector = new RegExp(`ECONNREFUSED|${new URL(receiver.endpoint).port}`)
+    await waitFor(() => lines.some((line) => namesTheCollector.test(line)), 20_000, 'an export failure line naming the collector')
     const key = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY ?? ''
     for (const line of lines) expect(line).not.toContain(key)
   })
