@@ -186,6 +186,38 @@ describe('V4-L.2 per-request overrides on AgentRunner', () => {
     expect((h.captured?.local as { baseDir: string }).baseDir).toBe('/app/.data/agent-sessions')
   })
 
+  it('keeps a run without a session id out of the agent registry', async () => {
+    // Its session id is fresh and random, so nothing can resume it: a registry entry for it is a
+    // record that only grows (one per run, each with the whole system prompt).
+    const runner = AgentRunner.fromSpec({
+      compiled: simpleAgent,
+      name: 'simpleAgent',
+      strategy: 'simple-chat',
+    }).build()
+    await runner.run('hi', { apiKey: 'k' })
+    expect((h.captured?.local as { registry?: boolean } | undefined)?.registry).toBe(false)
+  })
+
+  it('registers a run that names its session, so it can be resumed', async () => {
+    const runner = AgentRunner.fromSpec({
+      compiled: simpleAgent,
+      name: 'simpleAgent',
+      strategy: 'simple-chat',
+    }).build()
+    await runner.run('hi', { apiKey: 'k', sessionId: 'chat-42' })
+    expect((h.captured?.local as { registry?: boolean } | undefined)?.registry).toBeUndefined()
+  })
+
+  it('keeps a named session out of the registry when the run asks', async () => {
+    const runner = AgentRunner.fromSpec({
+      compiled: simpleAgent,
+      name: 'simpleAgent',
+      strategy: 'simple-chat',
+    }).build()
+    await runner.run('hi', { apiKey: 'k', sessionId: 'bot-7', registry: false })
+    expect((h.captured?.local as { registry?: boolean } | undefined)?.registry).toBe(false)
+  })
+
   it('test_maxIterations_override_caps_loop_with_step_limit', async () => {
     const runner = AgentRunner.fromSpec({
       compiled: reactAgent,
@@ -205,7 +237,8 @@ describe('V4-L.2 per-request overrides on AgentRunner', () => {
     }).build()
     await runner.run('hi', { apiKey: 'k' })
     expect((h.captured?.model as { id: string }).id).toBe('compiled-model') // build-time model
-    expect(h.captured?.local).toBeUndefined() // no cwd ⇒ no local key
+    // No cwd and no baseDir: `local` carries only the registry opt-out of a run with no session id.
+    expect(h.captured?.local).toEqual({ registry: false })
   })
 
   it('test_v4j_tools_and_v4l2_overrides_compose', async () => {

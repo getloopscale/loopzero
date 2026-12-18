@@ -50,6 +50,8 @@ interface M8CreateOptions {
     compatSources?: ResolvedCompatSource[]
     cwd?: string
     baseDir?: string
+    /** `false` keeps the agent out of the SDK registry file (`RuntimeOverrides.registry`). */
+    registry?: boolean
     sessionDir?: string
     /** #686 — the pre-spawn approval gate, forwarded to `Agent.create({ local: { hooks } })`. */
     hooks?: HookApprovalGate
@@ -423,6 +425,33 @@ export function withShell(options: M8CreateOptions): BuiltinToolName[] {
   return [...new Set<BuiltinToolName>([...(options.withheldBuiltinTools ?? []), 'shell'])]
 }
 
+// M49 — forward memory to `Agent.create` (same inert-decorator class as #89: the field compiled
+// but never projected, so the SDK's whole memory subsystem was unreachable). Builder path carries
+// the SDK `MemorySettings` verbatim; the legacy decorator shape (no `enabled`) normalizes to the
+// minimal opt-in — declaring `@Memory()` means the author wants memory ON.
+function applyMemory(
+  compiled: CompiledAgentOptions,
+  options: M8CreateOptions,
+  applied: string[],
+): void {
+  if (compiled.memory === undefined) return
+  if ('enabled' in compiled.memory) {
+    options.memory = compiled.memory
+  } else {
+    // Legacy decorator shape ({provider, embeddings, fts, scope, maxFacts}) — those knobs have no
+    // SDK counterpart yet, so they are DISCARDED on normalization. Loud, never silent (M49 review
+    // F8): the author asked for e.g. maxFacts and must know it is not honored.
+    const dropped = Object.keys(compiled.memory)
+    if (dropped.length > 0) {
+      process.stderr.write(
+        `[loopzero-agents] @Memory decorator options not yet mapped to the SDK (${dropped.join(', ')}) — memory enabled with defaults\n`,
+      )
+    }
+    options.memory = { enabled: true }
+  }
+  applied.push('memory')
+}
+
 export function assembleM8CreateOptions(compiled: CompiledAgentOptions): {
   options: M8CreateOptions
   applied: string[]
@@ -481,27 +510,7 @@ export function assembleM8CreateOptions(compiled: CompiledAgentOptions): {
     options.mcpServers = compiled.mcpServers
     applied.push('mcpServers')
   }
-  // M49 — forward memory to `Agent.create` (same inert-decorator class as #89: the field compiled
-  // but never projected, so the SDK's whole memory subsystem was unreachable). Builder path carries
-  // the SDK `MemorySettings` verbatim; the legacy decorator shape (no `enabled`) normalizes to the
-  // minimal opt-in — declaring `@Memory()` means the author wants memory ON.
-  if (compiled.memory !== undefined) {
-    if ('enabled' in compiled.memory) {
-      options.memory = compiled.memory
-    } else {
-      // Legacy decorator shape ({provider, embeddings, fts, scope, maxFacts}) — those knobs have no
-      // SDK counterpart yet, so they are DISCARDED on normalization. Loud, never silent (M49 review
-      // F8): the author asked for e.g. maxFacts and must know it is not honored.
-      const dropped = Object.keys(compiled.memory)
-      if (dropped.length > 0) {
-        process.stderr.write(
-          `[loopzero-agents] @Memory decorator options not yet mapped to the SDK (${dropped.join(', ')}) — memory enabled with defaults\n`,
-        )
-      }
-      options.memory = { enabled: true }
-    }
-    applied.push('memory')
-  }
+  applyMemory(compiled, options, applied)
 
   // B-072 — forwarded verbatim. Unlike `memory` above, there is no legacy decorator shape to
   // normalize and no key this layer knows better than the SDK does, so reshaping here could only

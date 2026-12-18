@@ -66,6 +66,13 @@ export interface AgentRunnerRunOptions {
   /** Session id override (default: a fresh isolated id). */
   readonly sessionId?: string
   /**
+   * Whether the SDK records this run's agent in `<cwd>/.loopzero/agents/registry.json`, where
+   * `Agent.list` finds it and a later run with the same `sessionId` resumes it. Default: recorded
+   * when the run names its `sessionId`, and not recorded without one, because a fresh isolated id
+   * can never be resumed. Pass `false` for a named session nothing will list.
+   */
+  readonly registry?: boolean
+  /**
    * The run's USD ceiling across rounds: a number, or `{ maxCostUsd }`. The first round always
    * runs, because no earlier round exists to project its cost from; when that round alone passes
    * the ceiling, the run then stops with `DelegationBudgetExceededError`. Every later round is
@@ -376,6 +383,8 @@ export class AgentRunner {
         recoverLeakedToolCalls: opts.recoverLeakedToolCalls, // loopzero#58: per-run leaked-dialect recovery opt-in
         cwd: opts.cwd,
         baseDir: opts.baseDir,
+        // A fresh isolated session can never be resumed, so its agent stays out of the registry.
+        ...((opts.registry ?? opts.sessionId !== undefined) ? {} : { registry: false }),
         plugins: opts.plugins,
         providers: opts.providers,
         agents: opts.agents,

@@ -103,6 +103,11 @@ export interface RuntimeOverrides {
   /** Per-run cwd → `Agent.create({ local: { cwd } })` → `SystemPromptContext.cwd`. */
   cwd?: string
   /**
+   * `false` → `Agent.create({ local: { registry: false } })`: the SDK keeps this run's agent out of
+   * `<cwd>/.loopzero/agents/registry.json`. Absent ⇒ the SDK default, which records it.
+   */
+  registry?: boolean
+  /**
    * M7 — per-run run-context override (`?? compiled.runContext`). Injected into every tool
    * handler's `ctx.context` by `buildSdkTools`. Lets a single request override the agent-level
    * `defineAgent({ context })` (mirrors `model`/`cwd`).
@@ -603,6 +608,7 @@ export function applyLocalOverrides(
 ): void {
   if (overrides.cwd !== undefined) m8.local = { ...m8.local, cwd: overrides.cwd }
   if (overrides.baseDir !== undefined) m8.local = { ...m8.local, baseDir: overrides.baseDir }
+  if (overrides.registry === false) m8.local = { ...m8.local, registry: false }
 }
 
 /** Project the compiled M8 decorator fields + per-run overrides into native Agent.create args. */
