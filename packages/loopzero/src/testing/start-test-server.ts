@@ -1,3 +1,5 @@
+/* eslint-disable security/detect-non-literal-fs-filename --
+   Every path here is built from /proc and a pid, or from a package.json this module resolved. */
 import { type ChildProcess, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
@@ -97,19 +99,51 @@ function listeningInodes(port: number): Set<string> {
   return inodes
 }
 
-/** Whether `pid` is in group `pgid` and holds one of `inodes` as an open socket. */
-function holdsSocket(pid: string, pgid: number, inodes: Set<string>): boolean {
+/** How {@link holdsSocket} reads a process's fds; replaced only in tests. */
+interface FdReader {
+  readonly listFds: (pid: string) => string[]
+  readonly readLink: (path: string) => string
+}
+
+const procFds: FdReader = {
+  listFds: (pid) => readdirSync(`/proc/${pid}/fd`),
+  readLink: (path) => readlinkSync(path),
+}
+
+/**
+ * Whether `pid` is in group `pgid` and holds one of `inodes` as an open socket.
+ *
+ * Each fd is read on its own: a server closes files while this runs, and one fd vanishing between
+ * the directory read and its readlink must not hide the socket another fd holds. Treating that as
+ * "not ours" made the child's own listener look foreign and failed boots on a busy machine.
+ *
+ * @internal Exported for tests.
+ */
+export function holdsSocket(
+  pid: string,
+  pgid: number,
+  inodes: Set<string>,
+  fds: FdReader = procFds,
+): boolean {
+  let names: string[]
   try {
     const stat = readFileSync(`/proc/${pid}/stat`, 'utf8')
     // After the ")" closing the command name: state, ppid, pgrp.
     if (stat.slice(stat.lastIndexOf(')') + 2).split(' ')[2] !== String(pgid)) return false
-    return readdirSync(`/proc/${pid}/fd`).some((fd) => {
-      const m = /^socket:\[(\d+)\]$/.exec(readlinkSync(`/proc/${pid}/fd/${fd}`))
-      return m?.[1] !== undefined && inodes.has(m[1])
-    })
+    names = fds.listFds(pid)
   } catch {
     return false // the process went away or is not ours to read
   }
+  return names.some((fd) => {
+    let link: string
+    try {
+      link = fds.readLink(`/proc/${pid}/fd/${fd}`)
+    } catch {
+      return false // this fd closed during the scan; the others still count
+    }
+    const m = /^socket:\[(\d+)\]$/.exec(link)
+    return m?.[1] !== undefined && inodes.has(m[1])
+  })
 }
 
 /**
@@ -361,20 +395,26 @@ function createTreeTracker(
   }
 }
 
-async function bootOnce(
+/** A spawned `loopzero dev|start` child and what it has said so far. */
+interface SpawnedServer {
+  readonly child: ChildProcess & { stdout: NodeJS.ReadableStream; stderr: NodeJS.ReadableStream }
+  readonly output: () => string
+  readonly spawnError: () => Error | undefined
+  readonly hasExited: () => boolean
+  readonly ended: Promise<{ code: number | null; signal: NodeJS.Signals | null }>
+}
+
+function spawnServer(
   options: StartTestServerOptions,
   cwd: string,
   bin: string,
-  deadline: number,
-  timeoutMs: number,
-): Promise<TestServer> {
+  port: number,
+  token: string,
+): SpawnedServer {
   const mode = options.mode ?? 'dev'
-  const port = await (options.pickPort ?? freePort)()
-  const origin = `http://localhost:${String(port)}`
-  const token = randomUUID()
-  const platform = options.platform ?? process.platform
   let output = ''
   let spawnError: Error | undefined
+  let exited = false
   const child = spawn(
     process.execPath,
     [bin, mode, '--port', String((options.childPort ?? ((p) => p))(port))],
@@ -387,8 +427,6 @@ async function bootOnce(
   )
   child.stdout.on('data', (d: Buffer) => (output += d.toString()))
   child.stderr.on('data', (d: Buffer) => (output += d.toString()))
-  let exited = false
-  const hasExited = (): boolean => exited
   const ended = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
     // A failed spawn emits `error` and need not emit `exit`: settle on either.
     child.once('error', (err) => {
@@ -401,23 +439,63 @@ async function bootOnce(
       resolve({ code, signal })
     })
   })
+  return {
+    child,
+    output: () => output,
+    spawnError: () => spawnError,
+    hasExited: () => exited,
+    ended,
+  }
+}
+
+/** The Windows process-tree tracker for the child; `undefined` elsewhere. */
+function treeFor(
+  options: StartTestServerOptions,
+  platform: NodeJS.Platform,
+  pid: number | undefined,
+): ReturnType<typeof createTreeTracker> | undefined {
+  if (platform !== 'win32' || pid === undefined) return undefined
   const snapMs = options.snapshotTimeoutMs ?? 10_000
-  const tree =
-    platform === 'win32' && child.pid !== undefined
-      ? createTreeTracker(
-          child.pid,
-          () =>
-            withTimeout(
-              (options.processTable ?? (() => snapshotProcesses(child.pid ?? 0, snapMs)))(
-                child.pid ?? 0,
-              ),
-              snapMs,
-              'process snapshot',
-            ),
-          options.killTree ?? taskkillTree,
-          mode,
-        )
-      : undefined
+  return createTreeTracker(
+    pid,
+    () =>
+      withTimeout(
+        (options.processTable ?? (() => snapshotProcesses(pid, snapMs)))(pid),
+        snapMs,
+        'process snapshot',
+      ),
+    options.killTree ?? taskkillTree,
+    options.mode ?? 'dev',
+  )
+}
+
+/** What the readiness endpoint answered: our child, another server, or nothing yet. */
+async function probeReady(origin: string, token: string): Promise<'ours' | 'foreign' | 'none'> {
+  try {
+    const res = await fetch(`${origin}/__loopzero/ready`, { signal: AbortSignal.timeout(1000) })
+    if (res.status !== 200) return 'none'
+    // Only this attempt's child knows the token: a 200 without it is another server's.
+    return res.headers.get(READY_TOKEN_HEADER) === token ? 'ours' : 'foreign'
+  } catch {
+    return 'none' // not listening yet: only fetch errors are swallowed here
+  }
+}
+
+async function bootOnce(
+  options: StartTestServerOptions,
+  cwd: string,
+  bin: string,
+  deadline: number,
+  timeoutMs: number,
+): Promise<TestServer> {
+  const mode = options.mode ?? 'dev'
+  const port = await (options.pickPort ?? freePort)()
+  const origin = `http://localhost:${String(port)}`
+  const token = randomUUID()
+  const platform = options.platform ?? process.platform
+  const spawned = spawnServer(options, cwd, bin, port, token)
+  const { child, hasExited, ended } = spawned
+  const tree = treeFor(options, platform, child.pid)
   let closing: ReturnType<TestServer['close']> | undefined
   const close: TestServer['close'] = () => {
     closing ??= (async () => {
@@ -425,7 +503,7 @@ async function bootOnce(
         await tree?.terminate(!hasExited())
         return ended
       }
-      if (!exited || groupAlive(child)) {
+      if (!hasExited() || groupAlive(child)) {
         signalGroup(child, 'SIGTERM')
         // The leader can exit before its descendants: wait for the whole group, then escalate.
         if (!(await groupGone(child, GRACE_MS))) {
@@ -442,36 +520,36 @@ async function bootOnce(
     message: string,
     Err: typeof TestServerBootError = TestServerBootError,
   ): Promise<never> => {
-    let cleanup = ''
     try {
       await close()
     } catch (err) {
       // Not retryable: descendants may still run. Say so rather than hide it behind the boot error.
-      cleanup = `; cleanup failed: ${err instanceof Error ? err.message : String(err)}`
-      throw new TestServerBootError(`${message}${cleanup}`, output)
+      const cleanup = `; cleanup failed: ${err instanceof Error ? err.message : String(err)}`
+      throw new TestServerBootError(`${message}${cleanup}`, spawned.output())
     }
-    throw new Err(spawnError === undefined ? message : `${message}: ${spawnError.message}`, output)
+    const spawnError = spawned.spawnError()
+    throw new Err(
+      spawnError === undefined ? message : `${message}: ${spawnError.message}`,
+      spawned.output(),
+    )
   }
-
+  const taken = (): Promise<never> =>
+    fail(
+      `port ${String(port)} was taken by another process before loopzero ${mode} bound it`,
+      PortSubstitutedError,
+    )
   // The child's own bind failure (strict port) means another process holds the port.
   const exitedFailure = async (): Promise<never> =>
-    BIND_CONFLICT.test(output)
-      ? fail(
-          `port ${String(port)} was taken by another process before loopzero ${mode} bound it`,
-          PortSubstitutedError,
-        )
+    BIND_CONFLICT.test(spawned.output())
+      ? taken()
       : fail(`loopzero ${mode} exited before it was ready`)
-  let foreignAnswer = false
+  const onLinux = platform === 'linux' && child.pid !== undefined
 
-  while (Date.now() < deadline) {
+  // One look at the child: the server once it is ready, `undefined` while it is still booting.
+  const check = async (): Promise<TestServer | undefined> => {
     if (hasExited()) return await exitedFailure()
     // Independent of the readiness answer: a foreign listener may reply 404, refuse, or not speak HTTP.
-    if (platform === 'linux' && child.pid !== undefined && foreignListener(port, child.pid)) {
-      return await fail(
-        `port ${String(port)} was taken by another process before loopzero ${mode} bound it`,
-        PortSubstitutedError,
-      )
-    }
+    if (onLinux && foreignListener(port, child.pid ?? 0)) return await taken()
     if (tree !== undefined && !hasExited()) {
       try {
         await tree.track()
@@ -481,37 +559,25 @@ async function bootOnce(
         )
       }
     }
-    let ready = false
-    try {
-      const res = await fetch(`${origin}/__loopzero/ready`, { signal: AbortSignal.timeout(1000) })
-      // Only this attempt's child knows the token: a 200 without it is another server's.
-      ready = res.status === 200 && res.headers.get(READY_TOKEN_HEADER) === token
-      // Our child always sends the token: a 200 without it is a foreign server, retry elsewhere.
-      if (res.status === 200 && !ready) foreignAnswer = true
-    } catch {
-      // not listening yet: only fetch errors are swallowed here
-    }
-    if (foreignAnswer) {
+    const answer = await probeReady(origin, token)
+    if (answer === 'foreign') {
       return await fail(
         `port ${String(port)} was answered by another server, not loopzero ${mode}`,
         PortSubstitutedError,
       )
     }
-    if (ready) {
+    if (answer === 'ours') {
       if (hasExited()) return await exitedFailure()
       // Any server on the port can answer: only a listener held by the child's own group counts.
-      if (
-        platform === 'linux' &&
-        child.pid !== undefined &&
-        groupListensOn(port, child.pid) === false
-      ) {
-        return await fail(
-          `port ${String(port)} was taken by another process before loopzero ${mode} bound it`,
-          PortSubstitutedError,
-        )
-      }
-      return { origin, pid: child.pid, output: () => output, close }
+      if (onLinux && groupListensOn(port, child.pid ?? 0) === false) return await taken()
+      return { origin, pid: child.pid, output: spawned.output, close }
     }
+    return undefined
+  }
+
+  while (Date.now() < deadline) {
+    const server = await check()
+    if (server !== undefined) return server
     await sleep(250)
   }
   return await fail(`loopzero ${mode} was not ready within ${String(timeoutMs)}ms`)
