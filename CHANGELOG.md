@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `loopzero`: the provider boot line names a stored sign-in for an OAuth provider such as `openai-chatgpt`, instead of saying it takes no credential right before the turn fails for lack of one. (#144)
+- `create-loopzero`: the default template ignores the SDK's runtime agent registry, `.loopzero/agents/registry.json`, so a plain `git add .` no longer commits the agents' system prompts. (#141)
 
 ## [create-loopzero 0.4.2, loopzero 0.10.2] - 2026-12-17
 

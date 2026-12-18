@@ -15,6 +15,8 @@ node_modules/
 !.loopzero/agents/
 !.loopzero/commands/
 !.loopzero/hooks.json
+# The SDK's runtime agent registry lives beside the agent definitions; it is state, not source (#141).
+.loopzero/agents/registry.json
 dist/
 
 # env files

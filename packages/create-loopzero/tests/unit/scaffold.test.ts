@@ -149,6 +149,8 @@ describe('scaffold', () => {
     ['.loopzero/personalities/concise.md', false],
     ['.loopzero/skills/review/SKILL.md', false],
     ['.loopzero/agents/helper.md', false],
+    // #141: the SDK writes its runtime agent registry into the same folder as the definitions.
+    ['.loopzero/agents/registry.json', true],
     ['.loopzero/commands/ship.md', false],
     ['.loopzero/hooks.json', false],
     ['.loopzero/manifest.json', true],
