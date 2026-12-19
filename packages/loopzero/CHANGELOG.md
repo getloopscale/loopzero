@@ -1,5 +1,13 @@
 # loopzero
 
+## 0.12.0
+
+### Minor Changes
+
+- 39ea1ce: `loopzero check` now writes the generated declarations in `.loopzero/` (`client.d.ts`, `actions.d.ts`, `agents.d.ts`, and the services clients when the config declares services) before it runs `tsc`, and reports that as its own `types` step. A fresh checkout no longer fails the typecheck with TS2307 for `@loopzero/client`. If writing them fails, the typecheck still runs, so you see both results.
+
+  The new `loopzero types` command only writes those files and prints their paths, for a CI job or an editor that typechecks without running `dev` or `build`. The default `create-loopzero` template's `typecheck` script runs it before `tsc` ([#149](https://github.com/getloopscale/loopzero/issues/149)).
+
 ## 0.11.1
 
 ### Patch Changes
@@ -1077,8 +1085,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                  were found and every /api/agents/* route will 404.
+                                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                    were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
