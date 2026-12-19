@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The memory reviewer no longer saves what the owner said holds only for this conversation, nor a temporary value such as a code word, a one-time code or a password. It had saved a code word given "for this conversation" as a long-term fact, so the code word came back after `/reset`. (getloopscale/loopzero#158)
+
 ## [0.8.0] - 2026-12-19
 
 ### Changed
