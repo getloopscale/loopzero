@@ -46,6 +46,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
+- Runs on `loopzero-sdk` 0.17.0 and `loopzero-acp` 0.1.17. With `LOOPZERO_HOME` set, the subagents in `$LOOPZERO_HOME/agents/` are LoopCode roles too, with the notes their `memory:` declares, and win over a role of the same name in `~/.loopzero/agents/`. The SDK loads that directory by itself since 0.16.0, and those roles reached the agent without their memory. (`loopzero-sdk` 0.16.0)
 - Runs on `loopzero-sdk` 0.15.0 and `loopzero-acp` 0.1.15, the `loopzero-acp` release that accepts that SDK as its peer. The SDK keeps memory in its state root (`~/.loopzero/projects/<encoded project path>/` by default) instead of the project's `.loopzero/memory/`. Facts an earlier version stored in the project are still listed by `/memory`, and `/memory forget` cannot remove them until they are moved. (`loopzero-sdk` 0.15.0)
 - The oldest supported Node is 22.19.
 - Runs on `loopzero-sdk` 0.8.0 and `loopzero-tui` 0.2. On an Anthropic model, an image an MCP tool returns now reaches the model. (getloopscale/loopzero-sdk#24, getloopscale/loopzero-sdk#38)

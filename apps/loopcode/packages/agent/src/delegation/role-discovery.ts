@@ -1,4 +1,5 @@
 import { homedir } from 'node:os'
+import { join } from 'node:path'
 
 import { resolveTrustPosture } from 'loopzero-agents'
 // `applySubagentMemory` is on the `./config` subpath, not the root: it lives in
@@ -7,6 +8,9 @@ import { resolveTrustPosture } from 'loopzero-agents'
 // `does not provide an export named`. Measured 2026-09-16, and the types never said a word.
 import { applySubagentMemory, discoverSubagentsAcrossRoots } from 'loopzero-agents/config'
 
+import { discoverSubagents } from 'loopzero-sdk/subagents-loader'
+
+import { DEFAULT_HOME_DIR, homeStateDir } from '../config/home-dir.js'
 import { FOREIGN_SURFACES } from '../setting-sources.js'
 import { applyMemoryToRoles } from './role-memory.js'
 import type { SubagentDefinition } from 'loopzero-agents'
@@ -27,7 +31,9 @@ import type { SubagentDefinition } from 'loopzero-agents'
  *
  * `discoverSubagentsAcrossRoots` (`loopzero-agents`) reads both roots through the SDK's one parser,
  * gates the project root by trust, leaves the operator's alone, and labels each definition with the
- * root it came from. The SDK itself has no user-configuration layer; the framework adds it.
+ * root it came from. The SDK had no user-configuration layer when this was written; since 0.16.0 it
+ * reads `agents/*.md` under its user root too, and {@link rolesUnderLoopZeroHome} keeps that reader
+ * from holding a role this one does not.
  *
  * ## Trust
  *
@@ -80,8 +86,31 @@ export async function discoverRoles(opts: {
   for (const [name, { origin, ...definition }] of Object.entries(definitions)) {
     byOrigin[origin][name] = definition
   }
+  // Operator roles under `$LOOPZERO_HOME`, which wins over `<home>/.loopzero` on a name both hold.
+  Object.assign(byOrigin.operator, await rolesUnderLoopZeroHome(home))
   return {
     ...applyMemoryToRoles(byOrigin.operator, home, home, applySubagentMemory),
     ...applyMemoryToRoles(byOrigin.project, opts.cwd, home, applySubagentMemory),
   }
+}
+
+/**
+ * The roles in `$LOOPZERO_HOME/agents/`, when that variable moves the operator's root away from
+ * `<home>/.loopzero`; none otherwise, because `discoverSubagentsAcrossRoots` already read that one.
+ *
+ * Since `loopzero-sdk` 0.16.0 the runtime reads `agents/*.md` under its user root by itself, because
+ * this product passes `"user"` in `settingSources` (the user `mcp.json` arrives only through it).
+ * The inline role set built here shadows any disk role of the same name, so the runtime runs this
+ * product's definitions, with their memory, as long as this set names every role the runtime finds.
+ * The SDK's user root is `LOOPZERO_HOME` when set, and the operator rules already follow that
+ * variable (`context/rules.ts`), so the roles follow it too. Without this, such a role reached the
+ * runtime straight from disk and lost the notes its `memory:` declares.
+ *
+ * Read with the SDK's own reader and `settingSources: ["user"]`, so the directory and the parser are
+ * the ones the runtime uses.
+ */
+async function rolesUnderLoopZeroHome(home: string): Promise<Record<string, SubagentDefinition>> {
+  if (homeStateDir(process.env, home) === join(home, DEFAULT_HOME_DIR)) return {}
+  // `cwd` is not read: the user level alone was asked for.
+  return discoverSubagents(home, { settingSources: ['user'] })
 }

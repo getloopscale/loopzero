@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Runs on `loopzero-sdk` 0.17.0, with `loopzero-acp` 0.1.17, `loopzero-memory-loopmem` 0.2.14 and `loopzero-storage-postgres` 0.8.3, the releases that accept it as their peer. The SDK's new user level (`LOOPZERO.md`, `rules/` and `agents/` under `LOOPZERO_HOME`) is read only when `settingSources` names `user`, and LoopClaw passes only `plugins` and `project`, so nothing it loads changes. (`loopzero-sdk` 0.16.0, 0.17.0)
+
 ### Fixed
 
 - The memory reviewer no longer saves what the owner said holds only for this conversation, nor a temporary value such as a code word, a one-time code or a password. It had saved a code word given "for this conversation" as a long-term fact, so the code word came back after `/reset`. (getloopscale/loopzero#158)
