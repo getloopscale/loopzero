@@ -176,7 +176,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "node --max-old-space-size=6144 node_modules/tsup/dist/cli-default.js",
     "test:live": "vitest run --config vitest.live.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
