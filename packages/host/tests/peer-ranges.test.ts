@@ -13,6 +13,23 @@ const require_ = createRequire(import.meta.url)
 const upper = (range: string) => Number(/<\s*(\d+)/.exec(range)?.[1])
 const hostSdkCeiling = upper(host.peerDependencies?.['loopzero-sdk'] ?? '')
 
+/** `version` is inside `range`, a `>=a.b.c <d.e.f` range as every peer here declares one. */
+const numbers = (version: string) => version.split('.').map(Number)
+const compare = (x: string, y: string) => {
+  const [a, b] = [numbers(x), numbers(y)]
+  for (let i = 0; i < 3; i += 1) if (a[i] !== b[i]) return (a[i] ?? 0) - (b[i] ?? 0)
+  return 0
+}
+const satisfies = (version: string, range: string) => {
+  const bounds = /^>=\s*(\d+\.\d+\.\d+)\s+<\s*(\d+\.\d+\.\d+)$/.exec(range.trim())
+  if (bounds === null || !/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error(
+      `cannot compare ${version} with the peer range ${range}; expected >=a.b.c <d.e.f and a plain version`,
+    )
+  }
+  return compare(version, bounds[1]!) >= 0 && compare(version, bounds[2]!) < 0
+}
+
 const sdkCeilingOf = (name: string) =>
   upper(read(require_.resolve(`${name}/package.json`)).peerDependencies?.['loopzero-sdk'] ?? '')
 
@@ -27,9 +44,10 @@ const hostPeers = Object.keys(host.peerDependencies ?? {}).filter(
 
 describe('the host peer ranges can resolve together under npm', () => {
   it.each(hostPeers)('%s declares an SDK ceiling that covers the host range', (name) => {
-    expect(read(require_.resolve(`${name}/package.json`)).version).toBe(
-      host.devDependencies?.[name],
-    )
+    // The version installed is the dev pin in an ordinary install and the range floor in the
+    // Dependency Gate's floor leg (#156): either way it must be one the host's peer range admits.
+    const installed = read(require_.resolve(`${name}/package.json`)).version
+    expect(satisfies(installed, host.peerDependencies?.[name] ?? '')).toBe(true)
     expect(sdkCeilingOf(name)).toBeGreaterThanOrEqual(hostSdkCeiling)
   })
 
