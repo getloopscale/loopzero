@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.3
+
+### Patch Changes
+
+- e83b3df: LoopCode reads the user's custom commands from `commands/` under the user root: `LOOPZERO_HOME` when set, `~/.loopzero` otherwise. With `LOOPZERO_HOME` set, the commands in `~/.loopzero/commands/` no longer appear. (#157)
+
 ## 0.30.2
 
 ### Patch Changes

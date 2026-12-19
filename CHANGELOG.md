@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.11.0, create-loopzero 0.5.2, loopzero 0.14.1] - 2026-12-19
+
 ### Added
 
 - `loopzero-agents`: `loadCustomCommands` takes `userDir`, the user root of `loopzero-sdk/persistence`, and reads the user's commands from its `commands/`, so a profile that sets `LOOPZERO_HOME` gets its own commands. LoopCode passes it. (#157)
