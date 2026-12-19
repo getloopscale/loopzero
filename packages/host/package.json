@@ -183,9 +183,9 @@
     "undici": "7.30.1"
   },
   "peerDependencies": {
-    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk": ">=0.15.0 <1.0.0",
     "bonjour-service": "1.4.4",
-    "loopzero-gateway": ">=0.1.0 <1.0.0",
+    "loopzero-gateway": ">=0.2.0 <1.0.0",
     "loopzero-remote": ">=0.1.0 <1.0.0"
   },
   "peerDependenciesMeta": {
@@ -203,7 +203,7 @@
     "bonjour-service": "1.4.4",
     "loopzero-gateway": "0.7.0",
     "loopzero-remote": "workspace:*",
-    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk": ">=0.15.0 <1.0.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",

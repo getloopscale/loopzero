@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.15.0 or later. An app that pins an older version has to move the pin. `loopzero migrate layout` takes the state root and the user root from `loopzero-sdk/persistence`.
 - `loopzero-agents`: `loopzero-agents/persistence` exports `stateRoot` and `userRoot`, `loopzero-agents/sandbox` exports `SandboxFileTooLargeError`, `SandboxNotSupportedError` and the type `HostedStreamingOptions`, and the package root exports `TaskCancelWatchError` and `TaskStoreUnreadableError`, all from `loopzero-sdk` 0.15.0.
 - `create-loopzero`: a new project installs `loopzero-sdk` 0.15.
+- `loopzero-host`: the `loopzero-sdk` peer floor moves from 0.1.0 to 0.15.0 and the `loopzero-gateway` one from 0.1.0 to 0.2.0, the first releases the host builds against. (#94, #95)
 - `loopclaw`: runs on `loopzero-sdk` 0.15.0, `loopzero-acp` 0.1.15, `loopzero-memory-loopmem` 0.2.12 and `loopzero-storage-postgres` 0.8.1.
 - `lpzcode`: runs on `loopzero-sdk` 0.15.0 and `loopzero-acp` 0.1.15.
 

@@ -103,12 +103,13 @@ describe('SDK-family peer/version ranges are closed + aligned', () => {
   })
 
   it('test_the_published_packages_declare_the_sdk_range_of_the_current_line', () => {
-    // The version line restarted at 0.1.0. host and presenter call nothing newer; loopzero peers the
+    // The version line restarted at 0.1.0, and presenter calls nothing newer. loopzero peers the
     // floor of the loopzero-agents it depends on, 0.15.0, which is also the first SDK whose
-    // `persistence` subpath exports `stateRoot` and `userRoot` (SDK CHANGELOG 0.15.0).
+    // `persistence` subpath exports `stateRoot` and `userRoot` (SDK CHANGELOG 0.15.0). host reads
+    // `ServiceTier`, absent from 0.1.x, and takes the same 0.15.0 floor as the rest of the tree (#94).
     const floors: Record<string, string> = {
       'packages/loopzero/package.json': '>=0.15.0 <1.0.0',
-      'packages/host/package.json': '>=0.1.0 <1.0.0',
+      'packages/host/package.json': '>=0.15.0 <1.0.0',
       'packages/presenter/package.json': '>=0.1.0 <1.0.0',
     }
     for (const [manifest, expected] of Object.entries(floors)) {
