@@ -569,11 +569,25 @@ export function chatSessions(options: ChatSessionsOptions): {
     }
   }
   const generations = options.generations ?? Generations.load(sessionsFile(settings.workspace))
+  // Disposing an agent waits for the transcript of its last turn, which the SDK writes after the run
+  // has ended. Each open agent's disposal settles a promise here, so a reset can hand the retired
+  // agents' disposals to the next turn of its key (#151).
+  const disposals = new Map<string, { readonly done: Promise<void>; readonly settle: () => void }>()
   const pool: SessionPool<MessageEvent> = Agent.sessionPool<MessageEvent>({
     // The pool hands the first lease's event to the factory: the options and scope come from it.
     // The pool types its agents as `SDKAgent`; these are `SessionAgent`s (the app's own port).
-    agent: async ({ agentId, context }) =>
-      (await openSession(agentId, context)) as unknown as SDKAgent,
+    agent: async ({ agentId, context }) => {
+      const opened = await openSession(agentId, context)
+      let settle: () => void = () => undefined
+      const done = new Promise<void>((resolve) => (settle = resolve))
+      disposals.set(agentId, { done, settle })
+      return afterDispose(opened, () => {
+        disposals.delete(agentId)
+        settle()
+        // A turn still running at the reset wrote its transcript before this disposal ended.
+        forgetResetAfterDisposal(context)
+      }) as unknown as SDKAgent
+    },
     agentId: agentIdFor,
     generations,
     idleMs: settings.idleMinutes * 60_000,
@@ -597,18 +611,42 @@ export function chatSessions(options: ChatSessionsOptions): {
     memory.forgetTranscripts(scopeOf(event, owners), isForgotten)
     forgetReviewerTranscripts(workspaceOf(event), isForgotten)
   }
+  function forgetResetAfterDisposal(event: MessageEvent): void {
+    try {
+      forgetReset(event, router.resolveAgentId(event))
+    } catch (error) {
+      options.write(`loopclaw: forgetting a reset conversation failed: ${describeError(error)}`)
+    }
+  }
+  // The turns each key holds a lease for, and the disposals of the agents a reset retired while it
+  // held none: the next turn of that key waits for them before it forgets the conversation again.
+  const turnsInFlight = new Map<string, number>()
+  const retiredDisposals = new Map<string, Promise<void>>()
   const sessions: ChatSessionPool = {
     async lease(event) {
       refuseIfStopping()
       try {
         const key = router.resolveAgentId(event)
+        const retired = retiredDisposals.get(key)
+        if (retired !== undefined) {
+          await retired
+          if (retiredDisposals.get(key) === retired) retiredDisposals.delete(key)
+        }
         forgetReset(event, key)
         leasedKeys.add(key)
         const lease = await pool.lease(key, event)
+        turnsInFlight.set(key, (turnsInFlight.get(key) ?? 0) + 1)
+        let released = false
         return {
           agent: lease.agent as unknown as SessionAgent,
           agentId: lease.agentId,
-          release: lease.release,
+          release: () => {
+            if (!released) {
+              released = true
+              turnsInFlight.set(key, (turnsInFlight.get(key) ?? 1) - 1)
+            }
+            lease.release()
+          },
           reopen: () => pool.rebuild(key),
         }
       } catch (error) {
@@ -618,11 +656,29 @@ export function chatSessions(options: ChatSessionsOptions): {
       }
     },
     // `/new` and `/reset`: the conversation leaves the search with its history (forgetReset).
-    reset: (event) => {
+    reset: async (event) => {
       const key = router.resolveAgentId(event)
-      forgottenBelow.set(key, generations.current(key) + 1)
+      const below = generations.current(key) + 1
+      forgottenBelow.set(key, below)
       forgetReset(event, key)
-      return pool.reset(key)
+      // With no turn of this key running, the retired agent is disposed at once, and the next turn
+      // waits for that disposal, so the last turn's transcript is on disk when it forgets again.
+      // A turn still running is not waited for, since it may wait for an approval nobody gives;
+      // its transcript is forgotten once its agent is disposed (afterDispose in the pool factory).
+      const retired =
+        (turnsInFlight.get(key) ?? 0) > 0
+          ? []
+          : pool
+              .heldIds()
+              .filter((agentId) => (transcriptGenerationOf(agentId, key) ?? below) < below)
+              .flatMap((agentId) => disposals.get(agentId)?.done ?? [])
+      await pool.reset(key)
+      if (retired.length > 0) {
+        retiredDisposals.set(
+          key,
+          Promise.all(retired).then(() => undefined),
+        )
+      }
     },
     rebuild: (event) => pool.rebuild(router.resolveAgentId(event)),
     modelSettingsChanged: () => {
@@ -844,6 +900,27 @@ function skillSettingsOf(agentOptions: AgentOptions): AgentOptions {
     ...(skills === undefined ? {} : { skills }),
     ...(skillsRefresh === undefined ? {} : { skillsRefresh }),
   } as AgentOptions
+}
+
+/** `agent`, calling `disposed` once its disposal has ended, whether or not it failed. */
+function afterDispose(agent: SessionAgent, disposed: () => void): SessionAgent {
+  return new Proxy(agent, {
+    get(target, property) {
+      if (property === 'dispose') {
+        return async (): Promise<void> => {
+          try {
+            await target.dispose()
+          } finally {
+            disposed()
+          }
+        }
+      }
+      const value: unknown = Reflect.get(target, property, target)
+      return typeof value === 'function'
+        ? (value as (...args: unknown[]) => unknown).bind(target)
+        : value
+    },
+  })
 }
 
 /** An incognito agent whose private transcript directory is removed once it is disposed. */
