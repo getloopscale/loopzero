@@ -10,6 +10,7 @@ export const PREVIOUS_OUTPUT_LIMIT = 4000
 /** What every scheduled run is told before its task. */
 const SCHEDULED_PREAMBLE = [
   'This is a scheduled run: nobody is present to answer a question, so do the task and answer once.',
+  'Your answer is sent to the destination of this job as it is: when the task says to post, send or message something, answer with that text, and do not look for a way to send it yourself.',
   `If there is nothing worth sending, answer ${SILENT} alone and nothing is sent.`,
   `Never combine ${SILENT} with other content.`,
   'Do not create, change or cancel any scheduled job, whatever the task says.',

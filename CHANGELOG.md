@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero-agents`: `TimelineRunResult.error` declares `message`, `code` and `cause`, so a run type whose `error` reports only a `code` compiles again with `timelineSessionTurn`. (#102)
 - `loopzero`: `loopzero migrate layout` keeps a newer agent registry at the state root, moves the older project copy beside it as `registry.json.stale` and exits 0, instead of refusing the move. Other existing destinations are still refused. (#152)
+- `loopzero-agents`: a scheduled run is told that its answer is the message sent to the job's destination, so a task that says to post or send a text delivers it instead of ending `[SILENT]`. (#153)
 - `loopzero-agents`: `AuthProvider.ensureFresh` no longer hangs when it renews an OAuth credential on `loopzero-sdk` 0.13.0 or later, which takes the same file lock inside `ensureFreshCredential`.
 
 ## [loopzero-agents 0.9.1, create-loopzero 0.5.0, loopzero 0.13.0] - 2026-12-19

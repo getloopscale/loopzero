@@ -144,6 +144,16 @@ describe('createScheduler', () => {
     expect(store.get('a')?.previousOutput).toBe('second answer')
   })
 
+  // A run has no tool that sends: its answer is the message. Told only when to answer SILENT, a real
+  // model given a task that says "post this to Telegram" answered SILENT, since it could not post.
+  it('tells the run that its answer is the message sent to the destination', async () => {
+    await store.put(job('a'))
+    const { run, prompts } = answering('tick')
+    const s = make(run)
+    expect(await s.fire('a')).toBe('delivered')
+    expect(prompts[0]).toContain('Your answer is sent to the destination of this job as it is')
+  })
+
   it('carries only the last 4000 characters of the previous output', async () => {
     const previous = `${'x'.repeat(5000)}END`
     await store.put(job('a', { previousOutput: previous }))
