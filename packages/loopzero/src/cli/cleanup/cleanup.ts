@@ -27,18 +27,18 @@ const DEFAULT_SKIP = ['.git', '.gitkeep', '.gitignore']
 // DEFAULT_MAX_AGENTS removed in Phase 7 — gcAgentRegistry is a tombstone.
 
 /**
- * `.loopzero/` holds two unrelated things: what `loopzero build` writes (the default `distDir`), and
- * the agent context the framework and `loopzero-sdk` read at runtime. These lists name the second
- * kind so the build stops deleting it (#1079) and the generated ignore files can tell the two apart
- * (#1075, #1069).
+ * `.loopzero/` is the agent context the framework and `loopzero-sdk` read. Until the build output
+ * moved to `node_modules/.loopzero` it was also the default `distDir`, and a project may still set
+ * `distDir: '.loopzero'`. These lists name what a build there must keep (#1079) and what the
+ * generated ignore files let through (#1075, #1069).
  */
 
 /**
  * Entries a person writes and the project versions and ships: the instruction file, rules,
- * personalities, skills, sub-agents, slash commands and hooks.
+ * personalities, skills, sub-agents, slash commands, hooks and the project config.
  *
- * `packages/create-loopzero/templates/default/_gitignore` un-ignores the same names; a test keeps
- * the two in step, because create-loopzero cannot import from this package.
+ * `packages/create-loopzero/templates/default/_gitignore` must not ignore any of them; a test asks
+ * git, because create-loopzero cannot import from this package.
  */
 export const AUTHORED_AGENT_CONTEXT = [
   'LOOPZERO.md',
@@ -48,6 +48,7 @@ export const AUTHORED_AGENT_CONTEXT = [
   'agents',
   'commands',
   'hooks.json',
+  'config.json',
 ] as const
 
 /**
@@ -55,13 +56,13 @@ export const AUTHORED_AGENT_CONTEXT = [
  * trust and approval records, plugin bundles. A build keeps them; git and the image leave them out,
  * since several hold tokens.
  */
-const LOCAL_AGENT_STATE = [
+export const LOCAL_AGENT_STATE = [
   'LOOPZERO.local.md',
   'AGENTS.local.md',
   'memory',
   'context',
   'context.json',
-  'config.json',
+  'config.local.json',
   'settings.json',
   'mcp.json',
   'hooks',
@@ -173,7 +174,7 @@ export function __resetGcDeprecationWarnedForTests(): void {
 
 /**
  * Empty the build output directory before `loopzero build` writes into it, keeping the agent context
- * and local agent state that share `.loopzero/` with the build output. Emptying it whole deleted the
+ * and local agent state a `.loopzero/` build output would share. Emptying it whole deleted the
  * scaffold's LOOPZERO.md, rules and personalities on the first build (#1079).
  */
 export async function cleanBuildOutput(distDir: string): Promise<CleanOutDirResult> {

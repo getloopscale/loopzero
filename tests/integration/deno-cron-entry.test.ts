@@ -154,7 +154,7 @@ async function loadBuiltEntry(handlerBody: string): Promise<() => Promise<void>>
   } catch {
     // asserted through the entry below
   }
-  const entry = join(root, '.loopzero', 'crons-entry.ts')
+  const entry = join(root, 'node_modules', '.loopzero', 'crons-entry.ts')
   expect(existsSync(entry), 'CLI build emitted the cron entry').toBe(true)
   // Every bare specifier the config modules reach must be in the emitted map.
   for (const spec of bareSpecifiersOf(readProjectSourcesFromDisk(root, cfg))) {

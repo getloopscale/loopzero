@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, resolve, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { LoopZeroConfig } from '../config/schema.js'
 import { findRootDiv } from '../core/contracts/find-root-div.js'
 import { scanRoutes } from '../router/scan.js'
@@ -131,7 +132,7 @@ const defaultLoadStaticPaths: LoadStaticPaths = async (paramsFilePath) => {
 }
 
 /**
- * Default renderer: loads the built SSR entry (`.loopzero/server/entry-server.js`)
+ * Default renderer: loads the built SSR entry (`node_modules/.loopzero/server/entry-server.js`)
  * and calls its `render(url)` export, wrapping the result in the client
  * `index.html` template. Falls back to a minimal HTML shell when no SSR build
  * is present (so the static adapter still emits something usable even without
@@ -151,9 +152,9 @@ function hydrationScript(hydrationData: unknown): string {
 
 function createDefaultRenderHtml(cwd: string): (url: string) => Promise<string> {
   return async (url: string): Promise<string> => {
-    const clientDir = resolve(cwd, '.loopzero/client')
+    const clientDir = resolve(cwd, BUILD_OUTPUT_DIR, 'client')
     const indexPath = resolve(clientDir, 'index.html')
-    const ssrEntryPath = resolve(cwd, '.loopzero/server/entry-server.js')
+    const ssrEntryPath = resolve(cwd, BUILD_OUTPUT_DIR, 'server', 'entry-server.js')
 
     // The floor the framework asks applications for, met by the framework's own
     // fallback (B-033). This branch runs when the application has no
@@ -263,7 +264,7 @@ export async function buildStatic(
   const ensureDir = deps.ensureDir ?? defaultEnsureDir
   const writeFile = deps.writeFile ?? defaultWriteFile
 
-  const outDir = resolve(cwd, '.loopzero/static')
+  const outDir = resolve(cwd, BUILD_OUTPUT_DIR, 'static')
   await ensureDir(outDir)
 
   for (const path of paths) {

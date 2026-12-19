@@ -68,7 +68,7 @@ export interface RequestHandlerCtx {
   // Runtime infra
   loadModule: LoadModule
   serverDir: string
-  /** App root (= `process.cwd()` at `loopzero start`); mountAgent points `.loopzero/` discovery here. */
+  /** App root (= `process.cwd()` at `loopzero start`); mountAgent points `.loopzero/` (authored agent context) discovery here. */
   projectRoot: string
   /**
    * loopzero#123 — absolute path to the COMPILED controllers emitted by `loopzero build`

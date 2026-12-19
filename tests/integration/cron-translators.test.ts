@@ -196,6 +196,16 @@ describe('Deno Deploy cron translator', () => {
     expect(content).toMatch(/Deno\.cron\("hourly",\s*"0 \* \* \* \*"/)
   })
 
+  it('imports each cron from the project root as seen from where the entry is written', () => {
+    // The entry lives in the build output, `node_modules/.loopzero/`, two levels below the project
+    // root. A prefix of one `../` reached into `node_modules/` and found no cron module.
+    const entry = join(root, 'crons-entry.ts')
+    translateCronToDeno(entry, [cron('nightly', '0 0 * * *')], { projectRootImport: '../../' })
+    const content = readFileSync(entry, 'utf8')
+    expect(content).toContain('import("../../server/crons/nightly.ts")')
+    expect(content).not.toContain('import("../server/crons/nightly.ts")')
+  })
+
   it('encodes hostile names and keeps a __proto__ environment key an own entry', () => {
     const entry = join(root, 'crons-entry.ts')
     translateCronToDeno(entry, [cron('a"); evil(); ("', '* * * * *')], {

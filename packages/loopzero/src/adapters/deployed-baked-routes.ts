@@ -1,3 +1,5 @@
+import { TARGET_DIR_TO_PROJECT_ROOT } from '../config/build-output.js'
+
 /** One route as the build scanner found it, and as both emitters below read it. */
 export interface BakedRoute {
   readonly filePath: string
@@ -25,8 +27,9 @@ export interface BakedRoute {
  * the same option threaded correctly by two adapters and forgotten by three, which cost a live
  * deploy per target to find. One emitter; the target only supplies what its own error message says.
  *
- * `../../` is the depth both callers write their entry at — `.loopzero/cloudflare/worker.mjs` and
- * `.loopzero/vercel/entry.mjs` — while `filePath` is relative to the project root.
+ * Every caller writes its entry one directory below the build output (`<out>/cloudflare/worker.mjs`,
+ * `<out>/vercel/entry.mjs`), while `filePath` is relative to the project root, so each import climbs
+ * {@link TARGET_DIR_TO_PROJECT_ROOT}.
  */
 export function renderBakedRoutes(routes: readonly BakedRoute[]): {
   routeImports: string[]
@@ -36,7 +39,8 @@ export function renderBakedRoutes(routes: readonly BakedRoute[]): {
   const routeVar = (index: number): string => `__loopZeroRoute${String(index)}`
   return {
     routeImports: routes.map(
-      (route, index) => `import * as ${routeVar(index)} from '../../${route.filePath}'`,
+      (route, index) =>
+        `import * as ${routeVar(index)} from '${TARGET_DIR_TO_PROJECT_ROOT}${route.filePath}'`,
     ),
     routeModuleEntries: routes.map(
       (route, index) => `  ${JSON.stringify(route.filePath)}: ${routeVar(index)},`,

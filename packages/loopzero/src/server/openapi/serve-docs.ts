@@ -13,6 +13,7 @@
 import { closeSync, fstatSync, openSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../../config/build-output.js'
 import { escapeHtml, escapeHtmlAttribute } from '../security/escape-html.js'
 
 export interface OpenApiDocsOptions {
@@ -20,7 +21,7 @@ export interface OpenApiDocsOptions {
   docsPath?: string
   /** Path to serve the JSON spec (default: '/api/docs/openapi.json'). */
   openapiJsonPath?: string
-  /** Path to the spec file on disk (default: '.loopzero/openapi.json'). */
+  /** Path to the spec file on disk (default: 'node_modules/.loopzero/openapi.json'). */
   specFilePath?: string
   /** Page title (default: 'API Reference'). */
   pageTitle?: string
@@ -38,7 +39,7 @@ const DEFAULT_CDN = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference'
 export function createOpenApiHandler(opts: OpenApiDocsOptions = {}) {
   const docsPath = opts.docsPath ?? '/api/docs'
   const jsonPath = opts.openapiJsonPath ?? '/api/docs/openapi.json'
-  const rawSpecFile = opts.specFilePath ?? '.loopzero/openapi.json'
+  const rawSpecFile = opts.specFilePath ?? `${BUILD_OUTPUT_DIR}/openapi.json`
   const title = opts.pageTitle ?? 'API Reference'
   const cdn = opts.cdnUrl ?? DEFAULT_CDN
 

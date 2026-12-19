@@ -33,7 +33,7 @@ export class SdkIncompatibleError extends Error {
 }
 
 /** Resolve the version of the ACTUALLY-installed `loopzero-sdk`, or `undefined` when absent. */
-function defaultResolveSdkVersion(): string | undefined {
+export function defaultResolveSdkVersion(): string | undefined {
   try {
     const require = createRequire(import.meta.url)
     const pkgPath = require.resolve('loopzero-sdk/package.json')

@@ -105,7 +105,7 @@ afterAll(() => {
 async function loadWorker(): Promise<{
   fetch: (r: Request, e: unknown, c: unknown) => Promise<Response>
 }> {
-  const dir = join(root, '.loopzero', 'cloudflare')
+  const dir = join(root, 'node_modules', '.loopzero', 'cloudflare')
   mkdirSync(dir, { recursive: true })
   const file = join(dir, `worker-${String(mounted.length)}-${String(shims.length)}.mjs`)
   writeFileSync(

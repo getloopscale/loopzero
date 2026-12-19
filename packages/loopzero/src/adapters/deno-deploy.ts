@@ -13,6 +13,7 @@ import {
 } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { LoopZeroConfig } from '../config/schema.js'
 import { assertServicesUnsupported, readManifest } from '../services/index.js'
 
@@ -306,7 +307,10 @@ export async function buildDeno(
   const ensureDir = deps.ensureDir ?? ((p: string) => mkdirSync(p, { recursive: true }))
   ensureDir(outputDir)
 
-  const pluginsPlan = planDeployedPlugins(config.plugins, denoDeployAdapter.name)
+  // This target writes beside `loopzero-deploy/server.ts`, outside the build output, so it keeps the
+  // prefix it had before the build output moved. That directory is one level below the project root,
+  // and whether `../../` resolves there is decided by the platform's bundler, not checked here.
+  const pluginsPlan = planDeployedPlugins(config.plugins, denoDeployAdapter.name, '../../')
   const entry = renderDenoEntry(config.port, {
     securityHeaders: config.security?.headers,
     csrf: config.security?.csrf,
@@ -382,10 +386,10 @@ export async function buildDeno(
  */
 export const DENO_DEPLOY_ENTRY_PATH = 'loopzero-deploy/server.ts'
 
-/** Copy `.loopzero/client` to where the entry serves it from. Split out of `buildDeno` for its complexity ceiling. */
+/** Copy the built client to where the entry serves it from. Split out of `buildDeno` for its complexity ceiling. */
 function copyClientBesideEntry(cwd: string, deps: DenoBuildDeps): void {
   const copy = deps.copyClient ?? copyClientOnDisk
-  copy(resolve(cwd, '.loopzero', 'client'), resolve(cwd, DENO_DEPLOY_CLIENT_DIR))
+  copy(resolve(cwd, BUILD_OUTPUT_DIR, 'client'), resolve(cwd, DENO_DEPLOY_CLIENT_DIR))
 }
 
 /** Replace the served copy with the current build. No build output means an API-only project. */

@@ -699,7 +699,7 @@ describe('the served HTML document, where the handler serves it', () => {
     // its own assertions in `cloudflare-serves-the-document.test.ts`; on the remaining four the
     // document comes from a platform static host, which is why this is asserted here and not for
     // all six.
-    const clientDir = join(root, 'bun-app', '.loopzero', 'client')
+    const clientDir = join(root, 'bun-app', 'node_modules', '.loopzero', 'client')
     mkdirSync(clientDir, { recursive: true })
     writeFileSync(join(clientDir, 'index.html'), '<!doctype html><html><body>page</body></html>')
 

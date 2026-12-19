@@ -40,7 +40,7 @@ describe('renderBunEntry — template output', () => {
     // production build. What it was missing is NODE_ENV, and the message now says so.
     const out = renderBunEntry(3000)
 
-    expect(out).toContain('NODE_ENV=production bun .loopzero/bun/server.mjs')
+    expect(out).toContain('NODE_ENV=production bun node_modules/.loopzero/bun/server.mjs')
   })
 
   it('embeds the Bun version check (>= 1.1)', () => {
@@ -83,7 +83,7 @@ describe('buildBun — orchestration', () => {
     expect(calls).toEqual(['node-build', 'write'])
   })
 
-  it('writes server.mjs in .loopzero/bun/', async () => {
+  it('writes server.mjs in node_modules/.loopzero/bun/', async () => {
     let writtenPath = ''
     await buildBun(baseConfig, '/test-cwd', {
       runNodeBuild: async () => {},
@@ -92,7 +92,7 @@ describe('buildBun — orchestration', () => {
       },
       ensureDir: () => {},
     })
-    expect(writtenPath).toContain('/.loopzero/bun/server.mjs')
+    expect(writtenPath).toContain('/node_modules/.loopzero/bun/server.mjs')
   })
 
   it('prints the command that starts the build it wrote', async () => {
@@ -105,7 +105,7 @@ describe('buildBun — orchestration', () => {
       })
 
       const printed = log.mock.calls.map((c) => String(c[0])).join('\n')
-      expect(printed).toContain('NODE_ENV=production bun .loopzero/bun/server.mjs')
+      expect(printed).toContain('NODE_ENV=production bun node_modules/.loopzero/bun/server.mjs')
     } finally {
       log.mockRestore()
     }

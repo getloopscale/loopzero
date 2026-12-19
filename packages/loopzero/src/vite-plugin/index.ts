@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 import type { Plugin } from 'vite'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { ReservedRoutes } from '../server/define/health-route.js'
 import {
   type AuditLogger,
@@ -209,12 +210,12 @@ export async function loopZeroPluginAsync(
   // G3 — actions virtual module (`@loopzero/actions`). Always wired; the plugin
   // emits an empty `{}` facade when `server/actions/` is absent so consumers
   // can still `import { actions } from '@loopzero/actions'` without breakage.
-  // The `distDir` opt enables `.loopzero/actions.d.ts` emit so TS resolves the
+  // The `distDir` opt enables `node_modules/.loopzero/actions.d.ts` emit so TS resolves the
   // virtual module ambient declaration in consumer apps.
   const { actionsVirtualModule } = await import('./actions-virtual-module.js')
   const actionsPlugin = actionsVirtualModule(generatedTypes.actions)
 
-  // M2 — agents typed client (`@loopzero/agents`). Emits `.loopzero/agents.d.ts` mapping each
+  // M2: agents typed client (`@loopzero/agents`). Emits `node_modules/.loopzero/agents.d.ts` mapping each
   // top-level `agents/<name>.ts` to its `defineAgent({ input })` type, so `useAgent('name')`
   // is typed end-to-end with zero manual wiring. Watches `agents/*`.
   const { agentsTypedClientPlugin } = await import('./agents-typed-client.js')
@@ -355,7 +356,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
   let devtoolsPosition: string | undefined
   // P#3 T1.1 — OpenAPI dev-emit config. undefined = opt-out (no behavior).
   let resolvedOpenApi: ResolvedOpenApi | undefined
-  let resolvedDistDir = '.loopzero'
+  let resolvedDistDir: string = BUILD_OUTPUT_DIR
   let jobBackend: JobBackend | undefined
   let reservedRoutes: ReservedRoutes = {}
   // Dev mode flag set in configureServer. transformIndexHtml runs in both

@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, writeFileSync, cpSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { LoopZeroConfig } from '../config/schema.js'
 import type { SecurityHeadersConfig } from '../core/contracts/security-headers.js'
 import { assertServicesUnsupported, readManifest } from '../services/index.js'
@@ -539,7 +540,7 @@ export async function buildVercel(
   // 1. Run the standard Node build first (ctx forwarded so nodeAdapter has makeVitePlugins)
   await runNodeBuild(config, cwd, ctx)
 
-  const clientDir = resolve(cwd, '.loopzero/client')
+  const clientDir = resolve(cwd, BUILD_OUTPUT_DIR, 'client')
   const outputDir = resolve(cwd, '.vercel/output')
 
   // 2. Create .vercel/output structure
@@ -606,7 +607,7 @@ export async function buildVercel(
       // #425 — a selector, not a transformer, so it rides as a literal like the values above.
       serialization: config.serialization,
     }),
-    stagePath: '.loopzero/vercel/entry.mjs',
+    stagePath: `${BUILD_OUTPUT_DIR}/vercel/entry.mjs`,
     outDir: resolve(outputDir, 'functions/api.func'),
     entryFileName: 'index.mjs',
   })

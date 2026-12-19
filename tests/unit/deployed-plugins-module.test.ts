@@ -26,8 +26,10 @@ describe('a plugin named by module is baked as a static import', () => {
   )
 
   it('test_the_emitted_module_imports_every_declared_specifier', () => {
-    expect(plan?.source).toMatch(/import\s+\w+\s+from\s+'\.\.\/\.\.\/src\/plugins\/audit\.ts'/)
-    expect(plan?.source).toMatch(/import\s+\w+\s+from\s+'\.\.\/\.\.\/src\/plugins\/auth\.ts'/)
+    expect(plan?.source).toMatch(
+      /import\s+\w+\s+from\s+'\.\.\/\.\.\/\.\.\/src\/plugins\/audit\.ts'/,
+    )
+    expect(plan?.source).toMatch(/import\s+\w+\s+from\s+'\.\.\/\.\.\/\.\.\/src\/plugins\/auth\.ts'/)
   })
 
   it('test_the_emitted_module_default_exports_the_plugins_in_declared_order', () => {

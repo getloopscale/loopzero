@@ -171,7 +171,7 @@ describe('the Deno Deploy build puts the client where the upload carries it', ()
     })
 
     expect(copies).toEqual([
-      { from: '/project/.loopzero/client', to: '/project/loopzero-deploy/client' },
+      { from: '/project/node_modules/.loopzero/client', to: '/project/loopzero-deploy/client' },
     ])
   })
 })

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero`: `loopzero migrate layout` moves a project from the old layout to the new one. It is a dry run that prints every move unless `--apply` is passed, never overwrites a file (a conflict is reported and the command exits 1), and says there is nothing to migrate on a second run. The SDK's own state stays in `.loopzero/` while the installed `loopzero-sdk` is older than 0.15.0, which still reads it there.
+- `loopzero`: `loopzero auth login openai` signs in with the device flow, `loopzero auth status` prints the provider and the expiry without the token, and `loopzero auth logout` removes the stored credential. An unknown provider fails with `UnknownAuthProviderError`, which lists the supported ones.
+- `loopzero`: `state.dir` and `auth.dir` in `loopzero.config.ts` set `LOOPZERO_STATE_DIR` and `LOOPZERO_AUTH_HOME`. A value already in the environment wins.
+
+### Changed
+
+- `loopzero`: the build output and the generated declarations go to `node_modules/.loopzero/`, the new default `distDir`. `loopzero start` and the services manifest still read a build left in `.loopzero/`, with one warning that names `loopzero migrate layout`.
+- `loopzero`: agent session transcripts go to the state root (`LOOPZERO_STATE_DIR`, else `~/.loopzero/projects/<encoded project path>/`) instead of `.data/agent-sessions/`.
+- `create-loopzero`: new projects keep only authored files in `.loopzero/`, include `node_modules/.loopzero/**/*.d.ts` in `tsconfig.json`, and ignore only `.loopzero/*.local.*` there.
+
 ### Fixed
 
 - `loopzero-agents`: a failed run no longer reaches the app as a bare `Agent error` with `retryable: false`, and a delegation failure no longer ends in `failed: Agent error` or `failed: run error`. The error event and `DelegationError` keep the message and code the run reported, `retryable` follows the SDK's typed error (a rate limit or a 5xx is retryable), and the original error stays reachable as `cause`. A run that reported nothing names its status. (#102)

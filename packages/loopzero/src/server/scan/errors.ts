@@ -244,7 +244,7 @@ interface RedundantApiSegmentErrorOptions {
  *
  * The URL is the visible half: `routes/api/auth/callback.ts` answers at `/api/api/auth/callback`,
  * which is not the redirect URI anybody registered with an identity provider. The second half
- * survives a reader's attention: `.loopzero/client.d.ts` mirrors the file tree into the typed
+ * survives a reader's attention: `node_modules/.loopzero/client.d.ts` mirrors the file tree into the typed
  * client, so the same file produces `client.api.auth.callback.get()` — an `api` segment that reads
  * as a typo and is not one.
  *
@@ -276,7 +276,7 @@ export class RedundantApiSegmentError extends Error {
       ``,
       `Both halves are wrong from one cause. The URL is not the one you would register with an`,
       `identity provider or call from anywhere, and the generated typed client in`,
-      `.loopzero/client.d.ts carries the same redundant segment.`,
+      `node_modules/.loopzero/client.d.ts carries the same redundant segment.`,
     ].join('\n')
     super(message)
     this.file = opts.file

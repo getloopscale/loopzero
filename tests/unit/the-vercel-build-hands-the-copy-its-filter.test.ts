@@ -34,13 +34,16 @@ const roots: string[] = []
 function project(): string {
   const root = mkdtempSync(join(tmpdir(), 'loopzero-vercel-'))
   roots.push(root)
-  mkdirSync(join(root, '.loopzero/client/assets'), { recursive: true })
+  mkdirSync(join(root, 'node_modules/.loopzero/client/assets'), { recursive: true })
   writeFileSync(
-    join(root, '.loopzero/client/index.html'),
+    join(root, 'node_modules/.loopzero/client/index.html'),
     '<!doctype html><html><body><div id="root"></div></body></html>',
   )
-  writeFileSync(join(root, '.loopzero/client/assets/app-abc.js'), 'export const a = 1\n')
-  writeFileSync(join(root, '.loopzero/client/robots.txt'), 'User-agent: *\n')
+  writeFileSync(
+    join(root, 'node_modules/.loopzero/client/assets/app-abc.js'),
+    'export const a = 1\n',
+  )
+  writeFileSync(join(root, 'node_modules/.loopzero/client/robots.txt'), 'User-agent: *\n')
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'p', type: 'module' }))
   return root
 }
@@ -49,7 +52,7 @@ const CONFIG = {
   serverDir: 'src/server',
   agentsDir: 'src/server/agents',
   appDir: 'src/app',
-  distDir: '.loopzero',
+  distDir: 'node_modules/.loopzero',
   ssrStreaming: false,
   security: {},
 }

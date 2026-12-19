@@ -1,5 +1,6 @@
 /**
- * Write the declarations LoopZero generates into `<project>/.loopzero/` without a Vite server.
+ * Write the declarations LoopZero generates into `<project>/node_modules/.loopzero/` without a Vite
+ * server.
  *
  * `client.d.ts` declares `@loopzero/client`, `actions.d.ts` declares `@loopzero/actions` and
  * `agents.d.ts` declares `@loopzero/agents`. They are git-ignored and only the Vite plugins wrote

@@ -6,6 +6,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { applyConfiguredDirectories } from './configured-directories.js'
 import { LoopZeroConfigError } from './errors.js'
 import { importUserModule } from './import-user-module.js'
 import { loadEnv } from './load-env.js'
@@ -156,5 +157,8 @@ export async function loadConfig(dir: string): Promise<LoopZeroConfig> {
     throw new LoopZeroConfigError(issues, configPath)
   }
 
+  // `state.dir` / `auth.dir` reach the SDK as the variables it reads, before any caller resolves a
+  // state or credential path. An explicit environment value wins (see `configured-directories.ts`).
+  applyConfiguredDirectories(result.data, dir)
   return result.data
 }

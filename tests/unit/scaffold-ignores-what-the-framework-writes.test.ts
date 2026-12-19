@@ -4,26 +4,20 @@ import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { resolveSessionBaseDir } from '../../packages/loopzero/src/server/agent/mount-agent.js'
+import { BUILD_OUTPUT_DIR } from '../../packages/loopzero/src/config/build-output.js'
 
 /**
- * getloopscale/loopzero#395 — every conversation a LoopZero app serves is written to
+ * getloopscale/loopzero#395: every conversation a LoopZero app served was written to
  * `<app>/.data/agent-sessions/…/<sessionId>.jsonl`, and the scaffold's ignore
  * file listed `data/` — no leading dot. It matched nothing the framework writes.
+ * Transcripts now live under the user-level state root, outside the app, and the local
+ * database still lives in `.data/`.
  *
- * A developer who ran the app once and committed got the full transcript of
- * every turn into version control: prompts, answers, tool inputs, tool results.
+ * ## Why this test derives the build path instead of writing it down
  *
- * What made it survive is the comment above `resolveSessionBaseDir`, which
- * asserted the directory was git-ignored. Nobody checks a protection the source
- * says is already there.
- *
- * ## Why this test derives the path instead of writing it down
- *
- * A test asserting the literal `.data/` would pass the day someone moves the
- * transcripts and the ignore file does not follow — the same drift, one release
- * later. It asks the framework where it writes, and then asks whether the
- * template covers that answer.
+ * A test asserting a literal would pass the day someone moves the build output and the
+ * ignore file does not follow. It asks the framework where it writes, and then asks
+ * whether the template covers that answer.
  */
 
 const TEMPLATE_ROOT = resolve(
@@ -61,21 +55,13 @@ function isIgnored(appRelativePath: string): boolean {
 }
 
 describe('the scaffold ignores what the framework writes into the app', () => {
-  it('test_the_session_transcript_directory_is_ignored', () => {
-    const base = resolveSessionBaseDir('/app')
-    expect(base, 'the framework must tell us where it writes').toBeDefined()
-
-    // '/app/.data/agent-sessions' -> '.data/agent-sessions'
-    const appRelative = base!.slice('/app/'.length)
-
-    expect(
-      isIgnored(appRelative),
-      `the framework writes conversation transcripts to ${appRelative} and the template does not ignore it`,
-    ).toBe(true)
+  it('test_the_build_output_directory_is_ignored', () => {
+    expect(isIgnored(`${BUILD_OUTPUT_DIR}/client/index.html`)).toBe(true)
+    expect(isIgnored(`${BUILD_OUTPUT_DIR}/client.d.ts`)).toBe(true)
   })
 
-  it('test_a_transcript_file_inside_it_is_ignored_too', () => {
-    // The directory pattern must cover the files, not merely the folder entry.
+  it('test_a_transcript_an_earlier_version_left_in_the_app_is_still_ignored', () => {
+    // Apps that ran before the move still hold `.data/agent-sessions` until `loopzero migrate layout`.
     expect(isIgnored('.data/agent-sessions/projects/abc/session.jsonl')).toBe(true)
   })
 
@@ -85,9 +71,10 @@ describe('the scaffold ignores what the framework writes into the app', () => {
     expect(isIgnored('.data/app.db')).toBe(true)
   })
 
-  it('test_the_build_output_is_still_ignored', () => {
-    // Guard against a fix that rewrites the file and drops what worked.
-    expect(isIgnored('.loopzero/client/index.html')).toBe(true)
+  it('test_the_authored_agent_context_is_versioned', () => {
+    // The project's `.loopzero/` now holds only what a person writes, so git keeps all of it.
+    expect(isIgnored('.loopzero/LOOPZERO.md')).toBe(false)
+    expect(isIgnored('.loopzero/rules/server-routes.md')).toBe(false)
     expect(isIgnored('node_modules/loopzero')).toBe(true)
   })
 })
@@ -108,7 +95,7 @@ describe('the scaffold ignores what the framework writes into the app', () => {
  * identical — `.env` belongs in `.gitignore` and nowhere else — only that the directories the
  * framework WRITES are ignored by all three.
  */
-const GENERATED_BY_THE_FRAMEWORK = ['.loopzero', 'dist', 'node_modules'] as const
+const GENERATED_BY_THE_FRAMEWORK = ['dist', 'node_modules'] as const
 
 const eslintConfig = readFileSync(resolve(TEMPLATE_ROOT, 'eslint.config.mjs'), 'utf-8')
 const prettierIgnore = readFileSync(resolve(TEMPLATE_ROOT, '_prettierignore'), 'utf-8')
@@ -117,8 +104,8 @@ const prettierIgnore = readFileSync(resolve(TEMPLATE_ROOT, '_prettierignore'), '
   .filter((l) => l.length > 0 && !l.startsWith('#'))
 
 // getloopscale/loopzero#466 — the mirror of the rule below, and it has to be stated separately
-// because it points the other way: `.loopzero/` is ignored by every TOOL and must be loaded by the
-// COMPILER. It holds the generated `client.d.ts`, so leaving it out of `include` means the typed
+// because it points the other way: the build output is ignored by every TOOL and must be loaded by
+// the COMPILER. It holds the generated `client.d.ts`, so leaving it out of `include` means the typed
 // client the framework generates never reaches the app that asked for it — and nothing fails,
 // because an ambient module that is not loaded just leaves the import unresolved or `any`.
 describe('what the framework writes is ignored by the tools AND loaded by the compiler', () => {
@@ -127,7 +114,8 @@ describe('what the framework writes is ignored by the tools AND loaded by the co
       include: string[]
     }
 
-    expect(tsconfig.include).toContain('.loopzero/**/*.d.ts')
+    expect(tsconfig.include).toContain(`${BUILD_OUTPUT_DIR}/**/*.d.ts`)
+    expect(tsconfig.include).not.toContain('.loopzero/**/*.d.ts')
   })
 })
 

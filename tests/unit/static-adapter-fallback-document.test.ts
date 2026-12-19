@@ -10,7 +10,7 @@ import { buildStatic } from '../../packages/loopzero/src/adapters/static.js'
  * has no `index.html` was `<!doctype html><html><body><div id="root"></div></body></html>`:
  * no `<head>`, no `lang`, no charset, no viewport.
  *
- * The branch is reached when `.loopzero/client/index.html` is absent, which is
+ * The branch is reached when `node_modules/.loopzero/client/index.html` is absent, which is
  * the branch that runs after something else already went wrong — so it is the
  * one that should be least surprising, not the one held to a lower floor.
  *
@@ -23,13 +23,13 @@ let cwd: string
 
 beforeEach(() => {
   cwd = mkdtempSync(join(tmpdir(), 'loopzero-static-fallback-'))
-  mkdirSync(join(cwd, '.loopzero/client'), { recursive: true })
-  mkdirSync(join(cwd, '.loopzero/server'), { recursive: true })
+  mkdirSync(join(cwd, 'node_modules/.loopzero/client'), { recursive: true })
+  mkdirSync(join(cwd, 'node_modules/.loopzero/server'), { recursive: true })
   mkdirSync(join(cwd, 'app'), { recursive: true })
   writeFileSync(join(cwd, 'app/page.tsx'), 'export default function Page() { return null }')
-  // Deliberately no `.loopzero/client/index.html` — that absence IS the branch.
+  // Deliberately no `node_modules/.loopzero/client/index.html`: that absence IS the branch.
   writeFileSync(
-    join(cwd, '.loopzero/server/entry-server.js'),
+    join(cwd, 'node_modules/.loopzero/server/entry-server.js'),
     'export async function render() {\n' +
       "  return { html: '<main>rendered</main>', hydrationData: { loaderData: {} } }\n" +
       '}\n',
@@ -47,7 +47,7 @@ async function buildAndRead(): Promise<string> {
     { detectApiRoutes: () => [], runNodeBuild: async () => {} } as never,
     undefined as never,
   )
-  return readFileSync(join(cwd, '.loopzero/static/index.html'), 'utf-8')
+  return readFileSync(join(cwd, 'node_modules/.loopzero/static/index.html'), 'utf-8')
 }
 
 describe('the static fallback document meets the floor the framework asks of applications', () => {

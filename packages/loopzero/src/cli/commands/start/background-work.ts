@@ -22,8 +22,8 @@ export interface BackgroundWork {
 }
 
 /**
- * Load `.loopzero/crons.json`, `.loopzero/jobs.json` and `.loopzero/daemons.json` and start what
- * they declare.
+ * Load `crons.json`, `jobs.json` and `daemons.json` from the build output and start what they
+ * declare.
  *
  * Crons (loopzero#324) and jobs (getloopscale/loopzero#1010) are both build artifacts the node target
  * announces as "run by `loopzero start`", and until #1010 only the crons were.

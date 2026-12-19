@@ -351,11 +351,7 @@ export async function mountAgent(
     hitl,
     ...(continuation !== undefined ? { toolDecisions: continuation.toolDecisions } : {}),
     signal: request.signal,
-    // Two reasons to name a cwd, and memory is the one that must win when both apply: file-based
-    // discovery works from `process.cwd()` (it just discovers less), while durable memory written
-    // to `process.cwd()` lands in a directory nobody named and nobody reads (#557).
-    cwd: resolveMemoryCwd(compiled, projectRoot) ?? resolveDiscoveryCwd(compiled, projectRoot),
-    baseDir: resolveSessionBaseDir(projectRoot),
+    ...agentRunLocation(compiled, projectRoot),
   })
   // M8 — spans for the run, each tool call, each HITL pause and the token usage,
   // read off the chunk stream the agent already emits. Absent adapter ⇒ the
@@ -453,33 +449,24 @@ function resolveDiscoveryCwd(
   return projectRoot !== undefined && optedIn ? projectRoot : undefined
 }
 
-/** Strip trailing `/` without a backtracking regex (linear scan). */
-function trimTrailingSlashes(value: string): string {
-  let end = value.length
-  while (end > 0 && value[end - 1] === '/') end -= 1
-  return value.slice(0, end)
-}
-
 /**
- * SDK 4.0 (SE40) — resolve the root of the native `.jsonl` session transcript. Unlike `.loopzero/`
- * discovery, persistence is NOT gated on a file-based-config opt-in — every agent session persists.
- * Root it under the app's `.data/`, kept OUT of the `.loopzero/` config dir so a
- * `projects/` transcript subtree never collides with `settingSources` discovery. Absent `projectRoot`
- * ⇒ `undefined` (the SDK default `~/.loopzero` applies).
+ * Where a served agent runs: the cwd the SDK resolves memory and file-based config from.
  *
- * **This directory holds conversation content and nothing here can keep it out of a repository.**
- * That is the app's `.gitignore`, which lives in a different tree. This comment used to assert
- * "(git-ignored, EC-2)" as though the protection were local, and the scaffold ignored `data/` —
- * without the dot — so the assertion was false and its confidence is what stopped anyone checking
- * (#395). The scaffold now ignores `.data/`, and `tests/unit/scaffold-ignores-what-the-framework-writes.test.ts`
- * derives the path from THIS function rather than repeating it, so moving the transcripts breaks the
- * test instead of leaking quietly.
+ * Two reasons to name a cwd, and memory is the one that must win when both apply: file-based
+ * discovery works from `process.cwd()` (it just discovers less), while durable memory written to
+ * `process.cwd()` lands in a directory nobody named and nobody reads (#557).
+ *
+ * No transcript directory is named. Session transcripts are runtime state, and the SDK writes them
+ * under the project's state root (`stateRoot(cwd)` in `loopzero-sdk/persistence`:
+ * `LOOPZERO_STATE_DIR`, else `~/.loopzero/projects/<encoded cwd>`) when none is given. This used to
+ * name `<app>/.data/agent-sessions`, which put every conversation inside the app's tree;
+ * `loopzero migrate layout` moves what an earlier version wrote there.
  */
-export function resolveSessionBaseDir(projectRoot: string | undefined): string | undefined {
-  if (projectRoot === undefined) return undefined
-  // Web-Standards discipline (R3a/G8): no `node:path` in `server/` — append with `/` (the SDK
-  // normalizes the separator). Strip a trailing slash on `projectRoot` so we never emit `//`.
-  // A trailing-slash strip written as a loop-free replace: `/\/+$/` is super-linear under
-  // backtracking on a long run of slashes, and this value can come from user config.
-  return `${trimTrailingSlashes(projectRoot)}/.data/agent-sessions`
+export function agentRunLocation(
+  compiled: { memory?: object; settingSources?: readonly unknown[] },
+  projectRoot: string | undefined,
+): { cwd: string | undefined } {
+  return {
+    cwd: resolveMemoryCwd(compiled, projectRoot) ?? resolveDiscoveryCwd(compiled, projectRoot),
+  }
 }

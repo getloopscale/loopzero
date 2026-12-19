@@ -35,7 +35,7 @@ describe('loopzero types', () => {
     expect(exitCode).toBe(0)
     const output = lines.join('\n')
     for (const name of ['client.d.ts', 'actions.d.ts', 'agents.d.ts']) {
-      expect(output).toContain(join(project, '.loopzero', name))
+      expect(output).toContain(join(project, 'node_modules', '.loopzero', name))
     }
   })
 

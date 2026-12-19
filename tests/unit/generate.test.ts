@@ -154,7 +154,9 @@ describe('loopzero generate', () => {
       expect(content).not.toContain('FileSystemConversationStorage')
       expect(content).not.toContain('.conversationStorage(')
       expect(content).toContain('AUTOMATICALLY')
-      expect(content).toContain('.data/agent-sessions')
+      // Transcripts are runtime state under the state root, never inside the app.
+      expect(content).toContain('~/.loopzero/projects/')
+      expect(content).not.toContain('.data/agent-sessions')
     } finally {
       process.chdir(orig)
       rmSync(dir, { recursive: true, force: true })

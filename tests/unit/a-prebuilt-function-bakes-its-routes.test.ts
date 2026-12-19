@@ -51,8 +51,8 @@ describe('a prebuilt function bakes its routes', () => {
       entry,
       'the entry does not import its route modules, so the bundler never sees them and the ' +
         'uploaded function has no routes to match — every /api/* answers 404',
-    ).toContain("from '../../src/server/routes/health.ts'")
-    expect(entry).toContain("from '../../src/server/routes/users/[id].ts'")
+    ).toContain("from '../../../src/server/routes/health.ts'")
+    expect(entry).toContain("from '../../../src/server/routes/users/[id].ts'")
   })
 
   it('test_the_route_table_carries_the_path_and_the_methods', () => {
@@ -107,7 +107,7 @@ describe('a prebuilt function bakes its routes', () => {
       await import('../../packages/loopzero/src/adapters/cloudflare.js')
     const worker = code(renderCloudflareWorkerEntry({ routes: ROUTES }))
 
-    expect(worker).toContain("from '../../src/server/routes/health.ts'")
+    expect(worker).toContain("from '../../../src/server/routes/health.ts'")
     expect(worker).toContain('was not bundled')
     expect(worker).toContain('--target cloudflare')
     expect(worker).not.toContain('--target vercel')

@@ -34,6 +34,7 @@
  * directory layout — which changes per deploy, and which is exactly the value #406 removed from
  * telemetry for the same reason.
  */
+import { TARGET_DIR_TO_PROJECT_ROOT } from '../config/build-output.js'
 
 /** One agent, as `scanAgents` reports it. Structural, so the adapters need no `server/` import. */
 export interface DeployedAgent {
@@ -397,7 +398,10 @@ function bakedResolution(
   const varOf = (index: number): string => `__loopZeroAgent${String(index)}`
   return {
     imports: [
-      ...agents.map((agent, index) => `import * as ${varOf(index)} from '../../${agent.filePath}'`),
+      ...agents.map(
+        (agent, index) =>
+          `import * as ${varOf(index)} from '${TARGET_DIR_TO_PROJECT_ROOT}${agent.filePath}'`,
+      ),
       // B-185 — the app's context module, baked exactly like the agents above it (ADR 0014).
       ...(contextModule === undefined
         ? []
@@ -417,7 +421,7 @@ function bakedResolution(
             // exactly as it bundled the static form — the reason ADR 0014 bakes it is unaffected.
             // What changes is WHEN it evaluates, and therefore what a failure costs. It is only
             // a real improvement if the import stays inside the thunk; see the factory below.
-            `const __loopZeroContext = () => import('../../${contextModule}')`,
+            `const __loopZeroContext = () => import('${TARGET_DIR_TO_PROJECT_ROOT}${contextModule}')`,
           ]),
     ],
     declarations: [

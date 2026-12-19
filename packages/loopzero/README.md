@@ -416,7 +416,7 @@ export default defineDaemon('discord-bot', {
 })
 ```
 
-`loopzero build` lists the daemons in `.loopzero/daemons.json`, and `loopzero start` starts each one
+`loopzero build` lists the daemons in `node_modules/.loopzero/daemons.json`, and `loopzero start` starts each one
 in the same process. `start` should return once the connection is up. If it throws, the error is
 logged with the daemon's name and `start` runs again after 1 second, then 2, 4 and so on up to 60
 seconds, while the server and the other daemons keep running. Once `start` has resolved it is not
@@ -436,6 +436,20 @@ target has no process that outlives a request, and `loopzero build` says so.
 after a restart. `loopzero dev --no-daemons` leaves them off, for example when the bot token is the
 one production uses and both would answer.
 
+## Where files go
+
+| Path | Holds | In git |
+|---|---|---|
+| `.loopzero/` | what you write: `LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/`, `hooks.json`, `config.json` | yes, except `*.local.*` |
+| `node_modules/.loopzero/` | the build and the generated declarations (`distDir`) | no |
+| `~/.loopzero/projects/<encoded project path>/` | runtime state: session transcripts, and with `loopzero-sdk` 0.15 or later the agent registry, memory and credential pool | no |
+| `~/.loopzero/` | user level: `auth.json`, `mcp-tokens.json` | no |
+
+`LOOPZERO_STATE_DIR` or `state.dir` in `loopzero.config.ts` moves the state root, and
+`LOOPZERO_AUTH_HOME` or `auth.dir` moves the credential store. When both are set, the environment
+wins. A project built by an earlier version moves with `loopzero migrate layout --apply`; until
+then, `loopzero start` reads a build left in `.loopzero/` and warns once.
+
 ## CLI
 
 ```bash
@@ -443,8 +457,10 @@ loopzero dev | build | start          # build takes --target <adapter>, dev take
 loopzero generate <type> <name>       # page, route, action, ws, controller, agent, toolbox, …
 loopzero agent <name> [message]       # run an agent in the terminal, approvals included
 loopzero routes | check | doctor | info
-loopzero types                        # write .loopzero/*.d.ts so tsc works without dev or build
+loopzero types                        # write node_modules/.loopzero/*.d.ts so tsc works without dev or build
 loopzero openapi | db <action> | migrate <kind> | docker | add <package>
+loopzero migrate layout [--apply]     # move a project from the old layout; a dry run without --apply
+loopzero auth login openai | status | logout
 loopzero mcp <agent>                  # serve an agent as an MCP server over stdio
 loopzero feedback <agent>             # what people and scorers said about the runs of a running app
 ```
@@ -616,7 +632,7 @@ import {
   createFileApprovalStore,
 } from 'loopzero/server/agent'
 
-configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore('.loopzero/approvals')))
+configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore('.data/approvals')))
 ```
 
 A gated call is then written to the store and the run ends deferred; `GET /api/agents/<name>/approvals` lists from the store (`scope: 'shared'`), and `POST /api/agents/<name>/approve/<id>` resumes the same session with the decision. An expired record is settled by its `onTimeout`. Instances share approvals only when they share the store directory (and the agent's session storage); with several instances, use `createPostgresApprovalStore({ pool })` (call its `migrate()` at boot) or implement `ApprovalStore` over another database.

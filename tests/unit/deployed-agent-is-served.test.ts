@@ -94,13 +94,13 @@ afterAll(() => {
 })
 
 /**
- * Write the entry two levels below the root, where the build writes it (`.loopzero/cloudflare/`),
- * so the emitted `../../agents/chat.ts` resolves to the app module rather than to nothing.
+ * Write the entry three levels below the root, where the build writes it
+ * (`node_modules/.loopzero/cloudflare/`), so the emitted `../../../agents/chat.ts` resolves to the app module rather than to nothing.
  */
 async function loadWorker(): Promise<{
   fetch: (r: Request, e: unknown, c: unknown) => Promise<Response>
 }> {
-  const dir = join(root, '.loopzero', 'cloudflare')
+  const dir = join(root, 'node_modules', '.loopzero', 'cloudflare')
   mkdirSync(dir, { recursive: true })
   const file = join(dir, 'worker.mjs')
   writeFileSync(

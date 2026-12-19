@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { linkToolchain } from '../helpers/link-toolchain'
 
-/** `loopzero build` scans `server/daemons/` and writes `.loopzero/daemons.json` for `loopzero start`. */
+/** `loopzero build` scans `server/daemons/` and writes `node_modules/.loopzero/daemons.json` for `loopzero start`. */
 const REPO = resolve(__dirname, '../..')
 const CLI = resolve(REPO, 'packages/loopzero/src/cli/index.ts')
 const TSX = resolve(REPO, 'node_modules/.bin/tsx')
@@ -76,7 +76,7 @@ export default defineDaemon('discord-bot', { start: () => {} })
 
     expect(stdout).toContain('✓ Daemons: 1 declared')
     const manifest: unknown = JSON.parse(
-      readFileSync(join(projectDir, '.loopzero/daemons.json'), 'utf8'),
+      readFileSync(join(projectDir, 'node_modules/.loopzero/daemons.json'), 'utf8'),
     )
     expect(manifest).toMatchObject({
       schemaVersion: 1,
@@ -89,7 +89,7 @@ export default defineDaemon('discord-bot', { start: () => {} })
 
     expect(stdout).toContain('✓ Daemons: 0 declared')
     const manifest: unknown = JSON.parse(
-      readFileSync(join(projectDir, '.loopzero/daemons.json'), 'utf8'),
+      readFileSync(join(projectDir, 'node_modules/.loopzero/daemons.json'), 'utf8'),
     )
     expect(manifest).toMatchObject({ daemons: [] })
   })

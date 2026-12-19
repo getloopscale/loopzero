@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { THEME_NAME_PATTERN } from '../core/contracts/loopzero-ui-theme.js'
 import { servicesConfigSchema } from '../services/index.js'
 
+import { BUILD_OUTPUT_DIR } from './build-output.js'
 import {
   cacheSchema,
   loggingSchema,
@@ -56,7 +57,7 @@ export const loopZeroConfigSchema = z
   .object({
     /**
      * Plan v1.2 T2.1 — project identifier propagated into
-     * `.loopzero/services.json` v2 `project` field. DNS-1123 compatible (drives
+     * `node_modules/.loopzero/services.json` v2 `project` field. DNS-1123 compatible (drives
      * Gitea repo + ArgoCD App naming on LoopScaleCloud). When omitted, the build
      * emits services.json v1 with the legacy `services-bundle` fallback
      * (ADR D10) and logs a deprecation warning.
@@ -88,19 +89,52 @@ export const loopZeroConfigSchema = z
      * the project root. Refused absolute or parent-relative paths to prevent
      * `cleanOutDir` from wiping arbitrary locations (defense-in-depth on
      * top of cleanOutDir's runtime EC-3 guard).
+     *
+     * Defaults to `node_modules/.loopzero`, so the project's `.loopzero/` holds only what a person
+     * writes. An earlier version defaulted to `.loopzero`; `loopzero migrate layout` removes the
+     * build it left there.
      */
     distDir: z
       .string()
-      .default('.loopzero')
+      .default(BUILD_OUTPUT_DIR)
       .refine(
         (d) => !/^([A-Za-z]:)?[/\\]/.test(d) && !d.startsWith('..'),
-        'distDir must be a relative path inside the project root (e.g., ".loopzero")',
+        'distDir must be a relative path inside the project root (e.g., "node_modules/.loopzero")',
       ),
+    /**
+     * Where this project's runtime state lives: the agent registry, memory, the credential pool, the
+     * active personality and session transcripts. A path relative to the project root, or absolute.
+     *
+     * Unset, the state lives in `~/.loopzero/projects/<encoded project path>/`, outside the project.
+     * Set, it is exported as `LOOPZERO_STATE_DIR` when the config loads, which is the variable
+     * `loopzero-sdk` reads. **An explicit `LOOPZERO_STATE_DIR` in the environment wins over this
+     * value**: the config is the project's default, the environment is the operator's choice for a
+     * run (a container whose home does not persist, for example).
+     */
+    state: z
+      .object({
+        dir: z.string().trim().min(1, 'state.dir must name a directory').optional(),
+      })
+      .optional(),
+    /**
+     * Where the credential store lives: the file `loopzero auth login` writes and the subscription
+     * providers read. A path relative to the project root, or absolute.
+     *
+     * Unset, the store is `~/.loopzero/auth.json`. Set, the directory is exported as
+     * `LOOPZERO_AUTH_HOME` when the config loads. **An explicit `LOOPZERO_AUTH_HOME` in the
+     * environment wins over this value**, as with `state.dir`. The directory holds live credentials:
+     * keep it out of version control.
+     */
+    auth: z
+      .object({
+        dir: z.string().trim().min(1, 'auth.dir must name a directory').optional(),
+      })
+      .optional(),
     /**
      * Agent runtime configuration.
      *
      * - `maxRegistries` (T2.3, legacy): dev-mode cleanup of stale
-     *   `.loopzero/agents/<id>/` dirs by mtime. Now superseded by SDK's
+     *   `.loopzero/agents/<id>/` dirs by mtime (an earlier layout). Now superseded by SDK's
      *   native registry GC but kept for backward-compat.
      * - `registry` (Phase 6, Production-Readiness #2): forwarded to
      *   `Agent.registry.configure()` lazily on first request.
@@ -382,7 +416,7 @@ export const loopZeroConfigSchema = z
      * opt in with defaults.
      *
      * Defaults: spec 3.1.0 · servers `http://localhost:3000` · title
-     * "LoopZero App" · version "0.0.0" · outDir ".loopzero" (next to dist).
+     * "LoopZero App" · version "0.0.0" · outDir "node_modules/.loopzero" (next to dist).
      *
      * The env var `LOOPZERO_OPENAPI_SERVERS` (CSV of URLs) overrides
      * `servers[].url` at emit time without rebuilding the config.
@@ -400,7 +434,7 @@ export const loopZeroConfigSchema = z
         specVersion: z.enum(['3.1.0', '3.0.3']).default('3.1.0'),
         title: z.string().default('LoopZero App'),
         version: z.string().default('0.0.0'),
-        outDir: z.string().default('.loopzero'),
+        outDir: z.string().default(BUILD_OUTPUT_DIR),
       })
       .optional(),
     /**

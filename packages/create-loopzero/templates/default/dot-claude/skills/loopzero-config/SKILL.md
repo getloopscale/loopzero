@@ -130,7 +130,7 @@ export default config()
     openapi: {
       title: 'My App API',
       version: '1.0.0',
-      outDir: '.loopzero',
+      outDir: 'node_modules/.loopzero',
     },
   })
   .build()

@@ -19,7 +19,7 @@ interface RunCheckDeps {
   cwd: string
   hasTsConfig?: () => boolean
   hasEslintConfig?: () => boolean
-  /** Writes the generated declarations under `.loopzero/` that the typecheck resolves. */
+  /** Writes the generated declarations under `node_modules/.loopzero/` that the typecheck resolves. */
   writeTypes?: () => Promise<{ written: string[] }>
   runTsc?: () => Promise<{ ok: boolean; output: string }>
   runEslint?: () => Promise<{ ok: boolean; output: string }>

@@ -149,23 +149,23 @@ describe('scaffold', () => {
   })
 
   // #1075 — the template ignored all of `.loopzero/`, so the LOOPZERO.md, rules and personalities the
-  // scaffold writes were never versioned. Only build output, runtime state and credentials are ignored.
+  // scaffold writes were never versioned. `.loopzero/` now holds only what a person writes: the build
+  // goes to `node_modules/.loopzero/` and runtime state to `~/.loopzero/projects/`, so the only
+  // `.loopzero/` entries git ignores are the personal overrides.
   it.each([
     ['.loopzero/LOOPZERO.md', false],
     ['.loopzero/rules/server-routes.md', false],
     ['.loopzero/personalities/concise.md', false],
     ['.loopzero/skills/review/SKILL.md', false],
     ['.loopzero/agents/helper.md', false],
-    // #141: the SDK writes its runtime agent registry into the same folder as the definitions.
-    ['.loopzero/agents/registry.json', true],
     ['.loopzero/commands/ship.md', false],
     ['.loopzero/hooks.json', false],
-    ['.loopzero/manifest.json', true],
-    ['.loopzero/client/index.html', true],
-    ['.loopzero/agents.d.ts', true],
-    ['.loopzero/memory/MEMORY.md', true],
-    ['.loopzero/mcp-tokens.json', true],
+    ['.loopzero/config.json', false],
+    ['.loopzero/config.local.json', true],
     ['.loopzero/LOOPZERO.local.md', true],
+    ['node_modules/.loopzero/manifest.json', true],
+    ['node_modules/.loopzero/client/index.html', true],
+    ['node_modules/.loopzero/agents.d.ts', true],
   ])('git ignores %s: %s', (path, ignored) => {
     scaffold(targetDir, 'test-app')
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- the assertion is what git itself decides

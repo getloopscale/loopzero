@@ -79,7 +79,7 @@ describe('openapiCommand (live)', () => {
     const { openapiCommand } = await import('../../packages/loopzero/src/cli/commands/openapi.js')
     await openapiCommand({ cwd: tmpDir })
 
-    const out = join(tmpDir, '.loopzero', 'openapi.json')
+    const out = join(tmpDir, 'node_modules', '.loopzero', 'openapi.json')
     const raw = readFileSync(out, 'utf-8')
     const doc = JSON.parse(raw) as { openapi: string; info: { title: string } }
     expect(doc.openapi).toBe('3.1.0')
@@ -98,7 +98,7 @@ describe('openapiCommand (live)', () => {
     await openapiCommand({ cwd: tmpDir, dryRun: true })
 
     const { existsSync } = await import('node:fs')
-    expect(existsSync(join(tmpDir, '.loopzero', 'openapi.json'))).toBe(false)
+    expect(existsSync(join(tmpDir, 'node_modules', '.loopzero', 'openapi.json'))).toBe(false)
     const printed = logSpy.mock.calls.flat().join('\n')
     expect(printed).toMatch(/openapi/i)
   })

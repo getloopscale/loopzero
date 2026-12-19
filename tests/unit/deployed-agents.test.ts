@@ -39,8 +39,9 @@ describe('every scanned agent is baked into the entry', () => {
     // Static, on the build machine — a Worker has no filesystem to scan and no path to import(),
     // which is the same reason routes are baked (#369).
     const source = fragment.imports.join('\n')
-    expect(source).toMatch(/import \* as \w+ from '\.\.\/\.\.\/agents\/chat\.ts'/)
-    expect(source).toMatch(/import \* as \w+ from '\.\.\/\.\.\/agents\/triage\.ts'/)
+    // The entry sits in `node_modules/.loopzero/<target>/`, three levels below the project root.
+    expect(source).toMatch(/import \* as \w+ from '\.\.\/\.\.\/\.\.\/agents\/chat\.ts'/)
+    expect(source).toMatch(/import \* as \w+ from '\.\.\/\.\.\/\.\.\/agents\/triage\.ts'/)
   })
 
   it('test_the_table_is_keyed_by_agent_name_not_by_file_path', () => {

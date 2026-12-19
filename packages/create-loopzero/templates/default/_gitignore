@@ -4,19 +4,11 @@ node_modules/
 .pnp.*
 
 # loopzero
-# `.loopzero/` holds the agent context you write AND what `loopzero build` generates. The context
-# (LOOPZERO.md, rules, personalities, skills, agents, commands, hooks.json) is versioned; build
-# output, agent memory, local overrides and MCP tokens stay out (#1075).
-.loopzero/*
-!.loopzero/LOOPZERO.md
-!.loopzero/rules/
-!.loopzero/personalities/
-!.loopzero/skills/
-!.loopzero/agents/
-!.loopzero/commands/
-!.loopzero/hooks.json
-# The SDK's runtime agent registry lives beside the agent definitions; it is state, not source (#141).
-.loopzero/agents/registry.json
+# `.loopzero/` holds only what you write (LOOPZERO.md, rules, personalities, skills, agents,
+# commands, hooks.json, config.json) and is versioned. Build output goes to node_modules/.loopzero
+# and runtime state to ~/.loopzero/projects/, so neither needs a line here. Personal overrides stay
+# out of git.
+.loopzero/*.local.*
 dist/
 
 # env files
@@ -37,10 +29,7 @@ pnpm-debug.log*
 *.pem
 *.tsbuildinfo
 
-# framework-written app data — conversation transcripts (.data/agent-sessions/**/*.jsonl)
-# and the local SQLite DB both live here. This said `data/`, without the dot, and
-# matched nothing the framework writes: every prompt, answer, tool input and tool
-# result went into version control on the first commit after the first run (#395).
+# framework-written app data: the local SQLite DB lives here (#395).
 .data/
 
 # editors

@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { LoopZeroConfig } from '../config/schema.js'
 import type { SecurityHeadersConfig } from '../core/contracts/security-headers.js'
 import { assertServicesUnsupported, readManifest } from '../services/index.js'
@@ -648,7 +649,7 @@ export async function buildNetlify(
       // #425 — a selector, not a transformer, so it rides as a literal like the values above.
       serialization: config.serialization,
     }),
-    stagePath: '.loopzero/netlify/entry.mjs',
+    stagePath: `${BUILD_OUTPUT_DIR}/netlify/entry.mjs`,
     // A DIRECTORY, not a bare file. The bundler code-splits: this project emitted `loopzero.mjs` plus
     // 40 chunks under `assets/`, which `loopzero.mjs` imports. Netlify zips a directory-shaped function
     // whole, so the chunks travel; a bare `loopzero.mjs` with a sibling `assets/` loads in `netlify dev`

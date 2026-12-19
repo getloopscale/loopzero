@@ -43,6 +43,7 @@ import { preflightNodeAndBindings } from '../preflight-node-version.js'
 
 import { describeServicesManifest } from './build/describe-services-manifest.js'
 import { describeControllerArtifacts, emitControllerArtifacts } from './build/emit-controllers.js'
+import { writeBuildOutputPackageScope } from './build-output-scope.js'
 import { createBuildScanRoutes } from './build-scan-routes.js'
 
 // Adapters that do NOT support cron triggers natively. Build still
@@ -91,10 +92,11 @@ export async function buildCommand(options?: { target?: string }): Promise<void>
   assertRateLimitEnforceable(config, adapter, target)
   assertStreamingSupported(config, adapter, target, await streamingTargets())
 
-  // T2.2 — Clean .loopzero/ at build start (Astro pattern), keeping the agent context that lives
-  // beside the build output (#1079).
+  // T2.2: clean the build output at build start, keeping the agent context that
+  // lived beside it while the build output defaulted to `.loopzero/` (#1079).
   const distDirAbs = resolve(cwd, config.distDir)
   await cleanBuildOutput(distDirAbs)
+  writeBuildOutputPackageScope(distDirAbs)
 
   // EC-201 — cross-reference note when config.adapters[] diverges from
   // the --target flag. --target is authoritative per ADR D2.
@@ -150,7 +152,7 @@ export async function buildCommand(options?: { target?: string }): Promise<void>
     console.log(`  ${describeControllerArtifacts(controllerManifest)}`)
   }
 
-  // Wave 2 (T1.2) — services manifest at <cwd>/.loopzero/services.json. Always
+  // Wave 2 (T1.2): services manifest at <cwd>/node_modules/.loopzero/services.json. Always
   // emit (empty array when services: {} is empty) so adapters can rely on
   // the file existing. Topological order preserved by buildServicesManifest.
   //
@@ -321,6 +323,7 @@ async function emitCronArtifacts(opts: {
         translateCronToDeno(resolve(opts.distDir, 'crons-entry.ts'), manifestEntries, {
           configImport: denoConfigImport(opts.cwd, opts.distDir),
           envConfigImports: denoEnvConfigImports(opts.cwd, opts.distDir),
+          projectRootImport: `${relative(resolve(opts.distDir), resolve(opts.cwd)).split(sep).join('/')}/`,
         })
         console.log(`  ✓ Cron → ${opts.distDir}/crons-entry.ts (Deno.cron)`)
         break

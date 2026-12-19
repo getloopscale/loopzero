@@ -105,7 +105,7 @@ beforeAll(async () => {
     ].join('\n'),
   )
 
-  const dir = join(root, '.loopzero', 'cloudflare')
+  const dir = join(root, 'node_modules', '.loopzero', 'cloudflare')
   mkdirSync(dir, { recursive: true })
   const file = join(dir, 'worker.mjs')
   writeFileSync(

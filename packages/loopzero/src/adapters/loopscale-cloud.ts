@@ -45,7 +45,7 @@ export interface LoopScaleCloudBuildDeps {
     cwd: string,
     ctx?: AdapterBuildContext,
   ) => Promise<void>
-  /** Reads `.loopzero/services.json`. Defaults to the real reader. */
+  /** Reads `node_modules/.loopzero/services.json`. Defaults to the real reader. */
   readonly readManifest?: typeof readManifestFromDisk
 }
 

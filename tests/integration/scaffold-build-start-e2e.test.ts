@@ -115,8 +115,8 @@ describe('Sub-phase D — scaffold → build → start E2E', () => {
     } catch {
       // Vite step may fail (no node_modules installed) — manifests still emit
     }
-    const cronsJson = join(projectDir, '.loopzero/crons.json')
-    const jobsJson = join(projectDir, '.loopzero/jobs.json')
+    const cronsJson = join(projectDir, 'node_modules/.loopzero/crons.json')
+    const jobsJson = join(projectDir, 'node_modules/.loopzero/jobs.json')
     expect(existsSync(cronsJson)).toBe(true)
     expect(existsSync(jobsJson)).toBe(true)
     const crons = JSON.parse(readFileSync(cronsJson, 'utf8')) as {

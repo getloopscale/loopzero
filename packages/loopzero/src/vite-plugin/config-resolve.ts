@@ -11,6 +11,7 @@
  * behavior — config errors are surfaced elsewhere via validate-structure).
  */
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import { loadConfig } from '../config/load-config.js'
 import { resolvePluginSpecifiers } from '../config/resolve-plugin-specifiers.js'
 import type { ReservedRoutes } from '../server/define/health-route.js'
@@ -76,7 +77,7 @@ const DEFAULT_RESOLVED: ResolvedPluginConfig = {
   devtoolsEnabled: true,
   devtoolsPosition: undefined,
   openapi: undefined,
-  distDir: '.loopzero',
+  distDir: BUILD_OUTPUT_DIR,
   jobBackend: undefined,
   reservedRoutes: {},
 }

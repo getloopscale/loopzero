@@ -1,5 +1,5 @@
 /**
- * The options of every emitter that writes a declaration into `<project>/.loopzero/`.
+ * The options of every emitter that writes a declaration into `<project>/node_modules/.loopzero/`.
  *
  * The Vite plugins (`loopzero dev`, `loopzero build`) and `loopzero types` / `loopzero check` all
  * build their emitter options here, so the four commands write the same files from the same
@@ -7,14 +7,18 @@
  */
 import { resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import { generateManifest } from '../server/internal-api.js'
 
 import type { ActionsDtsOptions } from './actions-virtual-module.js'
 import type { AgentsTypedClientPluginOptions } from './agents-typed-client.js'
 import type { AppTypedClientPluginOptions } from './app-typed-client.js'
 
-/** Where the generated declarations land, relative to the project root. */
-const GENERATED_TYPES_DIR = '.loopzero'
+/**
+ * Where the generated declarations land, relative to the project root: the build output directory's
+ * default, whatever `distDir` says, because the project's `tsconfig.json` names this one path.
+ */
+const GENERATED_TYPES_DIR = BUILD_OUTPUT_DIR
 
 export interface GeneratedTypesLayout {
   /** Absolute project root. */

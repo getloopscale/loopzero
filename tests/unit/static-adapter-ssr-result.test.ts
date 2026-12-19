@@ -24,17 +24,17 @@ let cwd: string
 
 beforeEach(() => {
   cwd = mkdtempSync(join(tmpdir(), 'loopzero-static-ssr-'))
-  mkdirSync(join(cwd, '.loopzero/client'), { recursive: true })
-  mkdirSync(join(cwd, '.loopzero/server'), { recursive: true })
+  mkdirSync(join(cwd, 'node_modules/.loopzero/client'), { recursive: true })
+  mkdirSync(join(cwd, 'node_modules/.loopzero/server'), { recursive: true })
   mkdirSync(join(cwd, 'app'), { recursive: true })
   writeFileSync(join(cwd, 'app/page.tsx'), 'export default function Page() { return null }')
   writeFileSync(
-    join(cwd, '.loopzero/client/index.html'),
+    join(cwd, 'node_modules/.loopzero/client/index.html'),
     '<!doctype html><html><head><title>t</title></head><body><div id="root"></div></body></html>',
   )
   // The shape the generator actually returns.
   writeFileSync(
-    join(cwd, '.loopzero/server/entry-server.js'),
+    join(cwd, 'node_modules/.loopzero/server/entry-server.js'),
     'export async function render() {\n' +
       "  return { html: '<main>rendered by ssr</main>', hydrationData: { loaderData: { a: 1 } } }\n" +
       '}\n',
@@ -59,7 +59,7 @@ describe('static export renders the SSR result', () => {
       undefined as never,
     )
 
-    const out = readFileSync(join(cwd, '.loopzero/static/index.html'), 'utf-8')
+    const out = readFileSync(join(cwd, 'node_modules/.loopzero/static/index.html'), 'utf-8')
 
     // The failure mode: every page became this, and index refreshed to itself.
     expect(out).not.toContain('http-equiv="refresh"')
@@ -79,7 +79,7 @@ describe('static export renders the SSR result', () => {
       undefined as never,
     )
 
-    const out = readFileSync(join(cwd, '.loopzero/static/index.html'), 'utf-8')
+    const out = readFileSync(join(cwd, 'node_modules/.loopzero/static/index.html'), 'utf-8')
 
     // Without it the client router re-fetches everything the export already has.
     expect(out).toContain('__staticRouterHydrationData')

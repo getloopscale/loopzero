@@ -90,10 +90,10 @@ async function loadWorker(
 ): Promise<{
   fetch: (r: Request, e: unknown, c: unknown) => Promise<Response>
 }> {
-  // `.loopzero/cloudflare/` is where the build writes it, and the emitted imports are `../../<path>`
-  // relative to exactly that. A first measurement put the file at the project root and read the
-  // resulting 'Cannot find module' as the defect — it was the fixture.
-  const dir = join(root, '.loopzero', 'cloudflare')
+  // `node_modules/.loopzero/cloudflare/` is where the build writes it, and the emitted imports are
+  // `../../../<path>` relative to exactly that. A first measurement put the file at the project root
+  // and read the resulting 'Cannot find module' as the defect: it was the fixture.
+  const dir = join(root, 'node_modules', '.loopzero', 'cloudflare')
   mkdirSync(dir, { recursive: true })
   const file = join(dir, `worker-${tag}.mjs`)
   writeFileSync(

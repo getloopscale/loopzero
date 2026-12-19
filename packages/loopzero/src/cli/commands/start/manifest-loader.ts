@@ -1,7 +1,7 @@
 /**
  * Manifest loading stage for `loopzero start` (T4.2 architecture-cleanup).
  *
- * Loads pre-built manifest from `.loopzero/manifest.json` if present; otherwise
+ * Loads pre-built manifest from `<build output>/manifest.json` if present; otherwise
  * scans server/ for routes/actions/ws at startup with a structured warn.
  */
 

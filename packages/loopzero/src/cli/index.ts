@@ -244,7 +244,10 @@ cli
   })
 
 cli
-  .command('types', 'Write the generated declarations under .loopzero/ (no dev server or build)')
+  .command(
+    'types',
+    'Write the generated declarations under node_modules/.loopzero/ (no dev server or build)',
+  )
   .action(async () => {
     const { typesCommand } = await import('./commands/types.js')
     process.exit(await typesCommand({ cwd: process.cwd() }))
@@ -293,13 +296,36 @@ cli
 cli
   .command(
     'migrate <kind>',
-    'Run a one-shot convention migration. Supported: router (G6 dotted→nested), services-json-v1-to-v2 (Plan v1.2 T2.3)',
+    'Run a one-shot convention migration. Supported: layout (state out of the project, build into node_modules/.loopzero; dry run unless --apply), router (G6 dotted→nested), services-json-v1-to-v2 (Plan v1.2 T2.3)',
   )
   .option('--dry-run', 'Print the migration plan but do not touch the filesystem')
+  .option(
+    '--apply',
+    'layout: perform the moves; without it the plan is printed and nothing changes',
+  )
   .option('--force', 'Skip the dev-server port pre-flight check (CI / non-TTY)')
   .option('--name <slug>', 'Explicit project name (DNS-1123). Services-json migrate only.')
-  .action(async (kind: string, options: CliOptions & { name?: string }) => {
+  .action(async (kind: string, options: CliOptions & { name?: string; apply?: boolean }) => {
     try {
+      if (kind === 'layout') {
+        // Loading the config applies `state.dir` (unless LOOPZERO_STATE_DIR is set) and reads distDir.
+        const { loadConfig } = await import('../config/load-config.js')
+        const { distDir } = await loadConfig(process.cwd())
+        const { migrateLayoutCommand } = await import('./commands/migrate/layout.js')
+        const { defaultResolveSdkVersion } =
+          await import('./commands/start/assert-sdk-compatible.js')
+        process.exitCode = migrateLayoutCommand({
+          projectRoot: process.cwd(),
+          apply: Boolean(options.apply),
+          distDir,
+          // The SDK this app runs on decides whether its state can leave `.loopzero/` yet.
+          sdkVersion: defaultResolveSdkVersion(),
+          print: (line) => {
+            console.log(line)
+          },
+        })
+        return
+      }
       if (kind === 'router') {
         const { routerMigrateCommand } = await import('./commands/migrate/router.js')
         await routerMigrateCommand({
@@ -317,9 +343,47 @@ cli
         return
       }
       console.error(
-        `\n  ✗ Unknown migration kind: ${kind}. Supported: router, services-json-v1-to-v2\n`,
+        `\n  ✗ Unknown migration kind: ${kind}. Supported: layout, router, services-json-v1-to-v2\n`,
       )
       process.exit(1)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      console.error(`\n  ✗ ${msg}\n`)
+      process.exit(1)
+    }
+  })
+
+cli
+  .command(
+    'auth <action> [provider]',
+    'Subscription sign-in: login <provider> (openai), status, logout. Never prints a token',
+  )
+  .option('--force', 'login: replace a credential already in the store')
+  .action(async (action: string, provider: string | undefined, options: CliOptions) => {
+    try {
+      // Loads `auth.dir` from loopzero.config.ts into LOOPZERO_AUTH_HOME unless the environment set it.
+      const { loadConfig } = await import('../config/load-config.js')
+      await loadConfig(process.cwd())
+      const auth = await import('./commands/auth.js')
+      const print = (line: string): void => {
+        console.log(line)
+      }
+      if (action === 'login') {
+        if (provider === undefined) {
+          throw new auth.UnknownAuthProviderError('', Object.keys(auth.AUTH_LOGIN_PROVIDERS))
+        }
+        await auth.authLoginCommand({ provider, force: Boolean(options.force), print })
+        return
+      }
+      if (action === 'status') {
+        process.exitCode = auth.authStatusCommand({ print })
+        return
+      }
+      if (action === 'logout') {
+        auth.authLogoutCommand({ print })
+        return
+      }
+      throw new Error(`Unknown auth action: ${action}. Supported: login <provider>, status, logout`)
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       console.error(`\n  ✗ ${msg}\n`)

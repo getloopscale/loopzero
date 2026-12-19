@@ -1,7 +1,7 @@
 /**
  * Neutral cross-product manifest (T1.4).
  *
- * Emitted by `loopzero build` at `<cwd>/.loopzero/services.json` (schemaVersion 1).
+ * Emitted by `loopzero build` at `<cwd>/node_modules/.loopzero/services.json` (schemaVersion 1).
  * Consumed by EVERY deploy adapter (Vercel, Node, Cloudflare, future LoopScaleCloud).
  *
  * Shape is INTENTIONALLY platform-neutral (ADR-0015 invariant + D5). No
@@ -14,7 +14,7 @@
  */
 /* eslint-disable security/detect-non-literal-fs-filename --
  * Manifest read/write paths are derived from the trusted `cwd` plus a fixed
- * subpath (`.loopzero/services.json`). No user input flows into the path.
+ * subpath (`node_modules/.loopzero/services.json`). No user input flows into the path.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -71,7 +71,16 @@ export interface ServicesManifestV2 {
 
 export type ServicesManifest = ServicesManifestV1 | ServicesManifestV2
 
-const MANIFEST_RELATIVE_PATH = ['.loopzero', 'services.json'] as const
+/**
+ * The build output directory and the one an earlier version used. Restated rather than imported
+ * from `config/build-output.ts` because `services/` depends on no other module (ADR-0001 v3);
+ * `tests/unit/services-manifest.test.ts` pins where the file lands.
+ */
+const SERVICES_MANIFEST_DIR = 'node_modules/.loopzero'
+const LEGACY_SERVICES_MANIFEST_DIR = '.loopzero'
+const MANIFEST_FILE = 'services.json'
+
+let legacyManifestWarned = false
 
 /**
  * Topological sort using Kahn's algorithm.
@@ -160,13 +169,32 @@ export function buildManifest(services: ServicesConfig, project?: string): Servi
 }
 
 function manifestPath(cwd: string): string {
-  return join(cwd, ...MANIFEST_RELATIVE_PATH)
+  return join(cwd, SERVICES_MANIFEST_DIR, MANIFEST_FILE)
 }
 
 /**
- * Write the manifest to `<cwd>/.loopzero/services.json`.
+ * The file to read: the current one, or the one an earlier version wrote into `<cwd>/.loopzero/`
+ * when only that one exists, warning once per process with the command that removes it.
+ */
+function readableManifestPath(cwd: string): string {
+  const current = manifestPath(cwd)
+  if (existsSync(current)) return current
+  const legacy = join(cwd, LEGACY_SERVICES_MANIFEST_DIR, MANIFEST_FILE)
+  if (!existsSync(legacy)) return current
+  if (!legacyManifestWarned) {
+    legacyManifestWarned = true
+    console.warn(
+      `[loopzero] Read ${legacy}, written by an earlier version. Builds now write ${current}; ` +
+        'run `loopzero build`, then `loopzero migrate layout` to remove the old build output.',
+    )
+  }
+  return legacy
+}
+
+/**
+ * Write the manifest to `<cwd>/node_modules/.loopzero/services.json`.
  *
- * EC-6 fix: creates `.loopzero/` recursively if absent (fresh project on first
+ * EC-6 fix: creates the directory recursively if absent (fresh project on first
  * `pnpm build` would otherwise hit ENOENT).
  */
 export function writeManifest(cwd: string, manifest: ServicesManifest): void {
@@ -176,13 +204,14 @@ export function writeManifest(cwd: string, manifest: ServicesManifest): void {
 }
 
 /**
- * Read the manifest from `<cwd>/.loopzero/services.json`.
+ * Read the manifest from `<cwd>/node_modules/.loopzero/services.json`, or from the `.loopzero/`
+ * an earlier version wrote it to when only that one exists.
  *
  * Returns null if the file does not exist (adapter's job to handle).
  * Throws with an actionable message if the file is malformed JSON.
  */
 export function readManifest(cwd: string): ServicesManifest | null {
-  const file = manifestPath(cwd)
+  const file = readableManifestPath(cwd)
   if (!existsSync(file)) return null
   const raw = readFileSync(file, 'utf-8')
   try {

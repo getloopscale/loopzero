@@ -127,11 +127,15 @@ describe('buildStatic — orchestration', () => {
       loadStaticPaths: async () => null,
     })
     expect(Object.keys(written).sort((a, b) => a.localeCompare(b))).toEqual([
-      '/fake/cwd/.loopzero/static/about.html',
-      '/fake/cwd/.loopzero/static/index.html',
+      '/fake/cwd/node_modules/.loopzero/static/about.html',
+      '/fake/cwd/node_modules/.loopzero/static/index.html',
     ])
-    expect(written['/fake/cwd/.loopzero/static/index.html']).toContain('<body>/</body>')
-    expect(written['/fake/cwd/.loopzero/static/about.html']).toContain('<body>/about</body>')
+    expect(written['/fake/cwd/node_modules/.loopzero/static/index.html']).toContain(
+      '<body>/</body>',
+    )
+    expect(written['/fake/cwd/node_modules/.loopzero/static/about.html']).toContain(
+      '<body>/about</body>',
+    )
   })
 
   it('runs node build before rendering', async () => {

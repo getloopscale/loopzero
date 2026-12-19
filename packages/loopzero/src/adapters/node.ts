@@ -1,13 +1,14 @@
 /* eslint-disable security/detect-non-literal-fs-filename --
  * Node deploy adapter — derives all write paths from the trusted `cwd`
- * (CLI argument). The `.loopzero/docker-compose.yml` + `.loopzero/Caddyfile`
- * outputs use a fixed sub-path. Build-time tool — no HTTP input.
+ * (CLI argument). The `node_modules/.loopzero/docker-compose.yml` +
+ * `node_modules/.loopzero/Caddyfile` outputs use a fixed sub-path. Build-time tool, no HTTP input.
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { build as viteBuild } from 'vite'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { LoopZeroConfig } from '../config/schema.js'
 import { generateCaddyfile, generateComposeYaml, readManifest } from '../services/index.js'
 
@@ -70,7 +71,7 @@ export const nodeAdapter: DeployAdapter = {
         ssrStreaming: config.ssrStreaming,
       }),
       build: {
-        outDir: '.loopzero/client',
+        outDir: `${BUILD_OUTPUT_DIR}/client`,
         emptyOutDir: true,
       },
       logLevel: 'info',
@@ -89,7 +90,7 @@ export const nodeAdapter: DeployAdapter = {
         }),
         build: {
           ssr: true,
-          outDir: '.loopzero/server',
+          outDir: `${BUILD_OUTPUT_DIR}/server`,
           emptyOutDir: true,
           rollupOptions: {
             input: '/@loopzero/entry-server',
@@ -110,11 +111,11 @@ export const nodeAdapter: DeployAdapter = {
         port: config.port,
         webHost: 'web',
       })
-      writeFileSync(join(cwd, '.loopzero', 'docker-compose.yml'), yaml)
-      writeFileSync(join(cwd, '.loopzero', 'Caddyfile'), caddyfile)
+      writeFileSync(join(cwd, BUILD_OUTPUT_DIR, 'docker-compose.yml'), yaml)
+      writeFileSync(join(cwd, BUILD_OUTPUT_DIR, 'Caddyfile'), caddyfile)
       // eslint-disable-next-line no-console -- CLI build progress
       console.log(
-        `  ✓ LoopScaleCloud-shaped harness: .loopzero/docker-compose.yml + .loopzero/Caddyfile ` +
+        `  ✓ LoopScaleCloud-shaped harness: ${BUILD_OUTPUT_DIR}/docker-compose.yml + Caddyfile ` +
           `(${String(manifest.services.length)} service(s))`,
       )
     }

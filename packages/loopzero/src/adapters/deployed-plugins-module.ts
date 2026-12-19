@@ -26,6 +26,7 @@
  * refusal — which `findUnappliedConfig` already prints — remains the honest answer, and this module
  * is not called.
  */
+import { TARGET_DIR_TO_PROJECT_ROOT } from '../config/build-output.js'
 
 /**
  * A plugin the build was asked to carry and cannot.
@@ -63,12 +64,15 @@ const MODULE_FILENAME = 'loopzero.plugins.mjs'
  *
  * @param plugins - the raw `config.plugins` array.
  * @param target - the deploy target, named in the refusal so the message says where it applies.
+ * @param toProjectRoot - the relative path from the directory the module is written to back to the
+ *   project root. Defaults to the depth of a target directory under the build output.
  * @returns `undefined` when the app declares no plugins, so an app carrying none emits nothing.
  * @throws UnbakeablePluginError when an entry is a constructed plugin rather than a specifier.
  */
 export function planDeployedPlugins(
   plugins: readonly unknown[] | undefined,
   target: string,
+  toProjectRoot: string = TARGET_DIR_TO_PROJECT_ROOT,
 ): DeployedPluginsPlan | undefined {
   if (plugins === undefined || plugins.length === 0) return undefined
 
@@ -87,7 +91,7 @@ export function planDeployedPlugins(
       `//`,
       `// Static imports, resolved on the build machine. A constructed plugin has no literal, which`,
       `// is why the config declares these by module specifier and why this file can exist at all.`,
-      ...specifiers.map((s, i) => `import ${vars[i]} from '${entrySpecifier(s)}'`),
+      ...specifiers.map((s, i) => `import ${vars[i]} from '${entrySpecifier(s, toProjectRoot)}'`),
       ``,
       `// Order is DECLARED order, because plugin order is hook order.`,
       `export default { plugins: [${vars.join(', ')}] }`,
@@ -99,14 +103,14 @@ export function planDeployedPlugins(
 /**
  * How the emitted module names a declared specifier.
  *
- * A RELATIVE specifier is relative to the project root, and the module sits two levels below it, so
- * it is re-based — the arithmetic `renderBakedRoutes` does for routes. A BARE specifier is a package
- * and must be left alone: `../../my-plugin-pkg` is a path that does not exist, where
+ * A RELATIVE specifier is relative to the project root, and the module sits below it, so it is
+ * re-based by `toProjectRoot`, the arithmetic `renderBakedRoutes` does for routes. A BARE specifier
+ * is a package and must be left alone: `../../my-plugin-pkg` is a path that does not exist, where
  * `my-plugin-pkg` is a dependency the target's bundler resolves from `node_modules` like any other.
  */
-function entrySpecifier(specifier: string): string {
+function entrySpecifier(specifier: string, toProjectRoot: string): string {
   if (!specifier.startsWith('.')) return specifier
-  return `../../${specifier.replace(/^\.\/+/, '')}`
+  return `${toProjectRoot}${specifier.replace(/^\.\/+/, '')}`
 }
 
 /** The plugin's own name when it has one, so the refusal names the thing the author wrote. */

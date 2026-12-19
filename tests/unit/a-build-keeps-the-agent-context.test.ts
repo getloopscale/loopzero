@@ -1,8 +1,9 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   AUTHORED_AGENT_CONTEXT,
@@ -45,6 +46,8 @@ describe('cleanBuildOutput', () => {
       'agents/helper.md',
       'commands/ship.md',
       'hooks.json',
+      'config.json',
+      'config.local.json',
       'memory/MEMORY.md',
       'mcp-tokens.json',
     ]
@@ -72,19 +75,40 @@ describe('cleanBuildOutput', () => {
   })
 })
 
-// create-loopzero cannot import from loopzero, so its `.gitignore` repeats the list by hand (#1075).
+// create-loopzero cannot import from loopzero, so the template's `.gitignore` is checked against the
+// list here (#1075). Asked of git itself, in a throwaway repository holding only that file.
 describe('the scaffold .gitignore', () => {
-  it('versions every authored context entry the build keeps', () => {
-    const gitignore = readFileSync(
+  const ignoreRepo = mkdtempSync(join(tmpdir(), 'scaffold-gitignore-context-'))
+  writeFileSync(
+    join(ignoreRepo, '.gitignore'),
+    readFileSync(
       resolve(__dirname, '../../packages/create-loopzero/templates/default/_gitignore'),
       'utf-8',
-    ).split('\n')
-    for (const entry of AUTHORED_AGENT_CONTEXT) {
-      const negations = new Set([`!.loopzero/${entry}`, `!.loopzero/${entry}/`])
-      expect(
-        gitignore.some((line) => negations.has(line)),
-        `${entry} is not un-ignored`,
-      ).toBe(true)
+    ),
+  )
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- the assertion is what git itself decides
+  spawnSync('git', ['init', '-q'], { cwd: ignoreRepo })
+  afterAll(() => {
+    rmSync(ignoreRepo, { recursive: true, force: true })
+  })
+
+  function isIgnored(path: string): boolean {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- the assertion is what git itself decides
+    const result = spawnSync('git', ['check-ignore', '-q', '--no-index', path], { cwd: ignoreRepo })
+    if (result.status !== 0 && result.status !== 1) {
+      throw new Error(`git check-ignore failed for ${path}: ${String(result.stderr)}`)
     }
+    return result.status === 0
+  }
+
+  it('versions every authored context entry the build keeps', () => {
+    for (const entry of AUTHORED_AGENT_CONTEXT) {
+      expect(isIgnored(`.loopzero/${entry}`), `${entry} is ignored`).toBe(false)
+    }
+  })
+
+  it('keeps the personal overrides out of git', () => {
+    expect(isIgnored('.loopzero/config.local.json')).toBe(true)
+    expect(isIgnored('.loopzero/LOOPZERO.local.md')).toBe(true)
   })
 })

@@ -1,9 +1,10 @@
 /* eslint-disable security/detect-non-literal-fs-filename --
- * AWS Lambda adapter. Writes to `cwd/.loopzero/lambda/`. Build-time tool.
+ * AWS Lambda adapter. Writes to `cwd/node_modules/.loopzero/aws/`. Build-time tool.
  */
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import type { LoopZeroConfig } from '../config/schema.js'
 import { assertServicesUnsupported, readManifest } from '../services/index.js'
 
@@ -388,7 +389,7 @@ export async function buildAwsLambda(
 
   await runNodeBuild(config, cwd, ctx)
 
-  const outputDir = resolve(cwd, '.loopzero/aws')
+  const outputDir = resolve(cwd, BUILD_OUTPUT_DIR, 'aws')
   ensureDir(outputDir)
 
   // B-344 — scanned on the BUILD machine, like cloudflare, vercel and netlify. An absent scanner
@@ -423,13 +424,13 @@ export async function buildAwsLambda(
   await bundleFunction({
     projectRoot: cwd,
     entrySource: entry,
-    stagePath: '.loopzero/aws/handler.entry.mjs',
+    stagePath: `${BUILD_OUTPUT_DIR}/aws/handler.entry.mjs`,
     outDir: outputDir,
     entryFileName: 'handler.mjs',
   })
 
   // eslint-disable-next-line no-console -- CLI build progress
-  console.log('\n  ✓ AWS Lambda output → .loopzero/aws/handler.mjs')
+  console.log(`\n  ✓ AWS Lambda output → ${BUILD_OUTPUT_DIR}/aws/handler.mjs`)
   // eslint-disable-next-line no-console -- CLI build progress
   console.log(
     `${describeDeployedSecurityHeaders({

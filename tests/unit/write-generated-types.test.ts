@@ -36,14 +36,20 @@ describe('writeGeneratedTypes', () => {
 
     expect([...written].sort((a, b) => a.localeCompare(b))).toEqual(
       ['actions.d.ts', 'agents.d.ts', 'client.d.ts'].map((name) =>
-        join(project, '.loopzero', name),
+        join(project, 'node_modules', '.loopzero', name),
       ),
     )
-    expect(read('.loopzero/client.d.ts')).toContain("declare module '@loopzero/client'")
-    expect(read('.loopzero/client.d.ts')).toContain('No routes detected')
-    expect(read('.loopzero/actions.d.ts')).toContain("declare module '@loopzero/actions'")
-    expect(read('.loopzero/agents.d.ts')).toContain("declare module '@loopzero/agents'")
-    expect(read('.loopzero/agents.d.ts')).toContain('No agents detected')
+    expect(read('node_modules/.loopzero/client.d.ts')).toContain(
+      "declare module '@loopzero/client'",
+    )
+    expect(read('node_modules/.loopzero/client.d.ts')).toContain('No routes detected')
+    expect(read('node_modules/.loopzero/actions.d.ts')).toContain(
+      "declare module '@loopzero/actions'",
+    )
+    expect(read('node_modules/.loopzero/agents.d.ts')).toContain(
+      "declare module '@loopzero/agents'",
+    )
+    expect(read('node_modules/.loopzero/agents.d.ts')).toContain('No agents detected')
   })
 
   it('types a project with one route under the default server dir', async () => {
@@ -51,9 +57,9 @@ describe('writeGeneratedTypes', () => {
 
     await writeGeneratedTypes({ projectRoot: project })
 
-    const client = read('.loopzero/client.d.ts')
+    const client = read('node_modules/.loopzero/client.d.ts')
     expect(client).toContain('users: {')
-    expect(client).toContain("typeof import('../server/routes/users').GET")
+    expect(client).toContain("typeof import('../../server/routes/users').GET")
   })
 
   it('reads serverDir and agentsDir from loopzero.config.ts', async () => {
@@ -73,11 +79,11 @@ describe('writeGeneratedTypes', () => {
 
     await writeGeneratedTypes({ projectRoot: project })
 
-    expect(read('.loopzero/client.d.ts')).toContain(
-      "typeof import('../src/server/routes/orders').POST",
+    expect(read('node_modules/.loopzero/client.d.ts')).toContain(
+      "typeof import('../../src/server/routes/orders').POST",
     )
-    expect(read('.loopzero/actions.d.ts')).toContain('"saveNote"')
-    expect(read('.loopzero/agents.d.ts')).toContain("'helper': {")
+    expect(read('node_modules/.loopzero/actions.d.ts')).toContain('"saveNote"')
+    expect(read('node_modules/.loopzero/agents.d.ts')).toContain("'helper': {")
   })
 
   it('writes the same bytes the Vite plugins write', async () => {
@@ -85,9 +91,9 @@ describe('writeGeneratedTypes', () => {
 
     await writeGeneratedTypes({ projectRoot: project })
     const fromCli = ['client.d.ts', 'actions.d.ts', 'agents.d.ts'].map((name) =>
-      read(`.loopzero/${name}`),
+      read(`node_modules/.loopzero/${name}`),
     )
-    rmSync(join(project, '.loopzero'), { recursive: true, force: true })
+    rmSync(join(project, 'node_modules', '.loopzero'), { recursive: true, force: true })
 
     const plugins = await loopZeroPluginAsync({ root: project })
     for (const name of [
@@ -100,7 +106,9 @@ describe('writeGeneratedTypes', () => {
       await hook?.({})
     }
     const fromPlugins = ['client.d.ts', 'actions.d.ts', 'agents.d.ts'].map((name) =>
-      existsSync(join(project, '.loopzero', name)) ? read(`.loopzero/${name}`) : undefined,
+      existsSync(join(project, 'node_modules', '.loopzero', name))
+        ? read(`node_modules/.loopzero/${name}`)
+        : undefined,
     )
 
     expect(fromPlugins).toEqual(fromCli)
@@ -138,7 +146,7 @@ describe('writeGeneratedTypes', () => {
   })
 
   it('names every declaration it could not write', async () => {
-    writeProjectFile('.loopzero', 'a file where the output directory should be\n')
+    writeProjectFile('node_modules/.loopzero', 'a file where the output directory should be\n')
 
     const failure = await writeGeneratedTypes({ projectRoot: project }).catch((err: unknown) => err)
 

@@ -1,6 +1,7 @@
 import { existsSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { LEGACY_BUILD_OUTPUT_DIR } from '../../config/build-output.js'
 import { loadConfig } from '../../config/load-config.js'
 import { AUTHORED_AGENT_CONTEXT } from '../cleanup/cleanup.js'
 
@@ -16,7 +17,7 @@ interface DockerfileInput {
   readonly pkgManager: PkgManager
   /** Top-level directories holding the server and agent sources, e.g. `['src']` for the scaffold. */
   readonly sourceRoots: readonly string[]
-  /** The configured build output directory, `.loopzero` by default. */
+  /** The configured build output directory, `node_modules/.loopzero` by default. */
   readonly distDir: string
   readonly hasConfigFile: boolean
   readonly hasPnpmWorkspace: boolean
@@ -35,6 +36,14 @@ const LOOPZERO_BIN = './node_modules/.bin/loopzero'
  */
 function topLevelDir(path: string): string {
   return path.replace(/^\.\//, '').split('/')[0]
+}
+
+/** The authored agent context: `LOOPZERO.md`, rules, personalities, skills and the rest. */
+const AGENT_CONTEXT_DIR = LEGACY_BUILD_OUTPUT_DIR
+
+/** Whether `distDir` sits inside `node_modules`, which the runner copies whole anyway. */
+function insideNodeModules(distDir: string): boolean {
+  return topLevelDir(distDir) === 'node_modules'
 }
 
 export function generateDockerfile(input: DockerfileInput): string {
@@ -72,6 +81,9 @@ export function generateDockerfile(input: DockerfileInput): string {
     `COPY ${manifests.join(' ')} ./`,
     installCmd,
     'COPY . .',
+    // The runner copies the agent context below; a project without one gets an empty directory so
+    // that COPY cannot fail.
+    `RUN mkdir -p ${AGENT_CONTEXT_DIR}`,
     `RUN ${LOOPZERO_BIN} build`,
     '',
     '# Stage 2: Production',
@@ -81,7 +93,10 @@ export function generateDockerfile(input: DockerfileInput): string {
     // Inside a container `localhost` answers nobody, the image's own health check included (#402).
     'ENV HOST=0.0.0.0',
     'ENV PORT=3000',
-    `COPY --from=builder --chown=node:node /app/${distDir} ./${distDir}`,
+    ...(insideNodeModules(distDir)
+      ? []
+      : [`COPY --from=builder --chown=node:node /app/${distDir} ./${distDir}`]),
+    `COPY --from=builder --chown=node:node /app/${AGENT_CONTEXT_DIR} ./${AGENT_CONTEXT_DIR}`,
     ...copySources.map((line) =>
       line.replace('--from=builder', '--from=builder --chown=node:node'),
     ),
@@ -100,17 +115,20 @@ export function generateDockerfile(input: DockerfileInput): string {
 }
 
 /**
- * `.loopzero` is both the build output and the agent context (#1079). The context a person writes
- * (LOOPZERO.md, rules, personalities ...) goes into the image; local agent state such as memory and MCP
- * tokens stays out, and so does a stale local build, which the image rebuilds anyway.
+ * `.loopzero` holds the agent context a person writes (LOOPZERO.md, rules, personalities ...), which
+ * goes into the image (#1079). Anything else there, such as local state or a build an earlier
+ * version wrote, stays out. The build output itself is rebuilt by the image: under the default
+ * `node_modules/.loopzero` the `node_modules` line already covers it, and a `distDir` elsewhere
+ * gets its own line.
  */
-function generateDockerignore(distDir = '.loopzero'): string {
+function generateDockerignore(distDir: string): string {
   return [
     'node_modules',
     '.git',
-    `${distDir}/*`,
+    `${AGENT_CONTEXT_DIR}/*`,
     // A re-included directory brings its contents: Docker matches a pattern against every parent.
-    ...AUTHORED_AGENT_CONTEXT.map((entry) => `!${distDir}/${entry}`),
+    ...AUTHORED_AGENT_CONTEXT.map((entry) => `!${AGENT_CONTEXT_DIR}/${entry}`),
+    ...(insideNodeModules(distDir) || distDir === AGENT_CONTEXT_DIR ? [] : [distDir]),
     'dist',
     '.env',
     '.env.*',

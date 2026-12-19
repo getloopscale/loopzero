@@ -56,7 +56,7 @@ describe('the generated worker config parses as TOML', () => {
     const assets = table(config({ ssrStreaming: true }), 'assets')
 
     expect(assets.binding).toBe('ASSETS')
-    expect(assets.directory).toBe('.loopzero/client')
+    expect(assets.directory).toBe('node_modules/.loopzero/client')
   })
 
   it('test_not_found_handling_differs_by_mode_and_is_inside_assets', () => {
@@ -104,7 +104,7 @@ describe('the generated worker config parses as TOML', () => {
     expect(
       safe.assets?.directory,
       'placing the block before the `[assets]` header is claimed to break it, and does not',
-    ).toBe('.loopzero/client')
+    ).toBe('node_modules/.loopzero/client')
 
     const broken = parse(
       withoutDefine.replace(/^\[assets\]$/m, `[assets]\n${defineBlock.trimEnd()}`),
@@ -112,7 +112,7 @@ describe('the generated worker config parses as TOML', () => {
     expect(
       broken.define?.directory,
       'the real hazard does not occur either, so the cases above guard nothing',
-    ).toBe('.loopzero/client')
+    ).toBe('node_modules/.loopzero/client')
     expect(broken.assets?.binding).toBeUndefined()
   })
 })

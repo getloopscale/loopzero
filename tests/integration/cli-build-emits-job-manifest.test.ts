@@ -88,11 +88,11 @@ afterEach(() => {
 })
 
 describe('CLI build emits job manifest', { timeout: 30_000 }, () => {
-  it('build emits .loopzero/jobs.json when jobs are declared', () => {
+  it('build emits node_modules/.loopzero/jobs.json when jobs are declared', () => {
     writeConfig()
     writeJob('process-doc')
     runBuild()
-    const manifestPath = join(projectDir, '.loopzero/jobs.json')
+    const manifestPath = join(projectDir, 'node_modules/.loopzero/jobs.json')
     expect(existsSync(manifestPath)).toBe(true)
     const json = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
       jobs: { name: string; maxAttempts: number }[]
@@ -104,7 +104,9 @@ describe('CLI build emits job manifest', { timeout: 30_000 }, () => {
   it('build emits empty jobs manifest when no jobs exist', () => {
     writeConfig()
     runBuild()
-    const json = JSON.parse(readFileSync(join(projectDir, '.loopzero/jobs.json'), 'utf8')) as {
+    const json = JSON.parse(
+      readFileSync(join(projectDir, 'node_modules/.loopzero/jobs.json'), 'utf8'),
+    ) as {
       jobs: unknown[]
     }
     expect(json.jobs).toEqual([])
@@ -114,7 +116,9 @@ describe('CLI build emits job manifest', { timeout: 30_000 }, () => {
     writeConfig()
     writeJob('with-schema', true)
     runBuild()
-    const json = JSON.parse(readFileSync(join(projectDir, '.loopzero/jobs.json'), 'utf8')) as {
+    const json = JSON.parse(
+      readFileSync(join(projectDir, 'node_modules/.loopzero/jobs.json'), 'utf8'),
+    ) as {
       jobs: { name: string; hasInputSchema: boolean }[]
     }
     expect(json.jobs[0].hasInputSchema).toBe(true)
@@ -124,7 +128,9 @@ describe('CLI build emits job manifest', { timeout: 30_000 }, () => {
     writeConfig()
     writeJob('no-schema')
     runBuild()
-    const json = JSON.parse(readFileSync(join(projectDir, '.loopzero/jobs.json'), 'utf8')) as {
+    const json = JSON.parse(
+      readFileSync(join(projectDir, 'node_modules/.loopzero/jobs.json'), 'utf8'),
+    ) as {
       jobs: { name: string; hasInputSchema: boolean }[]
     }
     expect(json.jobs[0].hasInputSchema).toBe(false)
@@ -134,7 +140,9 @@ describe('CLI build emits job manifest', { timeout: 30_000 }, () => {
     writeConfig()
     writeJob('foo')
     runBuild()
-    const json = JSON.parse(readFileSync(join(projectDir, '.loopzero/jobs.json'), 'utf8')) as {
+    const json = JSON.parse(
+      readFileSync(join(projectDir, 'node_modules/.loopzero/jobs.json'), 'utf8'),
+    ) as {
       schemaVersion: number
     }
     expect(json.schemaVersion).toBe(1)

@@ -194,6 +194,9 @@ describe('Docker Adapter', () => {
       expect(lines).toContain('!.loopzero/LOOPZERO.md')
       expect(lines).toContain('!.loopzero/rules')
       expect(lines).toContain('!.loopzero/personalities')
+      // The build output lives in node_modules now, which the build context already leaves out.
+      expect(lines).toContain('node_modules')
+      expect(lines).not.toContain('node_modules/.loopzero/*')
     } finally {
       process.chdir(origCwd)
       rmSync(dir, { recursive: true, force: true })

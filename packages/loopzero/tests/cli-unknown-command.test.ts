@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * getloopscale/loopzero#63: `loopzero auth`, a command the CLI does not have, printed nothing and
- * exited 0, so a newcomer following an old hint could not tell the command did nothing.
+ * getloopscale/loopzero#63: `loopzero auth`, a command the CLI did not have then, printed nothing
+ * and exited 0, so a newcomer following an old hint could not tell the command did nothing. `auth`
+ * exists now, so the test uses a command that still does not.
  */
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist/cli/index.js')
 
@@ -15,10 +16,10 @@ describe('an unknown subcommand', () => {
   it('fails with a message that names it and points to --help', () => {
     if (!existsSync(CLI)) throw new Error('dist/cli/index.js is not built')
 
-    const run = spawnSync(process.execPath, [CLI, 'auth', 'login'], { encoding: 'utf8' })
+    const run = spawnSync(process.execPath, [CLI, 'publish', 'now'], { encoding: 'utf8' })
 
     expect(run.status).toBe(1)
-    expect(run.stderr).toMatch(/unknown command "auth login"/i)
+    expect(run.stderr).toMatch(/unknown command "publish now"/i)
     expect(run.stderr).toContain('loopzero --help')
   })
 

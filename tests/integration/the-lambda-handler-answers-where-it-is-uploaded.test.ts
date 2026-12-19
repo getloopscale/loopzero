@@ -114,7 +114,7 @@ describe('the Lambda handler answers where it is uploaded', () => {
         serverDir: 'src/server',
         agentsDir: 'src/server/agents',
         appDir: 'src/app',
-        distDir: '.loopzero',
+        distDir: 'node_modules/.loopzero',
         ssr: false,
         ssrStreaming: false,
         security: {},
@@ -136,7 +136,7 @@ describe('the Lambda handler answers where it is uploaded', () => {
     )
 
     // The "upload": the directory, and nothing else.
-    cpSync(join(project, '.loopzero/aws'), out, { recursive: true })
+    cpSync(join(project, 'node_modules/.loopzero/aws'), out, { recursive: true })
     writeFileSync(join(out, 'package.json'), JSON.stringify({ type: 'module' }))
 
     const mod: Record<string, unknown> = await import(pathToFileURL(join(out, 'handler.mjs')).href)
@@ -202,7 +202,7 @@ describe('the Lambda handler answers where it is uploaded', () => {
         serverDir: 'src/server',
         agentsDir: 'src/server/agents',
         appDir: 'src/app',
-        distDir: '.loopzero',
+        distDir: 'node_modules/.loopzero',
         ssr: false,
         ssrStreaming: false,
         security: {},
@@ -229,7 +229,7 @@ describe('the Lambda handler answers where it is uploaded', () => {
       } as never,
     )
 
-    cpSync(join(project, '.loopzero/aws'), agentOut, { recursive: true })
+    cpSync(join(project, 'node_modules/.loopzero/aws'), agentOut, { recursive: true })
     writeFileSync(join(agentOut, 'package.json'), JSON.stringify({ type: 'module' }))
 
     const mod: Record<string, unknown> = await import(

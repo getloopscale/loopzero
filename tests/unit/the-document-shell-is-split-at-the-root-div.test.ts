@@ -38,8 +38,8 @@ let root: string
 
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'loopzero-shell-'))
-  mkdirSync(join(root, '.loopzero', 'client'), { recursive: true })
-  writeFileSync(join(root, '.loopzero', 'client', 'index.html'), INDEX)
+  mkdirSync(join(root, 'node_modules', '.loopzero', 'client'), { recursive: true })
+  writeFileSync(join(root, 'node_modules', '.loopzero', 'client', 'index.html'), INDEX)
 })
 
 describe('the document shell is split at the root div', () => {
@@ -93,9 +93,9 @@ describe('the document shell is split at the root div', () => {
 
   it('test_a_template_with_no_mount_point_refuses_by_name', () => {
     const noRoot = mkdtempSync(join(tmpdir(), 'loopzero-shell-noroot-'))
-    mkdirSync(join(noRoot, '.loopzero', 'client'), { recursive: true })
+    mkdirSync(join(noRoot, 'node_modules', '.loopzero', 'client'), { recursive: true })
     writeFileSync(
-      join(noRoot, '.loopzero', 'client', 'index.html'),
+      join(noRoot, 'node_modules', '.loopzero', 'client', 'index.html'),
       '<!doctype html><html><head></head><body></body></html>',
     )
 

@@ -3,7 +3,7 @@
  *
  * Reproducing production locally was two commands, `loopzero build` then
  * `loopzero start`, and the two-step version fails silently: `start` serves
- * whatever `.loopzero/` already holds, so a skipped build serves the previous one
+ * whatever the build output already holds, so a skipped build serves the previous one
  * and nothing says so. The gap is widest exactly when it matters — after a
  * change, checking whether the change works (B-030).
  *

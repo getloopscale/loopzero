@@ -55,7 +55,7 @@ describe('a deploy target resolves a subject', () => {
     // already promises it lands: the branch's error handler, as a 500.
     const emitted = [...fragment.imports, ...fragment.declarations].join('\n')
     expect(emitted, 'the context module is no longer referenced by a bundlable specifier').toMatch(
-      /import\('\.\.\/\.\.\/server\/context\.js'\)/,
+      /import\('\.\.\/\.\.\/\.\.\/server\/context\.js'\)/,
     )
     expect(
       fragment.imports.join('\n'),

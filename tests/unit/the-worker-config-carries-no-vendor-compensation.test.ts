@@ -59,7 +59,7 @@ describe('the worker config carries no vendor compensation', () => {
     >
 
     expect(doc.assets?.binding).toBe('ASSETS')
-    expect(doc.assets?.directory).toBe('.loopzero/client')
+    expect(doc.assets?.directory).toBe('node_modules/.loopzero/client')
     expect(doc.assets?.not_found_handling).toBe('none')
     expect(doc.main).toBeTruthy()
   })

@@ -226,7 +226,8 @@ The sidebar lists past conversations and reopens them. Two things make that real
   browser. When your app has accounts, replace `loadConversations` and `saveConversations` there with calls
   to your own API.
 - Each conversation has an id, passed to `useAgent` as `chatId`. The server keeps the agent's memory under
-  that id (in `.data/agent-sessions`), so a reopened conversation is one the agent still remembers. Deleting
-  a conversation in the sidebar removes it from the browser, not from the server.
+  that id (in `~/.loopzero/projects/<project path>/`, outside the app), so a reopened conversation is one
+  the agent still remembers. Deleting a conversation in the sidebar removes it from the browser, not from
+  the server.
 
 See also: [CUSTOMIZATION](./CUSTOMIZATION.md).

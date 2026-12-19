@@ -15,6 +15,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../../../config/build-output.js'
+import { resolveBuildOutputForRead } from '../../../config/legacy-build-output.js'
 import { loadConfig } from '../../../config/load-config.js'
 import { loadEnv } from '../../../config/load-env.js'
 import { resolvePluginSpecifiers } from '../../../config/resolve-plugin-specifiers.js'
@@ -72,7 +74,9 @@ export async function startCommand(options: StartOptions): Promise<void> {
   // initialized.
   await initCacheEngineFromConfig(config.cache)
 
-  const distDir = resolve(cwd, '.loopzero')
+  // The build output under `node_modules/.loopzero`, or for one minor the `.loopzero/` an earlier
+  // version built into, with one warning naming `loopzero migrate layout`.
+  const distDir = resolveBuildOutputForRead(cwd, BUILD_OUTPUT_DIR)
   const clientDir = resolve(distDir, 'client')
   // B-035 — the route-to-chunks map `loopzero build` emits. Read ONCE: it is a build artifact,
   // so a per-request read would be a syscall per request for a value that cannot change.

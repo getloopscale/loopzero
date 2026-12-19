@@ -18,7 +18,7 @@ import type { LoopZeroConfig } from './schema.js'
 
 /** The fluent config builder. No field is required; `.set()` merges arbitrary config fields. */
 export interface ConfigBuilder {
-  /** Project identifier (DNS-1123) — used by `.loopzero/services.json`. */
+  /** Project identifier (DNS-1123), used by `node_modules/.loopzero/services.json`. */
   name(value: LoopZeroConfig['name']): ConfigBuilder
   /** Backend root dir (route/action/agent discovery). Default `'server'`. */
   serverDir(value: LoopZeroConfig['serverDir']): ConfigBuilder
@@ -26,7 +26,7 @@ export interface ConfigBuilder {
   appDir(value: LoopZeroConfig['appDir']): ConfigBuilder
   /** Agents root dir. Default `'agents'`. */
   agentsDir(value: LoopZeroConfig['agentsDir']): ConfigBuilder
-  /** Build output dir. Default `'.loopzero'`. */
+  /** Build output dir. Default `'node_modules/.loopzero'`. */
   distDir(value: LoopZeroConfig['distDir']): ConfigBuilder
   /** Dev/prod port. Default `3000`. */
   port(value: LoopZeroConfig['port']): ConfigBuilder

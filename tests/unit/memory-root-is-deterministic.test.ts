@@ -17,8 +17,8 @@
  * `packages/loopzero` declares `loopzero-sdk: ^4.52.1`, so both are inside the supported range and a
  * `pnpm update` moves the memory without touching a line of app code.
  *
- * The framework's own contribution is this: `mount-agent` passes `baseDir` ALWAYS and `cwd` only
- * when the agent opted into file-based config. `resolveDiscoveryCwd`'s own docblock says
+ * The framework's own contribution is this: `mount-agent` passed `cwd` only when the agent opted
+ * into file-based config. `resolveDiscoveryCwd`'s own docblock says
  * `process.cwd()` "is not guaranteed to be the app root" — so on the floor, memory lands wherever
  * the operator happened to `cd` before starting the server.
  *
@@ -31,10 +31,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import {
-  resolveMemoryCwd,
-  resolveSessionBaseDir,
-} from '../../packages/loopzero/src/server/agent/mount-agent.js'
+import { resolveMemoryCwd } from '../../packages/loopzero/src/server/agent/mount-agent.js'
 
 const ROOT = '/srv/app'
 
@@ -65,15 +62,5 @@ describe('the memory root does not depend on the process working directory', () 
     // Nothing better than `process.cwd()` is available, and inventing a path would be worse than
     // the fallback: a wrong absolute root writes memory into a directory that is not the app.
     expect(resolveMemoryCwd({ memory: { enabled: true } }, undefined)).toBeUndefined()
-  })
-
-  it('is a DIFFERENT directory from the session transcript root', () => {
-    // The two must not collapse. `baseDir` is where transcripts go; if memory resolved to the same
-    // place, this fix would reproduce the >= 4.61 defect it exists to avoid contributing to.
-    const memory = resolveMemoryCwd({ memory: { enabled: true } }, ROOT)
-    const sessions = resolveSessionBaseDir(ROOT)
-
-    expect(memory).not.toBe(sessions)
-    expect(sessions).toBe('/srv/app/.data/agent-sessions')
   })
 })

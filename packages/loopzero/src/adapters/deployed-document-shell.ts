@@ -12,7 +12,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { BUILD_OUTPUT_DIR } from '../config/build-output.js'
 import { findRootDiv } from '../core/contracts/find-root-div.js'
+import { parseAssetsMap } from '../core/contracts/module-preloads.js'
 
 export function readDocumentShell(
   cwd: string,
@@ -20,7 +22,7 @@ export function readDocumentShell(
 ): { htmlHead?: string; htmlTail?: string } {
   if (!streaming) return {}
 
-  const indexPath = resolve(cwd, '.loopzero/client/index.html')
+  const indexPath = resolve(cwd, BUILD_OUTPUT_DIR, 'client', 'index.html')
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a constant suffix under the caller's project root
   if (!existsSync(indexPath)) {
     throw new Error(
@@ -43,5 +45,23 @@ export function readDocumentShell(
   return {
     htmlHead: indexHtml.slice(0, rootDiv.insertAt),
     htmlTail: indexHtml.slice(rootDiv.insertAt),
+  }
+}
+
+/**
+ * Read the map `loopzero build` emitted, for baking into a deployed entry (B-035).
+ * Moved here from `cloudflare.ts`: like the shell, it is read from the client build on the build
+ * machine.
+ *
+ * Returns `undefined`, and never throws, for an absent or malformed file. A deploy that failed
+ * because an optimisation was missing would turn a lost round trip into a broken build, and the
+ * entry is correct without it.
+ */
+export function readAssetsMapForBake(path: string): Record<string, string[]> | undefined {
+  try {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- `path` is built by the one caller from the fixed `<build output>/client` layout; this returns `undefined` for anything it cannot read
+    return parseAssetsMap(readFileSync(path, 'utf8'))
+  } catch {
+    return undefined
   }
 }

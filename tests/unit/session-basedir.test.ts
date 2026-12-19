@@ -1,28 +1,32 @@
 /**
- * SDK 4.0 (SE40) — the framework roots the native `.jsonl` session transcript per-app. EC-2: it MUST
- * live under `.data/`, NOT inside the `.loopzero/` config dir, so a transcript `projects/` subtree can
- * never be mis-read by `settingSources(['project'])` discovery (which scans `.loopzero/{skills,agents,…}`).
+ * Agent session transcripts are runtime state, so they live under the project's state root
+ * (`stateRoot(cwd)` in `loopzero-sdk/persistence`: `LOOPZERO_STATE_DIR`, else
+ * `~/.loopzero/projects/<encoded cwd>`), which is where the SDK writes them when no transcript
+ * directory is named. The framework used to name `<app>/.data/agent-sessions`, which put every
+ * conversation inside the app's tree. It now names none, so a served agent and a terminal agent keep
+ * their transcripts in the same place and `loopzero agent sessions gc` finds them.
  */
 import { describe, expect, it } from 'vitest'
 
-import { resolveSessionBaseDir } from '../../packages/loopzero/src/server/agent/mount-agent.js'
+import { agentRunLocation } from '../../packages/loopzero/src/server/agent/mount-agent.js'
 
-describe('resolveSessionBaseDir — native session transcript root', () => {
-  it('roots the transcript under <projectRoot>/.data/agent-sessions', () => {
-    expect(resolveSessionBaseDir('/app')).toBe('/app/.data/agent-sessions')
+describe('agentRunLocation: where a served agent runs and writes', () => {
+  it('names no transcript directory, so the SDK writes under the state root', () => {
+    const location = agentRunLocation({ memory: { enabled: true } }, '/app')
+
+    expect(location).not.toHaveProperty('baseDir')
+    expect(location).not.toHaveProperty('sessionDir')
   })
 
-  it('keeps the transcript OUT of .loopzero/ (no settingSources discovery collision)', () => {
-    const p = resolveSessionBaseDir('/app')
-    expect(p).toContain('/.data/agent-sessions')
-    expect(p).not.toContain('/.loopzero')
+  it('still names the app root as the cwd when the agent enabled memory', () => {
+    expect(agentRunLocation({ memory: { enabled: true } }, '/app')).toEqual({ cwd: '/app' })
   })
 
-  it('strips a trailing slash on projectRoot (never emits `//`)', () => {
-    expect(resolveSessionBaseDir('/app/')).toBe('/app/.data/agent-sessions')
+  it('names the app root for file-based config discovery', () => {
+    expect(agentRunLocation({ settingSources: ['project'] }, '/app')).toEqual({ cwd: '/app' })
   })
 
-  it('returns undefined when projectRoot is unknown (SDK default `~/.loopzero` applies)', () => {
-    expect(resolveSessionBaseDir(undefined)).toBeUndefined()
+  it('leaves the cwd to the SDK when the agent asked for neither', () => {
+    expect(agentRunLocation({}, '/app')).toEqual({ cwd: undefined })
   })
 })

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -99,8 +99,8 @@ describe('services manifest', () => {
   })
 
   it('readManifest throws actionable error on malformed JSON', () => {
-    const filePath = join(tmp, '.loopzero', 'services.json')
-    mkdirSync(join(tmp, '.loopzero'), { recursive: true })
+    const filePath = join(tmp, 'node_modules', '.loopzero', 'services.json')
+    mkdirSync(join(tmp, 'node_modules', '.loopzero'), { recursive: true })
     writeFileSync(filePath, '{not json')
     expect(() => readManifest(tmp)).toThrow(/services\.json/i)
   })
@@ -109,7 +109,7 @@ describe('services manifest', () => {
     const cfg: ServicesConfig = { agent: PYTHON_SERVICE }
     const m = buildManifest(cfg)
     writeManifest(tmp, m)
-    const raw = readFileSync(join(tmp, '.loopzero', 'services.json'), 'utf-8')
+    const raw = readFileSync(join(tmp, 'node_modules', '.loopzero', 'services.json'), 'utf-8')
     const parsed = JSON.parse(raw) as Record<string, unknown>
     expect(parsed).not.toHaveProperty('vercel')
     expect(parsed).not.toHaveProperty('cloudflare')
@@ -117,11 +117,30 @@ describe('services manifest', () => {
   })
 
   // EC-6
-  it('writeManifest creates .loopzero/ directory if absent', () => {
-    expect(existsSync(join(tmp, '.loopzero'))).toBe(false)
+  it('writeManifest creates node_modules/.loopzero/ if absent, and leaves the project .loopzero/ alone', () => {
     const m = buildManifest({})
     writeManifest(tmp, m)
-    expect(existsSync(join(tmp, '.loopzero'))).toBe(true)
-    expect(existsSync(join(tmp, '.loopzero', 'services.json'))).toBe(true)
+    expect(existsSync(join(tmp, 'node_modules', '.loopzero', 'services.json'))).toBe(true)
+    expect(existsSync(join(tmp, '.loopzero'))).toBe(false)
+  })
+
+  it('reads the services.json an earlier version wrote into .loopzero/ when the new one is absent', () => {
+    const legacy = buildManifest({ agent: PYTHON_SERVICE })
+    mkdirSync(join(tmp, '.loopzero'), { recursive: true })
+    writeFileSync(join(tmp, '.loopzero', 'services.json'), JSON.stringify(legacy))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    expect(readManifest(tmp)).toEqual(legacy)
+    expect(String(warn.mock.calls[0]?.[0])).toContain('loopzero migrate layout')
+    warn.mockRestore()
+  })
+
+  it('prefers the new services.json over a legacy one', () => {
+    mkdirSync(join(tmp, '.loopzero'), { recursive: true })
+    writeFileSync(join(tmp, '.loopzero', 'services.json'), '{not json')
+    const current = buildManifest({})
+    writeManifest(tmp, current)
+
+    expect(readManifest(tmp)).toEqual(current)
   })
 })

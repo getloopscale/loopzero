@@ -2,9 +2,10 @@ import tseslint from 'typescript-eslint'
 import prettierConfig from 'eslint-config-prettier'
 
 export default tseslint.config(
-  // `.loopzero/` is build output — `loopzero build` writes generated `.d.ts` there, and linting it
-  // reports ~1800 style findings in code nobody wrote. A developer who adds a real error of their
-  // own then cannot find it, which is the whole cost: not a broken build, a useless gate.
+  // Build output (`node_modules/.loopzero/`, including the generated `.d.ts`) is under
+  // `node_modules/`; linting it reports ~1800 style findings in code nobody wrote. A developer who
+  // adds a real error of their own then cannot find it, which is the whole cost: not a broken
+  // build, a useless gate. `.loopzero/` holds the agent context you write, which is not code.
   //
   // ESLint flat config does NOT read `.gitignore`, so the one file that already knows what is
   // generated is not the file ESLint consults. `@eslint/compat`'s `includeIgnoreFile` would close
