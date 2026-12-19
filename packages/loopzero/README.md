@@ -443,6 +443,7 @@ loopzero dev | build | start          # build takes --target <adapter>, dev take
 loopzero generate <type> <name>       # page, route, action, ws, controller, agent, toolbox, …
 loopzero agent <name> [message]       # run an agent in the terminal, approvals included
 loopzero routes | check | doctor | info
+loopzero types                        # write .loopzero/*.d.ts so tsc works without dev or build
 loopzero openapi | db <action> | migrate <kind> | docker | add <package>
 loopzero mcp <agent>                  # serve an agent as an MCP server over stdio
 loopzero feedback <agent>             # what people and scorers said about the runs of a running app

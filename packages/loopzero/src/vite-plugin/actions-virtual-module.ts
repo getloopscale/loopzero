@@ -26,6 +26,32 @@ import { scanServerActionsEnriched, type ActionManifestEntry } from '../server/i
 const VIRTUAL_ID = '@loopzero/actions'
 const RESOLVED_ID = `\0${VIRTUAL_ID}`
 
+export interface ActionsDtsOptions {
+  /** Path to server directory (where `actions/` lives). */
+  serverDir: string
+  /** The `.loopzero/` output dir that receives `actions.d.ts`. */
+  distDir: string
+}
+
+/**
+ * Write `<distDir>/actions.d.ts` for the actions under `<serverDir>/actions` and return its path.
+ * The plugin calls it on every emit, and `loopzero types` / `loopzero check` call it with no Vite
+ * server, so all three write the same file. A write failure throws; the plugin logs it.
+ */
+export function emitActionsDts(opts: ActionsDtsOptions): string {
+  const entries = safeScan(opts.serverDir)
+  const dtsPath = posix.join(resolve(opts.distDir).replace(/\\/g, '/'), 'actions.d.ts')
+  const content = generateActionsDts(entries)
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time derived path
+  mkdirSync(dirname(dtsPath), { recursive: true })
+  const tmp = `${dtsPath}.${process.pid}.tmp`
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time derived path
+  writeFileSync(tmp, content)
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time derived path
+  renameSync(tmp, dtsPath)
+  return dtsPath
+}
+
 interface ActionsVirtualModuleOptions {
   /** Path to server directory (where `actions/` lives). */
   serverDir: string
@@ -41,19 +67,10 @@ interface ActionsVirtualModuleOptions {
 export function actionsVirtualModule(opts: ActionsVirtualModuleOptions): Plugin {
   const { serverDir, distDir } = opts
 
-  function emitActionsDts(): void {
+  function emitActionsDtsIfConfigured(): void {
     if (distDir === undefined) return
-    const entries = safeScan(serverDir)
-    const dtsPath = posix.join(resolve(distDir).replace(/\\/g, '/'), 'actions.d.ts')
-    const content = generateActionsDts(entries)
     try {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time derived path
-      mkdirSync(dirname(dtsPath), { recursive: true })
-      const tmp = `${dtsPath}.${process.pid}.tmp`
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time derived path
-      writeFileSync(tmp, content)
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time derived path
-      renameSync(tmp, dtsPath)
+      emitActionsDts({ serverDir, distDir })
     } catch (err) {
       console.error('[loopzero:actions-virtual-module] dts emit error:', err)
     }
@@ -63,10 +80,10 @@ export function actionsVirtualModule(opts: ActionsVirtualModuleOptions): Plugin 
     name: 'loopzero:actions-virtual-module',
     enforce: 'pre',
     configResolved() {
-      emitActionsDts()
+      emitActionsDtsIfConfigured()
     },
     buildEnd() {
-      emitActionsDts()
+      emitActionsDtsIfConfigured()
     },
     resolveId(id: string) {
       if (id === VIRTUAL_ID) return RESOLVED_ID
@@ -88,7 +105,7 @@ export function actionsVirtualModule(opts: ActionsVirtualModuleOptions): Plugin 
       // Optimization deferred per plan ADR D4 note.
       // eslint-disable-next-line security/detect-non-literal-fs-filename -- build-time path
       const watcher = fsWatch(actionsDir, { recursive: true }, () => {
-        emitActionsDts()
+        emitActionsDtsIfConfigured()
         const mod = server.moduleGraph.getModuleById(RESOLVED_ID)
         if (mod) {
           server.moduleGraph.invalidateModule(mod)

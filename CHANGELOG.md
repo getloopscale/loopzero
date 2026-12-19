@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero`: a `loopzero types` command that writes the generated declarations in `.loopzero/` (`client.d.ts`, `actions.d.ts`, `agents.d.ts`) and prints their paths, so a CI job or an editor can typecheck without running `dev` or `build`. The default `create-loopzero` template's `typecheck` script runs it before `tsc`. (#149)
+
+### Fixed
+
+- `loopzero`: `loopzero check` writes the generated declarations before its typecheck, so a fresh checkout no longer fails with TS2307 for `@loopzero/client`. It reports them as a separate `types` step, and the typecheck still runs when that step fails. (#149)
+
 ## [create-loopzero 0.4.4, loopzero 0.11.1] - 2026-12-18
 
 ### Fixed

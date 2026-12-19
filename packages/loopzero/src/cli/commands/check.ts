@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 type StepStatus = 'ok' | 'fail' | 'skipped'
 
 interface CheckStep {
-  name: 'typecheck' | 'eslint' | 'scan'
+  name: 'types' | 'typecheck' | 'eslint' | 'scan'
   status: StepStatus
   output: string
 }
@@ -19,6 +19,8 @@ interface RunCheckDeps {
   cwd: string
   hasTsConfig?: () => boolean
   hasEslintConfig?: () => boolean
+  /** Writes the generated declarations under `.loopzero/` that the typecheck resolves. */
+  writeTypes?: () => Promise<{ written: string[] }>
   runTsc?: () => Promise<{ ok: boolean; output: string }>
   runEslint?: () => Promise<{ ok: boolean; output: string }>
   scanProject?: () => Promise<{ ok: true; routesCount: number } | { ok: false; error: string }>
@@ -66,6 +68,11 @@ function spawnCmd(
   })
 }
 
+async function defaultWriteTypes(cwd: string): Promise<{ written: string[] }> {
+  const { writeGeneratedTypes } = await import('../generated-types.js')
+  return writeGeneratedTypes({ projectRoot: cwd })
+}
+
 async function defaultRunTsc(cwd: string): Promise<{ ok: boolean; output: string }> {
   // Use npx so the project's own typescript is preferred.
   return spawnCmd('npx', ['--no-install', 'tsc', '--noEmit'], cwd)
@@ -99,6 +106,7 @@ export async function runCheck(deps: RunCheckDeps): Promise<CheckResult> {
   const cwd = deps.cwd
   const hasTsConfig = (deps.hasTsConfig ?? (() => defaultHasTsConfig(cwd)))()
   const hasEslintConfig = (deps.hasEslintConfig ?? (() => defaultHasEslintConfig(cwd)))()
+  const writeTypes = deps.writeTypes ?? (() => defaultWriteTypes(cwd))
   const runTsc = deps.runTsc ?? (() => defaultRunTsc(cwd))
   const runEslint = deps.runEslint ?? (() => defaultRunEslint(cwd))
   const scanProject = deps.scanProject ?? (() => defaultScanProject(cwd))
@@ -106,8 +114,21 @@ export async function runCheck(deps: RunCheckDeps): Promise<CheckResult> {
   const steps: CheckStep[] = []
 
   if (!hasTsConfig) {
-    steps.push({ name: 'typecheck', status: 'skipped', output: 'no tsconfig.json' })
+    steps.push(
+      { name: 'types', status: 'skipped', output: 'no tsconfig.json' },
+      { name: 'typecheck', status: 'skipped', output: 'no tsconfig.json' },
+    )
   } else {
+    // The generated declarations are git-ignored, so a fresh checkout has none and every import of
+    // `@loopzero/client` fails with TS2307. Write them first. A failure here is reported on its own
+    // and the typecheck still runs, so both results are on screen.
+    try {
+      const { written } = await writeTypes()
+      steps.push({ name: 'types', status: 'ok', output: written.join('\n') })
+    } catch (err) {
+      const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
+      steps.push({ name: 'types', status: 'fail', output: message })
+    }
     const res = await runTsc()
     steps.push({
       name: 'typecheck',

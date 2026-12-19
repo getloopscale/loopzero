@@ -43,6 +43,13 @@ describe('scaffold', () => {
     expect(pkg.name).toBe('my-cool-app')
   })
 
+  it('writes the generated declarations before its typecheck', () => {
+    scaffold(targetDir, 'test-app')
+
+    const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
+    expect(pkg.scripts.typecheck).toBe('loopzero types && tsc --noEmit')
+  })
+
   it('should remove .tmpl suffix from template files', () => {
     scaffold(targetDir, 'test-app')
 

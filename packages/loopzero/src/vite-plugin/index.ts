@@ -163,9 +163,6 @@ export async function loopZeroPluginAsync(
   // Backend root (config `serverDir`, default "server"). Route/action discovery, typed-client
   // codegen, and the routes HMR watcher all scan under this dir (issue #95). Absolute.
   const serverDirAbs = resolve(projectRoot, options.serverDir ?? 'server')
-  // Agents dir NAME (config `agentsDir`, default "agents"), relative to projectRoot — scanAgents
-  // joins it. May be nested (e.g. "core/agents"). (#95 follow-up)
-  const agentsDirName = options.agentsDir ?? 'agents'
 
   const consumerTailwindConfig = findConsumerConfig(projectRoot, 'tailwind.config')
   const consumerPostcssConfig = findConsumerConfig(projectRoot, 'postcss.config')
@@ -194,16 +191,20 @@ export async function loopZeroPluginAsync(
   const { assetsMapPlugin } = await import('./assets-map.js')
   const assetsMap = assetsMapPlugin({ appDir: resolve(projectRoot, options.appDir ?? 'app') })
 
+  // The three generated declarations (`client.d.ts`, `actions.d.ts`, `agents.d.ts`) take their
+  // emitter options from one resolver, the same one `loopzero types` and `loopzero check` use, so
+  // dev, build and check cannot write different files for the same project.
+  const { resolveGeneratedTypesEmitters } = await import('./generated-types.js')
+  const generatedTypes = resolveGeneratedTypesEmitters({
+    projectRoot,
+    serverDir: options.serverDir,
+    agentsDir: options.agentsDir,
+  })
+
   // G1 — app typed client (`@loopzero/client`). Always wired (route detection is
   // cheap and the plugin is a no-op when `server/routes/` is absent).
   const { appTypedClientPlugin } = await import('./app-typed-client.js')
-  const appClientPlugin = appTypedClientPlugin({
-    cwd: projectRoot,
-    serverDir: serverDirAbs,
-    distDir: resolve(projectRoot, '.loopzero'),
-    // B-313 — the same name line 226 already passes. This call passed neither it nor the root.
-    agentsDir: agentsDirName,
-  })
+  const appClientPlugin = appTypedClientPlugin(generatedTypes.client)
 
   // G3 — actions virtual module (`@loopzero/actions`). Always wired; the plugin
   // emits an empty `{}` facade when `server/actions/` is absent so consumers
@@ -211,24 +212,13 @@ export async function loopZeroPluginAsync(
   // The `distDir` opt enables `.loopzero/actions.d.ts` emit so TS resolves the
   // virtual module ambient declaration in consumer apps.
   const { actionsVirtualModule } = await import('./actions-virtual-module.js')
-  const actionsPlugin = actionsVirtualModule({
-    serverDir: serverDirAbs,
-    distDir: resolve(projectRoot, '.loopzero'),
-  })
+  const actionsPlugin = actionsVirtualModule(generatedTypes.actions)
 
   // M2 — agents typed client (`@loopzero/agents`). Emits `.loopzero/agents.d.ts` mapping each
   // top-level `agents/<name>.ts` to its `defineAgent({ input })` type, so `useAgent('name')`
   // is typed end-to-end with zero manual wiring. Watches `agents/*`.
   const { agentsTypedClientPlugin } = await import('./agents-typed-client.js')
-  const { generateManifest } = await import('../server/internal-api.js')
-  const agentsClientPlugin = agentsTypedClientPlugin({
-    projectRoot,
-    agentsDir: agentsDirName,
-    distDir: resolve(projectRoot, '.loopzero'),
-    // Agents live at <projectRoot>/<agentsDir>; generateManifest scans them via the server dir's
-    // parent (projectRoot for the canonical layout) + the agents dir name (#95 follow-up).
-    scanManifest: () => generateManifest(serverDirAbs, projectRoot, agentsDirName),
-  })
+  const agentsClientPlugin = agentsTypedClientPlugin(generatedTypes.agents)
 
   // G6 T1.2 — server-routes HMR. Watches `<serverDir>/routes/**` and
   // invalidates SSR module cache + sends full-reload on any add/change/unlink

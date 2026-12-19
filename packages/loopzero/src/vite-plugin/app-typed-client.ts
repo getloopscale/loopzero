@@ -438,7 +438,7 @@ ${importsBlock}${warningsBlock}  export interface AppClient ${treeBody}
 // Phase 4 — Vite plugin
 // ─────────────────────────────────────────────────────────────────────────────
 
-interface AppTypedClientPluginOptions {
+export interface AppTypedClientPluginOptions {
   /** Project root (cwd). */
   cwd: string
   /** Absolute path to the user's `server/` dir. */

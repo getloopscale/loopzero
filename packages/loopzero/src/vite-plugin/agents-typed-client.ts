@@ -164,7 +164,7 @@ export function generateAgentsRuntimeModule(agentNames: string[]): string {
 const VIRTUAL_AGENTS_ID = '@loopzero/agents'
 const RESOLVED_AGENTS_ID = '\0@loopzero/agents'
 
-interface AgentsTypedClientPluginOptions {
+export interface AgentsTypedClientPluginOptions {
   /** Absolute project root (agents live at `<projectRoot>/<agentsDir>`). */
   projectRoot: string
   /** Agents dir name (config `agentsDir`, default "agents"), relative to projectRoot — the watch glob. */
@@ -190,7 +190,7 @@ function writeIfChanged(filePath: string, content: string): void {
   renameSync(tmp, filePath)
 }
 
-function emitAgentsDts(opts: AgentsTypedClientPluginOptions): string {
+export function emitAgentsDts(opts: AgentsTypedClientPluginOptions): string {
   const dtsOutPath = posix.join(opts.distDir.replace(/\\/g, '/'), 'agents.d.ts')
   const content = generateAgentsDts({
     manifest: opts.scanManifest(opts.projectRoot),

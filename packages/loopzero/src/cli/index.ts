@@ -213,7 +213,7 @@ cli.command('routes', 'List all routes, actions, and WebSocket endpoints').actio
 })
 
 cli
-  .command('check', 'Run typecheck + scan + (optional) eslint')
+  .command('check', 'Write the generated types, then run typecheck + scan + (optional) eslint')
   .option(
     '--upgrade-readiness <version>',
     'Scan source for anticipated breakage under a future LoopZero version (currently supports 0.3)',
@@ -241,6 +241,13 @@ cli
     }
     const { checkCommand } = await import('./commands/check.js')
     await checkCommand()
+  })
+
+cli
+  .command('types', 'Write the generated declarations under .loopzero/ (no dev server or build)')
+  .action(async () => {
+    const { typesCommand } = await import('./commands/types.js')
+    process.exit(await typesCommand({ cwd: process.cwd() }))
   })
 
 cli
