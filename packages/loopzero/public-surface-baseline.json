@@ -4584,7 +4584,7 @@
         },
         "LoadCustomCommandsInput": {
           "tier": "stable",
-          "declaration": "interface LoadCustomCommandsInput {\n    readonly projectDir?: string;\n    readonly homeDir?: string;\n    readonly projectTrusted: boolean;\n    readonly compatSources?: readonly (string | NarrowedCompatSource)[];\n    readonly builtinNames?: readonly string[];\n    readonly onWarn?: (message: string) => void;\n}",
+          "declaration": "interface LoadCustomCommandsInput {\n    readonly projectDir?: string;\n    readonly homeDir?: string;\n    readonly userDir?: string;\n    readonly projectTrusted: boolean;\n    readonly compatSources?: readonly (string | NarrowedCompatSource)[];\n    readonly builtinNames?: readonly string[];\n    readonly onWarn?: (message: string) => void;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],

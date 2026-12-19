@@ -20,6 +20,8 @@ export interface CustomCommand {
 export interface LoadOptions {
   projectDir: string
   homeDir: string
+  /** The user level's root (`userRoot()` of `loopzero-sdk/persistence`); without it, `<homeDir>/.loopzero`. */
+  userDir?: string
   projectTrusted: boolean
   warn: (message: string) => void
 }
@@ -49,6 +51,7 @@ export function loadCustomCommands(options: LoadOptions): Map<string, CustomComm
   const { commands, shadowedBuiltins } = loadInFramework({
     projectDir: options.projectDir,
     homeDir: options.homeDir,
+    ...(options.userDir === undefined ? {} : { userDir: options.userDir }),
     projectTrusted: options.projectTrusted,
     // B-152 — ask for the foreign dialect, so `.claude/commands/*.md` is read alongside
     // `.loopzero/commands/*.md`. The framework has read it since `COMPAT_COMMANDS_DIR` landed; this

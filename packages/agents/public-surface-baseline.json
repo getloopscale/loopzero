@@ -22650,7 +22650,7 @@
         },
         "LoadCustomCommandsInput": {
           "tier": "stable",
-          "declaration": "interface LoadCustomCommandsInput {\n    readonly projectDir?: string;\n    readonly homeDir?: string;\n    readonly projectTrusted: boolean;\n    readonly compatSources?: readonly (string | NarrowedCompatSource)[];\n    readonly builtinNames?: readonly string[];\n    readonly onWarn?: (message: string) => void;\n}",
+          "declaration": "interface LoadCustomCommandsInput {\n    readonly projectDir?: string;\n    readonly homeDir?: string;\n    readonly userDir?: string;\n    readonly projectTrusted: boolean;\n    readonly compatSources?: readonly (string | NarrowedCompatSource)[];\n    readonly builtinNames?: readonly string[];\n    readonly onWarn?: (message: string) => void;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -23410,7 +23410,7 @@
           "internals": {
             "dist/config.d.ts#CustomCommand": "interface CustomCommand {\n    readonly name: string;\n    readonly description?: string;\n    readonly body: string;\n    readonly source: 'project' | 'user';\n    readonly path: string;\n    readonly frontmatter: readonly string[];\n}",
             "dist/config.d.ts#CustomCommandsResult": "interface CustomCommandsResult {\n    readonly commands: readonly CustomCommand[];\n    readonly shadowedBuiltins: readonly string[];\n}",
-            "dist/config.d.ts#LoadCustomCommandsInput": "interface LoadCustomCommandsInput {\n    readonly projectDir?: string;\n    readonly homeDir?: string;\n    readonly projectTrusted: boolean;\n    readonly compatSources?: readonly (string | NarrowedCompatSource)[];\n    readonly builtinNames?: readonly string[];\n    readonly onWarn?: (message: string) => void;\n}",
+            "dist/config.d.ts#LoadCustomCommandsInput": "interface LoadCustomCommandsInput {\n    readonly projectDir?: string;\n    readonly homeDir?: string;\n    readonly userDir?: string;\n    readonly projectTrusted: boolean;\n    readonly compatSources?: readonly (string | NarrowedCompatSource)[];\n    readonly builtinNames?: readonly string[];\n    readonly onWarn?: (message: string) => void;\n}",
             "dist/config.d.ts#NarrowedCompatSource": "type NarrowedCompatSource = Exclude<ResolvedCompatSource, string>;",
             "dist/setting-sources-gate-<hash>.d.ts#CompatSurface": "type CompatSurface = 'commands' | 'context' | 'hooks' | 'plugins' | 'skills' | 'subagents';",
             "dist/setting-sources-gate-<hash>.d.ts#ResolvedCompatSource": "type ResolvedCompatSource = 'claude-code' | {\n    readonly kind: 'claude-code';\n    readonly import: readonly CompatSurface[];\n};"

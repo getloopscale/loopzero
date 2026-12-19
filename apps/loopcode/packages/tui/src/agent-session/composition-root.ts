@@ -10,6 +10,7 @@ import type { SessionPtyOwner } from 'loopcode-agent/pty'
 import { forkSession } from 'loopcode-agent/session'
 import { createPtyOwner } from 'loopzero-agents-pty'
 import { interactiveWrapCommand } from 'loopzero-agents/sandbox'
+import { userRoot } from 'loopzero-sdk/persistence'
 
 import { createChatTransport } from './chat-transport.js'
 import { credential } from './credential-helpers.js'
@@ -88,6 +89,8 @@ function build(): TuiRoot {
   const customCommands = loadCustomCommands({
     projectDir: cwd,
     homeDir: homedir(),
+    // The same user root the SDK reads `LOOPZERO.md`, `rules/` and `agents/` from.
+    userDir: userRoot(),
     projectTrusted: initialPosture.allows.customCommands,
     warn: (m) => process.stderr.write(`${m}\n`),
   })

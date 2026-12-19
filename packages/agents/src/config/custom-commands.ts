@@ -82,8 +82,14 @@ export interface CustomCommand {
 export interface LoadCustomCommandsInput {
   /** Project root. Its `.loopzero/commands/` is read only when `projectTrusted`. */
   readonly projectDir?: string
-  /** Operator home. Its `.loopzero/commands/` needs no trust gate. */
+  /** Operator home. Its `.loopzero/commands/` needs no trust gate. Ignored when `userDir` is given. */
   readonly homeDir?: string
+  /**
+   * The user level's root, `userRoot()` from `loopzero-sdk/persistence` (`LOOPZERO_HOME` when set,
+   * `~/.loopzero` otherwise). Its `commands/` is read in place of `<homeDir>/.loopzero/commands/`,
+   * so commands follow the same root as the SDK's user `LOOPZERO.md`, `rules/` and `agents/`.
+   */
+  readonly userDir?: string
   /**
    * Whether the project directory is trusted (M68/M73).
    *
@@ -239,6 +245,13 @@ function mergeProjectCommands(
   }
 }
 
+/** `<userDir>/commands`, else `<homeDir>/.loopzero/commands`, else none. */
+function userCommandsDirOf(input: LoadCustomCommandsInput): string | undefined {
+  if (input.userDir !== undefined) return join(input.userDir, 'commands')
+  if (input.homeDir !== undefined) return join(input.homeDir, COMMANDS_DIR)
+  return undefined
+}
+
 export function loadCustomCommands(input: LoadCustomCommandsInput): CustomCommandsResult {
   const warn = input.onWarn ?? IGNORE_WARNING
   const loaded = new Map<string, CustomCommand>()
@@ -255,8 +268,9 @@ export function loadCustomCommands(input: LoadCustomCommandsInput): CustomComman
   }
 
   // User first, project second: the later write wins the map, which is the precedence.
-  if (input.homeDir !== undefined) {
-    for (const command of readCommandsDir(join(input.homeDir, COMMANDS_DIR), 'user', warn)) {
+  const userCommandsDir = userCommandsDirOf(input)
+  if (userCommandsDir !== undefined) {
+    for (const command of readCommandsDir(userCommandsDir, 'user', warn)) {
       loaded.set(command.name, command)
     }
   }
