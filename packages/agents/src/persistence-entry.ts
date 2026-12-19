@@ -68,8 +68,10 @@ export {
   sessionHasWriter,
   sessionUuidFor,
   SqliteSessionStore,
+  stateRoot,
   transcriptPath,
   transcriptRoot,
+  userRoot,
   withCwdMutex,
   withFileLock,
 } from 'loopzero-sdk/persistence'

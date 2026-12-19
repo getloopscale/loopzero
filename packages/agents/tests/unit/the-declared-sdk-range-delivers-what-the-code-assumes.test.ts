@@ -358,11 +358,13 @@ describe('the declared SDK range delivers the parity the package advertises', ()
     const floors = floorsOf(declaredSdkRange('packages/agents', 'dependencies'))
     expect(floors).toHaveLength(1)
     expect(floors[0]?.major).toBe(0)
-    // 0.8.0 since `sandbox` re-exports `HostedSandbox`, which that release added: importing it from an
-    // older SDK fails at load.
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.7.1')).toBe(false)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.8.0')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.9.0')).toBe(true)
+    // 0.15.0 since `persistence` re-exports `stateRoot` and `userRoot`, which that release added:
+    // importing them from an older SDK fails at load. `AuthProvider` also leaves the refresh lock to
+    // `ensureFreshCredential`, which takes it from 0.13.0 on, and forces a renewal inside the margin
+    // with `rejectedAccess`, from 0.15.0 on (SDK CHANGELOG 0.13.0 and 0.15.0).
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.14.0')).toBe(false)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.15.0')).toBe(true)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.16.0')).toBe(true)
     expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '1.0.0')).toBe(false)
     expect(
       floors[0]?.minor,

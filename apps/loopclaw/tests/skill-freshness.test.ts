@@ -2,11 +2,31 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it } from 'vitest'
 
 import { Agent, type SDKAgent } from 'loopzero-sdk'
 import { loopClawAgentOptions, withSdkSkills } from '../src/agent/create-agent.js'
 import { startModelStub, type ModelStub } from './model-stub.js'
+
+/**
+ * Each test gets its own state root. Since `loopzero-sdk` 0.15.0 the agent registry lives there
+ * (`LOOPZERO_STATE_DIR`, else `~/.loopzero/projects/<encoded cwd>/`), so without this an agent
+ * `getOrCreate` registered as `fresh-session` in an earlier run came back on the next one, with the
+ * skills folder of a workspace that run had already deleted.
+ */
+let stateDir = ''
+let previousStateDir: string | undefined
+beforeEach(() => {
+  previousStateDir = process.env.LOOPZERO_STATE_DIR
+  stateDir = mkdtempSync(join(tmpdir(), 'loopclaw-fresh-state-'))
+  process.env.LOOPZERO_STATE_DIR = stateDir
+})
+// Registered before the hook that disposes the agents, so vitest runs it after them.
+afterEach(() => {
+  if (previousStateDir === undefined) delete process.env.LOOPZERO_STATE_DIR
+  else process.env.LOOPZERO_STATE_DIR = previousStateDir
+  rmSync(stateDir, { recursive: true, force: true })
+})
 
 const cleanups: (() => Promise<void> | void)[] = []
 afterEach(async () => {

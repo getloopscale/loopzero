@@ -2,12 +2,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { stateRoot, userRoot } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { applyConfiguredDirectories } from '../../packages/loopzero/src/config/configured-directories.js'
 import { loadConfig } from '../../packages/loopzero/src/config/load-config.js'
 import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.js'
-import { stateRoot, userRoot } from '../../packages/loopzero/src/config/state-root.js'
 
 /**
  * `state.dir` and `auth.dir` in `loopzero.config.ts` say where a project's runtime state and its

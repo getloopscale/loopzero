@@ -2,10 +2,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { stateRoot, userRoot } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { migrateLayoutCommand } from '../../packages/loopzero/src/cli/commands/migrate/layout.js'
-import { stateRoot, userRoot } from '../../packages/loopzero/src/config/state-root.js'
 
 /**
  * `loopzero migrate layout` moves what an earlier version wrote into the project to where this
@@ -226,36 +226,11 @@ describe('loopzero migrate layout --apply', () => {
   })
 })
 
-describe('loopzero migrate layout with an SDK that still reads its state from .loopzero/', () => {
-  // `loopzero-sdk` before 0.15.0 reads its registry, memory, credential pool, personality and MCP
-  // tokens from the project's `.loopzero/`. Moving them would hide them from the SDK that runs.
-  it('leaves the SDK state where that SDK reads it, keeps it ignored, and moves the rest', () => {
-    seedEarlierLayout()
-    const state = stateRoot(project)
-
-    expect(
-      migrateLayoutCommand({ projectRoot: project, apply: true, print, sdkVersion: '0.8.0' }),
-    ).toBe(0)
-
-    expect(existsSync(join(project, '.loopzero/agents/registry.json'))).toBe(true)
-    expect(existsSync(join(project, '.loopzero/memory/MEMORY.md'))).toBe(true)
-    expect(existsSync(join(project, '.loopzero/mcp-tokens.json'))).toBe(true)
-    expect(existsSync(join(state, 'agents/registry.json'))).toBe(false)
-    expect(existsSync(join(state, 's1.jsonl'))).toBe(true)
-    expect(existsSync(join(project, '.loopzero/manifest.json'))).toBe(false)
-    const gitignore = readFileSync(join(project, '.gitignore'), 'utf-8')
-    expect(gitignore).toContain('.loopzero/agents/registry.json')
-    expect(gitignore).toContain('.loopzero/memory')
-    expect(gitignore).toContain('.loopzero/mcp-tokens.json')
-    expect(lines.join('\n')).toContain('0.15.0')
-  })
-
-  it('moves the SDK state once the installed SDK reads it from the state root', () => {
+describe('loopzero migrate layout on loopzero-sdk 0.15', () => {
+  it('moves the SDK state to the state root and the user root', () => {
     seedEarlierLayout()
 
-    expect(
-      migrateLayoutCommand({ projectRoot: project, apply: true, print, sdkVersion: '0.15.0' }),
-    ).toBe(0)
+    expect(migrateLayoutCommand({ projectRoot: project, apply: true, print })).toBe(0)
 
     expect(existsSync(join(stateRoot(project), 'agents/registry.json'))).toBe(true)
     expect(existsSync(join(userRoot(), 'mcp-tokens.json'))).toBe(true)

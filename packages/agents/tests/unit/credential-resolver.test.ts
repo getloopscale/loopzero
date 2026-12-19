@@ -221,7 +221,7 @@ describe('review — the retry is wired into the production path', () => {
     // If the REAL loop disappears again, they stay green. This one reads the production source.
     const { readFileSync } = await import('node:fs')
     const source = readFileSync(new URL('../../src/auth/auth-provider.ts', import.meta.url), 'utf8')
-    const body = source.slice(source.indexOf('private refreshUnderLock'))
+    const body = source.slice(source.indexOf('private async refreshUnderLock'))
     expect(
       body.length,
       'could not find `refreshUnderLock` — the gate would pass by vacuity',

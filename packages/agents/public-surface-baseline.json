@@ -3045,7 +3045,7 @@
         },
         "ErrorMetadata": {
           "tier": "stable",
-          "declaration": "export interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}",
+          "declaration": "export interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n    requestId?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -4186,7 +4186,7 @@
         },
         "McpOAuthConfig": {
           "tier": "stable",
-          "declaration": "export interface McpOAuthConfig {\n    authorizationEndpoint?: string;\n    tokenEndpoint?: string;\n    resource?: string;\n    redirectMode: \"manual\" | \"localhost\";\n    localhostPort?: number;\n    timeoutMs?: number;\n}",
+          "declaration": "export interface McpOAuthConfig {\n    authorizationEndpoint?: string;\n    tokenEndpoint?: string;\n    resource?: string;\n    redirectMode: \"manual\" | \"localhost\";\n    onAuthorizationUrl?: (url: string) => void | Promise<void>;\n    localhostPort?: number;\n    timeoutMs?: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -5344,7 +5344,7 @@
         },
         "SDKAgent": {
           "tier": "stable",
-          "declaration": "export interface SDKAgent {\n    readonly agentId: string;\n    readonly model: ModelSelection | undefined;\n    readonly context?: SDKContextManager;\n    readonly providers?: SDKProvidersManager;\n    readonly skills?: SDKAgentSkills;\n    readonly plugins?: SDKAgentPlugins;\n    send(message: string | SDKUserMessage, options?: SendOptions): Promise<Run>;\n    generate<T extends import(\"zod\").ZodType>(message: string | SDKUserMessage, options: import(\"./run.js\").GenerateOptions<T>): Promise<import(\"./run.js\").GenerateRunResult<import(\"zod\").z.infer<T>>>;\n    close(): void;\n    reload(): Promise<void>;\n    dispose(): Promise<void>;\n    [Symbol.asyncDispose](): Promise<void>;\n    supports(operation: AgentOperation): boolean;\n    unsupportedReason(operation: AgentOperation): string | undefined;\n    listArtifacts(): Promise<SDKArtifact[]>;\n    downloadArtifact(path: string): Promise<Buffer>;\n    invalidateCache?(reason: string, options?: InvalidateCacheOptions): Promise<void>;\n    runUntil?(goal?: string, options?: import(\"./goal-events.js\").GoalOptions): import(\"./goal-events.js\").RunUntilIterator;\n    fork?(options: import(\"./fork.js\").ForkOptions): Promise<import(\"./fork.js\").ForkResult>;\n    runToCompletion?(message: string, options?: import(\"./run.js\").RunToCompletionOptions): Promise<import(\"./run.js\").RunToCompletionResult>;\n    streamToCompletion?(message: string, options?: import(\"./run.js\").RunToCompletionOptions): AsyncGenerator<import(\"./messages.js\").SDKMessage, import(\"./run.js\").StreamToCompletionResult>;\n    memory?: import(\"./memory-adapter.js\").AgentMemory;\n    usePersonality?(name: string, opts?: {\n        save?: boolean;\n        reset?: boolean;\n    }): Promise<PersonalityPreset | null>;\n}",
+          "declaration": "export interface SDKAgent {\n    readonly agentId: string;\n    readonly name?: string | undefined;\n    readonly model: ModelSelection | undefined;\n    readonly context?: SDKContextManager;\n    readonly providers?: SDKProvidersManager;\n    readonly skills?: SDKAgentSkills;\n    readonly plugins?: SDKAgentPlugins;\n    send(message: string | SDKUserMessage, options?: SendOptions): Promise<Run>;\n    generate<T extends import(\"zod\").ZodType>(message: string | SDKUserMessage, options: import(\"./run.js\").GenerateOptions<T>): Promise<import(\"./run.js\").GenerateRunResult<import(\"zod\").z.infer<T>>>;\n    close(): void;\n    reload(): Promise<void>;\n    dispose(): Promise<void>;\n    [Symbol.asyncDispose](): Promise<void>;\n    supports(operation: AgentOperation): boolean;\n    unsupportedReason(operation: AgentOperation): string | undefined;\n    listArtifacts(): Promise<SDKArtifact[]>;\n    downloadArtifact(path: string): Promise<Buffer>;\n    invalidateCache?(reason: string, options?: InvalidateCacheOptions): Promise<void>;\n    runUntil?(goal?: string, options?: import(\"./goal-events.js\").GoalOptions): import(\"./goal-events.js\").RunUntilIterator;\n    fork?(options: import(\"./fork.js\").ForkOptions): Promise<import(\"./fork.js\").ForkResult>;\n    runToCompletion?(message: string, options?: import(\"./run.js\").RunToCompletionOptions): Promise<import(\"./run.js\").RunToCompletionResult>;\n    streamToCompletion?(message: string, options?: import(\"./run.js\").RunToCompletionOptions): AsyncGenerator<import(\"./messages.js\").SDKMessage, import(\"./run.js\").StreamToCompletionResult>;\n    memory?: import(\"./memory-adapter.js\").AgentMemory;\n    usePersonality?(name: string, opts?: {\n        save?: boolean;\n        reset?: boolean;\n    }): Promise<PersonalityPreset | null>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -6638,9 +6638,25 @@
           "references": [],
           "internals": {}
         },
+        "TaskCancelWatchError": {
+          "tier": "stable",
+          "declaration": "export declare class TaskCancelWatchError extends LoopZeroAgentError {\n    readonly name: string;\n    constructor(message: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "TaskNotFoundError": {
           "tier": "stable",
           "declaration": "export declare class TaskNotFoundError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(taskId: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "TaskStoreUnreadableError": {
+          "tier": "stable",
+          "declaration": "export declare class TaskStoreUnreadableError extends LoopZeroAgentError {\n    readonly name: string;\n    readonly taskId: string;\n    constructor(message: string, taskId: string, options?: {\n        cause?: unknown;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -13310,7 +13326,7 @@
         },
         "ResolveCredentialOptions": {
           "tier": "stable",
-          "declaration": "export interface ResolveCredentialOptions {\n    provider: string;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    oauth?: OAuthProviderConfig;\n    deps?: {\n        fetch?: typeof fetch;\n        now?: () => number;\n    };\n}",
+          "declaration": "export interface ResolveCredentialOptions {\n    provider: string;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    oauth?: OAuthProviderConfig;\n    deps?: {\n        fetch?: typeof fetch;\n        now?: () => number;\n    };\n    rejectedAccess?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -13582,7 +13598,7 @@
         },
         "ensureFreshCredential": {
           "tier": "stable",
-          "declaration": "export declare function ensureFreshCredential(resolved: ResolvedCredential, opts: {\n    config: OAuthProviderConfig;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n}, deps: HttpDeps): Promise<ResolvedCredential>;",
+          "declaration": "export declare function ensureFreshCredential(resolved: ResolvedCredential, opts: {\n    config: OAuthProviderConfig;\n    store: CredentialStoreConfig;\n    env?: Record<string, string | undefined>;\n    rejectedAccess?: string;\n}, deps: HttpDeps): Promise<ResolvedCredential>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -29022,6 +29038,14 @@
           "references": [],
           "internals": {}
         },
+        "stateRoot": {
+          "tier": "stable",
+          "declaration": "export declare function stateRoot(cwd: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "transcriptPath": {
           "tier": "stable",
           "declaration": "export declare function transcriptPath(baseDir: string, cwd: string, sessionId: string): string;",
@@ -29033,6 +29057,14 @@
         "transcriptRoot": {
           "tier": "stable",
           "declaration": "export declare function transcriptRoot(): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "userRoot": {
+          "tier": "stable",
+          "declaration": "export declare function userRoot(): string;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -30181,7 +30213,7 @@
         },
         "HostedSandbox": {
           "tier": "stable",
-          "declaration": "export declare class HostedSandbox<Instance = unknown> extends SandboxBackend {\n    private readonly driver;\n    private readonly lifecycle;\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    private readonly envs;\n    start: () => Promise<SandboxStartResult>;\n    restart: () => Promise<SandboxStartResult>;\n    reset: () => Promise<SandboxStartResult>;\n    private constructor();\n    static connect<Instance>(driver: HostedSandboxDriver<Instance>, options?: HostedSandboxOptions): Promise<HostedSandbox<Instance>>;\n    get sandboxId(): string;\n    get instance(): Instance;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    dispose(): Promise<void>;\n    private orNotAvailable;\n}",
+          "declaration": "export declare class HostedSandbox<Instance = unknown> extends SandboxBackend {\n    private readonly driver;\n    private readonly lifecycle;\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    private readonly envs;\n    start: () => Promise<SandboxStartResult>;\n    restart: () => Promise<SandboxStartResult>;\n    reset: () => Promise<SandboxStartResult>;\n    private constructor();\n    static connect<Instance>(driver: HostedSandboxDriver<Instance>, options?: HostedSandboxOptions): Promise<HostedSandbox<Instance>>;\n    get sandboxId(): string;\n    get instance(): Instance;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    private streamed;\n    readFileBytes(path: string, opts?: {\n        maxBytes?: number;\n    }): Promise<Uint8Array>;\n    private ran;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    dispose(): Promise<void>;\n    private orNotAvailable;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -30189,7 +30221,7 @@
         },
         "HostedSandboxDriver": {
           "tier": "stable",
-          "declaration": "export interface HostedSandboxDriver<Instance> {\n    readonly provider: string;\n    create(): Promise<Instance>;\n    find(sandboxId: string): Promise<Instance>;\n    idOf(instance: Instance): string;\n    run(instance: Instance, command: string, options: HostedCommandOptions): Promise<HostedCommandResult>;\n    write(instance: Instance, path: string, content: Uint8Array): Promise<void>;\n    destroy(instance: Instance): Promise<void>;\n    isGone(error: unknown): boolean;\n}",
+          "declaration": "export interface HostedSandboxDriver<Instance> {\n    readonly provider: string;\n    create(): Promise<Instance>;\n    find(sandboxId: string): Promise<Instance>;\n    idOf(instance: Instance): string;\n    run(instance: Instance, command: string, options: HostedCommandOptions): Promise<HostedCommandResult>;\n    write(instance: Instance, path: string, content: Uint8Array): Promise<void>;\n    read?(instance: Instance, path: string): Promise<Uint8Array>;\n    runStreaming?(instance: Instance, command: string, options: HostedStreamingOptions): Promise<HostedCommandResult>;\n    destroy(instance: Instance): Promise<void>;\n    isGone(error: unknown): boolean;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -30198,6 +30230,14 @@
         "HostedSandboxOptions": {
           "tier": "stable",
           "declaration": "export interface HostedSandboxOptions extends SandboxConfig {\n    sandboxId?: string;\n    reattach?: \"best-effort\" | \"required\";\n    envs?: Record<string, string>;\n    networkPolicy?: SandboxNetworkPolicy;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "HostedStreamingOptions": {
+          "tier": "stable",
+          "declaration": "export interface HostedStreamingOptions extends HostedCommandOptions {\n    onStdout(chunk: string): void;\n    readonly signal?: AbortSignal;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -30283,6 +30323,14 @@
           "references": [],
           "internals": {}
         },
+        "SandboxFileTooLargeError": {
+          "tier": "stable",
+          "declaration": "export declare class SandboxFileTooLargeError extends LoopZeroAgentError {\n    readonly path: string;\n    readonly maxBytes: number | undefined;\n    readonly sizeBytes?: number | undefined;\n    readonly name = \"SandboxFileTooLargeError\";\n    readonly code: \"sandbox_file_too_large\";\n    constructor(path: string, maxBytes: number | undefined, sizeBytes?: number | undefined, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SandboxMode": {
           "tier": "stable",
           "declaration": "export type SandboxMode = \"read-only\" | \"workspace-write\" | \"danger-full-access\";",
@@ -30302,6 +30350,14 @@
         "SandboxNotAvailableError": {
           "tier": "stable",
           "declaration": "export declare class SandboxNotAvailableError extends LoopZeroAgentError {\n    readonly name = \"SandboxNotAvailableError\";\n    readonly code: \"sandbox_not_available\";\n    constructor(message: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxNotSupportedError": {
+          "tier": "stable",
+          "declaration": "export declare class SandboxNotSupportedError extends LoopZeroAgentError {\n    readonly name = \"SandboxNotSupportedError\";\n    readonly code: \"sandbox_not_supported\";\n    constructor(message: string);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],

@@ -37,13 +37,13 @@ import {
 } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
+import { encodeProjectDir, stateRoot, userRoot } from 'loopzero-sdk/persistence'
+
 import {
   GENERATED_BUILD_OUTPUT_ENTRIES,
   LEGACY_BUILD_OUTPUT_DIR,
   MIGRATE_LAYOUT_COMMAND,
 } from '../../../config/build-output.js'
-import { stateRoot, userRoot } from '../../../config/state-root.js'
-import { satisfiesSdkRange } from '../../../server/agent/sdk-compat.js'
 import { LOCAL_AGENT_STATE } from '../../cleanup/cleanup.js'
 
 /** The project's `.loopzero/` as the earlier version used it. */
@@ -54,9 +54,6 @@ const STATE_ENTRIES = ['agents/registry.json', 'memory', 'credential-pool.json',
 
 /** MCP OAuth tokens belong to the user, not to one project; they move to the user root. */
 const USER_ENTRIES = ['mcp-tokens.json']
-
-/** The first `loopzero-sdk` that reads the entries above from the state and user roots. */
-const SDK_READS_STATE_ROOT = '0.15.0'
 
 /** Where the framework wrote session transcripts: `<dir>/projects/<encoded cwd>/<id>.jsonl`. */
 const LEGACY_SESSIONS_DIR = join('.data', 'agent-sessions')
@@ -102,8 +99,6 @@ interface LayoutPlan {
   /** Directories that may be left empty by the moves, pruned bottom-up after them. */
   readonly sourceTrees: readonly string[]
   readonly keepsLegacyBuild: boolean
-  /** The installed SDK still reads its state from `.loopzero/`, so that state stays there. */
-  readonly keepsSdkState: boolean
 }
 
 /** Every file under `path` (itself, when it is a file), as absolute paths. */
@@ -131,7 +126,7 @@ function sessionMoves(projectRoot: string): FileMove[] {
   const projectsDir = join(projectRoot, LEGACY_SESSIONS_DIR, 'projects')
   if (!existsSync(projectsDir)) return []
   // The key the SDK gives a project directory under `<user root>/projects/`.
-  const ownKey = projectRoot.replace(/[^a-zA-Z0-9]/g, '-')
+  const ownKey = encodeProjectDir(projectRoot)
   return readdirSync(projectsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .flatMap((entry) => {
@@ -167,22 +162,14 @@ function planGitignore(
   return { path, content, removed: lines.length - kept.length, added }
 }
 
-function planLayoutMigration(
-  projectRoot: string,
-  distDir: string,
-  sdkVersion: string | undefined,
-): LayoutPlan {
+function planLayoutMigration(projectRoot: string, distDir: string): LayoutPlan {
   const legacy = join(projectRoot, PROJECT_DIR)
   const state = stateRoot(projectRoot)
   const user = userRoot()
-  const keepsSdkState =
-    sdkVersion !== undefined && !satisfiesSdkRange(sdkVersion, `>=${SDK_READS_STATE_ROOT} <1.0.0`)
-  const sdkMoves = keepsSdkState
-    ? []
-    : [
-        ...STATE_ENTRIES.flatMap((entry) => movesFor(join(legacy, entry), legacy, state)),
-        ...USER_ENTRIES.flatMap((entry) => movesFor(join(legacy, entry), legacy, user)),
-      ]
+  const sdkMoves = [
+    ...STATE_ENTRIES.flatMap((entry) => movesFor(join(legacy, entry), legacy, state)),
+    ...USER_ENTRIES.flatMap((entry) => movesFor(join(legacy, entry), legacy, user)),
+  ]
   const candidates = [...sdkMoves, ...sessionMoves(projectRoot)]
   const conflicts = candidates.filter((move) => existsSync(move.to))
   const moves = candidates.filter((move) => !existsSync(move.to))
@@ -196,12 +183,9 @@ function planLayoutMigration(
 
   const sdkEntries = [...STATE_ENTRIES, ...USER_ENTRIES]
   const moved = new Set(sdkEntries.map((entry) => entry.split('/')[0]))
-  const stillInProject = [
-    ...(keepsSdkState ? sdkEntries.filter((entry) => existsSync(join(legacy, entry))) : []),
-    ...LOCAL_AGENT_STATE.filter(
-      (entry) => !moved.has(entry) && !entry.includes('.local.') && existsSync(join(legacy, entry)),
-    ),
-  ]
+  const stillInProject = LOCAL_AGENT_STATE.filter(
+    (entry) => !moved.has(entry) && !entry.includes('.local.') && existsSync(join(legacy, entry)),
+  )
   return {
     moves,
     conflicts,
@@ -209,7 +193,6 @@ function planLayoutMigration(
     gitignore: planGitignore(projectRoot, stillInProject),
     sourceTrees: [join(legacy, 'memory'), join(projectRoot, LEGACY_SESSIONS_DIR)],
     keepsLegacyBuild,
-    keepsSdkState,
   }
 }
 
@@ -265,11 +248,6 @@ interface MigrateLayoutOptions {
   apply: boolean
   /** The project's `distDir`. When it is still `.loopzero`, the build there is left alone. */
   distDir?: string
-  /**
-   * The `loopzero-sdk` version the project installs, if any. Below 0.15.0 the SDK reads its state
-   * from `.loopzero/`, so that state is left there (and kept ignored) instead of moved.
-   */
-  sdkVersion?: string
   print: (line: string) => void
 }
 
@@ -298,19 +276,12 @@ function describePlan(
  */
 export function migrateLayoutCommand(options: MigrateLayoutOptions): 0 | 1 {
   const { print, projectRoot } = options
-  const plan = planLayoutMigration(projectRoot, options.distDir ?? '', options.sdkVersion)
+  const plan = planLayoutMigration(projectRoot, options.distDir ?? '')
 
   if (plan.keepsLegacyBuild) {
     print(
       `  distDir is set to "${PROJECT_DIR}" in loopzero.config.ts, so the build there is left alone. ` +
         'Remove distDir to build into node_modules/.loopzero.',
-    )
-  }
-  if (plan.keepsSdkState) {
-    print(
-      `  loopzero-sdk ${String(options.sdkVersion)} reads its registry, memory, credential pool, ` +
-        'personality and MCP tokens from .loopzero/, so they stay there. Run this again after ' +
-        `upgrading loopzero-sdk to ${SDK_READS_STATE_ROOT} or later.`,
     )
   }
   const pending =

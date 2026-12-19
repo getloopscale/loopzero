@@ -11,9 +11,9 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2459 export(s) across 37 entry point(s).
+2466 export(s) across 37 entry point(s).
 
-Measured against `loopzero-sdk@0.8.0`.
+Measured against `loopzero-sdk@0.15.0`.
 
 ## `loopzero-agents`
 
@@ -255,7 +255,9 @@ Measured against `loopzero-sdk@0.8.0`.
 | `SubAgentsCapability` | value |
 | `SURFACE_FOLDERS` | value |
 | `surfaceOfFolder` | value |
+| `TaskCancelWatchError` | value |
 | `TaskNotFoundError` | value |
+| `TaskStoreUnreadableError` | value |
 | `TelemetryCapability` | value |
 | `textPayloadExtractor` | value |
 | `ThinkingEffortConflictError` | value |
@@ -1017,7 +1019,9 @@ Measured against `loopzero-sdk@0.8.0`.
 | `SANDBOX_MODES` | value |
 | `SandboxBackend` | value |
 | `SandboxDockerError` | value |
+| `SandboxFileTooLargeError` | value |
 | `SandboxNotAvailableError` | value |
+| `SandboxNotSupportedError` | value |
 | `SandboxReattachError` | value |
 | `SandboxSecurityError` | value |
 | `seccompPathForArch` | value |
@@ -1045,6 +1049,7 @@ Measured against `loopzero-sdk@0.8.0`.
 | `HostedCommandResult` | type |
 | `HostedSandboxDriver` | type |
 | `HostedSandboxOptions` | type |
+| `HostedStreamingOptions` | type |
 | `InteractiveWrapOptions` | type |
 | `ProvisionRepoOptions` | type |
 | `SandboxConfig` | type |
@@ -1254,8 +1259,10 @@ Measured against `loopzero-sdk@0.8.0`.
 | `sessionHasWriter` | value |
 | `sessionUuidFor` | value |
 | `SqliteSessionStore` | value |
+| `stateRoot` | value |
 | `transcriptPath` | value |
 | `transcriptRoot` | value |
+| `userRoot` | value |
 | `withCwdMutex` | value |
 | `withFileLock` | value |
 | `AtomicWriteJsonOptions` | type |

@@ -13,7 +13,6 @@ import type {
   ResolvedCredential,
 } from 'loopzero-sdk/auth'
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
-import { withFileLock } from 'loopzero-sdk/persistence'
 
 /**
  * M60 — `AuthProvider`, the OO contract that unifies the SDK's free OAuth-lifecycle functions
@@ -114,8 +113,9 @@ export interface AuthProviderOptions {
    * Refresh when the stored access token has less than this many milliseconds left plus the SDK's
    * one-minute skew, which still applies on top, instead of only within that skew. For a consumer
    * that hands the token to a process that keeps it for a long time (a sandboxed agent run, a batch
-   * job), so the token outlives the process. Applied to the value re-read under the lock, so it
-   * composes with the double-checked locking (#1286).
+   * job), so the token outlives the process. Applied to the value read from the store, and the SDK
+   * re-reads that value under its lock before it renews, so it composes with the double-checked
+   * locking (#1286).
    * Default `0`: the SDK's own skew decides, as before.
    */
   readonly refreshBeforeMs?: number
@@ -272,7 +272,7 @@ export class AuthProvider {
     const inFlight = AuthProvider.refreshInFlight.get(filePath)
     if (inFlight !== undefined) return inFlight
 
-    const promise = this.refreshUnderLock(filePath, resolved, deps, env)
+    const promise = this.refreshUnderLock(resolved, deps, env)
     AuthProvider.refreshInFlight.set(filePath, promise)
     try {
       return await promise
@@ -285,10 +285,11 @@ export class AuthProvider {
   private static readonly refreshInFlight = new Map<string, Promise<ResolvedCredential>>()
 
   /**
-   * RE-READ after acquiring the lock: another process may have refreshed while we waited. The margin
-   * moves the expiry the SDK decides on, AFTER the re-read: moved before it, the file's value would
-   * overwrite it (#1286). A credential the SDK did not refresh comes back as the same object, and then
-   * the caller gets the real expiry back (`current`), not the moved one (`decidedOn`).
+   * READ the store, not the caller's copy: another process may have refreshed since the caller
+   * resolved its credential. The margin moves the expiry the SDK decides on, AFTER the read: moved
+   * before it, the file's value would overwrite it (#1286). A credential the SDK did not refresh
+   * comes back as the same object, and then the caller gets the real expiry back (`current`), not
+   * the moved one (`decidedOn`).
    */
   private reReadUnderLock(
     resolved: ResolvedCredential,
@@ -307,58 +308,79 @@ export class AuthProvider {
   }
 
   /**
-   * The refresh itself, serialized across PROCESSES and with a re-read.
+   * The refresh itself, serialized across PROCESSES by the SDK's lock, with a re-read under it.
    *
-   * The re-read is not a detail: without it the lock merely serializes, and the second process
-   * decides using the state it read BEFORE waiting — refreshing again and invalidating the token the
-   * first one just wrote. It is classic double-checked locking, and it is what the two-process test
-   * catches.
+   * Since `loopzero-sdk` 0.13.0, `ensureFreshCredential` takes a file lock next to `auth.json` and
+   * re-reads the store under it before it renews (getloopscale/loopzero-sdk#166). This class used to
+   * take the same lock around that call, and `proper-lockfile` is not reentrant: the inner acquisition
+   * waited for the outer one until it gave up, so every refresh hung. The lock is the SDK's alone now.
+   *
+   * The SDK's re-read decides on the stored expiry and does not know the margin. When the margin is
+   * what makes the token due, the SDK returns the stored token unchanged, and the second call names
+   * that token as the one to replace (`rejectedAccess`). Under its lock the SDK renews it only if the
+   * store still holds it, so a token another process renewed in between is used and not renewed
+   * again.
    */
-  private refreshUnderLock(
-    filePath: string,
+  private async refreshUnderLock(
     resolved: ResolvedCredential,
     deps: EnsureFreshHttpDeps,
     env?: Record<string, string | undefined>,
   ): Promise<ResolvedCredential> {
-    return withFileLock(filePath, async () => {
+    // Retry ONLY on the transient class. An `invalid_grant` fails on the FIRST try: the token was
+    // revoked and no attempt changes that; insisting only delays the message the user needs to read.
+    //
+    // This loop existed once and was DELETED by a lint-fix of mine that rewrote the whole block;
+    // the review caught it (`POST attempts = 1`, against the 3 the DoD requires). Testing the
+    // classifier in isolation proves that it classifies, not that it is WIRED IN, hence a
+    // structural gate.
+    const MAX_ATTEMPTS = 3
+    for (let attempt = 0; ; attempt++) {
       const { current, decidedOn } = this.reReadUnderLock(resolved, env)
-      // Retry ONLY on the transient class. An `invalid_grant` fails on the FIRST try: the token was
-      // revoked and no attempt changes that — insisting only delays the message the user needs to read.
-      //
-      // This loop existed once and was DELETED by a lint-fix of mine that rewrote the whole block;
-      // the review caught it (`POST attempts = 1`, against the 3 the DoD requires). Testing the
-      // classifier in isolation proves that it classifies, not that it is WIRED IN — hence a
-      // structural gate.
-      const MAX_ATTEMPTS = 3
-      for (let attempt = 0; ; attempt++) {
-        const transport: TransportState = { transient: false }
-        const attemptDeps: EnsureFreshHttpDeps = {
-          ...deps,
-          fetch: observeFetch(deps.fetch, this.requestTimeoutMs, transport),
-        }
-        try {
-          const fresh = await ensureFreshCredential(
-            decidedOn,
-            { config: this.config, store: this.store, env },
-            attemptDeps,
-          )
-          return fresh === decidedOn ? current : fresh
-        } catch (err) {
-          const failure = transport.transient
-            ? new RefreshFailure('transient failure refreshing the credential', true, {
-                cause: err,
-              })
-            : classifyRefreshFailure(err)
-          if (!failure.transient) throw failure
-          if (attempt >= MAX_ATTEMPTS - 1) {
-            // 'use-stored': a token that is still stored beats failing the run on an unreachable endpoint.
-            if (this.onTransientFailure === 'use-stored') return current
-            throw failure
-          }
-          await new Promise((resolve) => setTimeout(resolve, waitWithJitter(attempt)))
-        }
+      const transport: TransportState = { transient: false }
+      const attemptDeps: EnsureFreshHttpDeps = {
+        ...deps,
+        fetch: observeFetch(deps.fetch, this.requestTimeoutMs, transport),
       }
-    })
+      try {
+        return await this.renew(current, decidedOn, attemptDeps, env)
+      } catch (err) {
+        const failure = transport.transient
+          ? new RefreshFailure('transient failure refreshing the credential', true, {
+              cause: err,
+            })
+          : classifyRefreshFailure(err)
+        if (!failure.transient) throw failure
+        if (attempt >= MAX_ATTEMPTS - 1) {
+          // 'use-stored': a token that is still stored beats failing the run on an unreachable endpoint.
+          if (this.onTransientFailure === 'use-stored') return current
+          throw failure
+        }
+        await new Promise((resolve) => setTimeout(resolve, waitWithJitter(attempt)))
+      }
+    }
+  }
+
+  /**
+   * One renewal through the SDK. `current` is the stored credential and `decidedOn` the same one
+   * with the margin applied to its expiry. A credential the SDK did not renew comes back as
+   * `current`, with its real expiry.
+   */
+  private async renew(
+    current: ResolvedCredential,
+    decidedOn: ResolvedCredential,
+    deps: EnsureFreshHttpDeps,
+    env?: Record<string, string | undefined>,
+  ): Promise<ResolvedCredential> {
+    const opts = { config: this.config, store: this.store, env }
+    const fresh = await ensureFreshCredential(decidedOn, opts, deps)
+    if (fresh === decidedOn) return current
+    // Due only because of the margin: the SDK handed back the token the store still holds.
+    const dueOnlyByMargin =
+      decidedOn !== current &&
+      fresh.apiKey === current.apiKey &&
+      fresh.expiresAt === current.expiresAt
+    if (!dueOnlyByMargin) return fresh
+    return ensureFreshCredential(current, { ...opts, rejectedAccess: current.apiKey }, deps)
   }
 
   /**

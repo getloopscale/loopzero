@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.15.0 or later. An app that pins an older version has to move the pin. `loopzero migrate layout` takes the state root and the user root from `loopzero-sdk/persistence`.
+- `loopzero-agents`: `loopzero-agents/persistence` exports `stateRoot` and `userRoot`, `loopzero-agents/sandbox` exports `SandboxFileTooLargeError`, `SandboxNotSupportedError` and the type `HostedStreamingOptions`, and the package root exports `TaskCancelWatchError` and `TaskStoreUnreadableError`, all from `loopzero-sdk` 0.15.0.
+- `create-loopzero`: a new project installs `loopzero-sdk` 0.15.
+- `loopclaw`: runs on `loopzero-sdk` 0.15.0, `loopzero-acp` 0.1.15, `loopzero-memory-loopmem` 0.2.12 and `loopzero-storage-postgres` 0.8.1.
+- `lpzcode`: runs on `loopzero-sdk` 0.15.0 and `loopzero-acp` 0.1.15.
+
 ### Fixed
 
 - `loopzero-agents`: `TimelineRunResult.error` declares `message`, `code` and `cause`, so a run type whose `error` reports only a `code` compiles again with `timelineSessionTurn`. (#102)
+- `loopzero-agents`: `AuthProvider.ensureFresh` no longer hangs when it renews an OAuth credential on `loopzero-sdk` 0.13.0 or later, which takes the same file lock inside `ensureFreshCredential`.
 
 ## [loopzero-agents 0.9.1, create-loopzero 0.5.0, loopzero 0.13.0] - 2026-12-19
 

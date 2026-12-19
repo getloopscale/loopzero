@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { listMemoryFacts, removeMemoryFact } from 'loopzero-sdk'
+import { stateRoot } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const STORE = `# Memory
@@ -25,18 +26,29 @@ const STORE = `# Memory
 `
 
 let dir: string
-const file = () => join(dir, '.loopzero', 'memory', 'MEMORY.md')
+let previousStateDir: string | undefined
+// Since `loopzero-sdk` 0.15.0 memory lives in the state root, not in `<cwd>/.loopzero/memory`, and a
+// fact left in the old place is read but never removed (SDK CHANGELOG 0.15.0). Each test points
+// `LOOPZERO_STATE_DIR` inside its own folder, so the real home is never written.
+const memoryDir = () => join(stateRoot(dir), 'memory')
+const file = () => join(memoryDir(), 'MEMORY.md')
 const seed = (text: string) => {
   // Hand-seeded: SDK 5.32.0 has no public fact writer (loopzero-sdk#1062).
-  mkdirSync(join(dir, '.loopzero', 'memory'), { recursive: true })
+  mkdirSync(memoryDir(), { recursive: true })
   writeFileSync(file(), text)
 }
 const texts = async () => (await listMemoryFacts(dir)).map((f) => f.text)
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'agent-facts-'))
+  previousStateDir = process.env.LOOPZERO_STATE_DIR
+  process.env.LOOPZERO_STATE_DIR = join(dir, 'state')
 })
-afterEach(() => rmSync(dir, { recursive: true, force: true }))
+afterEach(() => {
+  if (previousStateDir === undefined) delete process.env.LOOPZERO_STATE_DIR
+  else process.env.LOOPZERO_STATE_DIR = previousStateDir
+  rmSync(dir, { recursive: true, force: true })
+})
 
 describe('memoryFacts', () => {
   it('test_reads_the_bullets_under_facts', async () => {

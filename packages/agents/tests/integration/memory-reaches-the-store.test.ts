@@ -24,6 +24,7 @@ import { createServer, type Server } from 'node:http'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { stateRoot } from 'loopzero-sdk/persistence'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { AgentBuilder } from '../../src/bridge/agent-builder.js'
@@ -37,6 +38,15 @@ import { createSdkAgentStream } from '../../src/bridge/sdk-adapter.js'
  * the suite report a framework defect whenever the resolved SDK sits at the floor.
  */
 const CAPTURE = 'Remember: deploys go through the release branch'
+
+/**
+ * Where the SDK keeps a project's memory: `<state root>/memory/`. Since `loopzero-sdk` 0.15.0 the
+ * state root is `LOOPZERO_STATE_DIR`, else `<LOOPZERO_HOME or ~/.loopzero>/projects/<encoded cwd>/`,
+ * and memory no longer lands in the project's `.loopzero/` (SDK CHANGELOG 0.15.0, "Runtime state
+ * no longer lands in the project's `.loopzero/`"). The suite points `LOOPZERO_HOME` at a temporary
+ * folder, so the real home is never written.
+ */
+const memoryFile = (cwd: string): string => join(stateRoot(cwd), 'memory', 'MEMORY.md')
 
 /** Ollama's `/api/chat` NDJSON shape — one content delta, then the terminal frame. */
 function ollamaStub(): Server {
@@ -58,6 +68,8 @@ function ollamaStub(): Server {
 describe('durable memory declared on the builder reaches the store', () => {
   let server: Server
   let previousHost: string | undefined
+  let previousHome: string | undefined
+  let previousStateDir: string | undefined
   const workspaces: string[] = []
 
   beforeAll(async () => {
@@ -67,11 +79,21 @@ describe('durable memory declared on the builder reaches the store', () => {
     if (address === null || typeof address === 'string') throw new Error('stub did not bind a port')
     previousHost = process.env.OLLAMA_HOST
     process.env.OLLAMA_HOST = `http://127.0.0.1:${address.port}`
+    previousHome = process.env.LOOPZERO_HOME
+    previousStateDir = process.env.LOOPZERO_STATE_DIR
+    const home = mkdtempSync(join(tmpdir(), 'loopzero-memory-home-'))
+    workspaces.push(home)
+    process.env.LOOPZERO_HOME = home
+    delete process.env.LOOPZERO_STATE_DIR
   })
 
   afterAll(async () => {
     if (previousHost === undefined) delete process.env.OLLAMA_HOST
     else process.env.OLLAMA_HOST = previousHost
+    if (previousHome === undefined) delete process.env.LOOPZERO_HOME
+    else process.env.LOOPZERO_HOME = previousHome
+    if (previousStateDir === undefined) delete process.env.LOOPZERO_STATE_DIR
+    else process.env.LOOPZERO_STATE_DIR = previousStateDir
     for (const dir of workspaces) rmSync(dir, { recursive: true, force: true })
     await new Promise<void>((resolve) => server.close(() => resolve()))
   })
@@ -99,9 +121,11 @@ describe('durable memory declared on the builder reaches the store', () => {
   it('writes MEMORY.md a human can read after one capture request', async () => {
     const cwd = await turn({ enabled: true }, CAPTURE)
 
-    const memoryMd = join(cwd, '.loopzero', 'memory', 'MEMORY.md')
+    const memoryMd = memoryFile(cwd)
     expect(existsSync(memoryMd)).toBe(true)
     expect(readFileSync(memoryMd, 'utf8')).toContain('deploys go through the release branch')
+    // The project keeps only what a person writes (SDK 0.15.0).
+    expect(existsSync(join(cwd, '.loopzero', 'memory'))).toBe(false)
   }, 60_000)
 
   /**
@@ -129,7 +153,7 @@ describe('durable memory declared on the builder reaches the store', () => {
 
     const cwd = await turn({ enabled: true }, CAPTURE, { baseDir })
 
-    const documented = join(cwd, '.loopzero', 'memory', 'MEMORY.md')
+    const documented = memoryFile(cwd)
     const projects = join(baseDir, 'projects')
     const relocated = existsSync(projects)
       ? readdirSync(projects, { withFileTypes: true })
@@ -142,12 +166,12 @@ describe('durable memory declared on the builder reaches the store', () => {
     expect(
       found.length,
       'the capture phrase was accepted and MEMORY.md exists nowhere — neither under the documented ' +
-        '`<cwd>/.loopzero/memory/` nor under the transcript root. That is #557 as a consumer meets it.',
+        '`<state root>/memory/` nor under the transcript root. That is #557 as a consumer meets it.',
     ).toBeGreaterThan(0)
 
     // Not an assertion: a reader of a future failure needs to know which root answered.
     console.info(
-      `[#557] MEMORY.md found under ${existsSync(documented) ? '<cwd>/.loopzero/memory' : '<baseDir>/projects/<encoded-cwd>/memory'}`,
+      `[#557] MEMORY.md found under ${existsSync(documented) ? '<state root>/memory' : '<baseDir>/projects/<encoded-cwd>/memory'}`,
     )
   }, 60_000)
 
@@ -158,6 +182,7 @@ describe('durable memory declared on the builder reaches the store', () => {
   it('writes nothing durable when the agent did not declare memory', async () => {
     const cwd = await turn(undefined, CAPTURE)
 
+    expect(existsSync(memoryFile(cwd))).toBe(false)
     expect(existsSync(join(cwd, '.loopzero', 'memory', 'MEMORY.md'))).toBe(false)
   }, 60_000)
 })

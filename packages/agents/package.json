@@ -218,7 +218,7 @@
     "@types/ws": "8.18.1",
     "ai": "7.0.14",
     "better-sqlite3": "^12.10.0",
-    "loopzero-acp": "^0.1.8",
+    "loopzero-acp": "^0.1.15",
     "loopzero-http": "workspace:*",
     "quickjs-emscripten-core": "0.32.0",
     "tsup": "^8.5.1",
@@ -232,7 +232,7 @@
   },
   "dependencies": {
     "loopzero-presenter": "workspace:*",
-    "loopzero-sdk": ">=0.8.0 <1.0.0",
+    "loopzero-sdk": ">=0.15.0 <1.0.0",
     "loopzero-sdk-tools": ">=0.3.0 <1.0.0",
     "yaml": "2.9.0"
   },

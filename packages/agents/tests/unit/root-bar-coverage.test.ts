@@ -222,6 +222,9 @@ const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
   NetworkError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   RateLimitError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   TaskNotFoundError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  // SDK 0.10.0 (a failed cancel watch) and 0.14.0 (an unreadable task file); both in `/errors`.
+  TaskCancelWatchError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  TaskStoreUnreadableError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   LoopZeroAgentError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   UnknownAgentError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   UnsupportedBudgetOperationError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },

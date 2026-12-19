@@ -337,6 +337,13 @@ const DECISIONS: Record<string, Decision> = {
     verdict: 'out',
     reason: 'Billing/quota belongs to the product, not to the agent framework.',
   },
+  './subscription/server': {
+    verdict: 'out',
+    reason:
+      'Published by SDK 0.9.0 as experimental (`scanSubscriptions`, `mountSubscriptions`): the SSE ' +
+      'and WebSocket handlers for a Node `http.Server`. An HTTP server surface, like `/server/auth`, ' +
+      'and no `src` here mounts one.',
+  },
   './sanitize': {
     verdict: 'out',
     reason:

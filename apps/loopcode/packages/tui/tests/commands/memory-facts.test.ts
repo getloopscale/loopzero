@@ -6,27 +6,34 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { listMemoryFacts } from 'loopzero-sdk'
+import { stateRoot } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { handleMemoryInfo } from '../../src/commands/session-commands.js'
 import { resetWorkingDirectoryForTest, setWorkingDirectory } from '../../src/working-directory.js'
 
 let dir: string
+let previousStateDir: string | undefined
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'loopcode-facts-'))
-  mkdirSync(join(dir, '.loopzero', 'memory'), { recursive: true })
+  // Since `loopzero-sdk` 0.15.0 the SDK keeps memory in the state root, not in
+  // `<cwd>/.loopzero/memory` (SDK CHANGELOG 0.15.0). The state root is pointed inside this test's
+  // folder, so the real home is never written.
+  previousStateDir = process.env.LOOPZERO_STATE_DIR
+  process.env.LOOPZERO_STATE_DIR = join(dir, 'state')
+  const memory = join(stateRoot(dir), 'memory')
+  mkdirSync(memory, { recursive: true })
   // BLOCKED on the SDK fact writer release: SDK 5.32.0 has no public fact writer, so MEMORY.md is
   // seeded by hand. Switch this to the SDK writer once one is released (loopzero-sdk#1062).
-  writeFileSync(
-    join(dir, '.loopzero', 'memory', 'MEMORY.md'),
-    '# Memory\n\n## Facts\n- prefers tabs\n- uses pnpm\n',
-  )
+  writeFileSync(join(memory, 'MEMORY.md'), '# Memory\n\n## Facts\n- prefers tabs\n- uses pnpm\n')
   setWorkingDirectory(dir)
 })
 
 afterEach(() => {
   resetWorkingDirectoryForTest()
+  if (previousStateDir === undefined) delete process.env.LOOPZERO_STATE_DIR
+  else process.env.LOOPZERO_STATE_DIR = previousStateDir
   rmSync(dir, { recursive: true, force: true })
 })
 

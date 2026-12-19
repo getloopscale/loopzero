@@ -311,15 +311,21 @@ cli
         // Loading the config applies `state.dir` (unless LOOPZERO_STATE_DIR is set) and reads distDir.
         const { loadConfig } = await import('../config/load-config.js')
         const { distDir } = await loadConfig(process.cwd())
-        const { migrateLayoutCommand } = await import('./commands/migrate/layout.js')
         const { defaultResolveSdkVersion } =
           await import('./commands/start/assert-sdk-compatible.js')
+        const { layoutSdkRefusal } = await import('./commands/migrate/layout-sdk-floor.js')
+        // Checked before the migration loads: it imports what only loopzero-sdk 0.15 exports.
+        const refusal = layoutSdkRefusal(defaultResolveSdkVersion())
+        if (refusal !== undefined) {
+          console.error(refusal)
+          process.exitCode = 1
+          return
+        }
+        const { migrateLayoutCommand } = await import('./commands/migrate/layout.js')
         process.exitCode = migrateLayoutCommand({
           projectRoot: process.cwd(),
           apply: Boolean(options.apply),
           distDir,
-          // The SDK this app runs on decides whether its state can leave `.loopzero/` yet.
-          sdkVersion: defaultResolveSdkVersion(),
           print: (line) => {
             console.log(line)
           },
