@@ -80,12 +80,17 @@ export function loadOrCreateSessionId(
   cwd: string,
   generate: () => string,
   root?: string,
-): { readonly sessionId: string; readonly resumed: boolean } {
+): {
+  readonly sessionId: string
+  readonly resumed: boolean
+  /** The pointer write this call started; absent when the framework pointer was found as is. */
+  readonly written?: Promise<void>
+} {
   const rootArg = root === undefined ? [] : ([root] as const)
   const found = loadFrameworkSessionId(cwd, generate, ...rootArg)
   if (found.resumed) return found
   const legacy = readLegacyId(cwd)
   const sessionId = legacy ?? found.sessionId
-  void persistSessionId(cwd, sessionId, undefined, root)
-  return { sessionId, resumed: legacy !== undefined }
+  const written = persistSessionId(cwd, sessionId, undefined, root)
+  return { sessionId, resumed: legacy !== undefined, written }
 }

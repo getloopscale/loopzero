@@ -19,6 +19,13 @@ export interface TuiSession {
   /** True when this launch took its session from a stored pointer rather than minting one. */
   readonly resumed: boolean
 
+  /**
+   * Settles once the pointer write this launch started is over. The write stays fire-and-forget for
+   * the session, and a failure is reported by the persistence layer, so this never rejects. Await
+   * it to know the pointer is on disk without guessing how long a write takes (#97).
+   */
+  readonly pointerWritten: Promise<void>
+
   session: () => string
   setSession: (id: string) => void
 
@@ -47,7 +54,12 @@ export interface SessionOptions {
     cwd: string,
     fresh: () => string,
     root?: string,
-  ) => { readonly sessionId: string; readonly resumed: boolean }
+  ) => {
+    readonly sessionId: string
+    readonly resumed: boolean
+    /** The pointer write the load started, when it started one. */
+    readonly written?: Promise<void>
+  }
   readonly loadConfig?: typeof resolveEffectiveConfig
 }
 
@@ -97,19 +109,22 @@ export function createTuiSession(opts: SessionOptions): TuiSession {
   const freshSession = () => `tui-${randomUUID()}`
   let session: string
   let resumed = false
+  let pointerWritten: Promise<void> = Promise.resolve()
   if (opts.resume === true) {
     const loaded = loadSession(cwd, freshSession, opts.pointerRoot)
     session = loaded.sessionId
     resumed = loaded.resumed
+    if (loaded.written !== undefined) pointerWritten = loaded.written
   } else {
     session = freshSession()
-    void persistSessionId(cwd, session, undefined, opts.pointerRoot)
+    pointerWritten = persistSessionId(cwd, session, undefined, opts.pointerRoot)
   }
   let images: AttachedImage[] | undefined
   let fixedModel: string | undefined
 
   return {
     resumed,
+    pointerWritten,
     cfg: () => cfg,
     reloadConfig: () => {
       cfg = loadConfig({ cwd })

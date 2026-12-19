@@ -18,36 +18,6 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-/**
- * The write is fire-and-forget (`void persistSessionId(...)`), which is how the pre-existing
- * `loadOrCreateSessionId` already did it. The test waits for the file rather than forcing the
- * production path to become synchronous — it measures the behaviour, it does not dictate it.
- */
-async function pointerSettles(file: string): Promise<void> {
-  for (let i = 0; i < 50 && !existsSync(file); i += 1) {
-    await new Promise((r) => setTimeout(r, 10))
-  }
-}
-
-/**
- * Waits for the pointer to hold a SPECIFIC id, which `pointerSettles` cannot do.
- *
- * That one waits for the file to exist, and on a second launch it already does — written by the
- * first. So the second case waited a flat 60ms instead, which is a guess about how long a write
- * takes on the machine running it. It held here and failed on CI: the assertion read the FIRST
- * session's id out of the file, which is what "not yet overwritten" looks like from the outside.
- *
- * Same shape as its sibling, same 500ms ceiling, and it returns the moment the write lands. The
- * assertion after it still fails if the id never arrives — waiting for the right thing removes the
- * flake without removing the check.
- */
-async function pointerHolds(file: string, id: string): Promise<void> {
-  for (let i = 0; i < 50; i += 1) {
-    if (existsSync(file) && readFileSync(file, 'utf8').trim() === id) return
-    await new Promise((r) => setTimeout(r, 10))
-  }
-}
-
 import { sessionPointerPath } from 'loopzero-agents/session'
 
 import { createTuiSession } from '../../src/agent-session/tui-session.js'
@@ -70,7 +40,7 @@ describe('the session pointer', () => {
     const root = newRoot()
     const pointer = sessionPointerPath(CWD, root)
     const s = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false })
-    await pointerSettles(pointer)
+    await s.pointerWritten
     expect(existsSync(pointer), 'nothing wrote the pointer').toBe(true)
     expect(readFileSync(pointer, 'utf8')).toBe(`${s.session()}\n`)
   })
@@ -78,21 +48,22 @@ describe('the session pointer', () => {
   it('is not READ by that launch — the id is fresh even when a pointer already exists', async () => {
     const root = newRoot()
     const pointer = sessionPointerPath(CWD, root)
-    const first = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false }).session()
-    await pointerSettles(pointer)
-    const second = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false }).session()
-    await pointerHolds(pointer, second)
-    expect(second).not.toBe(first)
-    expect(readFileSync(pointer, 'utf8').trim()).toBe(second)
+    const first = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false })
+    await first.pointerWritten
+    const second = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false })
+    await second.pointerWritten
+    expect(second.session()).not.toBe(first.session())
+    expect(readFileSync(pointer, 'utf8').trim()).toBe(second.session())
   })
 
   it('is read when resume IS requested, and the id comes back unchanged', async () => {
     const root = newRoot()
     const pointer = sessionPointerPath(CWD, root)
-    const first = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false }).session()
-    await pointerSettles(pointer)
+    const first = createTuiSession({ cwd: CWD, pointerRoot: root, resume: false })
+    await first.pointerWritten
+    expect(existsSync(pointer)).toBe(true)
     const resumed = createTuiSession({ cwd: CWD, pointerRoot: root, resume: true }).session()
-    expect(resumed).toBe(first)
+    expect(resumed).toBe(first.session())
   })
 })
 
@@ -106,7 +77,7 @@ describe('the legacy pointer', () => {
     expect(s.session()).toBe('tui-legacy')
     expect(s.resumed).toBe(true)
     const pointer = sessionPointerPath(cwd, root)
-    await pointerHolds(pointer, 'tui-legacy')
+    await s.pointerWritten
     expect(readFileSync(pointer, 'utf8')).toBe('tui-legacy\n')
   })
 
@@ -115,14 +86,15 @@ describe('the legacy pointer', () => {
     const cwd = newRoot()
     mkdirSync(join(cwd, '.loopzero'))
     writeFileSync(join(cwd, '.loopzero', 'tui-session'), 'tui-legacy')
-    const first = createTuiSession({ cwd, pointerRoot: root, resume: false }).session()
-    await pointerHolds(sessionPointerPath(cwd, root), first)
+    const first = createTuiSession({ cwd, pointerRoot: root, resume: false })
+    await first.pointerWritten
     const s = createTuiSession({ cwd, pointerRoot: root, resume: true })
-    expect(s.session()).toBe(first)
+    expect(s.session()).toBe(first.session())
   })
 
-  it('reports not resumed when nothing is stored', () => {
+  it('reports not resumed when nothing is stored', async () => {
     const s = createTuiSession({ cwd: newRoot(), pointerRoot: newRoot(), resume: true })
     expect(s.resumed).toBe(false)
+    await s.pointerWritten
   })
 })
