@@ -20,8 +20,12 @@ interface McpCommandDeps {
   projectRoot?: string
   /** Load a TS agent module; defaults to the framework's Vite SSR loader (same transpile as dev). */
   loadModule?: (filePath: string) => Promise<Record<string, unknown>>
-  /** stdio streams; defaults to `readline(process.stdin)` + `process.stdout`. Injected in tests. */
+  /** stdio streams; defaults to lines read from `input` and writes to `write`. Injected in tests. */
   streams?: StdioStreams
+  /** The stream requests arrive on when `streams` is not given; defaults to `process.stdin`. */
+  input?: NodeJS.ReadableStream
+  /** Where responses go when `streams` is not given; defaults to `process.stdout`. */
+  write?: (line: string) => void
   /** Agents dir name (config `agentsDir`); defaults to the loaded config's value ("agents"). Tests inject it. */
   agentsDir?: string
 }
@@ -53,8 +57,8 @@ export async function mcpCommand(name: string, deps: McpCommandDeps = {}): Promi
   const streams =
     deps.streams ??
     ({
-      lines: createInterface({ input: process.stdin }),
-      write: (line: string) => process.stdout.write(line),
+      lines: linesFrom(deps.input ?? process.stdin),
+      write: deps.write ?? ((line: string) => process.stdout.write(line)),
     } satisfies StdioStreams)
 
   try {
@@ -67,4 +71,17 @@ export async function mcpCommand(name: string, deps: McpCommandDeps = {}): Promi
   } finally {
     if (dispose) await dispose()
   }
+}
+
+/**
+ * The lines of `input`, kept from the moment this is called.
+ *
+ * A client sends `initialize` as soon as it starts the server, while the agent module may still be
+ * loading. `readline` emits lines as they arrive and drops them when nobody listens; its async
+ * iterator, created here and not when the serve loop starts, queues them until the loop reads them
+ * (getloopscale/loopzero#132).
+ */
+function linesFrom(input: NodeJS.ReadableStream): AsyncIterable<string> {
+  const iterator = createInterface({ input })[Symbol.asyncIterator]()
+  return { [Symbol.asyncIterator]: () => iterator }
 }

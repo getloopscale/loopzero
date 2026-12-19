@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { PassThrough } from 'node:stream'
 import { describe, expect, it } from 'vitest'
 
 import { mcpCommand } from '../../packages/loopzero/src/cli/commands/mcp.js'
@@ -55,5 +56,34 @@ describe('mcpCommand', () => {
         streams: { lines: lines(), write: () => {} },
       }),
     ).rejects.toThrow(/not found/)
+  })
+
+  // getloopscale/loopzero#132 - an MCP client sends `initialize` as soon as it starts the server,
+  // before the agent module has loaded. That line must still be answered.
+  it('answers a request that arrives on stdin before the agent module has loaded', async () => {
+    const projectRoot = await scaffoldAgent('support')
+    const input = new PassThrough()
+    const written: string[] = []
+    let releaseLoad: () => void = () => {}
+    const loaded = new Promise<void>((resolve) => {
+      releaseLoad = resolve
+    })
+
+    const served = mcpCommand('support', {
+      projectRoot,
+      input,
+      write: (line) => written.push(line),
+      loadModule: async () => {
+        await loaded
+        return { default: defineAgent({ model: 'claude-sonnet-4-6', tools: [] }) }
+      },
+    })
+    input.end(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })}\n`)
+    await new Promise((resolve) => input.once('end', resolve))
+    releaseLoad()
+    await served
+
+    expect(written).toHaveLength(1)
+    expect((JSON.parse(written[0]!) as { id: number }).id).toBe(1)
   })
 })

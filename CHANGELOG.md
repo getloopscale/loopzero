@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero mcp <agent>` answers a request that reaches stdin while the agent module is still loading; it was dropped, so an MCP client that sends `initialize` at start hung (#132).
 - A POST handler run by the Web executor can read the request body with `request.text()` again; the body parser consumed it first, so a webhook could not verify a signature over the raw payload (#133).
 
 ## [create-loopzero 0.4.5, loopzero 0.12.0] - 2026-12-19
