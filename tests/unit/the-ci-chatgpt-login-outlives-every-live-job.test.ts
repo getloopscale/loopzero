@@ -11,7 +11,7 @@ import {
   RENEW_WITHIN_MS,
   RENEWER_WORKFLOW,
   renewLogin,
-} from '../../scripts/chatgpt-ci-login.mjs'
+} from '../../.github/actions/chatgpt-login/login.mjs'
 
 /**
  * The live jobs run on one ChatGPT login whose refresh token is single use. One scheduled writer

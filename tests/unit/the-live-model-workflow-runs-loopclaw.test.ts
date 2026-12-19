@@ -54,7 +54,7 @@ describe('live-model.yml for LoopClaw', () => {
     expect(container.uses).toBe('./.github/workflows/loopclaw-container.yml')
     // Only the secret the container workflow declares, never `secrets: inherit` (zizmor's
     // secrets-inherit), so a secret added to the repository later does not reach it by default.
-    expect(container.secrets).toEqual({ OPENROUTER_API_KEY: '${{ secrets.OPENROUTER_API_KEY }}' })
+    expect(container.secrets).toEqual({ CHATGPT_AUTH_JSON: '${{ secrets.CHATGPT_AUTH_JSON }}' })
     expect(container.if).toBe(
       "github.event_name == 'workflow_dispatch' && inputs.suite == 'loopclaw-container'",
     )
@@ -73,7 +73,7 @@ describe('live-model.yml for LoopClaw', () => {
 
   // S-004 loop-test-audit (TP-D2-skipped): apps/loopclaw/tests/live/*.live.test.ts skip unless
   // LOOPCLAW_LIVE=1, and no job set it, so they skipped green on every push. This step sets it,
-  // with the model and the key, so a missing one fails by name instead of skipping.
+  // with the model and the login, so a missing one fails by name instead of skipping.
   // F-dom-1 / F-wire-4 (B-651): `loopclaw^...` selects only LoopClaw's dependencies, so
   // apps/loopclaw/dist/main.js, which control-plane and instance-profiles spawn, was never built.
   // `loopclaw...` selects LoopClaw and its dependencies; the build script's case below checks that
@@ -87,7 +87,8 @@ describe('live-model.yml for LoopClaw', () => {
     expect(LIVE_STEP.env?.LOOPCLAW_LIVE).toBe('1')
     expect(LIVE_STEP.env?.LOOPCLAW_HOST_TOOLS).toBe('on')
     expect(LIVE_STEP.env?.LOOPCLAW_MODEL).toBe('${{ env.LIVE_MODEL }}')
-    expect(LIVE_STEP.env?.OPENROUTER_API_KEY).toContain('secrets.OPENROUTER_API_KEY')
+    expect(LIVE_STEP.env?.LOOPZERO_AUTH_HOME).toBe('${{ steps.chatgpt.outputs.dir }}')
+    expect(LIVE_STEP.env?.OPENROUTER_API_KEY).toBeUndefined()
     expect(LIVE_STEP.shell).toBe('bash')
     expect(LIVE_STEP.run?.trim()).toMatch(/2>&1 \| node scripts\/redact-key-shapes\.mjs$/)
   })

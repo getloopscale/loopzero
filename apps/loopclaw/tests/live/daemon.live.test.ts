@@ -14,24 +14,37 @@ import { runCommand } from '../../src/run-command.js'
 import { onboard } from '../../src/onboard.js'
 import { type ControlTurn, runControlTurn } from './support/control-turn.js'
 import { platformService } from './support/platform-service.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { ACCESS_TOKEN_SHAPE, copySubscriptionLogin, isSubscriptionModel, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-32 against a real model (B-374, T3.2; B-692): this host's real login service (a `systemd --user`
  * unit, a launchd agent or a Task Scheduler task), installed by
  * `daemonInstall` from a file `onboard` wrote, answers one `/control` turn and is uninstalled. It
- * runs only with LOOPCLAW_LIVE=1, a model key and a built entry: `pnpm --filter loopclaw run build`.
- * Each run uses a fresh profile `t<6 hex>`, so the unit, `~/.loopzero/profiles/<profile>` and the
- * port are its own; `afterEach` removes all three even when the test fails.
+ * runs only with LOOPCLAW_LIVE=1, the model's credential and a built entry: `pnpm --filter loopclaw
+ * run build`. Each run uses a fresh profile `t<6 hex>`, so the unit, `~/.loopzero/profiles/<profile>`
+ * and the port are its own; `afterEach` removes all three even when the test fails.
+ *
+ * On a ChatGPT login (`LOOPCLAW_MODEL=openai-chatgpt/<model>`, as the CI job runs) the profile owns
+ * `LOOPZERO_AUTH_HOME`, so the login, stripped of its refresh token, is copied into the profile's
+ * directory, and onboarding is given the keyless placeholder the product itself uses on that route.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const APP_DIR = fileURLToPath(new URL('../..', import.meta.url))
 const ENTRY = join(APP_DIR, 'dist', 'main.js')
 const HOME = homedir()
 
-/** The workflow's model is an OpenRouter API id; the SDK needs the `openrouter/` prefix to route it there. */
+/** An OpenRouter API id needs the `openrouter/` prefix to route it there; a subscription id is the SDK's own route. */
 function sdkModel(id: string): string {
-  return id.startsWith('openrouter/') ? id : `openrouter/${id}`
+  return id.startsWith('openrouter/') || id.startsWith('openai-chatgpt/') ? id : `openrouter/${id}`
+}
+
+/**
+ * The model the refused-key check runs on. A subscription route reads its login, not the key, so the
+ * check that a refused key ends the turn needs a keyed route: OpenRouter, which answers 401 to any
+ * key it does not know, before the model is looked at.
+ */
+function refusedKeyModel(): string {
+  return isSubscriptionModel() ? 'openrouter/openai/gpt-5-mini' : sdkModel(process.env.LOOPCLAW_MODEL!)
 }
 const SERVICE = platformService(process.platform)
 
@@ -53,8 +66,8 @@ async function freePort(): Promise<number> {
   return address.port
 }
 
-/** A scratch configuration file for a fresh profile, onboarded with `key`, and the io to install it. */
-async function prepare(key: string): Promise<{ port: number; token: string }> {
+/** A scratch configuration file for a fresh profile, onboarded with `key` on `model`, and the io to install it. */
+async function prepare(key: string, model: string): Promise<{ port: number; token: string }> {
   const profile = `t${randomBytes(3).toString('hex')}`
   const dir = mkdtempSync(join(tmpdir(), 'loopclaw-daemon-live-'))
   let output = ''
@@ -65,7 +78,7 @@ async function prepare(key: string): Promise<{ port: number; token: string }> {
   run = { profile, dir, io, output: () => output }
   const port = await freePort()
   await onboard(
-    { yes: true, force: false, model: sdkModel(process.env.LOOPCLAW_MODEL!), apiKeyEnv: 'LIVE_KEY', port: String(port), owners: 'telegram:owner' },
+    { yes: true, force: false, model, apiKeyEnv: 'LIVE_KEY', port: String(port), owners: 'telegram:owner' },
     { env, homeDir: HOME, stdin: new PassThrough(), stdout: sink, isTTY: false },
   )
   // `onboard` always writes LOOPCLAW_WORKSPACE, which a profile refuses to share a start with
@@ -130,9 +143,10 @@ afterEach(async () => {
 
 describe.skipIf(!LIVE)('LoopClaw as a platform service against a real model', () => {
   it('the platform service answers a real-model turn and uninstalls cleanly', { timeout: 120_000 }, async () => {
-    const { apiKey: key } = requireLiveModelKey(`onboarding writes the key into the service configuration, and ${PROFILE_NEEDS_KEY}`)
+    const credentials = requireLiveModel()
     if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing: run pnpm --filter loopclaw run build`)
-    const { port, token } = await prepare(key)
+    const { port, token } = await prepare(credentials.apiKey, sdkModel(credentials.model))
+    if (credentials.kind === 'subscription') copySubscriptionLogin(join(HOME, '.loopzero', 'profiles', run!.profile))
 
     const turn = await installAndTurn(port, token)
 
@@ -140,7 +154,9 @@ describe.skipIf(!LIVE)('LoopClaw as a platform service against a real model', ()
     expect(turn.text.trim().length).toBeGreaterThan(0)
     expect(turn.sinceStartMs).toBeLessThan(60_000)
     const captured = { 'command output': run!.output(), log: serviceLog(), turn: JSON.stringify(turn.frames) }
-    expectAbsent(key, 'the model key', captured)
+    // On a subscription the key is a placeholder, and what must stay out is the login's token.
+    if (credentials.kind === 'key') expectAbsent(credentials.apiKey, 'the model key', captured)
+    else for (const [source, text] of Object.entries(captured)) expect(ACCESS_TOKEN_SHAPE.test(text), `an access token appeared in ${source}`).toBe(false)
     expectAbsent(token, 'the control token', captured)
   })
 
@@ -148,7 +164,7 @@ describe.skipIf(!LIVE)('LoopClaw as a platform service against a real model', ()
     if (!process.env.LOOPCLAW_MODEL) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
     if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing: run pnpm --filter loopclaw run build`)
     const invalid = 'sk-or-v1-invalid-loopclaw-check'
-    const { port, token } = await prepare(invalid)
+    const { port, token } = await prepare(invalid, refusedKeyModel())
 
     const turn = await installAndTurn(port, token)
     const log = serviceLog()

@@ -14,7 +14,7 @@ import {
   waitForListener,
   waitForStartLine,
 } from './support/instance-process.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 /**
  * OC-95 and OC-96 against a started instance and a real model: `loopclaw health` answers 0 while
@@ -24,6 +24,7 @@ import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
  * and a key.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('ops.live.test.ts', PROFILE_NEEDS_KEY)
 const PROFILE = 'ops'
 const roots: string[] = []
 const instances: StartedInstance[] = []
@@ -47,7 +48,7 @@ async function until(condition: () => boolean, what: string, deadlineMs: number)
   }
 }
 
-describe.skipIf(!LIVE)('operating a running instance', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('operating a running instance', () => {
   it(
     'health, doctor and a followed log track an instance through a real-model turn and its stop',
     { timeout: 300_000 },

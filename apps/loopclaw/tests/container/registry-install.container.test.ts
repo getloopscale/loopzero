@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { containerTarget } from './support/container-target.js'
 import { Docker, type DockerResult, parseTurn, TURN_CLIENT } from './support/docker.js'
+import { type ContainerModel, containerModel } from './support/model-credential.js'
 
 /**
  * OC-133, the install the Jetson and Boat guides document: on a clean `ubuntu:22.04` (the JetPack 6
@@ -18,7 +19,8 @@ import { Docker, type DockerResult, parseTurn, TURN_CLIENT } from './support/doc
  * Node comes from the release pinned in `node-release.sha256`, checked against its SHA-256, as a
  * person following the guide installs it from nodejs.org. `LOOPCLAW_REGISTRY_VERSION` picks the
  * published version, by default this checkout's. Runs only with LOOPCLAW_CONTAINER=1 and
- * LOOPCLAW_CONTAINER_PLATFORM=linux/arm64, where Docker and the model key are required.
+ * LOOPCLAW_CONTAINER_PLATFORM=linux/arm64, where Docker and the model's credential are required: a
+ * key, or a ChatGPT login mounted read-only (`support/model-credential.ts`).
  */
 const CONTAINER = process.env.LOOPCLAW_CONTAINER === '1'
 const TARGET = containerTarget(process.env.LOOPCLAW_CONTAINER_PLATFORM)
@@ -30,6 +32,7 @@ const PREFIX = `/home/${USER}/.npm-global`
 
 let docker: Docker | undefined
 let name: string | undefined
+let credential: ContainerModel | undefined
 
 function report(step: string, result: DockerResult): void {
   process.stdout.write(`[${step}] exit ${result.code} in ${result.elapsedMs} ms\n`)
@@ -68,27 +71,28 @@ afterEach(async () => {
     process.stdout.write(`[instance log]\n${log.stdout.slice(-4000)}\n`)
     const config = await current.run(['exec', container, 'cat', CONFIG], 30_000, { capture: false })
     const token = parseEnv(config.stdout).LOOPCLAW_CONTROL_TOKEN ?? ''
-    expect(current.leaks(process.env.OPENROUTER_API_KEY ?? ''), 'commands that printed the model key').toEqual([])
+    expect(credential?.leaks(current) ?? [], 'commands that printed the model credential').toEqual([])
     expect(current.leaks(token), 'commands that printed the control token').toEqual([])
   } finally {
+    credential = undefined
     await current.run(['rm', '-f', container], 60_000)
   }
 }, 120_000)
 
 describe.skipIf(!CONTAINER || TARGET.platform !== 'linux/arm64' || TARGET.skipReason !== undefined)('a clean linux/arm64 container installs LoopClaw from the npm registry', () => {
   it('a clean arm64 container installs the published loopclaw, onboards and replies within 60 s', { timeout: 900_000 }, async () => {
-    if (!process.env.OPENROUTER_API_KEY) throw new Error('LOOPCLAW_CONTAINER=1 needs OPENROUTER_API_KEY')
-    if (!process.env.LOOPCLAW_MODEL) throw new Error('LOOPCLAW_CONTAINER=1 needs LOOPCLAW_MODEL')
+    credential = containerModel()
     docker = Docker.require()
     name = `loopclaw-registry-${randomBytes(4).toString('hex')}`
-    const run = await docker.run(['run', '-d', '--platform', TARGET.platform!, '--name', name, '-e', 'OPENROUTER_API_KEY', '-e', 'LOOPCLAW_MODEL', TARGET.image, 'sleep', 'infinity'], 300_000)
+    const run = await docker.run(['run', '-d', '--platform', TARGET.platform!, '--name', name, ...credential.runArgs, TARGET.image, 'sleep', 'infinity'], 300_000)
     expect(run.code, run.stderr).toBe(0)
     expect((await docker.run(['exec', name, 'uname', '-m'], 30_000)).stdout.trim()).toBe(TARGET.machine)
 
     const prepared = await docker.run(['exec', name, 'bash', '-c', `${TARGET.prepareAsRoot} && ${pinnedNodeAsRoot()}`], 900_000)
     report('prerequisites and node', prepared)
     expect(prepared.code, prepared.stderr.slice(-2000)).toBe(0)
-    expect((await docker.run(['exec', name, 'useradd', '-m', '-s', '/bin/bash', USER], 30_000)).code).toBe(0)
+    // The user takes the runner's uid, so the login mounted read-only (mode 600, the runner's) is its own.
+    expect((await docker.run(['exec', name, 'useradd', '-m', '-s', '/bin/bash', '-o', '-u', String(process.getuid!()), USER], 30_000)).code).toBe(0)
 
     const install = await asUser(`npm install -g loopclaw@${VERSION}`, 600_000)
     report('npm install', install)
@@ -96,7 +100,7 @@ describe.skipIf(!CONTAINER || TARGET.platform !== 'linux/arm64' || TARGET.skipRe
     const version = await asUser('loopclaw --version', 30_000)
     expect(version.stdout.trim()).toBe(VERSION)
 
-    const onboard = await asUser('loopclaw onboard --yes --model "$LOOPCLAW_MODEL" --api-key-env OPENROUTER_API_KEY --port 8787 --owners telegram:owner', 60_000)
+    const onboard = await asUser(`loopclaw onboard --yes --model "$LOOPCLAW_MODEL" --api-key-env ${credential.keyVariable} --port 8787 --owners telegram:owner`, 60_000)
     report('onboard', onboard)
     expect(onboard.code, onboard.stderr).toBe(0)
 

@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { runCli } from '../../src/cli.js'
 import { harness } from '../support/cli-harness.js'
 import { killInstance, type StartedInstance, startInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
+import { skipKeyCheck } from './support/live-model.js'
 
 /**
  * The synthetic channel and `loopclaw qa run` against a real model (OC-161): a LoopClaw process
@@ -18,11 +19,12 @@ import { killInstance, type StartedInstance, startInstance, waitForListener, wai
  * Runs with LOOPCLAW_LIVE=1, LOOPCLAW_MODEL and OPENROUTER_API_KEY.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('qa-lab.live.test.ts', 'a profiled instance keeps its own LOOPZERO_AUTH_HOME, and this check hands it OPENROUTER_API_KEY', process.env, ['OPENROUTER_API_KEY'])
 const APP = fileURLToPath(new URL('../..', import.meta.url))
 const SCENARIOS = join(APP, 'tests', 'live', 'fixtures', 'qa-smoke.qa.json')
 const TSX_LOADER = import.meta.resolve('tsx')
 
-describe.skipIf(!LIVE)('the synthetic channel and QA Lab, live', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('the synthetic channel and QA Lab, live', () => {
   const children: StartedInstance[] = []
   const scratch: string[] = []
 

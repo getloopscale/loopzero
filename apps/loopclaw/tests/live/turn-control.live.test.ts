@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { NEW_CONVERSATION_REPLY, STOPPED_REPLY } from '../../src/channels/reply-handler.js'
 import { killInstance, type StartedInstance, startInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
+import { skipKeyCheck } from './support/live-model.js'
 
 /**
  * `/stop` mid-turn against a real model, on the two chat surfaces that share the sessions' turn
@@ -18,6 +19,7 @@ import { killInstance, type StartedInstance, startInstance, waitForListener, wai
  * Runs with LOOPCLAW_LIVE=1, LOOPCLAW_MODEL and OPENROUTER_API_KEY.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('turn-control.live.test.ts', 'a profiled instance keeps its own LOOPZERO_AUTH_HOME, and this check hands it OPENROUTER_API_KEY', process.env, ['OPENROUTER_API_KEY'])
 const APP = fileURLToPath(new URL('../..', import.meta.url))
 const TSX_LOADER = import.meta.resolve('tsx')
 const WEBCHAT_TOKEN = `live-turn-control-${randomBytes(16).toString('hex')}`
@@ -86,7 +88,7 @@ function partsOf(body: string): StreamPart[] {
 const textOf = (parts: readonly StreamPart[]): string =>
   parts.flatMap((part) => (part.type === 'text-delta' && typeof part.delta === 'string' ? [part.delta] : [])).join('')
 
-describe.skipIf(!LIVE)('/stop mid-turn against a real model, on a channel and on the WebChat', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('/stop mid-turn against a real model, on a channel and on the WebChat', () => {
   beforeAll(async () => {
     if (!process.env.LOOPCLAW_MODEL || !process.env.OPENROUTER_API_KEY) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and OPENROUTER_API_KEY')
     root = mkdtempSync(join(tmpdir(), 'loopclaw-turn-control-live-'))

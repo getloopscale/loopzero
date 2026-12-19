@@ -18,6 +18,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { WEBCHAT_TALK_PATH } from '../../src/voice/talk.js'
 import { stopProcessGroup } from '../stop-process-group.js'
+import { skipKeyCheck } from './support/live-model.js'
 
 /**
  * Talk mode (OC-100) and its wake word (OC-101) against real models, through the BUILT entry
@@ -40,6 +41,7 @@ import { stopProcessGroup } from '../stop-process-group.js'
  * of the instance counts every byte the page posts as audio.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('talk.live.test.ts', 'transcription and speech run on OpenRouter audio models', process.env, ['OPENROUTER_API_KEY'])
 const APP_DIR = fileURLToPath(new URL('../..', import.meta.url))
 const FIXTURES = fileURLToPath(new URL('./fixtures/talk-speech-2026-12-01/', import.meta.url))
 const TOKEN = `live-talk-token-${randomBytes(16).toString('hex')}`
@@ -229,7 +231,7 @@ const isType =
   (event: TalkWireEvent): event is Extract<TalkWireEvent, { type: T }> =>
     event.type === type
 
-describe.skipIf(!LIVE)('talk mode against real models', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('talk mode against real models', () => {
   describe('without a wake word', () => {
     let instance: Instance | undefined
     beforeAll(async () => {

@@ -1,4 +1,4 @@
-# Keeps the ChatGPT login the live jobs run on alive (scripts/chatgpt-ci-login.mjs).
+# Keeps the ChatGPT login the live jobs run on alive (.github/actions/chatgpt-login/login.mjs).
 #
 # The login lives in the CHATGPT_AUTH_JSON organization secret. Its refresh token is single use, so
 # this workflow is the ONLY thing that renews it: once a day, in one concurrency group, it renews
@@ -44,26 +44,22 @@ jobs:
           node-version: '22'
       - name: Build the OAuth client config (loopzero-agents)
         run: node scripts/live-model-build.mjs agents
-      - name: Write the stored login
-        env:
-          CHATGPT_AUTH_JSON: ${{ secrets.CHATGPT_AUTH_JSON }}
-        run: |
-          if [ -z "$CHATGPT_AUTH_JSON" ]; then
-            echo "::error::CHATGPT_AUTH_JSON is empty: sign in with 'loopzero auth login openai' and store the file in the organization secret"
-            exit 1
-          fi
-          umask 077
-          mkdir -p "$RUNNER_TEMP/chatgpt"
-          printf '%s' "$CHATGPT_AUTH_JSON" > "$RUNNER_TEMP/chatgpt/auth.json"
+      - name: Write the stored login, refresh token included
+        id: chatgpt
+        uses: ./.github/actions/chatgpt-login
+        with:
+          auth-json: ${{ secrets.CHATGPT_AUTH_JSON }}
+          for: renewal
       - name: Renew when it ends within five days
         id: renew
         env:
           FORCE: ${{ inputs.force == true }}
+          LOGIN_DIR: ${{ steps.chatgpt.outputs.dir }}
         run: |
           if [ "$FORCE" = true ]; then
-            node scripts/chatgpt-ci-login.mjs renew "$RUNNER_TEMP/chatgpt" --force
+            node .github/actions/chatgpt-login/login.mjs renew "$LOGIN_DIR" --force
           else
-            node scripts/chatgpt-ci-login.mjs renew "$RUNNER_TEMP/chatgpt"
+            node .github/actions/chatgpt-login/login.mjs renew "$LOGIN_DIR"
           fi
       - name: Token that may write organization secrets
         id: app-token
@@ -79,9 +75,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           ORG: ${{ github.repository_owner }}
+          LOGIN_DIR: ${{ steps.chatgpt.outputs.dir }}
         run: >-
           gh secret set CHATGPT_AUTH_JSON --org "$ORG" --visibility selected
-          --repos loopzero,loopzero-sdk,loopzero-plugins < "$RUNNER_TEMP/chatgpt/auth.json"
-      - name: Remove the login from the runner
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/chatgpt"
+          --repos loopzero,loopzero-sdk,loopzero-plugins < "$LOGIN_DIR/auth.json"

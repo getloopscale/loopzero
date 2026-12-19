@@ -10,7 +10,7 @@ import WebSocket from 'ws'
 
 import { ENTRY, killInstance, startInstance, type StartedInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
 import { turnFailedError } from './support/turn-failed.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 /**
  * FR-013 (B-375, AC-016, AC-017): an imported Claude Code setup and an imported Hermes setup, each
@@ -21,6 +21,7 @@ import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
  * settings in the environment; skipped otherwise. Build first: `pnpm --filter loopclaw run build`.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('migration.live.test.ts', PROFILE_NEEDS_KEY)
 const APP = fileURLToPath(new URL('../..', import.meta.url))
 const IMPORT_ENTRY = join(APP, 'dist', 'import-main.js')
 const MCP_SERVER = fileURLToPath(new URL('./fixtures/token-mcp-server.mjs', import.meta.url))
@@ -127,7 +128,7 @@ function hermesHome(root: string, tokens: Tokens): string[] {
   return ['--from', 'hermes', '--source', source]
 }
 
-describe.skipIf(!LIVE)('an imported setup against a real model', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('an imported setup against a real model', () => {
   const children: StartedInstance[] = []
   const scratch: string[] = []
 

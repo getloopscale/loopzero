@@ -4,12 +4,34 @@
  * framework's preflight and live suite resolve it through `scripts/live-model.mjs`. LoopCode reaches
  * loopzero only through published entry points, so the rule is restated here; a root loopzero test
  * (`tests/unit/every-live-step-resolves-the-same-model.test.ts`) pins the two equal, case for case.
+ *
+ * The default runs on a ChatGPT login (`openai-chatgpt/`) read from `LOOPZERO_AUTH_HOME`.
  */
-export const DEFAULT_LIVE_MODEL = 'openai/gpt-5-mini'
+export const DEFAULT_LIVE_MODEL = 'openai-chatgpt/gpt-5.6-luna'
+
+const SUBSCRIPTION_PREFIX = 'openai-chatgpt/'
+
+/** The variable that names the directory holding the login's `auth.json`. */
+export const LOGIN_HOME_VARIABLE = 'LOOPZERO_AUTH_HOME'
 
 export function resolveLiveModel(env: Record<string, string | undefined>): string {
   const configured = (env.LIVE_MODEL ?? '').trim()
   return configured === '' ? DEFAULT_LIVE_MODEL : configured
+}
+
+export function isSubscriptionModel(model: string): boolean {
+  return model.startsWith(SUBSCRIPTION_PREFIX)
+}
+
+/**
+ * The variables that hold the credential of the job's model: the login's directory on the
+ * subscription route, `keyNames` otherwise.
+ */
+export function liveCredentialNames(
+  env: Record<string, string | undefined>,
+  keyNames: readonly string[],
+): readonly string[] {
+  return isSubscriptionModel(resolveLiveModel(env)) ? [LOGIN_HOME_VARIABLE] : keyNames
 }
 
 /**

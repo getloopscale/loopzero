@@ -1,9 +1,9 @@
 /**
  * The ChatGPT login the live jobs run on, kept in the `CHATGPT_AUTH_JSON` organization secret.
  *
- *   node scripts/chatgpt-ci-login.mjs renew <dir>     (the scheduled `chatgpt-ci-login` workflow)
- *   node scripts/chatgpt-ci-login.mjs renew <dir> --force   (renew now, to prove the write-back)
- *   node scripts/chatgpt-ci-login.mjs for-job <dir>   (every live job, before its tests)
+ *   node .github/actions/chatgpt-login/login.mjs renew <dir>     (the scheduled `chatgpt-ci-login` workflow)
+ *   node .github/actions/chatgpt-login/login.mjs renew <dir> --force   (renew now, to prove the write-back)
+ *   node .github/actions/chatgpt-login/login.mjs for-job <dir>   (every live job, before its tests)
  *
  * `<dir>` holds `auth.json`, the file `loopzero auth login openai` writes under `LOOPZERO_AUTH_HOME`.
  *
@@ -134,7 +134,7 @@ export function loginForJob(dir, now) {
  * `./auth` subpath resolves only for `import`, which no other package here can do on its behalf.
  */
 async function codexOAuth() {
-  const url = new URL('../packages/agents/dist/auth.js', import.meta.url)
+  const url = new URL('../../../packages/agents/dist/auth.js', import.meta.url)
   const { CODEX_PROVIDER } = await import(url.href)
   return CODEX_PROVIDER.oauth
 }
@@ -147,7 +147,7 @@ async function main(argv) {
     (command !== 'renew' && command !== 'for-job') ||
     (flag !== undefined && !force)
   ) {
-    throw new Error('usage: chatgpt-ci-login.mjs renew <dir> [--force] | for-job <dir>')
+    throw new Error('usage: login.mjs renew <dir> [--force] | for-job <dir>')
   }
   const now = Date.now()
   if (command === 'for-job') {

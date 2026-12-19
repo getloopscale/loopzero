@@ -17,7 +17,7 @@ import {
   waitForStartLine,
 } from './support/instance-process.js'
 import { turnFailedError } from './support/turn-failed.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 /**
  * B-514 (OC-28, profile half): two LoopClaw processes on one host, profiles `a` and `b`, one scratch
@@ -27,6 +27,7 @@ import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
  * settings in the environment; skipped otherwise. Build first: `pnpm --filter loopclaw run build`.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('instance-profiles.live.test.ts', PROFILE_NEEDS_KEY)
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 
 function modelEnv(): Record<string, string> {
@@ -118,7 +119,7 @@ describe.skipIf(!LIVE)('several LoopClaw instances on one host', () => {
     return { a: a!, b: b!, lineA, lineB, home, cwd }
   }
 
-  it('two profiled instances keep separate state and report distinct labels on a real-model turn', async () => {
+  it.skipIf(KEY_SKIP)('two profiled instances keep separate state and report distinct labels on a real-model turn', async () => {
     const { a, b, lineA, lineB, home, cwd } = await startBoth()
     const ps = (instance: StartedInstance) => execFileSync('ps', ['-o', 'args=', '-p', String(instance.child.pid)]).toString().trim()
     const titles = [ps(a), ps(b)]
@@ -168,7 +169,7 @@ describe.skipIf(!LIVE)('several LoopClaw instances on one host', () => {
     expect(elapsed).toBeLessThan(33_000)
   })
 
-  it('prints neither model key nor control token from either instance', async () => {
+  it.skipIf(KEY_SKIP)('prints neither model key nor control token from either instance', async () => {
     const { a, b } = await startBoth()
     await turn(a, 'Reply OK.')
     await Promise.all([stopInstance(a.child, 'a'), stopInstance(b.child, 'b')])

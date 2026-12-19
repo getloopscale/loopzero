@@ -57,6 +57,11 @@ export class Docker {
     if (secret === '') return []
     return this.captures.filter((capture) => capture.output.includes(secret)).map((capture) => capture.command)
   }
+
+  /** The commands whose captured output matches `shape` (a credential whose value is never in this process), by label. */
+  leaksMatching(shape: RegExp): string[] {
+    return this.captures.filter((capture) => shape.test(capture.output)).map((capture) => capture.command)
+  }
 }
 
 /** Polls `check` until it answers true, failing at the deadline with `what` named. */

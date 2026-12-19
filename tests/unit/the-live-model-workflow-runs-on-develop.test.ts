@@ -17,7 +17,7 @@ interface Step {
   run?: string
   shell?: string
   env?: Record<string, string>
-  with?: Record<string, unknown>
+  with?: Record<string, string>
 }
 
 interface Job {
@@ -39,7 +39,8 @@ interface Workflow {
   jobs: Record<string, Job>
 }
 
-const PATH = resolve(__dirname, '../../.github/workflows/live-model.yml')
+const ROOT = resolve(__dirname, '../..')
+const PATH = resolve(ROOT, '.github/workflows/live-model.yml')
 const RAW = readFileSync(PATH, 'utf8')
 const WORKFLOW = parse(RAW) as Workflow
 const JOBS = Object.values(WORKFLOW.jobs)
@@ -112,20 +113,20 @@ describe('live-model.yml', () => {
     expect(at('live-model-build.mjs loopclaw')).toBeLessThan(at('test:live'))
   })
 
-  it('hands the key only through step env and never names it in a run line', () => {
-    // 3 step envs in live-model and 2 in loopclaw-live, plus the one secret each called LoopClaw
+  // The login's own steps are pinned for every live job in every-live-job-runs-on-the-chatgpt-login.
+  it('hands the ChatGPT login only through step env, once per job, and never the OpenRouter key', () => {
+    // One login step in live-model and one in loopclaw-live, plus the one secret each called LoopClaw
     // workflow declares (#1395).
-    expect(RAW.match(/secrets\.OPENROUTER_API_KEY/g)).toHaveLength(7)
-    for (const called of ['loopclaw-container', 'loopclaw-daemon']) {
-      expect(WORKFLOW.jobs[called].secrets).toEqual({
-        OPENROUTER_API_KEY: '${{ secrets.OPENROUTER_API_KEY }}',
-      })
+    expect(RAW.match(/secrets\.CHATGPT_AUTH_JSON/g)).toHaveLength(4)
+    expect(RAW).not.toContain('OPENROUTER_API_KEY')
+    for (const steps of [STEPS, LOOPCLAW_STEPS]) {
+      const login = steps.filter((step) =>
+        (step.with?.['auth-json'] ?? '').includes('secrets.CHATGPT_AUTH_JSON'),
+      )
+      expect(login).toHaveLength(1)
+      expect(login[0]?.uses).toBe('./.github/actions/chatgpt-login')
+      expect(JSON.stringify(steps.map((step) => step.env ?? {}))).not.toContain('secrets.')
     }
-    const fromEnv = ALL_STEPS.filter((step) =>
-      (step.env?.OPENROUTER_API_KEY ?? '').includes('secrets.OPENROUTER_API_KEY'),
-    )
-    expect(fromEnv).toHaveLength(5)
-    for (const step of ALL_STEPS) expect(step.run ?? '').not.toContain('OPENROUTER_API_KEY')
   })
 
   it('leaves no git credential in the checkout', () => {
@@ -143,8 +144,9 @@ describe('live-model.yml', () => {
     expect(build).toBeLessThan(suite)
   })
 
-  it('requires the key in the suite step', () => {
+  it('requires a credential, the ChatGPT login, in the suite step', () => {
     expect(SUITE.env?.LOOPZERO_LIVE_REQUIRED).toBe('1')
+    expect(SUITE.env?.LOOPZERO_AUTH_HOME).toBe('${{ steps.chatgpt.outputs.dir }}')
   })
 
   // A job cancelled at its time limit has to show which test it was in: the default reporter prints
@@ -161,10 +163,21 @@ describe('live-model.yml', () => {
 
   // ADR-0021: a job that handles a credential pins every action by commit, never a moving tag
   // (loop-code-review #67).
+  // An action under ./.github/actions is this repository's own code at the checked-out commit, so it
+  // is pinned by the checkout; the actions it runs in turn are held to the same rule.
   it('pins every action the key-bearing job uses to a 40-character commit', () => {
-    const unpinned = ALL_STEPS.flatMap((s) => (s.uses === undefined ? [] : [s.uses])).filter(
+    const local = (uses: string) => uses.startsWith('./.github/actions/')
+    const used = ALL_STEPS.flatMap((s) => (s.uses === undefined ? [] : [s.uses]))
+    const nested = used.filter(local).flatMap((uses) => {
+      const action = parse(readFileSync(resolve(ROOT, uses, 'action.yml'), 'utf8')) as {
+        runs: { steps?: Step[] }
+      }
+      return (action.runs.steps ?? []).flatMap((s) => (s.uses === undefined ? [] : [s.uses]))
+    })
+    const unpinned = [...used.filter((uses) => !local(uses)), ...nested].filter(
       (uses) => !/@[0-9a-f]{40}$/.test(uses),
     )
+    expect(used.filter(local).length).toBeGreaterThan(0)
     expect(unpinned).toEqual([])
     expect(RAW).not.toMatch(/ignore\[unpinned-uses\]/)
   })
@@ -182,11 +195,11 @@ describe('live-model.yml', () => {
 
   // F-2f1674cd (B-407): the A2A real-model test ran only under `pnpm --filter loopcode test` in
   // ci.yml, which holds no provider key, so it skipped green on every push.
-  it('runs the A2A real-model test after the build, with the key required and redacted', () => {
+  it('runs the A2A real-model test after the build, with the login required and redacted', () => {
     const a2a = stepIndex('--filter ./apps/loopcode --fail-if-no-match test:live')
     expect(a2a).toBeGreaterThan(stepIndex('live-model-build.mjs agents'))
     const A2A_SUITE = STEPS[a2a] as Step
-    expect(A2A_SUITE.env?.OPENROUTER_API_KEY).toContain('secrets.OPENROUTER_API_KEY')
+    expect(A2A_SUITE.env?.LOOPZERO_AUTH_HOME).toBe('${{ steps.chatgpt.outputs.dir }}')
     expect(A2A_SUITE.env?.LOOPZERO_LIVE_REQUIRED).toBe('1')
     expect(A2A_SUITE.shell).toBe('bash')
     expect(A2A_SUITE.run?.trim()).toMatch(/2>&1 \| node scripts\/redact-key-shapes\.mjs$/)
@@ -229,8 +242,13 @@ describe('live-model.yml', () => {
     const source = readFileSync(configPath, 'utf8')
     expect(source).toContain(`include: ['${A2A_LIVE_TEST}']`)
     expect(existsSync(resolve(LOOPCODE, A2A_LIVE_TEST))).toBe(true)
-    expect(source).toContain("assertProviderKeyWhenRequired } from 'loopzero-agents/testing'")
-    expect(source).toContain('assertProviderKeyWhenRequired(process.env)')
+    expect(source).toContain(
+      "import { assertProviderKeyWhenRequired, LIVE_KEY_NAMES } from 'loopzero-agents/testing'",
+    )
+    // On the subscription model the login's directory is the credential the guard requires.
+    expect(source).toContain(
+      'assertProviderKeyWhenRequired(process.env, { names: liveCredentialNames(process.env, LIVE_KEY_NAMES) })',
+    )
   })
 
   // One workflow-level LIVE_MODEL feeds the preflights and the live steps of both jobs, and its

@@ -10,7 +10,7 @@
  * real output, and that the verdict this layer computes matches what the model said. One case is
  * built to pass and one to fail, so a run that scored everything the same way cannot go green.
  *
- * Prints which key variable is present (never its value), the model id, and each case's input,
+ * Prints which credential variable is present (never its value), the model id, and each case's input,
  * redacted output, mean score and verdict.
  */
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -24,20 +24,10 @@ import { Scorers, runAgentEvals } from '../../src/evals-entry.js'
 
 import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
 
+import { hasLiveCredential, liveApiKey, liveCredentialName } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'
-import { LIVE_KEY_NAMES } from './require-provider-key.js'
 
 const MODEL = resolveSdkLiveModel(process.env)
-const PRESENT_KEYS = LIVE_KEY_NAMES.filter((n) => (process.env[n]?.trim() ?? '') !== '')
-const HAS_KEY = PRESENT_KEYS.length > 0
-
-function apiKey(): string {
-  for (const n of LIVE_KEY_NAMES) {
-    const v = process.env[n]?.trim()
-    if (v !== undefined && v !== '') return v
-  }
-  throw new Error(`no provider key present: none of ${LIVE_KEY_NAMES.join(', ')} is set`)
-}
 
 const workDirs: string[] = []
 
@@ -45,9 +35,9 @@ afterAll(() => {
   for (const dir of workDirs) rmSync(dir, { recursive: true, force: true })
 })
 
-describe.skipIf(!HAS_KEY)('LIVE — runAgentEvals against a real provider', () => {
+describe.skipIf(!hasLiveCredential())('LIVE: runAgentEvals against a real provider', () => {
   it('reports one pass and one fail for a case built to pass and a case built to fail', async () => {
-    console.log(`[live] provider key present: ${PRESENT_KEYS.join(', ')}`)
+    console.log(`[live] credential present: ${liveCredentialName()}`)
     console.log(`[live] model: ${MODEL}`)
 
     const cwd = mkdtempSync(join(tmpdir(), 'live-agent-evals-'))
@@ -63,7 +53,7 @@ describe.skipIf(!HAS_KEY)('LIVE — runAgentEvals against a real provider', () =
 
     const result = await runAgentEvals({
       agent,
-      apiKey: apiKey(),
+      apiKey: liveApiKey(),
       // The agent declares no tools, so no approval request can arise; refusing is the safe reading.
       approvals: { kind: 'auto-reject', reason: 'live eval proof: the agent has no tools' },
       cases: [

@@ -20,19 +20,10 @@ import type { LoopStrategy, LoopOutcome } from '../../src/loop/loop-strategy.js'
 
 import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
 
+import { hasLiveCredential, liveApiKey } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'
 
 const MODEL = resolveSdkLiveModel(process.env)
-const KEYS = ['OPENROUTER_API_KEY', 'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'LOOPZERO_API_KEY']
-const HAS_KEY = KEYS.some((n) => (process.env[n] ?? '').length > 0)
-
-function apiKey(): string {
-  for (const n of KEYS) {
-    const v = process.env[n]
-    if (v !== undefined && v.length > 0) return v
-  }
-  throw new Error('no provider key present')
-}
 
 class CounterTools {
   static readonly tools: ToolDeclaration[] = [
@@ -51,7 +42,7 @@ class CounterTools {
   }
 }
 
-describe.skipIf(!HAS_KEY)('LIVE — custom loopStrategy against a real provider', () => {
+describe.skipIf(!hasLiveCredential())('LIVE: custom loopStrategy against a real provider', () => {
   it('a custom stop criterion drives a real run and the runner ceiling bounds it', async () => {
     const rounds: number[] = []
     // Custom: keep going while the model is still calling tools — but the runner caps it at 2.
@@ -85,7 +76,7 @@ describe.skipIf(!HAS_KEY)('LIVE — custom loopStrategy against a real provider'
     )
 
     const result = await runner.run('Use the tick tool, then report the counter.', {
-      apiKey: apiKey(),
+      apiKey: liveApiKey(),
     })
 
     console.log(`[live] rounds observed by the custom shouldContinue: ${JSON.stringify(rounds)}`)

@@ -10,7 +10,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { runControlTurn } from './support/control-turn.js'
 import { killInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 /**
  * OC-93 end to end, through the `loopclaw` command an operator runs (the built `dist/cli.js`) and a
@@ -25,6 +25,7 @@ import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
  * through /proc).
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.platform === 'linux'
+const KEY_SKIP = skipKeyCheck('ops-config.live.test.ts', PROFILE_NEEDS_KEY)
 const CLI = join(fileURLToPath(new URL('../..', import.meta.url)), 'dist', 'cli.js')
 const PROFILE = 'ops-config'
 const TURN_MS = 120_000
@@ -71,7 +72,7 @@ async function until(condition: () => boolean, what: string, deadlineMs: number)
   }
 }
 
-describe.skipIf(!LIVE)('the configuration of a running instance through the loopclaw command', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('the configuration of a running instance through the loopclaw command', () => {
   it(
     'doctor, status, a real-model turn, a hot-reloaded model and the logs, all on one configuration file',
     { timeout: TURN_MS * 4 },

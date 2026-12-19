@@ -1,5 +1,5 @@
 /**
- * Types for `chatgpt-ci-login.mjs`, so the root test imports it without a suppression. The script
+ * Types for `login.mjs`, so the root test imports it without a suppression. The script
  * stays `.mjs` because the workflows run it through plain `node`, with no build.
  */
 import type { OAuthProviderConfig } from 'loopzero-sdk/auth'

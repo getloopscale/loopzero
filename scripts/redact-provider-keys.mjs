@@ -1,13 +1,19 @@
 /**
  * The one rule that keeps a provider key out of the live-model job's log (B-415, NFR-004): any run
- * of 8 or more characters of the configured key, and any `sk-or-v1-` prefix with the hex after it,
- * becomes `***`. Three callers share it: the preflight, the stdin filter the suite step pipes
+ * of 8 or more characters of the configured key, any `sk-or-v1-` prefix with the hex after it, and
+ * any access-token shape (a JWT, which the ChatGPT login the live jobs run on carries) becomes `***`. Three callers share it: the preflight, the stdin filter the suite step pipes
  * through, and the live suite's `redactThenCut`. It lives in its own module so a change to how the
  * preflight talks to the provider never reaches the code that redacts its answer.
  */
 // The prefix at any length, with whatever hex follows it: a head cut a few digits after the prefix
 // is still a fragment of some key (B-415, audit L1, review #121).
 const KEY_SHAPE = /sk-or-v1-[0-9a-f]*/gi
+// A JWT, or any cut of one: each of its segments that holds JSON is base64url starting `eyJ` (`{"`),
+// so a head cut, a payload alone or the whole token all match, with the dot-joined segments after
+// it. Ten characters after `eyJ` keep words such as "heyJude" out. The filter never knows the
+// token's value (the job's login file is read only by the processes that use it), so this shape is
+// what keeps it out of the log.
+const ACCESS_TOKEN_SHAPE = /eyJ[A-Za-z0-9_-]{10,}(?:\.[A-Za-z0-9_-]*)*/g
 // The shortest run of the configured key that is redacted on its own. Shorter runs turn up in
 // ordinary hex output (a commit SHA, a request id) by chance, and say little about the key.
 export const MIN_KEY_FRAGMENT = 8
@@ -65,9 +71,9 @@ function keyRunSpans(text, key) {
 }
 
 /**
- * Replace every run of 8 or more characters of the configured key, and every `sk-or-v1-` prefix
- * with the hex that follows it, with `***`. Both are found on the original text and their spans
- * merged, so neither pass can hide text from the other: redacting the configured key's own prefix
+ * Replace every run of 8 or more characters of the configured key, every `sk-or-v1-` prefix with
+ * the hex that follows it, and every access-token shape, with `***`. All are found on the original
+ * text and their spans merged, so neither pass can hide text from the other: redacting the configured key's own prefix
  * as a run first used to leave another key's prefix unmatched and its hex in the log (B-415,
  * F-9fe94e30). Overlapping or adjacent spans become one `***`.
  * @param {string} text
@@ -75,7 +81,9 @@ function keyRunSpans(text, key) {
  * @returns {string}
  */
 export function redact(text, key) {
-  const shapeSpans = [...text.matchAll(KEY_SHAPE)].map((m) => [m.index, m.index + m[0].length])
+  const shapeSpans = [...text.matchAll(KEY_SHAPE), ...text.matchAll(ACCESS_TOKEN_SHAPE)].map(
+    (m) => [m.index, m.index + m[0].length],
+  )
   const merged = []
   for (const [start, end] of [...keyRunSpans(text, key), ...shapeSpans].sort(
     (x, y) => x[0] - y[0],

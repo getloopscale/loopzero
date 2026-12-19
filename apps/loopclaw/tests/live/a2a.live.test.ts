@@ -17,9 +17,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { runControlTurn } from './support/control-turn.js'
 import { throwUnlessFinished } from './support/turn-failed.js'
 import { ENTRY, killInstance, startInstance, type StartedInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('a2a.live.test.ts', PROFILE_NEEDS_KEY)
 const LIVE_TIMEOUT_MS = 300_000
 
 /** The model and key from the environment, and the owner settings every start requires (B-371). */
@@ -36,7 +37,7 @@ function fixtureEnv(): Record<string, string> {
 
 const answeredLines = (output: string): string[] => output.split('\n').filter((line) => line.includes('a2a: message/send answered'))
 
-describe.skipIf(!LIVE)('A2A between two LoopClaw instances', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('A2A between two LoopClaw instances', () => {
   const children: StartedInstance[] = []
   const scratch: string[] = []
 

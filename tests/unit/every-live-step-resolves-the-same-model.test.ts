@@ -4,12 +4,16 @@ import { basename, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
+  DEFAULT_LIVE_MODEL as LOOPCODE_DEFAULT,
+  liveCredentialNames as credentialNamesInLoopCode,
   resolveLiveModel as resolveInLoopCode,
   resolveSdkLiveModel as resolveSdkInLoopCode,
 } from '../../apps/loopcode/packages/agent/tests/live/live-model.js'
 import { DEFAULT_LIVE_MODEL as PREFLIGHT_DEFAULT } from '../../scripts/live-model-preflight.mjs'
 import {
   DEFAULT_LIVE_MODEL,
+  isSubscriptionModel,
+  liveCredentialNames,
   resolveLiveModel,
   resolveSdkLiveModel,
 } from '../../scripts/live-model.mjs'
@@ -70,8 +74,16 @@ describe('resolveLiveModel', () => {
     expect(resolveLiveModel(env)).toBe(model)
   })
 
-  it('is the default the preflight exports', () => {
+  // The OpenRouter key's monthly limit ran out on 2026-12-19, and the live jobs moved to the owner's
+  // ChatGPT login; gpt-5.6-luna is a model that login answers (gpt-5.4 and gpt-5.5 do not).
+  it('defaults to the ChatGPT subscription route', () => {
+    expect(DEFAULT_LIVE_MODEL).toBe('openai-chatgpt/gpt-5.6-luna')
+    expect(isSubscriptionModel(DEFAULT_LIVE_MODEL)).toBe(true)
+  })
+
+  it('is the default the preflight exports, and the one LoopCode restates', () => {
     expect(PREFLIGHT_DEFAULT).toBe(DEFAULT_LIVE_MODEL)
+    expect(LOOPCODE_DEFAULT).toBe(DEFAULT_LIVE_MODEL)
   })
 
   // LoopCode reaches loopzero only through published entry points, so it restates the resolver
@@ -83,11 +95,36 @@ describe('resolveLiveModel', () => {
 
 describe('resolveSdkLiveModel', () => {
   it.each([
-    [{}, `openrouter/${DEFAULT_LIVE_MODEL}`],
+    [{}, DEFAULT_LIVE_MODEL],
+    [{ LIVE_MODEL: ' openai-chatgpt/gpt-6-luna ' }, 'openai-chatgpt/gpt-6-luna'],
     [{ LIVE_MODEL: '  anthropic/claude-x ' }, 'openrouter/anthropic/claude-x'],
     [{ LIVE_MODEL: 'openrouter/anthropic/claude-x' }, 'openrouter/anthropic/claude-x'],
   ] as [Record<string, string | undefined>, string][])('resolves %j to %j', (env, model) => {
     expect(resolveSdkLiveModel(env)).toBe(model)
+  })
+})
+
+/**
+ * Which variables hold the credential of the job's model: the login's directory on the ChatGPT
+ * route, the provider keys otherwise. The live-suite guards fail a required run with none of them
+ * set, so a subscription job without its login is red by name, never skipped green.
+ */
+const KEY_NAMES = ['OPENROUTER_API_KEY', 'LOOPZERO_API_KEY'] as const
+const CREDENTIAL_CASES: [Record<string, string | undefined>, readonly string[]][] = [
+  [{}, ['LOOPZERO_AUTH_HOME']],
+  [{ LIVE_MODEL: '  ' }, ['LOOPZERO_AUTH_HOME']],
+  [{ LIVE_MODEL: 'openai-chatgpt/gpt-6-luna' }, ['LOOPZERO_AUTH_HOME']],
+  [{ LIVE_MODEL: 'anthropic/claude-x' }, KEY_NAMES],
+  [{ LIVE_MODEL: 'openrouter/openai-chatgpt/x' }, KEY_NAMES],
+]
+
+describe('liveCredentialNames', () => {
+  it.each(CREDENTIAL_CASES)('names the credential of %j as %j', (env, names) => {
+    expect(liveCredentialNames(env, KEY_NAMES)).toEqual(names)
+  })
+
+  it.each(CREDENTIAL_CASES)('agrees with LoopCode on %j', (env, names) => {
+    expect(credentialNamesInLoopCode(env, KEY_NAMES)).toEqual(names)
   })
 })
 
@@ -128,6 +165,15 @@ describe('the live files', () => {
 
   it.each(jobModelFiles)('%s resolves its SDK-routed model through resolveSdkLiveModel', (file) => {
     expect(readFileSync(file, 'utf8')).toMatch(/const MODEL = resolveSdkLiveModel\(process\.env\)/)
+  })
+
+  // A file that picked its own key could run the subscription model with an OpenRouter key, or skip
+  // green on a subscription job; one helper decides which credential the job's model runs on.
+  it.each(jobModelFiles)('%s takes its credential from live-credential.ts', (file) => {
+    const code = readFileSync(file, 'utf8')
+    expect(code).toMatch(/import \{[^}]*\bliveApiKey\b[^}]*\} from '\.\/live-credential\.js'/)
+    expect(code).toMatch(/describe\.skipIf\(!hasLiveCredential\(\)\)/)
+    expect(code).not.toMatch(/process\.env\[\w+\]/)
   })
 
   it('resolves the LoopCode A2A model through resolveLiveModel', () => {

@@ -26,20 +26,10 @@ import { createHandoffConversation } from '../../src/handoff/handoff-conversatio
 
 import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
 
+import { hasLiveCredential, liveApiKey, liveCredentialName } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'
-import { LIVE_KEY_NAMES } from './require-provider-key.js'
 
 const MODEL = resolveSdkLiveModel(process.env)
-const PRESENT_KEYS = LIVE_KEY_NAMES.filter((n) => (process.env[n]?.trim() ?? '') !== '')
-const HAS_KEY = PRESENT_KEYS.length > 0
-
-function apiKey(): string {
-  for (const n of LIVE_KEY_NAMES) {
-    const v = process.env[n]?.trim()
-    if (v !== undefined && v !== '') return v
-  }
-  throw new Error(`no provider key present: none of ${LIVE_KEY_NAMES.join(', ')} is set`)
-}
 
 function liveAgent(name: string, systemPrompt: string) {
   return { name, compiled: { ...applyCapabilities([new ModelCapability(MODEL)]), systemPrompt } }
@@ -65,29 +55,32 @@ afterAll(() => {
   for (const dir of workDirs) rmSync(dir, { recursive: true, force: true })
 })
 
-describe.skipIf(!HAS_KEY)('LIVE — a handoff between two agents on a real provider', () => {
-  it('a real model hands the conversation to billing, which answers the next turn', async () => {
-    console.log(`[live] provider key present: ${PRESENT_KEYS.join(', ')}`)
-    console.log(`[live] model: ${MODEL}`)
+describe.skipIf(!hasLiveCredential())(
+  'LIVE: a handoff between two agents on a real provider',
+  () => {
+    it('a real model hands the conversation to billing, which answers the next turn', async () => {
+      console.log(`[live] credential present: ${liveCredentialName()}`)
+      console.log(`[live] model: ${MODEL}`)
 
-    const dir = mkdtempSync(join(tmpdir(), 'live-handoff-'))
-    workDirs.push(dir)
-    const opts = { apiKey: apiKey(), cwd: dir, baseDir: dir }
+      const dir = mkdtempSync(join(tmpdir(), 'live-handoff-'))
+      workDirs.push(dir)
+      const opts = { apiKey: liveApiKey(), cwd: dir, baseDir: dir }
 
-    const conv = createHandoffConversation({ agents: [TRIAGE, BILLING], initial: 'triage' })
+      const conv = createHandoffConversation({ agents: [TRIAGE, BILLING], initial: 'triage' })
 
-    const first = await conv.send('I bought headphones last week and I want a refund.', opts)
-    for (const call of first.toolCalls) {
-      console.log(
-        `[live] tool call: ${call.name} ${redactThenCut(JSON.stringify(call.input ?? {}), 200)}`,
-      )
-    }
-    const second = await conv.send('The order number is 4471. How long will it take?', opts)
-    console.log(`[live] responder: ${second.responder}`)
-    console.log(`[live] second answer: ${redactThenCut(second.response, 200)}`)
+      const first = await conv.send('I bought headphones last week and I want a refund.', opts)
+      for (const call of first.toolCalls) {
+        console.log(
+          `[live] tool call: ${call.name} ${redactThenCut(JSON.stringify(call.input ?? {}), 200)}`,
+        )
+      }
+      const second = await conv.send('The order number is 4471. How long will it take?', opts)
+      console.log(`[live] responder: ${second.responder}`)
+      console.log(`[live] second answer: ${redactThenCut(second.response, 200)}`)
 
-    expect(first.handoff?.to).toBe('billing')
-    expect(second.responder).toBe('billing')
-    expect(second.response).toContain('BILLING:')
-  }, 120_000)
-})
+      expect(first.handoff?.to).toBe('billing')
+      expect(second.responder).toBe('billing')
+      expect(second.response).toContain('BILLING:')
+    }, 120_000)
+  },
+)

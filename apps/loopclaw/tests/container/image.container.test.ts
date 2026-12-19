@@ -9,12 +9,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { runControlTurn } from '../live/support/control-turn.js'
 import { Docker, waitUntil } from './support/docker.js'
+import { type ContainerModel, containerModel } from './support/model-credential.js'
 
 /**
  * OC-33 (B-374, T5.2): `apps/loopclaw/Dockerfile` built from a copy of this checkout's committed
  * files, with a planted `apps/loopclaw/.env` the build context must leave out, then run as the
  * runner's uid with a configuration file mounted at /data. It answers /health and a real-model turn
- * within 60 s of `docker run` returning. Runs only with LOOPCLAW_CONTAINER=1.
+ * within 60 s of `docker run` returning. Runs only with LOOPCLAW_CONTAINER=1. The model's credential
+ * is a key in the configuration file, or a ChatGPT login mounted read-only (`support/model-credential.ts`).
  */
 const CONTAINER = process.env.LOOPCLAW_CONTAINER === '1'
 const APP_DIR = fileURLToPath(new URL('../..', import.meta.url))
@@ -24,6 +26,7 @@ let docker: Docker | undefined
 let image: string | undefined
 let container: string | undefined
 let token = ''
+let credential: ContainerModel | undefined
 const scratch: string[] = []
 
 afterEach(async () => {
@@ -34,7 +37,7 @@ afterEach(async () => {
       const logs = await current.run(['logs', container], 30_000)
       process.stdout.write(`[container log]\n${`${logs.stdout}${logs.stderr}`.slice(-4000)}\n`)
       // 'no container command printed the key or the control token' (NFR-004).
-      expect(current.leaks(process.env.OPENROUTER_API_KEY ?? ''), 'commands that printed the model key').toEqual([])
+      expect(credential?.leaks(current) ?? [], 'commands that printed the model credential').toEqual([])
       expect(current.leaks(token), 'commands that printed the control token').toEqual([])
     }
   } finally {
@@ -42,15 +45,14 @@ afterEach(async () => {
     if (current !== undefined && image !== undefined) await current.run(['rmi', '-f', image], 120_000)
     container = undefined
     image = undefined
+    credential = undefined
     for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true })
   }
 }, 240_000)
 
 describe.skipIf(!CONTAINER)("LoopClaw's image", () => {
   it('the image answers health and a real-model turn', { timeout: 900_000 }, async () => {
-    const key = process.env.OPENROUTER_API_KEY
-    if (!key) throw new Error('LOOPCLAW_CONTAINER=1 needs OPENROUTER_API_KEY')
-    if (!process.env.LOOPCLAW_MODEL) throw new Error('LOOPCLAW_CONTAINER=1 needs LOOPCLAW_MODEL')
+    credential = containerModel()
     docker = Docker.require()
     const run = randomBytes(4).toString('hex')
 
@@ -77,12 +79,12 @@ describe.skipIf(!CONTAINER)("LoopClaw's image", () => {
     chmodSync(data, 0o700)
     mkdirSync(join(data, 'state'), { mode: 0o700 })
     token = randomBytes(24).toString('hex')
-    const config = [`LOOPCLAW_MODEL="${process.env.LOOPCLAW_MODEL}"`, `OPENROUTER_API_KEY="${key}"`, 'LOOPCLAW_PORT="8787"', 'LOOPCLAW_OWNERS="telegram:owner"', `LOOPCLAW_CONTROL_TOKEN="${token}"`, '']
+    const config = [`LOOPCLAW_MODEL="${process.env.LOOPCLAW_MODEL}"`, ...credential.configLines, 'LOOPCLAW_PORT="8787"', 'LOOPCLAW_OWNERS="telegram:owner"', `LOOPCLAW_CONTROL_TOKEN="${token}"`, '']
     writeFileSync(join(data, 'loopclaw.env'), config.join('\n'), { mode: 0o600 })
 
     container = `loopclaw-image-${run}`
     const user = `${process.getuid!()}:${process.getgid!()}`
-    const started = await docker.run(['run', '-d', '--name', container, '--user', user, '-v', `${data}:/data`, '-p', '127.0.0.1::8787', image], 120_000)
+    const started = await docker.run(['run', '-d', '--name', container, '--user', user, '-v', `${data}:/data`, ...credential.loginArgs, '-p', '127.0.0.1::8787', image], 120_000)
     const startedAt = Date.now()
     expect(started.code, started.stderr).toBe(0)
     const portLine = await docker.run(['port', container, '8787/tcp'], 30_000)

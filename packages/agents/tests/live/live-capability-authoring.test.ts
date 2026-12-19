@@ -22,28 +22,10 @@ import { CapabilityRegistry } from '../../src/capability/registry.js'
 
 import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
 
+import { hasLiveCredential, liveApiKey, liveCredentialName } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'
 
 const MODEL = resolveSdkLiveModel(process.env)
-
-function keyPresence(): string {
-  const names = ['OPENROUTER_API_KEY', 'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'LOOPZERO_API_KEY']
-  const present = names.filter((n) => (process.env[n] ?? '').length > 0)
-  return present.length > 0 ? present.join(', ') : '(none)'
-}
-
-function apiKey(): string {
-  for (const n of [
-    'OPENROUTER_API_KEY',
-    'ANTHROPIC_API_KEY',
-    'OPENAI_API_KEY',
-    'LOOPZERO_API_KEY',
-  ]) {
-    const v = process.env[n]
-    if (v !== undefined && v.length > 0) return v
-  }
-  throw new Error('no provider key present in the environment')
-}
 
 /** A key with an `undefined` value ≡ an absent key for `Agent.create`; normalizes both sides. */
 function dropUndefined(o: Record<string, unknown>): Record<string, unknown> {
@@ -55,27 +37,23 @@ function waistOf(draft: Record<string, unknown>): Record<string, unknown> {
   return waist
 }
 
-const HAS_KEY = [
-  'OPENROUTER_API_KEY',
-  'ANTHROPIC_API_KEY',
-  'OPENAI_API_KEY',
-  'LOOPZERO_API_KEY',
-].some((n) => (process.env[n] ?? '').length > 0)
-
 /**
- * Runs whenever a provider key is present (locally, and in CI when a key is configured); skips
+ * Runs whenever the job model's credential is present (locally, and in CI); skips
  * loudly otherwise. It used to be a standalone script that NOTHING executed — so the
  * "confirmed end-to-end" claim rested on a manual run that could rot silently.
  */
-describe.skipIf(!HAS_KEY)('LIVE — capability-authored agent reaches a real provider', () => {
-  it('file/registry authoring → same waist → real answer', { timeout: 120_000 }, async () => {
-    await main()
-    expect(process.exitCode ?? 0).toBe(0)
-  })
-})
+describe.skipIf(!hasLiveCredential())(
+  'LIVE: capability-authored agent reaches a real provider',
+  () => {
+    it('file/registry authoring → same waist → real answer', { timeout: 120_000 }, async () => {
+      await main()
+      expect(process.exitCode ?? 0).toBe(0)
+    })
+  },
+)
 
 async function main(): Promise<void> {
-  console.error(`[live] provider key present: ${keyPresence()}`)
+  console.error(`[live] credential present: ${liveCredentialName()}`)
   console.error(`[live] model: ${MODEL}`)
 
   // (1) FILE-BASED authoring — exactly what a `.loopzero/config` would carry. No decorators, no classes
@@ -122,7 +100,7 @@ async function main(): Promise<void> {
   await using agent = await Agent.create({
     ...options,
     model: buildModelSelection(draft.model, draft.reasoningEffort),
-    apiKey: apiKey(),
+    apiKey: liveApiKey(),
     local: { ...(options as { local?: object }).local, cwd: process.cwd() },
   } as never)
 

@@ -9,7 +9,7 @@ import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { checkHostToolsPosture, resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
 import { type RecordingProxy, startRecordingProxy } from './support/recording-proxy.js'
-import { requireLiveModelKey } from './support/live-model.js'
+import { requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 /**
  * OC-54 against a real model: a tool result older than `LOOPCLAW_PRUNE_TOOL_RESULT_ROUNDS` rounds
@@ -19,6 +19,7 @@ import { requireLiveModelKey } from './support/live-model.js'
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const UPSTREAM = process.env.LOOPCLAW_LIVE_UPSTREAM ?? 'https://openrouter.ai/api/v1'
+const KEY_SKIP = skipKeyCheck('pruning.live.test.ts', `a loopback proxy records the model's requests on an OpenAI-compatible upstream (${UPSTREAM})`)
 const FILES = ['one.txt', 'two.txt', 'three.txt'] as const
 
 const closers: (() => Promise<void> | void)[] = []
@@ -27,7 +28,7 @@ afterEach(async () => {
   for (const close of closers.splice(0)) await close()
 })
 
-describe.skipIf(!LIVE)('pruning aged tool results against a real model', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('pruning aged tool results against a real model', () => {
   it('a later request carries the stub in place of the first tool result, and the newest result whole', { timeout: 240_000 }, async () => {
     const { model, apiKey } = requireLiveModelKey(`a loopback proxy records the model's requests on an OpenAI-compatible upstream (${UPSTREAM})`)
     // Read when the agent's options are built: one round stays whole.

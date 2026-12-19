@@ -1,0 +1,48 @@
+# Writes the owner's ChatGPT login (the CHATGPT_AUTH_JSON organization secret) for one job, in the
+# shape `loopzero auth login openai` leaves it, and names the directory to point LOOPZERO_AUTH_HOME at.
+#
+# The refresh token is single use, so only the scheduled chatgpt-ci-login.yml may renew the login:
+# `for: renewal` keeps the refresh token for it, and `for: tests` (the default) rewrites the login
+# without it through .github/actions/chatgpt-login/login.mjs, so no test job can spend it for the others. The
+# directory is under RUNNER_TEMP, which GitHub empties at the start and end of every hosted job.
+#
+# Needs the workspace installed: the rewrite imports loopzero-sdk/auth.
+name: ChatGPT login
+description: Write the ChatGPT login for this job and output its LOOPZERO_AUTH_HOME directory
+inputs:
+  auth-json:
+    description: The CHATGPT_AUTH_JSON secret
+    required: true
+  for:
+    description: 'tests (without the refresh token) or renewal (the whole login)'
+    required: false
+    default: tests
+outputs:
+  dir:
+    description: The directory holding auth.json, for LOOPZERO_AUTH_HOME
+    value: ${{ steps.write.outputs.dir }}
+runs:
+  using: composite
+  steps:
+    - id: write
+      shell: bash
+      env:
+        CHATGPT_AUTH_JSON: ${{ inputs.auth-json }}
+        LOGIN_FOR: ${{ inputs.for }}
+      run: |
+        if [ "$LOGIN_FOR" != tests ] && [ "$LOGIN_FOR" != renewal ]; then
+          echo "::error::chatgpt-login: 'for' is '$LOGIN_FOR'; expected tests or renewal"
+          exit 1
+        fi
+        if [ -z "$CHATGPT_AUTH_JSON" ]; then
+          echo "::error::CHATGPT_AUTH_JSON is empty: sign in with 'loopzero auth login openai' and store the file in the organization secret"
+          exit 1
+        fi
+        umask 077
+        dir="$RUNNER_TEMP/chatgpt"
+        mkdir -p "$dir"
+        printf '%s' "$CHATGPT_AUTH_JSON" > "$dir/auth.json"
+        if [ "$LOGIN_FOR" = tests ]; then
+          node .github/actions/chatgpt-login/login.mjs for-job "$dir"
+        fi
+        echo "dir=$dir" >> "$GITHUB_OUTPUT"

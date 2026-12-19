@@ -7,12 +7,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { containerTarget } from './support/container-target.js'
 import { Docker, type DockerResult, parseTurn, TURN_CLIENT, waitUntil } from './support/docker.js'
+import { type ContainerModel, containerModel } from './support/model-credential.js'
 
 /**
  * OC-30, OC-31 and OC-34 in a clean container (B-374, T5.2): a non-root user in `node:22-bookworm`
  * runs the checkout install command against a clone of this checkout, onboards, starts,
  * gets a real-model reply within 60 s, then updates on the dev channel and gets a second reply.
- * Runs only with LOOPCLAW_CONTAINER=1, where Docker and the model key are required, never skipped.
+ * Runs only with LOOPCLAW_CONTAINER=1, where Docker and the model's credential are required, never
+ * skipped: a key, or a ChatGPT login mounted read-only (`support/model-credential.ts`).
  *
  * LOOPCLAW_CONTAINER_PLATFORM=linux/arm64 runs the same check in `ubuntu:22.04` on arm64 (the
  * JetPack 6 base), where `install.sh` installs its pinned Node. On an x86_64 host that needs an
@@ -32,6 +34,7 @@ const CONFIG = `/home/${USER}/.config/loopclaw/loopclaw.env`
 
 let docker: Docker | undefined
 let name: string | undefined
+let credential: ContainerModel | undefined
 
 function report(step: string, result: DockerResult): void {
   process.stdout.write(`[${step}] exit ${result.code} in ${result.elapsedMs} ms\n`)
@@ -74,17 +77,18 @@ async function stopInstance(): Promise<void> {
 afterEach(async () => {
   const current = docker
   const container = name
+  const used = credential
   docker = undefined
   name = undefined
+  credential = undefined
   if (current === undefined || container === undefined) return
   try {
     const log = await current.run(['exec', container, 'cat', `/home/${USER}/loopclaw.log`], 30_000)
     process.stdout.write(`[instance log]\n${log.stdout.slice(-4000)}\n`)
     const config = await current.run(['exec', container, 'cat', CONFIG], 30_000, { capture: false })
     const token = parseEnv(config.stdout).LOOPCLAW_CONTROL_TOKEN ?? ''
-    const key = process.env.OPENROUTER_API_KEY ?? ''
     // 'no container command printed the key or the control token' (NFR-004).
-    expect(current.leaks(key), 'commands that printed the model key').toEqual([])
+    expect(used?.leaks(current) ?? [], 'commands that printed the model credential').toEqual([])
     expect(current.leaks(token), 'commands that printed the control token').toEqual([])
   } finally {
     await current.run(['rm', '-f', container], 60_000)
@@ -93,12 +97,11 @@ afterEach(async () => {
 
 describe.skipIf(!CONTAINER || TARGET.skipReason !== undefined)(`a clean ${TARGET.platform ?? 'host-architecture'} container installs LoopClaw from source`, () => {
   it('a clean container installs, onboards, replies within 60 s and updates', { timeout: 900_000 * SLOWDOWN }, async () => {
-    if (!process.env.OPENROUTER_API_KEY) throw new Error('LOOPCLAW_CONTAINER=1 needs OPENROUTER_API_KEY')
-    if (!process.env.LOOPCLAW_MODEL) throw new Error('LOOPCLAW_CONTAINER=1 needs LOOPCLAW_MODEL')
+    credential = containerModel()
     docker = Docker.require()
     name = `loopclaw-check-${randomBytes(4).toString('hex')}`
     const platform = TARGET.platform === undefined ? [] : ['--platform', TARGET.platform]
-    const run = await docker.run(['run', '-d', ...platform, '--name', name, '-v', `${REPO}:/src:ro`, '-e', 'OPENROUTER_API_KEY', '-e', 'LOOPCLAW_MODEL', TARGET.image, 'sleep', 'infinity'], 300_000)
+    const run = await docker.run(['run', '-d', ...platform, '--name', name, '-v', `${REPO}:/src:ro`, ...credential.runArgs, TARGET.image, 'sleep', 'infinity'], 300_000)
     expect(run.code, run.stderr).toBe(0)
     if (TARGET.machine !== undefined) {
       const machine = await docker.run(['exec', name, 'uname', '-m'], 30_000)
@@ -109,7 +112,8 @@ describe.skipIf(!CONTAINER || TARGET.skipReason !== undefined)(`a clean ${TARGET
       report('prerequisites', prepared)
       expect(prepared.code, prepared.stderr.slice(-2000)).toBe(0)
     }
-    expect((await docker.run(['exec', name, 'useradd', '-m', '-s', '/bin/bash', USER], 30_000)).code).toBe(0)
+    // The user takes the runner's uid, so the login mounted read-only (mode 600, the runner's) is its own.
+    expect((await docker.run(['exec', name, 'useradd', '-m', '-s', '/bin/bash', '-o', '-u', String(process.getuid!()), USER], 30_000)).code).toBe(0)
 
     // /src belongs to the runner's uid, and git refuses a repository another user owns.
     const origin = `/home/${USER}/origin.git`
@@ -131,7 +135,7 @@ describe.skipIf(!CONTAINER || TARGET.skipReason !== undefined)(`a clean ${TARGET
     report('install', install)
     expect(install.code, install.stderr.slice(-2000)).toBe(0)
 
-    const onboard = await asUser('loopclaw onboard --yes --model "$LOOPCLAW_MODEL" --api-key-env OPENROUTER_API_KEY --port 8787 --owners telegram:owner', 60_000)
+    const onboard = await asUser(`loopclaw onboard --yes --model "$LOOPCLAW_MODEL" --api-key-env ${credential.keyVariable} --port 8787 --owners telegram:owner`, 60_000)
     report('onboard', onboard)
     expect(onboard.code, onboard.stderr).toBe(0)
     const modes = await asUser(`stat -c %a ${CONFIG} "$(dirname ${CONFIG})"`, 30_000)

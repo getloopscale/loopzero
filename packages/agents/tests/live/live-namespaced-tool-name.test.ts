@@ -23,25 +23,10 @@ import { ToolboxCapability, type ToolDeclaration } from '../../src/capability/to
 
 import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
 
+import { hasLiveCredential, liveApiKey, liveCredentialName } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'
 
 const MODEL = resolveSdkLiveModel(process.env)
-const KEYS = ['OPENROUTER_API_KEY', 'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'LOOPZERO_API_KEY']
-
-function keyPresence(): string {
-  const present = KEYS.filter((n) => (process.env[n] ?? '').length > 0)
-  return present.length > 0 ? present.join(', ') : '(none)'
-}
-
-function apiKey(): string {
-  for (const n of KEYS) {
-    const v = process.env[n]
-    if (v !== undefined && v.length > 0) return v
-  }
-  throw new Error('no provider key present in the environment')
-}
-
-const HAS_KEY = KEYS.some((n) => (process.env[n] ?? '').length > 0)
 
 /** A toolbox whose answer the model cannot guess — so a correct answer PROVES the tool ran. */
 class VaultTools {
@@ -61,9 +46,9 @@ class VaultTools {
   }
 }
 
-describe.skipIf(!HAS_KEY)('LIVE — namespaced tool name against a real provider', () => {
+describe.skipIf(!hasLiveCredential())('LIVE: namespaced tool name against a real provider', () => {
   it('the model calls the tool by its `namespace_tool` name and uses the result', async () => {
-    console.log(`[live] provider key present: ${keyPresence()}`)
+    console.log(`[live] credential present: ${liveCredentialName()}`)
     console.log(`[live] model: ${MODEL}`)
 
     const vault = new VaultTools()
@@ -74,7 +59,7 @@ describe.skipIf(!HAS_KEY)('LIVE — namespaced tool name against a real provider
     expect(mintedName).toBe('vault_read_secret_number')
 
     const agent = await Agent.create({
-      apiKey: apiKey(),
+      apiKey: liveApiKey(),
       model: { id: MODEL },
       systemPrompt:
         'You are a vault assistant. To answer any question about the secret number you MUST call ' +
@@ -128,7 +113,7 @@ describe.skipIf(!HAS_KEY)('LIVE — namespaced tool name against a real provider
     // And the SDK it mirrors still rejects the same name, with a real key in the environment.
     await expect(
       Agent.create({
-        apiKey: apiKey(),
+        apiKey: liveApiKey(),
         model: { id: MODEL },
         tools: [
           {

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { type ChatPaths, chatProcesses } from './support/chat-process.js'
-import { liveModelEnv, requireLiveModel, requireLiveModelKey } from './support/live-model.js'
+import { liveModelEnv, requireLiveModel, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 /**
  * OC-64, the image part, against a real model and a real image provider: an owner asks for a
@@ -16,12 +16,13 @@ import { liveModelEnv, requireLiveModel, requireLiveModelKey } from './support/l
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const IMAGE_MODEL = process.env.LOOPCLAW_IMAGE_MODEL ?? 'openrouter/google/gemini-2.5-flash-image'
+const KEY_SKIP = skipKeyCheck('image-generation.live.test.ts', `the image model ${IMAGE_MODEL} runs on a key`)
 /** The first bytes of a PNG, a JPEG and a WebP (RIFF) file, in hex. */
 const IMAGE_HEADS = ['89504e470d0a1a0a', 'ffd8ff', '52494646']
 const processes = chatProcesses('image')
 afterAll(() => processes.cleanup())
 
-describe.skipIf(!LIVE)('image generation against a real model and provider (OC-64)', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('image generation against a real model and provider (OC-64)', () => {
   it('a picture an owner asks for is drawn, saved in the workspace and carried by the reply', { timeout: 300_000, retry: 2 }, async () => {
     requireLiveModel()
     requireLiveModelKey(`the image model ${IMAGE_MODEL} runs on a key`)

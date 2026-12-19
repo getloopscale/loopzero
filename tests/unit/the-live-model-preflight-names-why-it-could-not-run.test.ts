@@ -1,211 +1,244 @@
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
-import { describe, expect, it, vi } from 'vitest'
+import { writeCredential } from 'loopzero-sdk/auth'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  MAX_OUTPUT_TOKENS,
+  DEFAULT_LIVE_MODEL,
+  PREFLIGHT_PROMPT,
   PREFLIGHT_TIMEOUT_MS,
   runPreflight,
+  type PreflightAnswer,
+  type PreflightAsk,
 } from '../../scripts/live-model-preflight.mjs'
 import { MIN_KEY_FRAGMENT, redact } from '../../scripts/redact-provider-keys.mjs'
 
 /**
- * The live-model job's first step sends one request to OpenRouter and prints why it could not
- * run, so a provider outage or a missing secret reads as a named red line in the CI log and never
- * as a pass (B-415, OBJ-9). Every case drives an injected `fetch`, so no test reaches a network.
+ * The live jobs' first step sends one turn to the ChatGPT backend on the job's login and prints why
+ * it could not run, so a missing or expired login, or a backend that refuses it, reads as a named
+ * red line in the CI log and never as a pass (B-415, OBJ-9). The login is a real file in a temp
+ * store; the turn is an injected `ask`, so no case reaches a network.
  */
-type FetchImpl = (url: string, init: RequestInit) => Promise<Response>
-
-const SHAPE = /sk-or-v1-[0-9a-f]{16,}/i
-const HEX64 = '0123456789abcdef'.repeat(4)
+const NOW = Date.UTC(2026, 11, 19, 12)
+const DAY_MS = 24 * 60 * 60 * 1000
 const PREFLIGHT = resolve(__dirname, '../../scripts/live-model-preflight.mjs')
+/** A JWT-shaped access token: header, payload and signature, base64url. */
+const ACCESS_TOKEN = [
+  { alg: 'RS256' },
+  { sub: 'under-test', exp: 4102444800 },
+  'signature-under-test',
+]
+  .map((part) =>
+    Buffer.from(typeof part === 'string' ? part : JSON.stringify(part)).toString('base64url'),
+  )
+  .join('.')
+
+let authHome: string
+
+beforeEach(() => {
+  authHome = mkdtempSync(join(tmpdir(), 'live-model-preflight-'))
+})
+afterEach(() => {
+  rmSync(authHome, { recursive: true, force: true })
+})
+
+function storeLogin(expires: number): void {
+  writeCredential(
+    { type: 'oauth', provider: 'openai', access: ACCESS_TOKEN, expires, account_id: 'account' },
+    {
+      home: authHome,
+      dirName: '.loopzero',
+      fileName: 'auth.json',
+      homeEnvVar: 'LOOPZERO_AUTH_HOME',
+    },
+    { LOOPZERO_AUTH_HOME: authHome },
+  )
+}
 
 function harness(
-  respond: FetchImpl,
-  env: Record<string, string | undefined> = { OPENROUTER_API_KEY: 'sk-or-v1-abc' },
+  ask: PreflightAsk,
+  env: Record<string, string | undefined> = { LOOPZERO_AUTH_HOME: authHome },
   timeoutMs?: number,
 ) {
   const lines: string[] = []
-  const fetchImpl = vi.fn(respond)
+  const spy = vi.fn(ask)
   const run = runPreflight({
     env,
-    fetchImpl,
+    ask: spy,
     log: (line: string) => lines.push(line),
+    now: NOW,
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
   })
-  return { lines, fetchImpl, run }
+  return { lines, ask: spy, run }
 }
 
-function answer(content: string, status = 200): FetchImpl {
+function answer(text: string): PreflightAsk {
+  return () => Promise.resolve({ status: 'finished', text } satisfies PreflightAnswer)
+}
+
+function failure(code: string, message: string): PreflightAsk {
   return () =>
-    Promise.resolve(
-      new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status }),
-    )
-}
-
-function requestBody(fetchImpl: ReturnType<typeof vi.fn>): { model: string; max_tokens: number } {
-  const init = fetchImpl.mock.calls[0]?.[1] as RequestInit
-  return JSON.parse(String(init.body)) as { model: string; max_tokens: number }
+    Promise.resolve({ status: 'error', text: '', code, message } satisfies PreflightAnswer)
 }
 
 describe('runPreflight', () => {
-  it('prints the model response and returns 0 on a 200 with content', async () => {
+  beforeEach(() => {
+    storeLogin(NOW + 5 * DAY_MS)
+  })
+
+  it('prints the model response and returns 0 on a finished turn', async () => {
     const { lines, run } = harness(answer('pong'))
     expect(await run).toBe(0)
-    expect(lines.join('\n')).toContain('[live] model response: pong')
+    expect(lines).toEqual(['[live] model response: pong'])
   })
 
-  it('names a network error as could-not-be-reached and returns 1', async () => {
-    const { lines, run } = harness(() => Promise.reject(new TypeError('fetch failed')))
-    expect(await run).toBe(1)
-    expect(lines).toContain('provider could not be reached: TypeError: fetch failed')
-  })
-
-  it('aborts at the timeout and names it', async () => {
-    const waitForAbort: FetchImpl = (_url, init) =>
-      new Promise((_resolve, reject) => {
-        init.signal?.addEventListener('abort', () => {
-          reject(init.signal?.reason as Error)
-        })
-      })
-    const { lines, run } = harness(waitForAbort, undefined, 20)
-    expect(await run).toBe(1)
-    expect(lines.join('\n')).toMatch(/provider could not be reached: \w*(Timeout|Abort)\w*/)
-  })
-
-  it.each([402, 429, 503])('names HTTP %i as could-not-be-reached', async (status) => {
-    const { lines, run } = harness(() => Promise.resolve(new Response('', { status })))
-    expect(await run).toBe(1)
-    expect(lines).toContain(`provider could not be reached: HTTP ${String(status)}`)
-  })
-
-  it('prints key-absent and never calls fetch when the key is blank', async () => {
-    const { lines, fetchImpl, run } = harness(answer('pong'), {})
-    expect(await run).toBe(1)
-    expect(fetchImpl).toHaveBeenCalledTimes(0)
-    expect(lines).toContain('provider key absent: the live-model job could not run')
-  })
-
-  it.each([401, 403])('prints credential-rejected with the code on %i', async (status) => {
-    const { lines, run } = harness(() => Promise.resolve(new Response('', { status })))
-    expect(await run).toBe(1)
-    expect(lines).toContain(`provider rejected the credential (HTTP ${String(status)})`)
-  })
-
-  it('names a timeout that fires while the answer is read as could-not-be-reached', async () => {
-    const stalled = {
-      status: 200,
-      ok: true,
-      json: () => Promise.reject(new DOMException('The operation timed out.', 'TimeoutError')),
-    } as unknown as Response
-    const { lines, run } = harness(() => Promise.resolve(stalled))
-    expect(await run).toBe(1)
-    expect(lines).toContain('provider could not be reached: TimeoutError: The operation timed out.')
-  })
-
-  it('names a 404 as a refused request', async () => {
-    const { lines, run } = harness(() => Promise.resolve(new Response('', { status: 404 })))
-    expect(await run).toBe(1)
-    expect(lines).toContain('provider refused the request (HTTP 404)')
-  })
-
-  // The provider was reached and answered, so the line must not read as an outage: an empty
-  // answer is a configuration or wire-format problem a maintainer fixes (review F-dom-2).
-  it.each([
-    '{}',
-    'not json',
-    '{"choices":[{"message":{"content":"  "}}]}',
-    '{"choices":[{"message":{"content":[{"type":"text","text":"pong"}]}}]}',
-  ])('names a 200 without string content as answered without content: %s', async (body) => {
-    const { lines, run } = harness(() => Promise.resolve(new Response(body, { status: 200 })))
-    expect(await run).toBe(1)
-    expect(lines).toEqual(['provider answered without content (HTTP 200)'])
-  })
-
-  // A JSON body that is not an object is still an answer without content. `null` used to throw a
-  // TypeError that printed as an outage, and a `choices` object keyed "0" was read as an answer
-  // (plan panel round 3, finding null_json_response_misclassified_as_unreachable).
-  it.each([
-    'null',
-    '[]',
-    '[{"message":{"content":"pong"}}]',
-    '"pong"',
-    '42',
-    '{"choices":"pong"}',
-    '{"choices":null}',
-    '{"choices":{"0":{"message":{"content":"pong"}}}}',
-    '{"choices":[null]}',
-    '{"choices":[{"message":null}]}',
-  ])(
-    'names a 200 whose JSON is not a chat answer as answered without content: %s',
-    async (body) => {
-      const { lines, run } = harness(() => Promise.resolve(new Response(body, { status: 200 })))
-      expect(await run).toBe(1)
-      expect(lines).toEqual(['provider answered without content (HTTP 200)'])
-    },
-  )
-
-  it('names the HTTP code of a 2xx whose JSON is null', async () => {
-    const { lines, run } = harness(() => Promise.resolve(new Response('null', { status: 203 })))
-    expect(await run).toBe(1)
-    expect(lines).toEqual(['provider answered without content (HTTP 203)'])
-  })
-
-  it('treats a whitespace-only key as absent', async () => {
-    const { lines, fetchImpl, run } = harness(answer('pong'), { OPENROUTER_API_KEY: '   ' })
-    expect(await run).toBe(1)
-    expect(fetchImpl).toHaveBeenCalledTimes(0)
-    expect(lines).toEqual(['provider key absent: the live-model job could not run'])
-  })
-
-  it('uses the default model when LIVE_MODEL is blank', async () => {
-    const { fetchImpl, run } = harness(answer('pong'), {
-      OPENROUTER_API_KEY: 'sk-or-v1-abc',
-      LIVE_MODEL: '  ',
+  it('asks the job model the one preflight prompt with the 30 s default', async () => {
+    const { ask, run } = harness(answer('pong'), { LOOPZERO_AUTH_HOME: authHome, LIVE_MODEL: '  ' })
+    expect(await run).toBe(0)
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(ask.mock.calls[0]?.[0]).toMatchObject({
+      model: DEFAULT_LIVE_MODEL,
+      prompt: PREFLIGHT_PROMPT,
     })
-    await run
-    expect(requestBody(fetchImpl).model).toBe('openai/gpt-5-mini')
-  })
-
-  // A reasoning model spends hidden tokens before the visible word. gpt-5-mini used 45 to 71 of them
-  // for "pong" on 2026-12-12, so a cap of 16 or 64 ended at `length` with no content, and the
-  // preflight failed a working model (live-model run 48968439707).
-  it('asks for 512 output tokens, room for a reasoning model, with a 30 s default', async () => {
-    const { fetchImpl, run } = harness(answer('pong'))
-    await run
-    expect(requestBody(fetchImpl).max_tokens).toBe(MAX_OUTPUT_TOKENS)
-    expect(MAX_OUTPUT_TOKENS).toBe(512)
+    expect(DEFAULT_LIVE_MODEL).toBe('openai-chatgpt/gpt-5.6-luna')
+    expect(PREFLIGHT_PROMPT).toBe('Reply with the single word: pong')
     expect(PREFLIGHT_TIMEOUT_MS).toBe(30000)
   })
 
-  it('never prints the key value', async () => {
-    const key = 'sk-or-v1-' + HEX64.slice(0, 20)
-    const { lines, run } = harness(() => Promise.reject(new Error(`bad header ${key}`)), {
-      OPENROUTER_API_KEY: key,
+  it('refuses a model that is not on the ChatGPT route and never asks', async () => {
+    const { lines, ask, run } = harness(answer('pong'), {
+      LOOPZERO_AUTH_HOME: authHome,
+      LIVE_MODEL: 'openai/gpt-5-mini',
     })
     expect(await run).toBe(1)
-    expect(lines.length).toBeGreaterThan(0)
-    for (const line of lines) expect(line).not.toContain(key)
+    expect(ask).toHaveBeenCalledTimes(0)
+    expect(lines).toEqual([
+      'LIVE_MODEL openai/gpt-5-mini is not an openai-chatgpt/<model> id: the live jobs run on the ChatGPT login',
+    ])
   })
 
-  it('redacts the key before truncating the model response', async () => {
-    const key = 'sk-or-v1-' + HEX64
-    const { lines, run } = harness(answer('x'.repeat(150) + key), { OPENROUTER_API_KEY: key })
-    expect(await run).toBe(0)
-    for (const line of lines) {
-      expect(line).not.toMatch(SHAPE)
-      expect(line).not.toContain(key.slice(0, 50))
+  it.each([{}, { LOOPZERO_AUTH_HOME: '   ' }])(
+    'names an absent login and never asks when LOOPZERO_AUTH_HOME is %j',
+    async (env) => {
+      const { lines, ask, run } = harness(answer('pong'), env)
+      expect(await run).toBe(1)
+      expect(ask).toHaveBeenCalledTimes(0)
+      expect(lines).toEqual([
+        'ChatGPT login absent: LOOPZERO_AUTH_HOME is not set, so the live job could not run',
+      ])
+    },
+  )
+
+  it('names a login directory with no auth.json as absent', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'live-model-preflight-empty-'))
+    try {
+      const { lines, ask, run } = harness(answer('pong'), { LOOPZERO_AUTH_HOME: empty })
+      expect(await run).toBe(1)
+      expect(ask).toHaveBeenCalledTimes(0)
+      expect(lines).toEqual([
+        `ChatGPT login absent: ${join(empty, 'auth.json')} holds none, so the live job could not run`,
+      ])
+    } finally {
+      rmSync(empty, { recursive: true, force: true })
     }
   })
 
-  it('redacts a tail of the configured key the answer echoes without its prefix', async () => {
-    const key = 'sk-or-v1-' + HEX64
-    const { lines, run } = harness(answer(`the key ends ${key.slice(-20)} ok`), {
-      OPENROUTER_API_KEY: key,
-    })
+  it('names an unreadable login with the store reason, without its token', async () => {
+    chmodSync(join(authHome, 'auth.json'), 0o644)
+    const { lines, ask, run } = harness(answer('pong'))
+    expect(await run).toBe(1)
+    expect(ask).toHaveBeenCalledTimes(0)
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatch(/^ChatGPT login unreadable: .*readable by other users/)
+    expect(lines[0]).not.toContain('eyJ')
+  })
+
+  it('names an expired login with its end and never asks', async () => {
+    storeLogin(NOW - 1)
+    const { lines, ask, run } = harness(answer('pong'))
+    expect(await run).toBe(1)
+    expect(ask).toHaveBeenCalledTimes(0)
+    expect(lines).toEqual([
+      `ChatGPT login expired at ${new Date(NOW - 1).toISOString()}: .github/workflows/chatgpt-ci-login.yml renews it`,
+    ])
+  })
+
+  it.each([
+    ['oauth_sign_in_again', 'the ChatGPT backend rejected the stored sign-in'],
+    ['oauth_refresh_token_missing', 'expired and has no refresh token'],
+    ['auth_failed', 'HTTP 401'],
+  ])('names %s as the backend rejecting the login', async (code, message) => {
+    const { lines, run } = harness(failure(code, message))
+    expect(await run).toBe(1)
+    expect(lines).toEqual([`backend rejected the ChatGPT login (${code}): ${message}`])
+  })
+
+  it.each([
+    'rate_limit',
+    'server_error',
+    'network',
+    'timeout',
+    'quota_exceeded',
+    'provider_unreachable',
+  ])('names %s as could-not-be-reached', async (code) => {
+    const { lines, run } = harness(failure(code, 'HTTP 503'))
+    expect(await run).toBe(1)
+    expect(lines).toEqual([`backend could not be reached (${code}): HTTP 503`])
+  })
+
+  it('names any other failure as a refused request with its code', async () => {
+    const message =
+      "openai-chatgpt API error: model_unavailable (HTTP 400): The 'gpt-5.5' model is not supported"
+    const { lines, run } = harness(failure('model_unavailable', message))
+    expect(await run).toBe(1)
+    expect(lines).toEqual([`backend refused the request (model_unavailable): ${message}`])
+  })
+
+  it('names a failure without a code as unknown', async () => {
+    const { lines, run } = harness(() => Promise.resolve({ status: 'error', text: '' }))
+    expect(await run).toBe(1)
+    expect(lines).toEqual(['backend refused the request (unknown): no message'])
+  })
+
+  it('names a thrown error as could-not-be-reached', async () => {
+    const { lines, run } = harness(() => Promise.reject(new TypeError('fetch failed')))
+    expect(await run).toBe(1)
+    expect(lines).toEqual(['backend could not be reached: TypeError: fetch failed'])
+  })
+
+  it('names a turn that outlives the timeout as could-not-be-reached', async () => {
+    const { lines, run } = harness(
+      () => new Promise<PreflightAnswer>(() => undefined),
+      undefined,
+      20,
+    )
+    expect(await run).toBe(1)
+    expect(lines).toEqual(['backend could not be reached: TimeoutError: no answer within 20 ms'])
+  })
+
+  // The backend was reached and answered, so the line must not read as an outage (review F-dom-2).
+  it.each(['', '   ', '\n\t'])(
+    'names a finished turn with blank text %j as answered without content',
+    async (text) => {
+      const { lines, run } = harness(answer(text))
+      expect(await run).toBe(1)
+      expect(lines).toEqual(['backend answered without content'])
+    },
+  )
+
+  it('never prints an access token a failure message carries', async () => {
+    const { lines, run } = harness(failure('auth_failed', `bad bearer ${ACCESS_TOKEN} end`))
+    expect(await run).toBe(1)
+    expect(lines).toEqual(['backend rejected the ChatGPT login (auth_failed): bad bearer *** end'])
+  })
+
+  it('redacts an access token before truncating the model response', async () => {
+    const { lines, run } = harness(answer('x'.repeat(150) + ACCESS_TOKEN))
     expect(await run).toBe(0)
-    expect(lines).toEqual(['[live] model response: the key ends *** ok'])
+    expect(lines).toEqual([`[live] model response: ${'x'.repeat(150)}***`])
   })
 
   it('prints a multi-line answer on one line cut at 200 characters', async () => {
@@ -215,10 +248,10 @@ describe('runPreflight', () => {
     expect(lines[0]).toBe(`[live] model response: first second ${'y'.repeat(300)}`.slice(0, 200))
   })
 
-  it('redacts a key-shaped string that is not the configured key', async () => {
-    const { lines, run } = harness(answer('x'.repeat(150) + 'sk-or-v1-' + 'a'.repeat(64)))
+  it('redacts an OpenRouter key shape a model answer echoes', async () => {
+    const { lines, run } = harness(answer(`key sk-or-v1-${'a'.repeat(64)} end`))
     expect(await run).toBe(0)
-    for (const line of lines) expect(line).not.toMatch(SHAPE)
+    expect(lines).toEqual(['[live] model response: key *** end'])
   })
 })
 
@@ -229,6 +262,7 @@ describe('runPreflight', () => {
  * needs and the other key's 64 hex digits reached the log whole.
  */
 describe('redact', () => {
+  const HEX64 = '0123456789abcdef'.repeat(4)
   const configured = 'sk-or-v1-' + HEX64
   const other = 'sk-or-v1-' + 'f7e6d5c4b3a29180'.repeat(4)
 
@@ -265,19 +299,58 @@ describe('redact', () => {
       'tail *** and ***',
     )
   })
+
+  // The ChatGPT login's access token is a JWT: every segment of it, and a head cut anywhere, starts
+  // with the `eyJ` of a base64url JSON object.
+  it.each([
+    ['a whole access token', `bearer ${ACCESS_TOKEN} end`, 'bearer *** end'],
+    ['a head cut inside the payload', `cut ${ACCESS_TOKEN.slice(0, 50)}`, 'cut ***'],
+    ['a payload without its header', `p ${ACCESS_TOKEN.split('.')[1] ?? ''} q`, 'p *** q'],
+    ['a token inside JSON', `{"access":"${ACCESS_TOKEN}"}`, '{"access":"***"}'],
+  ])('redacts %s with no key configured', (_name, text, expected) => {
+    expect(redact(text, '')).toBe(expected)
+  })
+
+  it('leaves ordinary text that only contains the letters eyJ untouched', () => {
+    expect(redact('heyJude and eyJ.', '')).toBe('heyJude and eyJ.')
+  })
 })
 
 /**
  * The workflow runs the preflight as `node scripts/live-model-preflight.mjs`, through the module's
  * `isMain` entry, which no in-process case reaches. If that guard stopped matching, the step would
- * import the module, print nothing and exit 0 (review F-tests-2). The keyless path reaches no
- * network, so it runs here as a process.
+ * import the module, print nothing and exit 0 (review F-tests-2). The paths below reach no network.
  */
 describe('live-model-preflight.mjs as a process', () => {
-  it('exits 1 and names the absent key when run with no key', () => {
+  it('exits 1 and names the absent login when run with no LOOPZERO_AUTH_HOME', () => {
     const result = spawnSync(process.execPath, [PREFLIGHT], { env: {}, encoding: 'utf8' })
     expect(result.stderr).toBe('')
-    expect(result.stdout).toBe('provider key absent: the live-model job could not run\n')
+    expect(result.stdout).toBe(
+      'ChatGPT login absent: LOOPZERO_AUTH_HOME is not set, so the live job could not run\n',
+    )
+    expect(result.status).toBe(1)
+  })
+
+  it('exits 1 and names an expired login without printing its token', () => {
+    storeLogin(Date.now() - DAY_MS)
+    const result = spawnSync(process.execPath, [PREFLIGHT], {
+      env: { LOOPZERO_AUTH_HOME: authHome },
+      encoding: 'utf8',
+    })
+    expect(result.stderr).toBe('')
+    expect(result.stdout).toMatch(/^ChatGPT login expired at \d{4}-\d\d-\d\dT[\d:.]+Z: /)
+    expect(result.stdout).not.toContain('eyJ')
+    expect(result.status).toBe(1)
+  })
+
+  it('exits 1 and names a file that is not a login', () => {
+    writeFileSync(join(authHome, 'auth.json'), 'not json', { mode: 0o600 })
+    const result = spawnSync(process.execPath, [PREFLIGHT], {
+      env: { LOOPZERO_AUTH_HOME: authHome },
+      encoding: 'utf8',
+    })
+    expect(result.stderr).toBe('')
+    expect(result.stdout).toMatch(/^ChatGPT login unreadable: .*not valid JSON/)
     expect(result.status).toBe(1)
   })
 })

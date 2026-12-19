@@ -18,9 +18,10 @@ import { RelayState } from '../../src/relay/relay-state.js'
 import { runControlTurn } from './support/control-turn.js'
 import { ENTRY, killInstance, startInstance, type StartedInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
 import { throwUnlessFinished } from './support/turn-failed.js'
-import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey, skipKeyCheck } from './support/live-model.js'
 
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('relay.live.test.ts', PROFILE_NEEDS_KEY)
 const LIVE_TIMEOUT_MS = 400_000
 
 function fixtureEnv(): Record<string, string> {
@@ -41,7 +42,7 @@ async function publicKeyOf(home: string, profile: string): Promise<string> {
   return (await RelayState.load(join(workspaceOf(home, profile), '.loopclaw', 'relay.json'), new Map())).publicKey
 }
 
-describe.skipIf(!LIVE)('the relay mailbox between two LoopClaw instances', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('the relay mailbox between two LoopClaw instances', () => {
   const children: StartedInstance[] = []
   const scratch: string[] = []
 

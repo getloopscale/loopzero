@@ -1,7 +1,8 @@
 # LoopClaw's container checks against a real model (B-374, OC-30/31/33/34). A clean node:22
 # container runs the documented source install, onboarding, a turn and an update, and the
 # apps/loopclaw/Dockerfile image answers a turn. Docker exists on ubuntu-latest and not on the
-# development host, which is why these run here (plan D3).
+# development host, which is why these run here (plan D3). The model runs on the owner's ChatGPT
+# login: its directory is mounted read-only into each container as LOOPZERO_AUTH_HOME.
 #
 # GitHub dispatches only a workflow present on the default branch, so a pre-merge run goes through
 # live-model.yml's dispatch with `-f suite=loopclaw-container`, which calls this file at the
@@ -11,7 +12,7 @@ name: LoopClaw container
 on:
   workflow_call:
     secrets:
-      OPENROUTER_API_KEY:
+      CHATGPT_AUTH_JSON:
         required: true
   workflow_dispatch:
   push:
@@ -27,7 +28,7 @@ jobs:
     # Two 900 s tests, plus the checkout, the install and the image pulls.
     timeout-minutes: 45
     env:
-      LOOPCLAW_MODEL: ${{ vars.LIVE_MODEL || 'openai/gpt-5-mini' }}
+      LOOPCLAW_MODEL: ${{ vars.LIVE_MODEL || 'openai-chatgpt/gpt-5.6-luna' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,16 +36,22 @@ jobs:
           # The container clones this checkout and fast-forwards it: a depth-1 checkout has no
           # history for either (EC-3).
           fetch-depth: 0
-      # This job handles the provider key, so ADR-0021 pins the action by commit.
+      # This job handles the ChatGPT login, so ADR-0021 pins the action by commit.
       - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
         with:
           # The newest Node 22, which is what a person who installs LoopClaw gets.
           node-version: '22'
       - name: Install LoopClaw's workspace
         run: pnpm install --frozen-lockfile --filter 'loopclaw...'
+      # The owner's ChatGPT login, without its refresh token (.github/actions/chatgpt-login).
+      - name: Write the ChatGPT login for this job
+        id: chatgpt
+        uses: ./.github/actions/chatgpt-login
+        with:
+          auth-json: ${{ secrets.CHATGPT_AUTH_JSON }}
       - name: Container checks (LOOPCLAW_CONTAINER)
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LOOPZERO_AUTH_HOME: ${{ steps.chatgpt.outputs.dir }}
           LOOPCLAW_CONTAINER: '1'
         # bash -eo pipefail: the suite's exit code survives the pipe
         shell: bash

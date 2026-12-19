@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { runCli } from '../../src/cli.js'
 import { harness } from '../support/cli-harness.js'
-import { liveModelEnv, liveModelSecrets, requireLiveModel } from './support/live-model.js'
+import { liveModelEnv, liveModelSecrets, requireLiveModel, skipKeyCheck } from './support/live-model.js'
 
 /**
  * `loopclaw infer` against real providers (OC-154): one text turn on `LOOPCLAW_MODEL` and one
@@ -11,6 +11,7 @@ import { liveModelEnv, liveModelSecrets, requireLiveModel } from './support/live
  * Runs with LOOPCLAW_LIVE=1 and LOOPCLAW_MODEL with its credential; the embedding needs OPENROUTER_API_KEY.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const EMBEDDING_KEY_SKIP = skipKeyCheck('infer.live.test.ts (embedding create)', 'the embedding runs on OpenRouter', process.env, ['OPENROUTER_API_KEY'])
 
 async function infer(...args: string[]) {
   const h = harness()
@@ -32,7 +33,7 @@ describe.skipIf(!LIVE)('loopclaw infer, live', () => {
     for (const secret of liveModelSecrets()) expect(out).not.toContain(secret)
   })
 
-  it('embedding create returns one real vector per text through OpenRouter', { timeout: 120_000 }, async () => {
+  it.skipIf(EMBEDDING_KEY_SKIP)('embedding create returns one real vector per text through OpenRouter', { timeout: 120_000 }, async () => {
     if (!process.env.OPENROUTER_API_KEY) throw new Error('LOOPCLAW_LIVE=1 needs OPENROUTER_API_KEY')
     const { code, envelope, out } = await infer('embedding', 'create', '--provider', 'openrouter', '--text', 'hello', '--text', 'world')
     expect(code, out).toBe(0)

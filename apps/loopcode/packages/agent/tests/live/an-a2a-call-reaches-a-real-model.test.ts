@@ -9,15 +9,18 @@
  * The route handler is a Web `Request -> Response` function, so the tool's `fetchImpl` calls it in
  * process; only the model call leaves the machine.
  *
- * Skips, never fails, when no usable provider key is set: a machine without a credential is not a
- * machine with a defect. Without `LIVE_MODEL` the default model is an OpenRouter id, so only
- * `OPENROUTER_API_KEY` counts. Prints the NAME of the key it used, never its value. When `A2A_LIVE_TRANSCRIPT`
+ * Skips, never fails, when no usable credential is set: a machine without one is not a machine
+ * with a defect (`LOOPZERO_LIVE_REQUIRED=1` in `vitest.live.config.ts` turns that into a failure).
+ * On an `openai-chatgpt/` model, the default, the credential is the ChatGPT login in
+ * `LOOPZERO_AUTH_HOME` and the SDK is given the keyless placeholder; on any other model it is a
+ * provider key. Prints the NAME of the variable it used, never a value. When `A2A_LIVE_TRANSCRIPT`
  * names a path, the transcript is written there with every occurrence of the key replaced, because
  * the JSON reporter keeps no console output and the reply has to be readable after the run.
  */
 import { writeFileSync } from 'node:fs'
 
 import { createA2ATool } from 'loopzero-agents/a2a'
+import { KEYLESS_MODEL_KEY } from 'loopzero-agents/auth'
 import {
   createSdkAgentStream,
   generateAgentRoutes,
@@ -26,28 +29,38 @@ import {
 } from 'loopzero-agents/bridge'
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { DEFAULT_LIVE_MODEL, resolveLiveModel, resolveSdkLiveModel } from './live-model.js'
+import {
+  isSubscriptionModel,
+  liveCredentialNames,
+  resolveLiveModel,
+  resolveSdkLiveModel,
+} from './live-model.js'
 
 const MODEL = resolveLiveModel(process.env)
-// The default model id is an OpenRouter id, so on the default model (LIVE_MODEL unset, empty or
-// whitespace) only an OpenRouter key can run it. Another provider's key alone skips the test rather
-// than failing it on a model it cannot serve.
-const KEYS =
-  MODEL === DEFAULT_LIVE_MODEL
-    ? ['OPENROUTER_API_KEY']
-    : ['OPENROUTER_API_KEY', 'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'LOOPZERO_API_KEY']
+const SUBSCRIPTION = isSubscriptionModel(MODEL)
+// On the subscription route only the login's directory counts; on any other model, a provider key.
+const KEYS = liveCredentialNames(process.env, [
+  'OPENROUTER_API_KEY',
+  'ANTHROPIC_API_KEY',
+  'OPENAI_API_KEY',
+  'LOOPZERO_API_KEY',
+])
 
 function selectedKeyName(): string {
-  const name = KEYS.find((n) => (process.env[n] ?? '').length > 0)
-  if (name === undefined) throw new Error('no provider key present in the environment')
+  const name = KEYS.find((n) => (process.env[n] ?? '').trim().length > 0)
+  if (name === undefined) throw new Error(`no credential present: none of ${KEYS.join(', ')} is set`)
   return name
 }
 
+/** The key the SDK is given: the keyless placeholder on the subscription route, where the login is the credential. */
 function apiKey(): string {
-  return process.env[selectedKeyName()] ?? ''
+  const name = selectedKeyName()
+  return SUBSCRIPTION ? KEYLESS_MODEL_KEY : (process.env[name] ?? '')
 }
 
-const HAS_KEY = KEYS.some((n) => (process.env[n] ?? '').length > 0)
+const HAS_KEY = KEYS.some((n) => (process.env[n] ?? '').trim().length > 0)
+/** An access token (a JWT) of the login, whole or cut: the reply and the transcript must carry none. */
+const ACCESS_TOKEN_SHAPE = /eyJ[A-Za-z0-9_-]{10,}/
 
 const transcript: string[] = []
 
@@ -59,11 +72,12 @@ function log(line: string): void {
 afterAll(() => {
   const path = process.env.A2A_LIVE_TRANSCRIPT
   if (path === undefined || path.length === 0 || !HAS_KEY) return
-  const key = apiKey()
   const marker = `[REDACTED:${selectedKeyName()}]`
   let redactions = 0
   const lines = transcript.map((line) => {
-    const parts = line.split(key)
+    // On the subscription route the key is a placeholder, and the token is never in this process's
+    // hands as a value, so the token's shape is what is replaced.
+    const parts = SUBSCRIPTION ? line.split(ACCESS_TOKEN_SHAPE) : line.split(apiKey())
     redactions += parts.length - 1
     return parts.join(marker)
   })
@@ -112,7 +126,7 @@ describe.skipIf(!HAS_KEY)('an A2A call against a route answered by a real model'
       fetchImpl: (url, init) => chat.handler(new Request(url, init)),
     })
 
-    log(`[live] provider key used: ${selectedKeyName()}`)
+    log(`[live] credential used: ${selectedKeyName()}`)
     log(`[live] model: ${MODEL}`)
     const reply = await tool.handler({ message: 'Reply with exactly: A2A READY' })
     if (typeof reply !== 'string') throw new Error('the A2A tool returned content blocks, not text')
@@ -120,6 +134,7 @@ describe.skipIf(!HAS_KEY)('an A2A call against a route answered by a real model'
 
     expect(reply.trim().length).toBeGreaterThan(0)
     expect(reply.toUpperCase()).toContain('A2A READY')
-    expect(transcript.some((l) => l.includes(apiKey()))).toBe(false)
+    if (SUBSCRIPTION) expect(transcript.some((l) => ACCESS_TOKEN_SHAPE.test(l))).toBe(false)
+    else expect(transcript.some((l) => l.includes(apiKey()))).toBe(false)
   }, 180_000)
 })

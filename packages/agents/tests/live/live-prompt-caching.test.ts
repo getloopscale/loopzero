@@ -30,6 +30,7 @@ import { ModelCapability } from '../../src/capability/capabilities.js'
 import type { DelegationResult } from '../../src/bridge/delegation-types.js'
 import { AgentRunner } from '../../src/loop/agent-runner.js'
 
+import { jobRunsOnLogin } from './live-credential.js'
 import {
   describeUpstreams,
   recordRoutedProviders,
@@ -52,6 +53,16 @@ const KEY_NAME = 'OPENROUTER_API_KEY'
 const HAS_KEY = (process.env[KEY_NAME]?.trim() ?? '') !== ''
 /** Under `LOOPZERO_LIVE_REQUIRED=1` the test runs without the key and fails, instead of skipping. */
 const REQUIRED = process.env.LOOPZERO_LIVE_REQUIRED === '1'
+/**
+ * A job on the ChatGPT login holds no OpenRouter key, and this claim cannot move to that route: it
+ * is about the Anthropic family's explicit cache. There the file skips with the reason printed,
+ * while a key-based job that lost its key still fails under `LOOPZERO_LIVE_REQUIRED=1`.
+ */
+const SKIP_REASON =
+  !HAS_KEY && jobRunsOnLogin()
+    ? `the claim is about an Anthropic model through OpenRouter, and this job runs on a ChatGPT login with no ${KEY_NAME}`
+    : undefined
+if (SKIP_REASON !== undefined) console.warn(`live-prompt-caching.test.ts skipped: ${SKIP_REASON}`)
 /** Anthropic's documented minimum cacheable prompt for Claude Haiku 4.5, in tokens. */
 const CACHE_MINIMUM_TOKENS = 4096
 
@@ -118,47 +129,51 @@ afterAll(() => {
   for (const dir of workDirs) rmSync(dir, { recursive: true, force: true })
 })
 
-describe.skipIf(!HAS_KEY && !REQUIRED)('LIVE — prompt caching on an Anthropic-family model', () => {
-  it('turn 2 reports cacheReadTokens > 0 on an Anthropic-family model through OpenRouter', async () => {
-    console.log(`[live] provider key present: ${HAS_KEY ? KEY_NAME : '(none)'}`)
-    console.log(`[live] model: ${MODEL}`)
+describe.skipIf((!HAS_KEY && !REQUIRED) || SKIP_REASON !== undefined)(
+  'LIVE: prompt caching on an Anthropic-family model',
+  () => {
+    it('turn 2 reports cacheReadTokens > 0 on an Anthropic-family model through OpenRouter', async () => {
+      console.log(`[live] provider key present: ${HAS_KEY ? KEY_NAME : '(none)'}`)
+      console.log(`[live] model: ${MODEL}`)
 
-    const dir = mkdtempSync(join(tmpdir(), 'live-prompt-caching-'))
-    workDirs.push(dir)
+      const dir = mkdtempSync(join(tmpdir(), 'live-prompt-caching-'))
+      workDirs.push(dir)
 
-    const compiled = applyCapabilities([
-      new ModelCapability(MODEL),
-      new AgentConfigCapability({ systemPrompt: longSystemPrompt() }),
-    ])
-    // One round per run, so each turn's usage is exactly one request's.
-    const runner = AgentRunner.fromSpec({ compiled, name: 'catalogue', maxIterations: 1 }).build()
-    const opts = {
-      apiKey: apiKey(),
-      sessionId: `live-prompt-caching-${crypto.randomUUID()}`,
-      cwd: dir,
-      baseDir: dir,
-    }
+      const compiled = applyCapabilities([
+        new ModelCapability(MODEL),
+        new AgentConfigCapability({ systemPrompt: longSystemPrompt() }),
+      ])
+      // One round per run, so each turn's usage is exactly one request's.
+      const runner = AgentRunner.fromSpec({ compiled, name: 'catalogue', maxIterations: 1 }).build()
+      const opts = {
+        apiKey: apiKey(),
+        sessionId: `live-prompt-caching-${crypto.randomUUID()}`,
+        cwd: dir,
+        baseDir: dir,
+      }
 
-    const turn1Start = record.providers.length
-    const turn1 = await runner.run('What is the catalogue code of item 7?', opts)
-    const turn1Upstream = upstreamOfTurn(record.providers, turn1Start, record.providers.length)
-    console.log(usageLine('turn 1', turn1))
-    console.log(`[live] turn 1: upstream=${upstreamLabel(turn1Upstream)}`)
-    const turn2Start = record.providers.length
-    const turn2 = await runner.run('And the catalogue code of item 12?', opts)
-    const turn2Upstream = upstreamOfTurn(record.providers, turn2Start, record.providers.length)
-    console.log(usageLine('turn 2', turn2))
-    console.log(`[live] turn 2: upstream=${upstreamLabel(turn2Upstream)}`)
+      const turn1Start = record.providers.length
+      const turn1 = await runner.run('What is the catalogue code of item 7?', opts)
+      const turn1Upstream = upstreamOfTurn(record.providers, turn1Start, record.providers.length)
+      console.log(usageLine('turn 1', turn1))
+      console.log(`[live] turn 1: upstream=${upstreamLabel(turn1Upstream)}`)
+      const turn2Start = record.providers.length
+      const turn2 = await runner.run('And the catalogue code of item 12?', opts)
+      const turn2Upstream = upstreamOfTurn(record.providers, turn2Start, record.providers.length)
+      console.log(usageLine('turn 2', turn2))
+      console.log(`[live] turn 2: upstream=${upstreamLabel(turn2Upstream)}`)
 
-    // The prefix is long enough to cache, so a zero read below is the missing directive, not a
-    // prompt under the minimum. Since loopzero-sdk 5.11.0 `tokensInput` is the uncached portion
-    // only, so the whole prompt is that plus what the turn read from and wrote to the cache.
-    const turn1Prompt =
-      (turn1.tokensInput ?? 0) + (turn1.cacheReadTokens ?? 0) + (turn1.cacheWriteTokens ?? 0)
-    expect(turn1Prompt).toBeGreaterThan(CACHE_MINIMUM_TOKENS)
-    // A different upstream on each turn is a routing miss, not a missing cache directive.
-    expect(turn2.cacheReadTokens, describeUpstreams(turn1Upstream, turn2Upstream)).toBeGreaterThan(
-      0,
-    )
-  }, 120_000)
-})
+      // The prefix is long enough to cache, so a zero read below is the missing directive, not a
+      // prompt under the minimum. Since loopzero-sdk 5.11.0 `tokensInput` is the uncached portion
+      // only, so the whole prompt is that plus what the turn read from and wrote to the cache.
+      const turn1Prompt =
+        (turn1.tokensInput ?? 0) + (turn1.cacheReadTokens ?? 0) + (turn1.cacheWriteTokens ?? 0)
+      expect(turn1Prompt).toBeGreaterThan(CACHE_MINIMUM_TOKENS)
+      // A different upstream on each turn is a routing miss, not a missing cache directive.
+      expect(
+        turn2.cacheReadTokens,
+        describeUpstreams(turn1Upstream, turn2Upstream),
+      ).toBeGreaterThan(0)
+    }, 120_000)
+  },
+)

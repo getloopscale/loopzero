@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { killInstance, type StartedInstance, startInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
+import { skipKeyCheck } from './support/live-model.js'
 
 /**
  * OC-81 against a real model: two accounts of one platform in one LoopClaw process, each bound to
@@ -20,6 +21,7 @@ import { killInstance, type StartedInstance, startInstance, waitForListener, wai
  * Runs with LOOPCLAW_LIVE=1, LOOPCLAW_MODEL and OPENROUTER_API_KEY.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
+const KEY_SKIP = skipKeyCheck('channel-accounts.live.test.ts', 'a profiled instance keeps its own LOOPZERO_AUTH_HOME, and this check hands it OPENROUTER_API_KEY', process.env, ['OPENROUTER_API_KEY'])
 const APP = fileURLToPath(new URL('../..', import.meta.url))
 const TSX_LOADER = import.meta.resolve('tsx')
 const FAILED_TURN = 'Something went wrong on my side and I could not finish that.'
@@ -33,7 +35,7 @@ interface Entry {
   readonly text?: string
 }
 
-describe.skipIf(!LIVE)('two accounts of one platform routed to two agents, live', () => {
+describe.skipIf(!LIVE || KEY_SKIP)('two accounts of one platform routed to two agents, live', () => {
   const children: StartedInstance[] = []
   const scratch: string[] = []
 

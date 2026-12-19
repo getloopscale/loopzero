@@ -18,6 +18,12 @@ const SHAPE = /sk-or-v1-[0-9a-f]{16,}/i
 const FILTER = resolve(__dirname, '../../scripts/redact-key-shapes.mjs')
 const KEY = 'sk-or-v1-' + '0123456789abcdef'.repeat(4)
 const ANSWER = 'x'.repeat(150) + KEY
+const TOKEN = [{ alg: 'RS256' }, { sub: 'under-test', exp: 4102444800 }, 'signature-under-test']
+  .map((part) =>
+    Buffer.from(typeof part === 'string' ? part : JSON.stringify(part)).toString('base64url'),
+  )
+  .join('.')
+const TOKEN_SHAPE = /eyJ[A-Za-z0-9_-]{10,}/
 
 async function filter(chunks: readonly string[], key: string): Promise<string> {
   const input = new PassThrough()
@@ -109,6 +115,27 @@ describe('redactStream', () => {
     })
     expect(result.status).toBe(0)
     expect(result.stdout).toBe('other ***\n')
+  })
+
+  // The live jobs run on a ChatGPT login, whose access token is a JWT. The filter cannot know its
+  // value, so it removes every `eyJ` run of base64url that a token, or any cut of it, starts with.
+  it.each([
+    ['whole', `[live] answer: ${TOKEN}\n`],
+    ['cut at 200', `[live] answer: ${('x'.repeat(150) + TOKEN).slice(0, 200)}\n`],
+    ['payload only', `[live] answer: ${TOKEN.split('.')[1] ?? ''} end\n`],
+  ])('redacts a %s access token with no key configured', async (_name, line) => {
+    expect(line).toMatch(TOKEN_SHAPE)
+    expect(await filter([line], '')).not.toMatch(TOKEN_SHAPE)
+  })
+
+  it('redacts an access token as a process with no key in its environment', () => {
+    const result = spawnSync(process.execPath, [FILTER], {
+      input: `bearer ${TOKEN} end\n`,
+      env: {},
+      encoding: 'utf8',
+    })
+    expect(result.status).toBe(0)
+    expect(result.stdout).toBe('bearer *** end\n')
   })
 
   it('passes ordinary lines through unchanged and keeps a last line with no newline', async () => {
