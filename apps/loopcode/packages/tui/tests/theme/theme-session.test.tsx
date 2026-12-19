@@ -7,11 +7,12 @@
  * only assertion worth making here goes through a MOUNT: a child asks `useLoopZeroTheme()` for a token
  * that differs between bases, and the test watches that token change after the command runs.
  *
- * `diff.addedBg` is the token, chosen because it is the one this product does NOT override: the
- * `accent`, the role prefixes and the tool glyphs are ours in every base, so asserting on them
- * would pass whichever palette the provider resolved. Its expected values are read from the
- * toolkit's own `themes` rather than typed as hex literals — a palette the toolkit revises is not a
- * regression in this file, and a copy of it here would report one every time.
+ * `diff.addedBg` is the token, chosen because it differs in every base: the LoopScale palette gives
+ * dark and light their own tint and `no-color` keeps the toolkit's empty one. The `accent` and the
+ * tool glyphs are the same in every base, so asserting on them would pass whichever palette the
+ * provider resolved. Its expected values are read from what this product hands the provider, the
+ * override over the toolkit's own `themes`, rather than typed as hex literals: a palette either
+ * side revises is not a regression in this file.
  *
  * Exactly one component mounts, which is the discipline `InputSlot.test.tsx` set (ADR D3). It is
  * `ThemedSurface` itself — the component `App` renders — and not a replica of the two lines inside
@@ -32,7 +33,7 @@ import {
   ThemedSurface,
   themeControllerForTest,
 } from '../../src/theme/theme-session.js'
-import { THEME_RESOLUTION } from '../../src/theme/theme.js'
+import { THEME_RESOLUTION, THEMES } from '../../src/theme/theme.js'
 import { waitFor } from '../helpers/wait-for.js'
 
 /**
@@ -45,9 +46,11 @@ function DiffBackgroundProbe(): ReactElement {
   return <Text>{`addedBg=${theme.diff.addedBg === '' ? 'none' : theme.diff.addedBg}`}</Text>
 }
 
-/** How the probe spells a base, so the expectations below never restate the toolkit's palette. */
+/** How the probe spells a base, so the expectations below never restate either palette. */
 function probeTextFor(base: (typeof THEME_BASES)[number]): string {
-  const bg = themes[base].diff.addedBg
+  const prop = THEMES[base]
+  const override = typeof prop === 'object' && prop !== null && 'override' in prop ? prop.override : undefined
+  const bg = override?.diff?.addedBg ?? themes[base].diff.addedBg
   return `addedBg=${bg === '' ? 'none' : bg}`
 }
 

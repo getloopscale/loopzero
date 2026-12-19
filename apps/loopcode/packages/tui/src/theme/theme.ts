@@ -4,11 +4,47 @@ import { resolveThemeBase, THEME_BASES, type ThemeBase } from './theme-base.js'
 import { storedThemeBase } from './theme-store.js'
 
 /**
+ * The LoopScale palette, a copy of the brand tokens (`tokens/tokens.css` and `DESIGN.md` of the
+ * LoopScale brand kit). The terminal follows the brand's rule for terminal blocks: bone text, muted
+ * grey for what is secondary, lime for what is in progress and success green for the final state.
+ * Change the kit first, then copy the values here.
+ *
+ * The light values are the kit's `light-*` tokens: on paper the lime has no contrast as text, so
+ * the accent is the olive that keeps 5.4:1.
+ */
+export const BRAND = Object.freeze({
+  dark: Object.freeze({
+    accent: '#C4E34F',
+    text: '#E7E6E0',
+    muted: '#9BA29F',
+    success: '#5DB98A',
+    warning: '#E6C84F',
+    error: '#E8705F',
+    info: '#7FA8D9',
+    // The success and error tokens at 18% over the surface #111415, for diff rows.
+    addedBg: '#1F322A',
+    removedBg: '#382523',
+  }),
+  light: Object.freeze({
+    accent: '#556B00',
+    text: '#16191A',
+    muted: '#5A615F',
+    success: '#1F7A4F',
+    warning: '#7A6200',
+    error: '#B3372A',
+    info: '#2C5E99',
+    // The light success and error tokens at 14% over the light surface #F4F3EF.
+    addedBg: '#D6E2D9',
+    removedBg: '#EBD9D3',
+  }),
+})
+
+/**
  * The brand accent for a base: lime on a dark terminal, and the olive that keeps 5.4:1 on a light
  * one, where lime has no contrast as text.
  */
 export function accentFor(base: ThemeBase): string {
-  return base === 'light' ? '#556B00' : '#C4E34F'
+  return base === 'light' ? BRAND.light.accent : BRAND.dark.accent
 }
 
 /**
@@ -46,13 +82,10 @@ export const THEME_RESOLUTION = resolveThemeBase(process.env, storedThemeBase())
 export const ACCENT = accentFor(THEME_RESOLUTION.base)
 
 /**
- * The product's own marks, applied on top of whichever base is active.
- *
- * Hoisted to module scope and shared by all three themes below because it is identical in each: the
- * glyphs and the empty accent are LoopCode's, not the palette's, and writing them out per base
- * would be three copies of one decision.
+ * The product's own marks, applied on top of whichever base is active: the glyphs and the empty
+ * accent are LoopCode's, not the palette's, so every base carries them, `no-color` included.
  */
-const OVERRIDE: LoopZeroThemeOverride = {
+const MARKS: LoopZeroThemeOverride = {
   accent: '', // the input border (the banner uses ACCENT directly, so it always stays colored)
   role: {
     assistant: { glyph: '•  ', prefix: '' },
@@ -60,6 +93,44 @@ const OVERRIDE: LoopZeroThemeOverride = {
   },
   toolStatus: { pending: { glyph: '•' }, success: { glyph: '•' }, failed: { glyph: '•' } },
 }
+
+/**
+ * The marks in the LoopScale colours, for a base that draws colour. `no-color` gets the marks alone:
+ * a terminal that asked for no colour gets none, whatever the brand says.
+ */
+function brandOverride(palette: (typeof BRAND)['dark' | 'light']): LoopZeroThemeOverride {
+  return {
+    accent: MARKS.accent,
+    role: {
+      user: { prefix: palette.accent },
+      assistant: { glyph: '•  ', prefix: '' },
+      system: { prefix: palette.muted },
+    },
+    status: { error: palette.error, success: palette.success, warning: palette.warning },
+    code: {
+      keyword: palette.info,
+      builtin: palette.accent,
+      number: palette.info,
+      string: palette.warning,
+      regexp: palette.error,
+      comment: palette.muted,
+      variable: palette.text,
+    },
+    diff: { addedBg: palette.addedBg, removedBg: palette.removedBg },
+    toolStatus: {
+      pending: { glyph: '•', color: palette.muted },
+      running: { color: palette.accent },
+      success: { glyph: '•', color: palette.success },
+      failed: { glyph: '•', color: palette.error },
+    },
+  }
+}
+
+const OVERRIDES: Readonly<Record<ThemeBase, LoopZeroThemeOverride>> = Object.freeze({
+  dark: brandOverride(BRAND.dark),
+  light: brandOverride(BRAND.light),
+  'no-color': MARKS,
+})
 
 /**
  * One prop object per base, built ONCE.
@@ -75,7 +146,7 @@ const OVERRIDE: LoopZeroThemeOverride = {
  * and then has no theme to draw would be a runtime `undefined` reaching the provider.
  */
 export const THEMES: Readonly<Record<ThemeBase, LoopZeroThemeProp>> = Object.freeze(
-  Object.fromEntries(THEME_BASES.map((base) => [base, { base, override: OVERRIDE }])) as Record<
+  Object.fromEntries(THEME_BASES.map((base) => [base, { base, override: OVERRIDES[base] }])) as Record<
     ThemeBase,
     LoopZeroThemeProp
   >,
