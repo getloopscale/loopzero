@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.9.1, create-loopzero 0.5.0, loopzero 0.13.0] - 2026-12-19
+
 ### Added
 
 - `loopzero`: `loopzero migrate layout` moves a project from the old layout to the new one. It is a dry run that prints every move unless `--apply` is passed, never overwrites a file (a conflict is reported and the command exits 1), and says there is nothing to migrate on a second run. The SDK's own state stays in `.loopzero/` while the installed `loopzero-sdk` is older than 0.15.0, which still reads it there.
