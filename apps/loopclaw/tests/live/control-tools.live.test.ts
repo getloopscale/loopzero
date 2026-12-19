@@ -10,6 +10,7 @@ import { controlAgentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import type { ToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * B-611: `delegate` on a real model, through the options a `/control` agent is built with
@@ -21,14 +22,6 @@ import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const LIVE_TIMEOUT_MS = 180_000
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const cleanups: (() => void)[] = []
 afterEach(() => {
@@ -48,7 +41,7 @@ interface ToolCall {
 
 /** One turn on a fresh `/control` agent: the answer, the tools started, and the completed calls. */
 async function turn(settings: ToolSettings, prompt: string): Promise<{ answer: string; started: string[]; completed: ToolCall[] }> {
-  const { model, apiKey } = liveModel()
+  const { model, apiKey } = requireLiveModel()
   const build = (toolOptions: AgentToolOptions) => createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions }))
   const agent = await build(controlAgentToolOptions(settings, build))
   try {

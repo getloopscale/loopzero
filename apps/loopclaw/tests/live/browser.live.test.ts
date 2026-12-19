@@ -13,6 +13,7 @@ import { createLoopClawAgent, loopClawAgentOptions } from '../../src/agent/creat
 import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { toolEventDigest } from './support/tool-event-digest.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-60 (B-383): the browser on a real model, built from `resolveToolSettings`, `agentToolOptions`
@@ -25,14 +26,6 @@ import { resolveToolSettings } from '../../src/tools/tool-settings.js'
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const DISPOSE_DEADLINE_MS = 10_000
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const cleanups: (() => Promise<void> | void)[] = []
 afterEach(async () => {
@@ -116,7 +109,7 @@ describe.skipIf(!LIVE)('the browser against a real model', () => {
     const cliPath = settings.browser?.cliPath
     expect(cliPath, 'LOOPCLAW_BROWSER=on resolved a CLI').toBeDefined()
 
-    const { model, apiKey } = liveModel()
+    const { model, apiKey } = requireLiveModel()
     const agent = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions: agentToolOptions(settings) }))
     let answer = ''
     const toolCalls: string[] = []
@@ -151,7 +144,7 @@ describe.skipIf(!LIVE)('the browser against a real model', () => {
     const cliPath = settings.browser?.cliPath
     expect(cliPath, 'LOOPCLAW_BROWSER=on resolved a CLI').toBeDefined()
 
-    const { model, apiKey } = liveModel()
+    const { model, apiKey } = requireLiveModel()
     const before = serverPids(cliPath as string)
     const dirsBefore = wrapperDirs()
     const agent = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions: agentToolOptions(settings) }))

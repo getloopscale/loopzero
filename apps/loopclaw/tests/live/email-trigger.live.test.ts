@@ -19,6 +19,7 @@ import { agentOptionsFor, createSdkChannelAgentFactory } from '../../src/control
 import { capturingStream } from '../composition-fixtures.js'
 import { FakeAdapter, waitFor } from '../fakes.js'
 import { type SeverableTcpProxy, startSeverableTcpProxy } from './support/severable-tcp-proxy.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-17: the e-mail trigger against a real IMAP and SMTP server and a real model. LoopClaw's own
@@ -72,8 +73,8 @@ function scratch(prefix: string): string {
 function modelEnv(): Record<string, string> {
   const model = process.env.LOOPCLAW_MODEL
   if (model === undefined || model.trim() === '') throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  const passed = ['OPENROUTER_API_KEY', 'LOOPZERO_API_KEY', 'LOOPCLAW_MODEL_FALLBACK']
-  return { LOOPCLAW_MODEL: model, ...Object.fromEntries(passed.flatMap((name) => (process.env[name] === undefined ? [] : [[name, process.env[name] as string]]))) }
+  const fallback = process.env.LOOPCLAW_MODEL_FALLBACK
+  return { LOOPCLAW_MODEL: model, ...liveModelEnv(), ...(fallback === undefined ? {} : { LOOPCLAW_MODEL_FALLBACK: fallback }) }
 }
 
 /** What one reader run was given and which tools it called, recorded off the real agent's own stream. */

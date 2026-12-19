@@ -17,6 +17,7 @@ import { createContainer } from '../../src/composition.js'
 import { createChannelAgentFactory } from '../../src/control-plane/agent-factory.js'
 import { finishedOnce } from './support/finished-once.js'
 import { FakeAdapter, messageEvent, turnText, waitFor } from '../fakes.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-008 (B-371): OC-18, OC-19 and OC-21, and B-530's OC-20 (group mention gating) against a real model. Each test runs the owner policy hook,
@@ -38,13 +39,6 @@ afterEach(async () => {
 })
 
 /** The model settings a live run needs; a missing one fails the run, naming it, and never skips. */
-function requireModelSettings(): void {
-  if (!process.env.LOOPCLAW_MODEL) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!process.env.LOOPZERO_API_KEY && !process.env.OPENROUTER_API_KEY) {
-    throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  }
-}
-
 interface LiveOptions {
   readonly env: Readonly<Record<string, string>>
   readonly platforms: readonly PlatformName[]
@@ -54,7 +48,7 @@ interface LiveOptions {
 
 /** A runner over in-memory adapters with the real hook, reply handler and model agent. */
 async function liveApp({ env, platforms, hooks = [] }: LiveOptions) {
-  requireModelSettings()
+  requireLiveModel()
   const policy = parseAuthorizationPolicy(env)
   const pairing = policy.stateDir === undefined ? undefined : createFilePairingStore({ dir: policy.stateDir })
   const real = createChannelAgentFactory(process.env, (options) => Agent.create(options))

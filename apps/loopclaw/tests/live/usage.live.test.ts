@@ -8,6 +8,7 @@ import type { TurnAgent } from '../../src/control-plane/turn.js'
 import { runControlTurn } from './support/control-turn.js'
 import { throwUnlessFinished } from './support/turn-failed.js'
 import { type RecordingProxy, startRecordingProxy } from './support/recording-proxy.js'
+import { requireLiveModelKey } from './support/live-model.js'
 
 /**
  * AC-007 (B-400, OC-97): one real `/control` turn through LoopClaw's own runner and socket, its
@@ -28,9 +29,7 @@ afterAll(async () => {
 
 describe.skipIf(!LIVE)('usage and cost against a real model', () => {
   it("the done frame's tokens equal the provider's usage response and are above 0", { timeout: TURN_TIMEOUT_MS }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const key = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !key) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey: key } = requireLiveModelKey(`a loopback proxy records the model's requests on an OpenAI-compatible upstream (${UPSTREAM})`)
     const proxy: RecordingProxy = await startRecordingProxy(UPSTREAM)
     closers.push(() => proxy.close())
     const build = async (): Promise<TurnAgent> =>

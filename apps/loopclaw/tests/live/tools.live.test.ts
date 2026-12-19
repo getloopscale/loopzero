@@ -10,6 +10,7 @@ import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { checkHostToolsPosture, resolveToolSettings } from '../../src/tools/tool-settings.js'
 import type { ToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-005 (B-382): the tools on a real model, built through the path the process uses
@@ -21,14 +22,6 @@ import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const HOST_TOOLS = process.env.LOOPCLAW_HOST_TOOLS ?? ''
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const token = (): string => `tok-${randomBytes(6).toString('hex')}`
 
@@ -68,7 +61,7 @@ interface Turn {
 
 /** One turn on a fresh agent; fails naming the status when the run does not finish. */
 async function turn(settings: ToolSettings, prompt: string): Promise<Turn> {
-  const { model, apiKey } = liveModel()
+  const { model, apiKey } = requireLiveModel()
   const agent = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions: agentToolOptions(settings) }))
   try {
     const run = await agent.send(prompt)

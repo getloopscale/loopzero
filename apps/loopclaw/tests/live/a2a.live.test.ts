@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { runControlTurn } from './support/control-turn.js'
 import { throwUnlessFinished } from './support/turn-failed.js'
 import { ENTRY, killInstance, startInstance, type StartedInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
 
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const LIVE_TIMEOUT_MS = 300_000
@@ -28,8 +29,7 @@ function fixtureEnv(): Record<string, string> {
     const value = process.env[variable]
     if (value !== undefined && value !== '') env[variable] = value
   }
-  if (env.LOOPCLAW_MODEL === undefined) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if ((env.LOOPZERO_API_KEY ?? env.OPENROUTER_API_KEY) === undefined) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+  requireLiveModelKey(PROFILE_NEEDS_KEY, env)
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing: run pnpm --filter loopclaw run build`)
   return { ...env, LOOPCLAW_OWNERS: 'telegram:owner', LOOPCLAW_DM_POLICY: 'allowlist', LOOPCLAW_MDNS: 'off' }
 }

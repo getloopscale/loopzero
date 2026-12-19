@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 
 import type { SessionInstanceResult, SessionInstanceSpec } from './session-instance.js'
+import { liveModelEnv } from './live-model.js'
 
 const INSTANCE = join(import.meta.dirname, 'session-instance.ts')
 const TSX_LOADER = import.meta.resolve('tsx')
@@ -37,8 +38,7 @@ export function runSessionInstance(spec: SessionInstanceSpec, home: string): Pro
       PATH: process.env.PATH,
       HOME: home,
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   })

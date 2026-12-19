@@ -10,6 +10,7 @@ import WebSocket from 'ws'
 
 import { ENTRY, killInstance, startInstance, type StartedInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
 import { turnFailedError } from './support/turn-failed.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
 
 /**
  * FR-013 (B-375, AC-016, AC-017): an imported Claude Code setup and an imported Hermes setup, each
@@ -30,9 +31,7 @@ function modelEnv(): Record<string, string> {
     const value = process.env[variable]
     if (value !== undefined && value !== '') env[variable] = value
   }
-  if (env.LOOPCLAW_MODEL === undefined || (env.LOOPZERO_API_KEY ?? env.OPENROUTER_API_KEY) === undefined) {
-    throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  }
+  requireLiveModelKey(PROFILE_NEEDS_KEY, env)
   for (const entry of [ENTRY, IMPORT_ENTRY]) if (!existsSync(entry)) throw new Error(`${entry} is missing: run pnpm --filter loopclaw run build`)
   return { ...env, LOOPCLAW_OWNERS: 'telegram:owner', LOOPCLAW_DM_POLICY: 'allowlist', LOOPCLAW_MDNS: 'off' }
 }

@@ -3,7 +3,8 @@ import { join } from 'node:path'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { type ChatPaths, chatProcesses, requireLiveModel } from './support/chat-process.js'
+import { type ChatPaths, chatProcesses } from './support/chat-process.js'
+import { liveModelEnv, requireLiveModel, requireLiveModelKey } from './support/live-model.js'
 
 /**
  * OC-64, the image part, against a real model and a real image provider: an owner asks for a
@@ -23,12 +24,14 @@ afterAll(() => processes.cleanup())
 describe.skipIf(!LIVE)('image generation against a real model and provider (OC-64)', () => {
   it('a picture an owner asks for is drawn, saved in the workspace and carried by the reply', { timeout: 300_000, retry: 2 }, async () => {
     requireLiveModel()
+    requireLiveModelKey(`the image model ${IMAGE_MODEL} runs on a key`)
     let paths: ChatPaths | undefined
     const carriedFile = (): string => join(paths!.state, 'carried.json')
     await processes.chat({
       sender: 'live-image',
       texts: ['Draw a plain red circle on a white background. Use your image tool, then tell me it is done.'],
-      env: { LOOPCLAW_IMAGE_MODEL: IMAGE_MODEL },
+      // The image model's key, also when the chat model runs on a subscription login.
+      env: { LOOPCLAW_IMAGE_MODEL: IMAGE_MODEL, ...liveModelEnv({ ...process.env, LOOPCLAW_MODEL: IMAGE_MODEL }) },
       prepare: (made) => {
         paths = made
       },

@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { liveModelEnv, requireLiveModel } from './live-model.js'
 
 /**
  * What the chat command live tests share: each command runs through an instance in a process of
@@ -78,8 +79,7 @@ export function chat(texts: readonly string[], env: NodeJS.ProcessEnv = {}, prep
         HOME: home,
         XDG_CONFIG_HOME: join(root, 'config'),
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-        OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+        ...liveModelEnv(),
         // One owner, one conversation: memory would carry a word into a session that never heard it.
         LOOPCLAW_MEMORY: 'off',
         ...env,
@@ -120,12 +120,5 @@ export function transcripts(workspace: string): string[] {
 }
 
 export function needsModel(): void {
-  if (
-    !process.env.LOOPCLAW_MODEL ||
-    !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)
-  ) {
-    throw new Error(
-      'LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY',
-    )
-  }
+  requireLiveModel()
 }

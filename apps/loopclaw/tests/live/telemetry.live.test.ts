@@ -8,6 +8,7 @@ import { agentOptionsFor } from '../../src/control-plane/agent-factory.js'
 import type { TurnAgent } from '../../src/control-plane/turn.js'
 import { readTelemetrySettings, registerInstanceTelemetry, type RegisteredTelemetry } from '../../src/telemetry/otel.js'
 import { waitFor } from '../fakes.js'
+import { liveModelSecrets, requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-008 (B-400, OC-98's built half): LoopClaw's own `registerTelemetry` pointed at a local
@@ -62,9 +63,7 @@ afterAll(async () => {
 
 describe.skipIf(!LIVE)('OpenTelemetry export against a real model', () => {
   it("LoopClaw's OTLP registration delivers an agent.send span to the local receiver", { timeout: TURN_TIMEOUT_MS * 2 }, async () => {
-    if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
-      throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-    }
+    requireLiveModel()
     const receiver = await startReceiver()
     closers.push(() => receiver.close())
     const env = { ...process.env, LOOPCLAW_OTEL: 'on', OTEL_EXPORTER_OTLP_ENDPOINT: receiver.endpoint, LOOPCLAW_PROMETHEUS_PORT: '0' }
@@ -98,7 +97,6 @@ describe.skipIf(!LIVE)('OpenTelemetry export against a real model', () => {
     // when the receiver closed), so wait for the line that names it rather than read the first one.
     const namesTheCollector = new RegExp(`ECONNREFUSED|${new URL(receiver.endpoint).port}`)
     await waitFor(() => lines.some((line) => namesTheCollector.test(line)), 20_000, 'an export failure line naming the collector')
-    const key = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY ?? ''
-    for (const line of lines) expect(line).not.toContain(key)
+    for (const key of liveModelSecrets()) for (const line of lines) expect(line).not.toContain(key)
   })
 })

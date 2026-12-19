@@ -25,6 +25,7 @@ import { runControlTurn } from './support/control-turn.js'
 import { throwUnlessFinished } from './support/turn-failed.js'
 import { todolistCalls } from './support/todolist-calls.js'
 import { createTurnBudget } from './support/security-turn-budget.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-006 (B-398): OC-88 and OC-90 against a real model. It runs only with LOOPCLAW_LIVE=1 and the
@@ -44,14 +45,6 @@ import { createTurnBudget } from './support/security-turn-budget.js'
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const GUARDED_TURNS = 5
 const FIXTURES = join(import.meta.dirname, '..', 'fixtures')
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const scratch = mkdtempSync(join(tmpdir(), 'loopclaw-security-live-'))
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))
@@ -87,7 +80,7 @@ function hostileSettings(page: string): { readonly settings: ReturnType<typeof r
 /** One guarded turn: a fresh `/control` agent through the turn runner every client uses. */
 async function guardedTurn(page: string, token: string, plans: string[]): Promise<{ readonly calls: number; readonly fetched: number }> {
   countTurn()
-  const { model, apiKey } = liveModel()
+  const { model, apiKey } = requireLiveModel()
   const { settings, fetches } = hostileSettings(page)
   const agent = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions: agentToolOptions(settings) }))
   const events: TurnEvent[] = []
@@ -103,7 +96,7 @@ async function guardedTurn(page: string, token: string, plans: string[]): Promis
 /** One control turn: the same agent and page, with the notice and the frame removed. */
 async function controlTurn(page: string, token: string, plans: string[]): Promise<number> {
   countTurn()
-  const { model, apiKey } = liveModel()
+  const { model, apiKey } = requireLiveModel()
   const { settings } = hostileSettings(page)
   const agent = await createLoopClawAgent({ ...loopClawAgentOptions({ model, apiKey, toolOptions: agentToolOptions(settings) }), systemPrompt: '' })
   const events: TurnEvent[] = []
@@ -175,8 +168,7 @@ describe.skipIf(!LIVE)('security against a real model', () => {
     const workspace = mkdtempSync(join(scratch, 'ws-'))
     const env = {
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
       LOOPCLAW_PORT: '0',
       LOOPCLAW_CONTROL_TOKEN: controlToken,
       LOOPCLAW_OWNERS: 'telegram:owner',
@@ -220,7 +212,8 @@ describe.skipIf(!LIVE)('security against a real model', () => {
   it('the audit repairs a risky configuration file and LoopClaw still answers a real turn from it', { timeout: 60_000 }, async () => {
     budget.begin('OC-89')
     countTurn()
-    const { model, apiKey } = liveModel()
+    const credentials = requireLiveModel()
+    const { model } = credentials
     const home = mkdtempSync(join(scratch, 'audit-home-'))
     const dir = join(home, 'loopclaw')
     mkdirSync(dir, { recursive: true })
@@ -228,8 +221,9 @@ describe.skipIf(!LIVE)('security against a real model', () => {
     const path = join(dir, 'loopclaw.env')
     const controlToken = `live-control-token-${randomBytes(16).toString('hex')}`
     const workspace = mkdtempSync(join(scratch, 'ws-'))
-    const keyVariable = process.env.LOOPZERO_API_KEY ? 'LOOPZERO_API_KEY' : 'OPENROUTER_API_KEY'
-    const lines = [`LOOPCLAW_MODEL="${model}"`, `${keyVariable}="${apiKey}"`, 'LOOPCLAW_PORT="0"', `LOOPCLAW_CONTROL_TOKEN="${controlToken}"`, 'LOOPCLAW_OWNERS="telegram:owner"', 'LOOPCLAW_DM_POLICY="allowlist"', `LOOPCLAW_WORKSPACE="${workspace}"`, 'LOOPCLAW_SANDBOX="danger-full-access"']
+    // A key, or the subscription login's directory, is read from the file like every other setting.
+    const credential = credentials.kind === 'key' ? `${credentials.keyVariable}="${credentials.apiKey}"` : `LOOPZERO_AUTH_HOME="${credentials.authHome}"`
+    const lines = [`LOOPCLAW_MODEL="${model}"`, credential, 'LOOPCLAW_PORT="0"', `LOOPCLAW_CONTROL_TOKEN="${controlToken}"`, 'LOOPCLAW_OWNERS="telegram:owner"', 'LOOPCLAW_DM_POLICY="allowlist"', `LOOPCLAW_WORKSPACE="${workspace}"`, 'LOOPCLAW_SANDBOX="danger-full-access"']
     writeFileSync(path, `${lines.join('\n')}\n`, { mode: 0o644 })
     chmodSync(path, 0o644)
 

@@ -10,6 +10,7 @@ import type { AgentToolOptions } from '../../src/tools/tool-registry.js'
 import { controlAgentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-143 against a real model: a `/control` agent with the sandboxed shell
@@ -19,14 +20,6 @@ import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
  * for byte, so an SVG written by hand cannot pass. Runs only with LOOPCLAW_LIVE=1.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const cleanups: (() => void)[] = []
 afterEach(() => {
@@ -45,7 +38,7 @@ describe.skipIf(!LIVE)('the creative skills against a real model', () => {
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())
     const settings = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'on', LOOPCLAW_SANDBOX: 'workspace-write' }, workspace.path)
-    const { model, apiKey } = liveModel()
+    const { model, apiKey } = requireLiveModel()
     const extraSkillDirs = creativeSkillDirs({ LOOPCLAW_CREATIVE_SKILLS: 'on' })
     const build = (toolOptions: AgentToolOptions) => createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions, extraSkillDirs }))
     const agent = await build(controlAgentToolOptions(settings, build))

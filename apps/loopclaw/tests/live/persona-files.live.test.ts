@@ -7,6 +7,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createAgentFactory } from '../../src/control-plane/agent-factory.js'
 import { chatProcesses, requireLiveModel } from './support/chat-process.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-55 against a real model: what SOUL.md, IDENTITY.md and USER.md in the workspace say reaches
@@ -62,8 +63,7 @@ describe.skipIf(!LIVE)('persona files against a real model', () => {
       vi.stubEnv('HOME', root)
       const agent = await createAgentFactory({
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-        OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+        ...liveModelEnv(),
         LOOPCLAW_WORKSPACE: root,
       })()
       try {

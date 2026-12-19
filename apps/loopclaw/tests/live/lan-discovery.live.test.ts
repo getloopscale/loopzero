@@ -20,6 +20,7 @@ import {
   waitForSrv,
 } from './support/mdns-client.js'
 import { turnFailedError } from './support/turn-failed.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-25 (B-513) against a real multicast socket and a real model: LoopClaw is started in-process
@@ -93,11 +94,7 @@ async function stop(started: Started): Promise<void> {
 }
 
 async function start(lan: boolean): Promise<Started> {
-  const model = process.env.LOOPCLAW_MODEL
-  const modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model || !modelKey) {
-    throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  }
+  const { model } = requireLiveModel()
   const token = randomBytes(24).toString('base64url')
   // A scratch working directory, so the start makes its tool root `files/` there, not in the checkout;
   // it is also the workspace the chat sessions keep their transcripts in.
@@ -106,8 +103,7 @@ async function start(lan: boolean): Promise<Started> {
   const env: Record<string, string | undefined> = {
     LOOPCLAW_MODEL: model,
     LOOPCLAW_WORKSPACE: cwd,
-    ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-    ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+    ...liveModelEnv(),
     LOOPCLAW_OWNERS: 'telegram:owner',
     LOOPCLAW_DM_POLICY: 'allowlist',
     LOOPCLAW_PORT: '0',

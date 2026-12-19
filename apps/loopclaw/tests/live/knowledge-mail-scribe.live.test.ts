@@ -17,6 +17,7 @@ import { knowledgeFile, readKnowledgeSettings } from '../../src/tools/knowledge-
 import { createObjectGenerator } from '../../src/workflows/object-generator.js'
 import { capturingStream, noAgent } from '../composition-fixtures.js'
 import { FakeAdapter, waitFor } from '../fakes.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-121: the mail scribe against a real IMAP and SMTP server and a real model. LoopClaw's own start
@@ -57,8 +58,7 @@ function scratch(prefix: string): string {
 function modelEnv(): Record<string, string> {
   const model = process.env.LOOPCLAW_MODEL
   if (model === undefined || model.trim() === '') throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  const passed = ['OPENROUTER_API_KEY', 'LOOPZERO_API_KEY']
-  return { LOOPCLAW_MODEL: model, ...Object.fromEntries(passed.flatMap((name) => (process.env[name] === undefined ? [] : [[name, process.env[name] as string]]))) }
+  return { LOOPCLAW_MODEL: model, ...liveModelEnv() }
 }
 
 interface Watcher {

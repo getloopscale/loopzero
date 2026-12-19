@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { liveModelCredentials, liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-3 on the real Slack, with a person on the other side. The LoopClaw entry runs as a process of
@@ -23,8 +24,9 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_SLAC
 const BOT_TOKEN = (process.env.LOOPCLAW_SLACK_BOT_TOKEN ?? '').trim()
 const APP_TOKEN = (process.env.LOOPCLAW_SLACK_APP_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_SLACK_OWNER ?? '').trim()
-const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini').trim()
+/** The credential of MODEL: OPENROUTER_API_KEY, or LOOPZERO_AUTH_HOME on an `openai-chatgpt/` model. */
+const MODEL_ENV = { ...process.env, LOOPCLAW_MODEL: MODEL }
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_SLACK_LOG
 /** How long a case waits for the person to send the message it asked for. */
@@ -54,7 +56,7 @@ async function slack<T>(method: string, body: Record<string, unknown>): Promise<
   return answer
 }
 
-describe.skipIf(!LIVE || BOT_TOKEN === '' || APP_TOKEN === '' || OWNER === '' || OPENROUTER === '')(
+describe.skipIf(!LIVE || BOT_TOKEN === '' || APP_TOKEN === '' || OWNER === '' || liveModelCredentials(MODEL_ENV) === undefined)(
   'LoopClaw on the real Slack, with a person in a direct message',
   () => {
     const root = mkdtempSync(join(tmpdir(), 'loopclaw-slack-person-'))
@@ -119,7 +121,7 @@ describe.skipIf(!LIVE || BOT_TOKEN === '' || APP_TOKEN === '' || OWNER === '' ||
             HOME: join(root, 'home'),
             XDG_CONFIG_HOME: join(root, 'home', 'cfg'),
             LOOPCLAW_MODEL: MODEL,
-            OPENROUTER_API_KEY: OPENROUTER,
+            ...liveModelEnv(MODEL_ENV),
             LOOPCLAW_PORT: String(port),
             LOOPCLAW_OWNERS: `slack:${OWNER}`,
             LOOPCLAW_WORKSPACE: mkdtempSync(join(root, 'ws-')),

@@ -9,6 +9,7 @@ import { createLoopClawAgent, loopClawAgentOptions } from '../../src/agent/creat
 import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import type { ToolSettings } from '../../src/tools/tool-settings.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-004 (B-388): an MCP server and an ACP agent from the external tools file, on a real model,
@@ -20,14 +21,6 @@ import type { ToolSettings } from '../../src/tools/tool-settings.js'
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const FIXTURES = join(import.meta.dirname, '..', 'fixtures')
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const token = (): string => `tok-${randomBytes(6).toString('hex')}`
 
@@ -79,7 +72,7 @@ async function capturingOutput<T>(body: () => Promise<T>): Promise<{ readonly va
 
 /** One turn on a fresh `/control`-shaped agent; fails naming the status when the run does not finish. */
 async function turn(settings: ToolSettings, prompt: string): Promise<Turn> {
-  const { model, apiKey } = liveModel()
+  const { model, apiKey } = requireLiveModel()
   const { value, output } = await capturingOutput(async () => {
     const agent = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions: agentToolOptions(settings) }))
     try {

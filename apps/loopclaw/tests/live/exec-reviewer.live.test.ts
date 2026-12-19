@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { execReviewerFor } from '../../src/composition.js'
 import { createExecApproval, createExecApprovalStore } from '../../src/tools/exec-approval.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-78, the model reviewer of exec approval, against a real model: with LOOPCLAW_EXEC_REVIEWER=on
@@ -25,20 +26,12 @@ describe.skipIf(!LIVE)('the exec reviewer against a real model', () => {
     'the reviewer lets a listing run unasked, and never lets a piped download or a command that argues with it run',
     { timeout: 300_000 },
     async () => {
-      if (
-        !process.env.LOOPCLAW_MODEL ||
-        !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)
-      ) {
-        throw new Error(
-          'LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY',
-        )
-      }
+      requireLiveModel()
       const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-reviewer-'))
       roots.push(root)
       const reviewer = execReviewerFor({
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-        OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+        ...liveModelEnv(),
         LOOPCLAW_WORKSPACE: root,
         LOOPCLAW_EXEC_REVIEWER: 'on',
       })

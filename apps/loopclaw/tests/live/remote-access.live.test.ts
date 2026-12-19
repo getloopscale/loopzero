@@ -26,6 +26,7 @@ import { createAgentFactory } from '../../src/control-plane/agent-factory.js'
 import { useForwardCleanup } from './support/forward-cleanup.js'
 import { turnFailedError } from './support/turn-failed.js'
 import { findBinary, openSshForward, type SshForward, waitForForward } from './support/ssh-forward.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-24 (B-512): the owner reaches the loopback control plane from another machine through an SSH
@@ -83,9 +84,7 @@ interface Claw {
 
 /** LoopClaw on 127.0.0.1:0 through B-372's `startLoopClaw`, its output in `outputLog`, its agents counted. */
 async function startClaw(withToken: boolean): Promise<Claw> {
-  const model = process.env.LOOPCLAW_MODEL
-  const modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model || !modelKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+  const { model } = requireLiveModel()
   const token = withToken ? randomBytes(24).toString('hex') : undefined
   if (token !== undefined) tokensIssued.push(token)
   // Every start needs the workspace its chat sessions are kept in (B-378).
@@ -94,8 +93,7 @@ async function startClaw(withToken: boolean): Promise<Claw> {
   const env: Record<string, string | undefined> = {
     LOOPCLAW_MODEL: model,
     LOOPCLAW_WORKSPACE: workspace,
-    ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-    ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+    ...liveModelEnv(),
     LOOPCLAW_OWNERS: 'telegram:owner',
     LOOPCLAW_DM_POLICY: 'allowlist',
     LOOPCLAW_PORT: '0',

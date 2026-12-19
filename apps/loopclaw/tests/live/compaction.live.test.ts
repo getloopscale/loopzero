@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, describe, expect, it } from 'vitest'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-53 against a real model: `/compact` on a channel summarises the conversation, the reply names
@@ -40,8 +41,7 @@ function chat(texts: readonly string[]): Promise<string[]> {
       HOME: paths.home,
       XDG_CONFIG_HOME: join(root, 'config'),
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
       LOOPCLAW_TRANSCRIPTS: 'on',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -62,9 +62,7 @@ describe.skipIf(!LIVE)('compaction against a real model', () => {
   it(
     '/compact shrinks the conversation and the next turn still knows a fact from before it',
     async () => {
-      if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)) {
-        throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-      }
+      requireLiveModel()
       const word = token()
       const replies = await chat([
         `For this conversation my code word is ${word}. Reply with just: noted.`,

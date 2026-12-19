@@ -10,6 +10,7 @@ import { createLoopClawAgent, loopClawAgentOptions } from '../../src/agent/creat
 import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-63 against a real model and a real search engine: `LOOPCLAW_SEARCH=searxng:<url>` points
@@ -112,9 +113,7 @@ describe.skipIf(!LIVE)('web_search over a real SearXNG and a real model (OC-63)'
   afterAll(() => searx?.remove(), 60_000)
 
   it('answers with a URL the search engine returned for the query', { timeout: 180_000, retry: 2 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey } = requireLiveModel()
     const workspace = makeHostToolsWorkspace()
     try {
       const settings = resolveToolSettings({ LOOPCLAW_SEARCH: `searxng:${searx!.url}` }, workspace.path)

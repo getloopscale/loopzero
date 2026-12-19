@@ -16,6 +16,7 @@ import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import type { ToolSettings } from '../../src/tools/tool-settings.js'
 import { FakeAdapter, turnText } from '../fakes.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * B-396 (OC-84, OC-85, H-4): scheduled runs on a real model, through the app's own wiring
@@ -27,14 +28,6 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const LIVE_TIMEOUT_MS = 180_000
 /** The OC-84 case waits for a real minute tick: at most 60 s, plus the scheduled run itself. */
 const TICK_DEADLINE_MS = 75_000
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const nonce = (): string => `n${randomBytes(4).toString('hex')}`
 
@@ -57,7 +50,7 @@ function rig(): Rig {
   const workspace = makeHostToolsWorkspace()
   cleanups.push(() => workspace.remove())
   const settings = resolveToolSettings({}, workspace.path)
-  const { model, apiKey } = liveModel()
+  const { model, apiKey } = requireLiveModel()
   const prompts: string[] = []
   const build = async (toolOptions: AgentToolOptions): Promise<TurnAgent> => {
     const agent = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions }))

@@ -17,6 +17,7 @@ import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
 import { stopProcessGroup } from '../stop-process-group.js'
 import { namesScreenCode } from './support/screen-code.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-62 (B-676): the `computer` tool on a real model, on a virtual display. Xvfb runs with
@@ -29,14 +30,6 @@ import { namesScreenCode } from './support/screen-code.js'
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const SCREEN = { width: 1024, height: 768 }
 const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const cleanups: (() => Promise<void> | void)[] = []
 afterEach(async () => {
@@ -204,7 +197,7 @@ describe.skipIf(!LIVE)('the computer tool against a real model', () => {
         },
         workspace.path,
       )
-      const { model, apiKey } = liveModel()
+      const { model, apiKey } = requireLiveModel()
       const build = (toolOptions: AgentToolOptions) =>
         createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions }))
       const agent = await build(controlAgentToolOptions(settings, build))

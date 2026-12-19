@@ -14,6 +14,7 @@ import {
   transcripts,
   needsModel,
 } from './support/conversation-commands-harness.js'
+import { liveModelSecrets } from './support/live-model.js'
 
 /**
  * `/fork`, `/btw`, `/export` and `/export-trajectory` against a real model, each through an instance of its own. Split by command group out of
@@ -134,8 +135,9 @@ describe.skipIf(!LIVE)('chat history commands against a real model', () => {
       expect(JSON.stringify(result?.data.message?.content), lines.join('\n')).toContain(word)
       expect(events.at(-1)!.type).toBe('assistant.message')
       // The key the turns ran on never reaches the bundle.
-      const key = process.env.OPENROUTER_API_KEY ?? process.env.LOOPZERO_API_KEY ?? ''
-      for (const name of readdirSync(at)) expect(readFileSync(join(at, name), 'utf8').includes(key), name).toBe(false)
+      for (const key of liveModelSecrets()) {
+        for (const name of readdirSync(at)) expect(readFileSync(join(at, name), 'utf8').includes(key), name).toBe(false)
+      }
     },
   )
 })

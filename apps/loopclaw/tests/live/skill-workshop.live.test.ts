@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, describe, expect, it } from 'vitest'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-73, the skill workshop, against a real model. An owner's `/learn` makes the agent write a
@@ -44,8 +45,7 @@ function ask(root: string, workspace: string, sender: string, text: string): Pro
         HOME: home,
         XDG_CONFIG_HOME: join(root, 'config'),
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-        OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+        ...liveModelEnv(),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
@@ -80,14 +80,7 @@ describe.skipIf(!LIVE)('the skill workshop against a real model', () => {
     'a skill written by /learn is kept once its example passes and used by a later session; one whose example fails is not kept',
     { timeout: 600_000 },
     async () => {
-      if (
-        !process.env.LOOPCLAW_MODEL ||
-        !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)
-      ) {
-        throw new Error(
-          'LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY',
-        )
-      }
+      requireLiveModel()
       const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-workshop-'))
       roots.push(root)
       const workspace = join(root, 'workspace')

@@ -6,7 +6,6 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 
 import { runCli } from '../../src/cli.js'
 import { cleanScratch, harness } from '../support/cli-harness.js'
-import { requireLiveModel } from './support/chat-process.js'
 import { runControlTurn } from './support/control-turn.js'
 import {
   killInstance,
@@ -15,6 +14,7 @@ import {
   waitForListener,
   waitForStartLine,
 } from './support/instance-process.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
 
 /**
  * OC-95 and OC-96 against a started instance and a real model: `loopclaw health` answers 0 while
@@ -52,9 +52,7 @@ describe.skipIf(!LIVE)('operating a running instance', () => {
     'health, doctor and a followed log track an instance through a real-model turn and its stop',
     { timeout: 300_000 },
     async () => {
-      requireLiveModel()
-      const key = (process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)!
-      const keyName = process.env.LOOPZERO_API_KEY ? 'LOOPZERO_API_KEY' : 'OPENROUTER_API_KEY'
+      const { apiKey: key, keyVariable: keyName } = requireLiveModelKey(PROFILE_NEEDS_KEY)
       const log = join(temp('log'), 'loopclaw.log')
       // The start refuses an instance with no owner; nobody messages this one but the check.
       const modelEnv = {

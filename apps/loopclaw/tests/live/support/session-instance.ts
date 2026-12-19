@@ -5,6 +5,7 @@ import type { MessageEvent, OutboundMessage, SendResult } from 'loopzero-gateway
 
 import { startLoopClaw } from '../../../src/composition.js'
 import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
+import { liveModelEnv } from './live-model.js'
 
 /**
  * One LoopClaw instance with the session features in a process of its own: it starts on the
@@ -62,8 +63,7 @@ const telegram = new EditingTelegram('telegram')
 await startLoopClaw({
   env: {
     LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-    LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    ...liveModelEnv(),
     HOME: process.env.HOME,
     PATH: process.env.PATH,
     LOOPCLAW_PORT: '0',

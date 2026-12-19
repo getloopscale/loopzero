@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { requireLiveModel } from './support/chat-process.js'
 import type { SessionInstanceResult, SessionInstanceSpec } from './support/session-instance.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * The session capabilities of `loopzero-host/sessions` as LoopClaw wires them, against a real
@@ -49,8 +50,7 @@ function runInstance(spec: SessionInstanceSpec, home: string): Promise<SessionIn
       PATH: process.env.PATH,
       HOME: home,
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   })

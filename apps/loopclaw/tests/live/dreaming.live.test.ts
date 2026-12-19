@@ -9,15 +9,15 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { sessionModelReviewer } from '../../src/agent/run-advisor.js'
 import { createLoopClawDreaming } from '../../src/memory/dreaming-wiring.js'
 import { createMemory } from '../../src/memory/wiring.js'
+import { liveModelCredentials, liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-153, dreaming against a real model: the owner's turns of three sessions mention the same
  * habit, a stranger's turn and a secret sit beside them. The run on `LOOPCLAW_MODEL` must answer in
  * the agreed JSON (status `ok`), save only grounded memories into the owner's SDK store, never the
- * stranger's or the secret, and write a diary entry of its own words. Skips without a model key.
+ * stranger's or the secret, and write a diary entry of its own words. Skips without a model key or a subscription login.
  */
-const KEY = process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY
-const READY = Boolean(process.env.LOOPCLAW_MODEL && KEY)
+const READY = liveModelCredentials() !== undefined
 const SECRET = ['sk', 'live', 'dreamtest', '0123456789abcdef'].join('-')
 const roots: string[] = []
 afterAll(() => {
@@ -32,8 +32,7 @@ describe.skipIf(!READY)('dreaming against a real model', () => {
     mkdirSync(dir, { recursive: true })
     const env = {
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
     }
     const at = (hours: number): string => new Date(Date.now() - hours * 3_600_000).toISOString()
     const rows = [

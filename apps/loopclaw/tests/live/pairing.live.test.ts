@@ -10,6 +10,7 @@ import WebSocket from "ws";
 
 import { runControlTurn } from "./support/control-turn.js";
 import { throwUnlessFinished } from "./support/turn-failed.js";
+import { liveModelEnv, requireLiveModel } from "./support/live-model.js";
 
 /**
  * AC-003 (B-709): OC-91 against a real model, through the BUILT entry (`dist/main.js`). A device
@@ -61,10 +62,7 @@ function ask(socket: WebSocket, frame: unknown): Promise<Record<string, unknown>
 
 describe.skipIf(!LIVE)("device pairing against a real model", () => {
   beforeAll(async () => {
-    const modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY;
-    if (!process.env.LOOPCLAW_MODEL || !modelKey) {
-      throw new Error("LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY");
-    }
+    requireLiveModel();
     const entry = join(APP_DIR, "dist", "main.js");
     if (!existsSync(entry)) throw new Error(`${entry} is missing: run pnpm --filter loopclaw run build`);
     home = mkdtempSync(join(tmpdir(), "loopclaw-pair-live-"));
@@ -76,8 +74,7 @@ describe.skipIf(!LIVE)("device pairing against a real model", () => {
         PATH: process.env.PATH,
         HOME: home,
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-        ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+        ...liveModelEnv(),
         LOOPCLAW_PORT: "0",
         LOOPCLAW_CONTROL_TOKEN: OWNER_TOKEN,
         LOOPCLAW_OWNERS: "telegram:owner",

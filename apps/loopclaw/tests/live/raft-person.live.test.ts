@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { liveModelCredentials, liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-159 on the real Raft, with a person on the other side. The LoopClaw entry runs as a process of
@@ -34,8 +35,9 @@ const PROFILE = (process.env.RAFT_PROFILE ?? '').trim()
 const PROFILE_DIR = (process.env.RAFT_PROFILE_DIR ?? '').trim()
 const AGENT_ID = (process.env.RAFT_EXPECTED_AGENT_ID ?? '').trim()
 const PEER = (process.env.LOOPCLAW_LIVE_RAFT_PEER ?? '').trim()
-const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini').trim()
+/** The credential of MODEL: OPENROUTER_API_KEY, or LOOPZERO_AUTH_HOME on an `openai-chatgpt/` model. */
+const MODEL_ENV = { ...process.env, LOOPCLAW_MODEL: MODEL }
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_RAFT_LOG
 const PERSON_TIMEOUT_MS = 10 * 60_000
@@ -52,7 +54,7 @@ interface CliCall {
 
 const nonce = (): string => `lc${randomBytes(3).toString('hex')}`
 
-describe.skipIf(!LIVE || CLI === '' || PROFILE === '' || PROFILE_DIR === '' || AGENT_ID === '' || PEER === '' || OPENROUTER === '')(
+describe.skipIf(!LIVE || CLI === '' || PROFILE === '' || PROFILE_DIR === '' || AGENT_ID === '' || PEER === '' || liveModelCredentials(MODEL_ENV) === undefined)(
   'LoopClaw on the real Raft, with a person in a direct message',
   () => {
     const root = mkdtempSync(join(tmpdir(), 'loopclaw-raft-person-'))
@@ -132,7 +134,7 @@ describe.skipIf(!LIVE || CLI === '' || PROFILE === '' || PROFILE_DIR === '' || A
           HOME: join(root, 'home'),
           XDG_CONFIG_HOME: join(root, 'home', 'cfg'),
           LOOPCLAW_MODEL: MODEL,
-          OPENROUTER_API_KEY: OPENROUTER,
+          ...liveModelEnv(MODEL_ENV),
           LOOPCLAW_PORT: String(port),
           LOOPCLAW_DM_POLICY: 'open',
           // An instance needs an owner, and a Raft sender cannot be one; this owner is on a

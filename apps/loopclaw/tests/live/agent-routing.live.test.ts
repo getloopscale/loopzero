@@ -26,7 +26,9 @@ const codeword = (): string => `${Array.from({ length: 6 }, () => String.fromCha
 
 describe.skipIf(!LIVE)('agent routing and per-agent profiles against a real model', () => {
   it('a group bound to an agent is answered by that agent on its own model and persona, the direct chat by main', { timeout: 420_000 }, async () => {
-    requireLiveModel()
+    const credentials = requireLiveModel()
+    // An id no provider serves, on the route the live credential reaches, so main starts and then fails its turn.
+    const unserved = credentials.kind === 'subscription' ? 'openai-chatgpt/loopzero-live-no-such-model' : 'openrouter/loopzero-live/no-such-model'
     const paths = instanceDirectories(tmpdir(), 'routing')
     removals.push(paths.remove)
     const word = codeword()
@@ -39,7 +41,7 @@ describe.skipIf(!LIVE)('agent routing and per-agent profiles against a real mode
         stateDir: paths.stateDir,
         owner: OWNER,
         env: {
-          LOOPCLAW_MODEL: 'openrouter/loopzero-live/no-such-model',
+          LOOPCLAW_MODEL: unserved,
           LOOPCLAW_AGENTS: `work=${work}`,
           LOOPCLAW_ROUTES: `telegram#${ROOM}=work`,
           LOOPCLAW_AGENT_MODELS: `work=${process.env.LOOPCLAW_MODEL!}`,

@@ -7,6 +7,7 @@ import { parseWidget } from '../../src/canvas/widget.js'
 import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * The `canvas` tool against a real model, built through the path the process uses. A prompt written
@@ -25,9 +26,7 @@ afterEach(() => {
 
 describe.skipIf(!LIVE)('the canvas tool, live', () => {
   it('a real model asked for canvas calls it and the output is a widget the page draws', { timeout: 120_000 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and a model key')
+    const { model, apiKey } = requireLiveModel()
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())
     const settings = resolveToolSettings({}, workspace.path)

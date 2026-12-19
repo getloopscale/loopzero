@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { requireLiveModel } from './support/chat-process.js'
 import { runControlTurn } from './support/control-turn.js'
 import { killInstance, waitForListener, waitForStartLine } from './support/instance-process.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
 
 /**
  * OC-93 end to end, through the `loopclaw` command an operator runs (the built `dist/cli.js`) and a
@@ -76,10 +76,7 @@ describe.skipIf(!LIVE)('the configuration of a running instance through the loop
     'doctor, status, a real-model turn, a hot-reloaded model and the logs, all on one configuration file',
     { timeout: TURN_MS * 4 },
     async () => {
-      requireLiveModel()
-      const model = process.env.LOOPCLAW_MODEL!
-      const keyName = process.env.LOOPZERO_API_KEY ? 'LOOPZERO_API_KEY' : 'OPENROUTER_API_KEY'
-      const key = process.env[keyName]!
+      const { model, apiKey: key, keyVariable: keyName } = requireLiveModelKey(PROFILE_NEEDS_KEY)
       root = mkdtempSync(join(tmpdir(), 'loopclaw-live-ops-config-'))
       const home = join(root, 'home')
       mkdirSync(home)

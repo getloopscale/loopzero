@@ -4,6 +4,7 @@ import { createLoopClawAgent, loopClawAgentOptions } from '../../src/agent/creat
 import { profileToolOptions } from '../../src/tools/tool-profiles.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-80 against a real model: a chat session's `minimal` tools and plugins, as LoopClaw builds them
@@ -21,9 +22,7 @@ afterEach(() => {
 
 describe.skipIf(!LIVE)('tool loop detection against a real model', () => {
   it('a real model guessing missing file names is blocked on the third guess and answers the person', { timeout: 180_000 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey } = requireLiveModel()
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())
     const settings = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'on' }, workspace.path, { warn: () => undefined })
@@ -53,9 +52,7 @@ describe.skipIf(!LIVE)('tool loop detection against a real model', () => {
   })
 
   it('a real model guessing five file names in one parallel step gets two read and the rest blocked', { timeout: 180_000 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey } = requireLiveModel()
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())
     const settings = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'on' }, workspace.path, { warn: () => undefined })

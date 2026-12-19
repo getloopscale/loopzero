@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { liveModelCredentials, liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-4 on the real Discord, with a person on the other side. The LoopClaw entry runs as a process of
@@ -20,8 +21,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_DISCORD_PERSON === '1'
 const TOKEN = (process.env.LOOPCLAW_DISCORD_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_DISCORD_OWNER ?? '').trim()
-const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini').trim()
+/** The credential of MODEL: OPENROUTER_API_KEY, or LOOPZERO_AUTH_HOME on an `openai-chatgpt/` model. */
+const MODEL_ENV = { ...process.env, LOOPCLAW_MODEL: MODEL }
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_DISCORD_LOG
 const API = 'https://discord.com/api/v10'
@@ -51,7 +53,7 @@ async function discord<T>(method: string, path: string, body?: unknown): Promise
   return (await response.json()) as T
 }
 
-describe.skipIf(!LIVE || TOKEN === '' || OWNER === '' || OPENROUTER === '')(
+describe.skipIf(!LIVE || TOKEN === '' || OWNER === '' || liveModelCredentials(MODEL_ENV) === undefined)(
   'LoopClaw on the real Discord, with a person in a direct message',
   () => {
     const root = mkdtempSync(join(tmpdir(), 'loopclaw-discord-person-'))
@@ -122,7 +124,7 @@ describe.skipIf(!LIVE || TOKEN === '' || OWNER === '' || OPENROUTER === '')(
             HOME: join(root, 'home'),
             XDG_CONFIG_HOME: join(root, 'home', 'cfg'),
             LOOPCLAW_MODEL: MODEL,
-            OPENROUTER_API_KEY: OPENROUTER,
+            ...liveModelEnv(MODEL_ENV),
             LOOPCLAW_PORT: String(port),
             LOOPCLAW_OWNERS: `discord:${OWNER}`,
             LOOPCLAW_WORKSPACE: mkdtempSync(join(root, 'ws-')),

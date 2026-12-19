@@ -13,6 +13,7 @@ import type { SessionAgent } from '../../src/sessions/session-agents.js'
 import { capturingStream, fakeBuilders } from '../composition-fixtures.js'
 import { messageEvent, turnText, waitFor } from '../fakes.js'
 import type { FakeAdapter } from '../fakes.js'
+import { liveModelEnv, liveModelSecrets, requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-006 (B-378): OC-50, OC-51 and OC-52 against a real model, through the app's own composition:
@@ -41,7 +42,7 @@ interface RunRecord {
 
 const workspaces: string[] = []
 const apps: RunningLoopClaw[] = []
-let modelKey = ''
+let modelSecrets: string[] = []
 
 function freshWorkspace(): string {
   const directory = mkdtempSync(join(tmpdir(), 'loopclaw-live-sessions-'))
@@ -100,8 +101,7 @@ async function startLive(workspace: string) {
     // Only the model settings come from the operator's environment; the one platform is a stand-in.
     env: {
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
       LOOPCLAW_PORT: '0',
       LOOPCLAW_WORKSPACE: workspace,
       LOOPCLAW_STATE_DIR: stateDir,
@@ -165,10 +165,8 @@ function expectHealthy(runs: readonly RunRecord[], telegram: FakeAdapter): void 
 
 describe.skipIf(!LIVE)('chat sessions against a real model', () => {
   beforeAll(() => {
-    modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY ?? ''
-    if (!process.env.LOOPCLAW_MODEL || !modelKey) {
-      throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-    }
+    requireLiveModel()
+    modelSecrets = liveModelSecrets()
   })
 
   afterAll(async () => {
@@ -189,7 +187,7 @@ describe.skipIf(!LIVE)('chat sessions against a real model', () => {
 
     expect(reply.toLowerCase()).toContain(word)
     expectHealthy(runs, telegram)
-    expect(output.text()).not.toContain(modelKey)
+    for (const secret of modelSecrets) expect(output.text()).not.toContain(secret)
   })
 
   it("a group session does not see a dm session's turn", { timeout: TURN_TIMEOUT_MS * 2 }, async () => {

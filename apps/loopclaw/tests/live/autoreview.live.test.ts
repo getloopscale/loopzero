@@ -11,6 +11,7 @@ import type { AgentToolOptions } from '../../src/tools/tool-registry.js'
 import { controlAgentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-125 against a real model, through the options a `/control` agent is built with: the workspace
@@ -20,14 +21,6 @@ import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
  * `/control` agent made up without the tool cannot pass. Runs only with LOOPCLAW_LIVE=1.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 const cleanups: (() => void)[] = []
 afterEach(() => {
@@ -40,7 +33,7 @@ function git(dir: string, ...args: string[]): void {
 
 /** A fresh agent with no tool and no history answers one prompt, as LoopClaw's reviewer does. */
 async function freshAnswer(prompt: string, signal: AbortSignal): Promise<string> {
-  const agent = await createLoopClawAgent(loopClawAgentOptions(liveModel()))
+  const agent = await createLoopClawAgent(loopClawAgentOptions(requireLiveModel()))
   try {
     const outcome = await (await agent.send(prompt, { signal })).wait()
     if (outcome.status !== 'finished') throw new Error(`the review ended ${outcome.status}`)
@@ -69,7 +62,7 @@ describe.skipIf(!LIVE)('autoreview against a real model', () => {
     expect(settings.sandboxEnforced).toBe(true)
     expect(settings.gitRepository).toBe(true)
     const extra: CustomTool[] = autoReviewTools({ LOOPCLAW_AUTOREVIEW: 'on' }, settings, freshAnswer)
-    const { model, apiKey } = liveModel()
+    const { model, apiKey } = requireLiveModel()
     const build = (toolOptions: AgentToolOptions) => createLoopClawAgent(loopClawAgentOptions({ model, apiKey, toolOptions }))
     const agent = await build(controlAgentToolOptions(settings, build, extra))
     try {

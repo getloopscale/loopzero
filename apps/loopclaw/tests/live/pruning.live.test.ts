@@ -9,6 +9,7 @@ import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { checkHostToolsPosture, resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
 import { type RecordingProxy, startRecordingProxy } from './support/recording-proxy.js'
+import { requireLiveModelKey } from './support/live-model.js'
 
 /**
  * OC-54 against a real model: a tool result older than `LOOPCLAW_PRUNE_TOOL_RESULT_ROUNDS` rounds
@@ -28,9 +29,7 @@ afterEach(async () => {
 
 describe.skipIf(!LIVE)('pruning aged tool results against a real model', () => {
   it('a later request carries the stub in place of the first tool result, and the newest result whole', { timeout: 240_000 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey } = requireLiveModelKey(`a loopback proxy records the model's requests on an OpenAI-compatible upstream (${UPSTREAM})`)
     // Read when the agent's options are built: one round stays whole.
     vi.stubEnv('LOOPCLAW_PRUNE_TOOL_RESULT_ROUNDS', '1')
     const workspace = makeHostToolsWorkspace()

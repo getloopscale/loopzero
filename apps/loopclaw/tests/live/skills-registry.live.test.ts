@@ -11,6 +11,7 @@ import { createSkillsRegistryHandler } from 'loopzero-skills-registry'
 import { createLoopClawAgent, loopClawAgentOptions } from '../../src/agent/create-agent.js'
 import { runCli } from '../../src/cli.js'
 import { harness, scratchDir } from '../support/cli-harness.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-72 against a real model: a skill published to a running registry is found by
@@ -35,9 +36,7 @@ async function cli(args: string[], env: Record<string, string>): Promise<{ code:
 
 describe.skipIf(!LIVE)('the skills registry against a real model', () => {
   it('a skill installed from a running registry is read and used by a real model on the next turn', { timeout: 180_000 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey } = requireLiveModel()
     const registryDir = mkdtempSync(join(tmpdir(), 'loopclaw-live-registry-'))
     const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-live-registry-ws-'))
     cleanups.push(() => rmSync(registryDir, { recursive: true, force: true }), () => rmSync(workspace, { recursive: true, force: true }))

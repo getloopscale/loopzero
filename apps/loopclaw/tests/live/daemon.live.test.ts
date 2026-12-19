@@ -14,6 +14,7 @@ import { runCommand } from '../../src/run-command.js'
 import { onboard } from '../../src/onboard.js'
 import { type ControlTurn, runControlTurn } from './support/control-turn.js'
 import { platformService } from './support/platform-service.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
 
 /**
  * OC-32 against a real model (B-374, T3.2; B-692): this host's real login service (a `systemd --user`
@@ -129,8 +130,7 @@ afterEach(async () => {
 
 describe.skipIf(!LIVE)('LoopClaw as a platform service against a real model', () => {
   it('the platform service answers a real-model turn and uninstalls cleanly', { timeout: 120_000 }, async () => {
-    const key = process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY
-    if (!process.env.LOOPCLAW_MODEL || !key) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and OPENROUTER_API_KEY')
+    const { apiKey: key } = requireLiveModelKey(`onboarding writes the key into the service configuration, and ${PROFILE_NEEDS_KEY}`)
     if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing: run pnpm --filter loopclaw run build`)
     const { port, token } = await prepare(key)
 

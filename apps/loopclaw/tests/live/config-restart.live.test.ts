@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { runControlTurn } from './support/control-turn.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * B-716, OC-94: a changed start-only setting (here the port and the control token) in the
@@ -55,20 +56,20 @@ afterAll(() => {
 
 describe.skipIf(!LIVE)('a changed start-only setting restarts the instance', () => {
   it('answers a turn on the new port and token after the file changed', { timeout: TURN_MS * 3 }, async () => {
-    if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
-      throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-    }
+    const credentials = requireLiveModel()
+    // A key goes into the configuration file; a subscription login's directory is handed to the process.
+    const forwarded = liveModelEnv()
     root = mkdtempSync(join(tmpdir(), 'loopclaw-live-restart-'))
     const workspace = join(root, 'workspace')
     mkdirSync(workspace)
     const config = join(root, 'loopclaw.env')
-    const model = [`LOOPCLAW_MODEL="${process.env.LOOPCLAW_MODEL}"`, ...(['LOOPZERO_API_KEY', 'OPENROUTER_API_KEY'] as const).flatMap((k) => (process.env[k] ? [`${k}="${process.env[k]}"`] : []))]
+    const model = [`LOOPCLAW_MODEL="${process.env.LOOPCLAW_MODEL}"`, ...(credentials.kind === 'key' ? Object.entries(forwarded).map(([k, v]) => `${k}="${v}"`) : [])]
     const write = (port: number, token: string): void => writeFileSync(config, [...model, `LOOPCLAW_PORT="${port}"`, `LOOPCLAW_CONTROL_TOKEN="${token}"`, 'LOOPCLAW_OWNERS="telegram:owner"', ''].join('\n'))
     const [first, second] = [await freePort(), await freePort()]
     const [tokenA, tokenB] = [randomBytes(24).toString('base64url'), randomBytes(24).toString('base64url')]
     write(first, tokenA)
     child = spawn(process.execPath, ['--import', TSX_LOADER, ENTRY], {
-      env: { PATH: process.env.PATH, HOME: root, LOOPCLAW_CONFIG: config, LOOPCLAW_WORKSPACE: workspace, LOOPCLAW_STATE_DIR: join(root, 'state') },
+      env: { PATH: process.env.PATH, HOME: root, LOOPCLAW_CONFIG: config, LOOPCLAW_WORKSPACE: workspace, LOOPCLAW_STATE_DIR: join(root, 'state'), ...(credentials.kind === 'subscription' ? forwarded : {}) },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let log = ''

@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { runControlTurn } from "./support/control-turn.js";
 import { throwUnlessFinished } from "./support/turn-failed.js";
+import { liveModelEnv, requireLiveModel } from "./support/live-model.js";
 
 /**
  * AC-006 (B-372): OC-22 and OC-23 against a real model, through the BUILT entry (`dist/main.js`),
@@ -39,10 +40,7 @@ async function waitFor(pattern: RegExp, what: string): Promise<RegExpMatchArray>
 
 describe.skipIf(!LIVE)("the control plane against a real model", () => {
   beforeAll(async () => {
-    const modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY;
-    if (!process.env.LOOPCLAW_MODEL || !modelKey) {
-      throw new Error("LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY");
-    }
+    requireLiveModel();
     const entry = join(APP_DIR, "dist", "main.js");
     if (!existsSync(entry)) throw new Error(`${entry} is missing: run pnpm --filter loopclaw run build`);
     // A scratch HOME keeps the run off the operator's, and the child runs there too: the SDK writes
@@ -54,8 +52,7 @@ describe.skipIf(!LIVE)("the control plane against a real model", () => {
         PATH: process.env.PATH,
         HOME: home,
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-        ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+        ...liveModelEnv(),
         LOOPCLAW_PORT: "0",
         LOOPCLAW_CONTROL_TOKEN: TOKEN,
         LOOPCLAW_OWNERS: "telegram:owner",

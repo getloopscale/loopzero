@@ -9,6 +9,7 @@ import { AgentClient, HttpTransport } from "loopzero-agents/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { WEBCHAT_API, webchatAgentOptions } from "../../web/agent-options.js";
+import { liveModelEnv, requireLiveModel } from "./support/live-model.js";
 
 /**
  * AC-007 (B-368): OC-12 against a real model, through the BUILT entry (`dist/main.js`) and the page's
@@ -41,10 +42,7 @@ async function waitForOutput(pattern: RegExp, what: string): Promise<RegExpMatch
 
 describe.skipIf(!LIVE)("WebChat against a real model", () => {
   beforeAll(async () => {
-    const modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY;
-    if (!process.env.LOOPCLAW_MODEL || !modelKey) {
-      throw new Error("LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY");
-    }
+    requireLiveModel();
     const entry = join(APP_DIR, "dist", "main.js");
     if (!existsSync(entry)) throw new Error(`${entry} is missing: run pnpm --filter loopclaw run build`);
     home = mkdtempSync(join(tmpdir(), "loopclaw-live-webchat-"));
@@ -54,8 +52,7 @@ describe.skipIf(!LIVE)("WebChat against a real model", () => {
         PATH: process.env.PATH,
         HOME: home,
         LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-        ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-        ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+        ...liveModelEnv(),
         LOOPCLAW_PORT: "0",
         LOOPCLAW_WEBCHAT_TOKEN: TOKEN,
         // Every start needs an owner (B-371) and a workspace (B-378), as control-plane.live.test.ts has.

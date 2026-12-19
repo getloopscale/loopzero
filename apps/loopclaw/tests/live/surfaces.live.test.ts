@@ -16,6 +16,7 @@ import { endRunningTurn } from "./support/end-running-turn.js";
 import { composerReady } from "../composer-ready.js";
 import { waitFor } from "../fakes.js";
 import { type HostToolsWorkspace, makeHostToolsWorkspace } from "../host-tools-workspace.js";
+import { liveModelEnv, requireLiveModel } from "./support/live-model.js";
 
 /**
  * AC-006 (B-376): OC-36 (desktop part) and H-1 against a real model, through the BUILT entries: one
@@ -49,8 +50,7 @@ function instanceEnv(): NodeJS.ProcessEnv {
     PATH: process.env.PATH,
     HOME: workspace!.path,
     LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-    ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-    ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+    ...liveModelEnv(),
   };
 }
 
@@ -131,9 +131,7 @@ function assistantText(message: { parts?: readonly { type: string; text?: string
 
 describe.skipIf(!LIVE)("the TUI and the desktop on one running instance, against a real model", () => {
   beforeAll(async () => {
-    if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
-      throw new Error("LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY");
-    }
+    requireLiveModel();
     for (const entry of ["main.js", "desktop/sidecar.js"]) {
       const path = join(APP_DIR, "dist", entry);
       if (!existsSync(path)) throw new Error(`${path} is missing: run pnpm --filter loopclaw run build`);

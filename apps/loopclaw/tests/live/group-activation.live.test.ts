@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { requireLiveModel } from './support/chat-process.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-20 against a real model, outside Telegram: in a Slack group the instance answers only a
@@ -36,8 +37,7 @@ function group(steps: readonly string[]): Promise<string[]> {
       HOME: paths.home,
       XDG_CONFIG_HOME: join(root, 'config'),
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
       LOOPCLAW_GROUP_ACTIVATION: 'mention',
     },
     stdio: ['ignore', 'pipe', 'pipe'],

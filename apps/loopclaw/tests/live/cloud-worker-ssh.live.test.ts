@@ -11,6 +11,7 @@ import type { AgentToolOptions } from '../../src/tools/tool-registry.js'
 import { controlAgentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-83 against a real model: a `/control` agent delegates a coding task to the `cloud` worker,
@@ -90,9 +91,7 @@ describe.skipIf(!LIVE || !dockerUp)('cloud worker on a remote host over ssh agai
   })
 
   it('a real model delegates a coding task to the cloud worker, whose commit comes back from the remote checkout', { timeout: 300_000 }, async () => {
-    const model = process.env.LOOPCLAW_MODEL
-    const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!model || !apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
+    const { model, apiKey } = requireLiveModel()
     const repo = join(workspace.path, 'files')
     // The workspace is made once for the file and `test:live` retries a failed test, so a retry finds
     // the repository the failed attempt left: start from none. Without this the retry failed on

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import OpenAI from 'openai'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * B-373: OC-26 (an OpenAI-compatible HTTP API) and OC-27 (tool invocation over HTTP) against a real
@@ -43,8 +44,7 @@ function startEntry(entry: string): ChildProcess {
       PATH: process.env.PATH,
       HOME: home,
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
-      ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+      ...liveModelEnv(),
       LOOPCLAW_PORT: '0',
       LOOPCLAW_CONTROL_TOKEN: TOKEN,
       LOOPCLAW_OWNERS: 'telegram:owner',
@@ -57,10 +57,7 @@ function startEntry(entry: string): ChildProcess {
 
 describe.skipIf(!LIVE)('the HTTP API against a real model', () => {
   beforeAll(async () => {
-    const modelKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-    if (!process.env.LOOPCLAW_MODEL || !modelKey) {
-      throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-    }
+    requireLiveModel()
     const entry = join(APP_DIR, 'dist', 'main.js')
     if (!existsSync(entry)) throw new Error(`${entry} is missing: run pnpm --filter loopclaw run build`)
     // A scratch HOME and cwd: the start makes the tool root `files/` there.

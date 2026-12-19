@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { liveModelEnv } from './live-model.js'
+
 const TSX_LOADER = import.meta.resolve('tsx')
 const INSTANCE = join(import.meta.dirname, 'chat-instance.ts')
 
@@ -66,8 +68,7 @@ export function chatProcesses(label: string): {
             HOME: paths.home,
             XDG_CONFIG_HOME: join(root, 'config'),
             LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-            LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-            OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+            ...liveModelEnv(),
             ...options.env,
           ...options.envFor?.(paths),
           },
@@ -91,13 +92,4 @@ export function chatProcesses(label: string): {
 }
 
 /** Fails a live check that was asked to run without a model, where skipping would read as a pass. */
-export function requireLiveModel(): void {
-  if (
-    !process.env.LOOPCLAW_MODEL ||
-    !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)
-  ) {
-    throw new Error(
-      'LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY',
-    )
-  }
-}
+export { requireLiveModel } from './live-model.js'

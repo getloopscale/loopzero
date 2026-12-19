@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { startLoopClaw } from '../../src/composition.js'
 import { capturingStream } from '../composition-fixtures.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * A picture sent in a chat reaches the model (OC-104): a person posts an image to the bot on a real
@@ -83,9 +84,7 @@ describe.skipIf(!LIVE || !MATTERMOST)('a picture sent on Mattermost', () => {
 
     const model = env.LOOPCLAW_MODEL
     if (model === undefined || model.trim() === '') throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-    const keys = Object.fromEntries(
-      ['LOOPZERO_API_KEY', 'OPENROUTER_API_KEY'].flatMap((name) => (env[name] === undefined ? [] : [[name, env[name]]])),
-    )
+    const keys = liveModelEnv(env)
     const output = capturingStream()
     const app = await startLoopClaw({
       cwd: scratch('loopclaw-live-image-cwd-'),

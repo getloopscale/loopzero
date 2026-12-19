@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { liveModelCredentials, liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-1 on the real WhatsApp Cloud API, with a person on the other side. The LoopClaw entry runs as a
@@ -29,9 +30,10 @@ const SETTINGS = [
 ] as const
 const configured = SETTINGS.every((name) => (process.env[name] ?? '').trim() !== '')
 const OWNER = (process.env.LOOPCLAW_LIVE_WHATSAPP_OWNER ?? '').trim()
-const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const PORT = Number(process.env.LOOPCLAW_LIVE_WHATSAPP_PORT ?? 8787)
 const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini').trim()
+/** The credential of MODEL: OPENROUTER_API_KEY, or LOOPZERO_AUTH_HOME on an `openai-chatgpt/` model. */
+const MODEL_ENV = { ...process.env, LOOPCLAW_MODEL: MODEL }
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_WHATSAPP_LOG
 const PERSON_TIMEOUT_MS = 10 * 60_000
@@ -59,7 +61,7 @@ function readBody(request: IncomingMessage): Promise<Buffer> {
   })
 }
 
-describe.skipIf(!LIVE || !configured || OWNER === '' || OPENROUTER === '')(
+describe.skipIf(!LIVE || !configured || OWNER === '' || liveModelCredentials(MODEL_ENV) === undefined)(
   'LoopClaw on the real WhatsApp Cloud API, with a person in the chat',
   () => {
     const root = mkdtempSync(join(tmpdir(), 'loopclaw-whatsapp-person-'))
@@ -192,7 +194,7 @@ describe.skipIf(!LIVE || !configured || OWNER === '' || OPENROUTER === '')(
             HOME: join(root, 'home'),
             XDG_CONFIG_HOME: join(root, 'home', 'cfg'),
             LOOPCLAW_MODEL: MODEL,
-            OPENROUTER_API_KEY: OPENROUTER,
+            ...liveModelEnv(MODEL_ENV),
             LOOPCLAW_PORT: String(instancePort),
             LOOPCLAW_OWNERS: `whatsapp:${OWNER}`,
             LOOPCLAW_WORKSPACE: mkdtempSync(join(root, 'ws-')),

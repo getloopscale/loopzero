@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { downloadBackup, restoreInstance } from '../../src/backup/backup.js'
 import { backupSkipReason } from './support/backup-target.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * AC-009 (B-400, OC-99's built half): three DM sessions store a code word each against a real
@@ -71,7 +72,7 @@ function chat(target: Profile, texts: readonly string[], backupDir?: string): Pr
   // Memory is off: the three senders are one owner and share it, so a word could come from another conversation.
   const child = spawn(process.execPath, ['--import', TSX_LOADER, INSTANCE, target.workspace, target.state, ...pairs], {
     // A scratch HOME, so nothing the instance keys on the home directory lands in the developer's.
-    env: { LOOPCLAW_LIVE_BACKUP_DIR: backupDir, LOOPCLAW_BACKUP_TARGET: process.env.LOOPCLAW_BACKUP_TARGET, LOOPCLAW_BACKUP_TOKEN: process.env.LOOPCLAW_BACKUP_TOKEN, PATH: process.env.PATH, NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS, LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_MEMORY: 'off', HOME: join(target.workspace, '..'), XDG_CONFIG_HOME: target.env.XDG_CONFIG_HOME, LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL, LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY, OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY },
+    env: { LOOPCLAW_LIVE_BACKUP_DIR: backupDir, LOOPCLAW_BACKUP_TARGET: process.env.LOOPCLAW_BACKUP_TARGET, LOOPCLAW_BACKUP_TOKEN: process.env.LOOPCLAW_BACKUP_TOKEN, PATH: process.env.PATH, NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS, LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_MEMORY: 'off', HOME: join(target.workspace, '..'), XDG_CONFIG_HOME: target.env.XDG_CONFIG_HOME, LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL, ...liveModelEnv() },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   children.push(child)
@@ -90,9 +91,7 @@ function chat(target: Profile, texts: readonly string[], backupDir?: string): Pr
 
 describe.skipIf(!LIVE || SKIP_REASON !== undefined)('backup and restore against a real model', () => {
   it('a restored profile recalls each of 3 code words and an unrestored one recalls none', { timeout: TURN_TIMEOUT_MS * 6 }, async () => {
-    if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
-      throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-    }
+    requireLiveModel()
     const words = SENDERS.map(() => token())
     const original = profile(true)
     const backupDir = join(scratch(), 'backup')

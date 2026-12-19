@@ -17,6 +17,7 @@ import {
   waitForStartLine,
 } from './support/instance-process.js'
 import { turnFailedError } from './support/turn-failed.js'
+import { PROFILE_NEEDS_KEY, requireLiveModelKey } from './support/live-model.js'
 
 /**
  * B-514 (OC-28, profile half): two LoopClaw processes on one host, profiles `a` and `b`, one scratch
@@ -34,9 +35,7 @@ function modelEnv(): Record<string, string> {
     const value = process.env[variable]
     if (value !== undefined && value !== '') env[variable] = value
   }
-  if (env.LOOPCLAW_MODEL === undefined || (env.LOOPZERO_API_KEY ?? env.OPENROUTER_API_KEY) === undefined) {
-    throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  }
+  requireLiveModelKey(PROFILE_NEEDS_KEY, env)
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing: run pnpm --filter loopclaw run build`)
   // B-371: the start refuses an instance with no owner; nobody messages this one but the test.
   // The isolation check reads each profile's turn record, and since #1457 a transcript is kept only

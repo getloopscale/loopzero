@@ -16,11 +16,11 @@ import { messageEvent } from '../fakes.js'
  * `auth.json` `loopclaw login` wrote (`<home>/.loopzero` for a login run with that home).
  *
  * Runs with LOOPCLAW_LIVE=1, LOOPCLAW_LIVE_CHATGPT=1 and LOOPZERO_AUTH_HOME. The model is
- * `LOOPCLAW_LIVE_CHATGPT_MODEL`, `gpt-5.4` by default.
+ * `LOOPCLAW_LIVE_CHATGPT_MODEL`, `gpt-5.6-luna` by default.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_CHATGPT === '1'
 const AUTH_HOME = (process.env.LOOPZERO_AUTH_HOME ?? '').trim()
-const MODEL = (process.env.LOOPCLAW_LIVE_CHATGPT_MODEL ?? 'gpt-5.4').trim()
+const MODEL = (process.env.LOOPCLAW_LIVE_CHATGPT_MODEL ?? 'gpt-5.6-luna').trim()
 
 describe.skipIf(!LIVE || AUTH_HOME === '')(
   'a chat turn on a ChatGPT plan, signed in by loopclaw login',

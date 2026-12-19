@@ -8,6 +8,7 @@ import { createKnowledgeStore, type KnowledgeFact } from 'loopzero-agents/tools'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { knowledgeFile } from '../../src/tools/knowledge-settings.js'
+import { liveModelCredentials, liveModelEnv } from './support/live-model.js'
 
 /**
  * OC-121's Slack feed on the real Slack, with a person posting in a channel the bot is in. Before
@@ -27,8 +28,9 @@ const BOT_TOKEN = (process.env.LOOPCLAW_SLACK_BOT_TOKEN ?? '').trim()
 const APP_TOKEN = (process.env.LOOPCLAW_SLACK_APP_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_SLACK_OWNER ?? '').trim()
 const CHANNEL = (process.env.LOOPCLAW_LIVE_SLACK_CHANNEL ?? '').trim()
-const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
 const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/openai/gpt-5-mini').trim()
+/** The credential of MODEL: OPENROUTER_API_KEY, or LOOPZERO_AUTH_HOME on an `openai-chatgpt/` model. */
+const MODEL_ENV = { ...process.env, LOOPCLAW_MODEL: MODEL }
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_SLACK_LOG
 const PERSON_TIMEOUT_MS = 10 * 60_000
@@ -77,7 +79,7 @@ describe.skipIf(
     APP_TOKEN === '' ||
     OWNER === '' ||
     CHANNEL === '' ||
-    OPENROUTER === '',
+    liveModelCredentials(MODEL_ENV) === undefined,
 )('the knowledge store fed from a real Slack channel, with a person posting in it', () => {
   const root = mkdtempSync(join(tmpdir(), 'loopclaw-knowledge-slack-'))
   const workspace = mkdtempSync(join(root, 'ws-'))
@@ -154,7 +156,7 @@ describe.skipIf(
           HOME: join(root, 'home'),
           XDG_CONFIG_HOME: join(root, 'home', 'cfg'),
           LOOPCLAW_MODEL: MODEL,
-          OPENROUTER_API_KEY: OPENROUTER,
+          ...liveModelEnv(MODEL_ENV),
           LOOPCLAW_PORT: String(port),
           LOOPCLAW_OWNERS: `slack:${OWNER}`,
           LOOPCLAW_WORKSPACE: workspace,

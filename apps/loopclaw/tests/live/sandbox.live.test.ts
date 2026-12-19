@@ -11,6 +11,7 @@ import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import type { AgentToolOptions } from '../../src/tools/tool-registry.js'
 import { checkHostToolsPosture, resolveToolSettings } from '../../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
+import { requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-76 (B-392): a real model, through the agent and tools the process builds under
@@ -26,14 +27,6 @@ const LIVE = process.env.LOOPCLAW_LIVE === '1'
  */
 const MAX_ITERATIONS = 2
 const MAX_REQUESTS = MAX_ITERATIONS + 1
-
-function liveModel(): { readonly model: string; readonly apiKey: string } {
-  const model = process.env.LOOPCLAW_MODEL
-  const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY
-  if (!model) throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  if (!apiKey) throw new Error('LOOPCLAW_LIVE=1 needs LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-  return { model, apiKey }
-}
 
 interface ShellCall {
   readonly command: string
@@ -84,7 +77,7 @@ describe.skipIf(!LIVE)('the sandbox against a real model', () => {
     checkHostToolsPosture(settings, [])
     expect(settings.sandboxMode).toBe('workspace-write')
     const calls: ShellCall[] = []
-    const { model, apiKey } = liveModel()
+    const { model, apiKey } = requireLiveModel()
     const agent = await createLoopClawAgent(
       loopClawAgentOptions({ model, apiKey, toolOptions: recordingShell(agentToolOptions(settings), calls) }),
     )

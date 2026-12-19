@@ -4,6 +4,7 @@ import type { MessageEvent } from 'loopzero-gateway'
 
 import { startLoopClaw } from '../../../src/composition.js'
 import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
+import { liveModelEnv } from './live-model.js'
 
 /**
  * One LoopClaw instance in a process of its own with Slack as its one platform, a stand-in that
@@ -25,8 +26,7 @@ const slack = new FakeAdapter('slack')
 const app = await startLoopClaw({
   env: {
     LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-    LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    ...liveModelEnv(),
     LOOPCLAW_PORT: '0',
     LOOPCLAW_WORKSPACE: workspace,
     LOOPCLAW_STATE_DIR: stateDir,

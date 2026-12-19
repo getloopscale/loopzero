@@ -16,6 +16,7 @@ import type { RunningLoopClaw } from '../../src/composition.js'
 import { agentOptionsFor } from '../../src/control-plane/agent-factory.js'
 import { capturingStream, fakeBuilders } from '../composition-fixtures.js'
 import { messageEvent, waitFor } from '../fakes.js'
+import { liveModelEnv } from './support/live-model.js'
 
 /**
  * AC-007 (B-397 FR-011): the signed trigger, the hook gate, `/goal` and the e-mail path against a
@@ -52,10 +53,7 @@ function scratch(prefix: string): string {
 function modelEnv(): Record<string, string> {
   const model = process.env.LOOPCLAW_MODEL
   if (model === undefined || model.trim() === '') throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL')
-  const keys = Object.fromEntries(
-    ['LOOPZERO_API_KEY', 'OPENROUTER_API_KEY'].flatMap((name) => (process.env[name] === undefined ? [] : [[name, process.env[name] as string]])),
-  )
-  return { LOOPCLAW_MODEL: model, ...keys }
+  return { LOOPCLAW_MODEL: model, ...liveModelEnv() }
 }
 
 /** A started app whose only channel is a fake Telegram adapter, with one trigger replying to it. */

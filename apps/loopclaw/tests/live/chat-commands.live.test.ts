@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { chatProcesses, requireLiveModel } from './support/chat-process.js'
+import { liveModelSecrets } from './support/live-model.js'
 
 /**
  * OC-105 on a channel, against a real model: the commands the instance answers itself are answered
@@ -46,7 +47,7 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
     expect(skills).toContain('- tide-table: Reads a tide table for a harbour.')
     expect(config).toContain('- LOOPCLAW_MODEL')
     expect(config).toContain('- LOOPCLAW_OWNERS')
-    for (const secret of [process.env.OPENROUTER_API_KEY, process.env.LOOPZERO_API_KEY, process.env.LOOPCLAW_MODEL]) {
+    for (const secret of [...liveModelSecrets(), process.env.LOOPCLAW_MODEL]) {
       if (secret) expect(config).not.toContain(secret)
     }
     expect(plugins).toBe('No plugin is installed (loopclaw plugins install <dir>).')

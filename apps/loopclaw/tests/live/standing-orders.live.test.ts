@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { runCli } from '../../src/cli.js'
 import { harness } from '../support/cli-harness.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-87, standing orders, against a real model: an order the owner adds with `loopclaw orders add`
@@ -42,8 +43,7 @@ function ask(root: string, workspace: string, sender: string): Promise<string> {
       HOME: home,
       XDG_CONFIG_HOME: join(root, 'config'),
       LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-      LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      ...liveModelEnv(),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -61,9 +61,7 @@ function ask(root: string, workspace: string, sender: string): Promise<string> {
 
 describe.skipIf(!LIVE)('standing orders against a real model', () => {
   it('a new session follows an added order, and stops once the order is removed', { timeout: 300_000 }, async () => {
-    if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)) {
-      throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
-    }
+    requireLiveModel()
     const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-orders-'))
     roots.push(root)
     const workspace = join(root, 'workspace')

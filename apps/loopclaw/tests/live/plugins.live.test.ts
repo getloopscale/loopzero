@@ -8,6 +8,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { runCli } from '../../src/cli.js'
 import { createAgentFactory } from '../../src/control-plane/agent-factory.js'
 import { harness } from '../support/cli-harness.js'
+import { liveModelEnv, requireLiveModel } from './support/live-model.js'
 
 /**
  * OC-75, plugins, against a real model: `loopclaw plugins install <dir>` puts a plugin folder into
@@ -48,12 +49,7 @@ describe.skipIf(!LIVE)('plugins against a real model', () => {
     'the tool of an installed plugin answers a turn, and an agent without the plugin cannot',
     { timeout: 300_000 },
     async () => {
-      const model = process.env.LOOPCLAW_MODEL
-      if (!model || !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)) {
-        throw new Error(
-          'LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY',
-        )
-      }
+      const { model } = requireLiveModel()
       const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-plugins-'))
       roots.push(root)
       const home = join(root, 'home')
@@ -82,8 +78,7 @@ describe.skipIf(!LIVE)('plugins against a real model', () => {
 
       const env = {
         LOOPCLAW_MODEL: model,
-        LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-        OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+        ...liveModelEnv(),
       }
       expect(await ask({ ...env, LOOPCLAW_PLUGIN_WORKSPACE: pluginWorkspace })).toContain(word)
       expect(await ask(env)).not.toContain(word)

@@ -8,6 +8,7 @@ import { toSdkAgentOptions } from '../../../src/agent/create-agent.js'
 import { startLoopClaw } from '../../../src/composition.js'
 import { createAgentFactory } from '../../../src/control-plane/agent-factory.js'
 import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
+import { liveModelEnv } from './live-model.js'
 
 /**
  * One LoopClaw instance in a process of its own (B-400 T4.1): it starts on the workspace and state
@@ -77,8 +78,7 @@ const perPlatform = Object.fromEntries(Object.entries(process.env).filter(([name
 const app = await startLoopClaw({
   env: {
     LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
-    LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY,
-    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    ...liveModelEnv(),
     LOOPCLAW_PORT: '0',
     LOOPCLAW_WORKSPACE: workspace,
     LOOPCLAW_STATE_DIR: stateDir,
