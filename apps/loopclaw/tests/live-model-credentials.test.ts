@@ -182,7 +182,7 @@ describe('copySubscriptionLogin', () => {
   it('refuses a login that holds its refresh token and writes nothing', () => {
     const { env, target } = source({ ...LOGIN, refresh: 'refresh-under-test' })
     expect(() => copySubscriptionLogin(target, env)).toThrow(
-      /holds a refresh token; run node scripts\/chatgpt-ci-login\.mjs for-job/,
+      /holds a refresh token; run node \.github\/actions\/chatgpt-login\/login\.mjs for-job/,
     )
     expect(existsSync(target)).toBe(false)
   })
