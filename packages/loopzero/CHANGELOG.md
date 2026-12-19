@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.12.1
+
+### Patch Changes
+
+- 7f81f4e: `loopzero mcp <agent>` now answers a request that reaches stdin while the agent module is still loading. Those lines were dropped, so an MCP client that sends `initialize` as soon as it starts the server waited forever.
+- 438a4cf: A POST handler run by the Web executor (`executeWebRequest`, the edge and Worker path) can read the request body with `request.text()` again. The body parser consumed the original stream before the handler ran, so a webhook handler failed with "Body is unusable" and could not verify a signature over the raw payload. The parsers now read a clone.
+
 ## 0.12.0
 
 ### Minor Changes
@@ -1085,8 +1092,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                    were found and every /api/agents/* route will 404.
+                                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

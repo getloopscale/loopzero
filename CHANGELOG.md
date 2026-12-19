@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.4.6, loopzero 0.12.1] - 2026-12-19
+
 ### Fixed
 
 - `loopzero mcp <agent>` answers a request that reaches stdin while the agent module is still loading; it was dropped, so an MCP client that sends `initialize` at start hung (#132).
