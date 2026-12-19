@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -179,19 +187,74 @@ describe('loopzero migrate layout --apply', () => {
   it('refuses to overwrite a destination, moves the others and exits non-zero', () => {
     seedEarlierLayout()
     const state = stateRoot(project)
-    mkdirSync(join(state, 'agents'), { recursive: true })
-    writeFileSync(join(state, 'agents/registry.json'), '{"newer":true}')
+    mkdirSync(state, { recursive: true })
+    writeFileSync(join(state, 'credential-pool.json'), '{"newer":true}')
 
     expect(run(true)).toBe(1)
 
-    expect(readFileSync(join(state, 'agents/registry.json'), 'utf-8')).toBe('{"newer":true}')
-    expect(existsSync(join(project, '.loopzero/agents/registry.json'))).toBe(true)
-    expect(existsSync(join(state, 'credential-pool.json'))).toBe(true)
-    expect(lines.join('\n')).toContain(join(state, 'agents/registry.json'))
+    expect(readFileSync(join(state, 'credential-pool.json'), 'utf-8')).toBe('{"newer":true}')
+    expect(existsSync(join(project, '.loopzero/credential-pool.json'))).toBe(true)
+    expect(existsSync(join(state, 'agents/registry.json'))).toBe(true)
+    expect(lines.join('\n')).toContain(join(state, 'credential-pool.json'))
     // The old ignore lines stay while state is left in the project, so it cannot reach git.
     expect(readFileSync(join(project, '.gitignore'), 'utf-8')).toContain(
       '.loopzero/agents/registry.json',
     )
+  })
+
+  // An SDK that keeps its state outside the project rewrites the agent registry there on every
+  // run, so a project run once before it migrates holds an older copy that nothing reads.
+  it('keeps a newer agent registry at the state root and sets the project copy aside', () => {
+    seedEarlierLayout()
+    const state = stateRoot(project)
+    const source = join(project, '.loopzero/agents/registry.json')
+    const destination = join(state, 'agents/registry.json')
+    mkdirSync(dirname(destination), { recursive: true })
+    writeFileSync(destination, '{"newer":true}')
+    utimesSync(source, new Date('2026-01-01'), new Date('2026-01-01'))
+    utimesSync(destination, new Date('2026-02-01'), new Date('2026-02-01'))
+
+    expect(run(true)).toBe(0)
+
+    expect(readFileSync(destination, 'utf-8')).toBe('{"newer":true}')
+    expect(readFileSync(`${destination}.stale`, 'utf-8')).toBe('{"agents":[]}')
+    expect(existsSync(source)).toBe(false)
+    expect(lines.join('\n')).toContain(`${destination}.stale`)
+    expect(readFileSync(join(project, '.gitignore'), 'utf-8')).not.toContain(
+      '.loopzero/agents/registry.json',
+    )
+  })
+
+  it('still refuses an agent registry in the project that is newer than the one at the state root', () => {
+    seedEarlierLayout()
+    const state = stateRoot(project)
+    const source = join(project, '.loopzero/agents/registry.json')
+    const destination = join(state, 'agents/registry.json')
+    mkdirSync(dirname(destination), { recursive: true })
+    writeFileSync(destination, '{"older":true}')
+    utimesSync(destination, new Date('2026-01-01'), new Date('2026-01-01'))
+    utimesSync(source, new Date('2026-02-01'), new Date('2026-02-01'))
+
+    expect(run(true)).toBe(1)
+
+    expect(readFileSync(destination, 'utf-8')).toBe('{"older":true}')
+    expect(existsSync(source)).toBe(true)
+    expect(existsSync(`${destination}.stale`)).toBe(false)
+  })
+
+  it('names the registry it keeps and where the project copy goes in a dry run', () => {
+    seedEarlierLayout()
+    const state = stateRoot(project)
+    const source = join(project, '.loopzero/agents/registry.json')
+    const destination = join(state, 'agents/registry.json')
+    mkdirSync(dirname(destination), { recursive: true })
+    writeFileSync(destination, '{"newer":true}')
+    utimesSync(source, new Date('2026-01-01'), new Date('2026-01-01'))
+
+    expect(run(false)).toBe(0)
+
+    expect(lines.join('\n')).toContain(`${source} -> ${destination}.stale`)
+    expect(existsSync(source)).toBe(true)
   })
 
   it('does nothing on a second run, and says so', () => {

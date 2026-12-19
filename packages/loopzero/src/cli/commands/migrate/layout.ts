@@ -52,6 +52,15 @@ const PROJECT_DIR = LEGACY_BUILD_OUTPUT_DIR
 /** Runtime state the SDK kept in `<project>/.loopzero/`, by its path there; it moves to the state root. */
 const STATE_ENTRIES = ['agents/registry.json', 'memory', 'credential-pool.json', 'personality.json']
 
+/**
+ * The state entry the SDK rewrites on every run. A project run once on an SDK that keeps state
+ * outside it, before it migrated, has a newer registry at the state root than in `.loopzero/`, and
+ * nothing reads the project copy any more: it moves beside the newer one with this suffix instead
+ * of blocking the migration. Every other existing destination is still refused (#152).
+ */
+const REWRITTEN_EVERY_RUN = 'agents/registry.json'
+const STALE_SUFFIX = '.stale'
+
 /** MCP OAuth tokens belong to the user, not to one project; they move to the user root. */
 const USER_ENTRIES = ['mcp-tokens.json']
 
@@ -94,6 +103,8 @@ interface LayoutPlan {
   readonly moves: readonly FileMove[]
   /** Moves refused because the destination exists. */
   readonly conflicts: readonly FileMove[]
+  /** Older copies of a file the SDK rewrites, moved beside the newer destination with {@link STALE_SUFFIX}. */
+  readonly superseded: readonly FileMove[]
   readonly deletions: readonly string[]
   readonly gitignore: GitignoreEdit | undefined
   /** Directories that may be left empty by the moves, pruned bottom-up after them. */
@@ -171,7 +182,14 @@ function planLayoutMigration(projectRoot: string, distDir: string): LayoutPlan {
     ...USER_ENTRIES.flatMap((entry) => movesFor(join(legacy, entry), legacy, user)),
   ]
   const candidates = [...sdkMoves, ...sessionMoves(projectRoot)]
-  const conflicts = candidates.filter((move) => existsSync(move.to))
+  const existing = candidates.filter((move) => existsSync(move.to))
+  const isSuperseded = (move: FileMove): boolean =>
+    move.from === join(legacy, REWRITTEN_EVERY_RUN) &&
+    statSync(move.to).mtimeMs >= statSync(move.from).mtimeMs
+  const superseded = existing
+    .filter(isSuperseded)
+    .map((move) => ({ from: move.from, to: `${move.to}${STALE_SUFFIX}` }))
+  const conflicts = existing.filter((move) => !isSuperseded(move))
   const moves = candidates.filter((move) => !existsSync(move.to))
 
   const keepsLegacyBuild = distDir === PROJECT_DIR
@@ -189,6 +207,7 @@ function planLayoutMigration(projectRoot: string, distDir: string): LayoutPlan {
   return {
     moves,
     conflicts,
+    superseded,
     deletions,
     gitignore: planGitignore(projectRoot, stillInProject),
     sourceTrees: [join(legacy, 'memory'), join(projectRoot, LEGACY_SESSIONS_DIR)],
@@ -257,6 +276,10 @@ function describePlan(
   print: (line: string) => void,
 ): void {
   for (const move of plan.moves) print(`  ${verb.move}  ${move.from} -> ${move.to}`)
+  for (const move of plan.superseded) {
+    const kept = move.to.slice(0, -STALE_SUFFIX.length)
+    print(`  ${verb.move}  ${move.from} -> ${move.to}: ${kept} is newer and stays`)
+  }
   for (const conflict of plan.conflicts) {
     print(`  Skip    ${conflict.from} -> ${conflict.to}: the destination already exists`)
   }
@@ -285,7 +308,11 @@ export function migrateLayoutCommand(options: MigrateLayoutOptions): 0 | 1 {
     )
   }
   const pending =
-    plan.moves.length + plan.conflicts.length + plan.deletions.length + (plan.gitignore ? 1 : 0)
+    plan.moves.length +
+    plan.conflicts.length +
+    plan.superseded.length +
+    plan.deletions.length +
+    (plan.gitignore ? 1 : 0)
   if (pending === 0) {
     print('  Nothing to migrate: this project already uses the current layout.')
     return 0
@@ -307,7 +334,7 @@ export function migrateLayoutCommand(options: MigrateLayoutOptions): 0 | 1 {
       failures.push(new LayoutMigrationStepError(path, cause))
     }
   }
-  for (const move of plan.moves) {
+  for (const move of [...plan.moves, ...plan.superseded]) {
     attempt(move.from, () => {
       if (moveFile(move) === 'exists') refused.push(move)
     })
@@ -329,7 +356,17 @@ export function migrateLayoutCommand(options: MigrateLayoutOptions): 0 | 1 {
   }
 
   print('  loopzero migrate layout:')
-  describePlan({ ...plan, conflicts: refused }, { move: 'Moved ', delete: 'Deleted' }, print)
+  const done = (move: FileMove): boolean => !refused.includes(move)
+  describePlan(
+    {
+      ...plan,
+      moves: plan.moves.filter(done),
+      superseded: plan.superseded.filter(done),
+      conflicts: refused,
+    },
+    { move: 'Moved ', delete: 'Deleted' },
+    print,
+  )
   for (const failure of failures) print(`  ✗ ${failure.message}`)
   if (refused.length > 0) {
     print(
