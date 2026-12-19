@@ -9,6 +9,22 @@ interface EntryClientOptions {
   }
 }
 
+/**
+ * The module the client entry imports first: it turns zod jitless. zod 4 probes for `eval` with
+ * `new Function` the first time it builds an object schema; the default CSP refuses it, and the
+ * browser files a `script-src` report on every page load (#937). A statement in the entry's body
+ * runs after every module the entry imports, and `loopzero-ui` and the pages build schemas while
+ * they are imported (#88), so the call lives in a module ES evaluation runs before all of them.
+ * `zod` is a required peer of `loopzero`, so this is the instance the page uses.
+ */
+export const ZOD_JITLESS_ID = '/@loopzero/zod-jitless'
+export const RESOLVED_ZOD_JITLESS_ID = '\0@loopzero/zod-jitless'
+
+/** The source of {@link ZOD_JITLESS_ID}. */
+export function generateZodJitless(): string {
+  return [`import { config } from 'zod'`, ``, `config({ jitless: true })`].join('\n')
+}
+
 export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}): string {
   const rootMethod = ssr ? 'hydrateRoot' : 'createRoot'
 
@@ -113,6 +129,8 @@ export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}
     : `import { createBrowserRouter, RouterProvider } from 'react-router'`
 
   return [
+    // First, so zod is jitless before any module below runs (#88). See ZOD_JITLESS_ID.
+    `import '${ZOD_JITLESS_ID}'`,
     `import React, { Suspense } from 'react'`,
     `import { ${rootMethod} } from 'react-dom/client'`,
     reactRouterImports,
@@ -120,12 +138,7 @@ export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}
     `// T1.3 — side-effect import sets globalThis.__LOOPZERO_TRANSFORMER__ for loopZeroFetch`,
     `import '/@loopzero/runtime-config'`,
     ...loopZeroUIImports,
-    // #937: zod probes for eval with `new Function` on its first object parse. The default CSP
-    // refuses it, zod falls back to this same jitless path, and the browser files a script-src
-    // report on every page load. `zod` is a required peer, so this is the instance the page uses.
-    `import { config as __loopZeroConfigureZod } from 'zod'`,
     ``,
-    `__loopZeroConfigureZod({ jitless: true })`,
     hydrationLine,
     `const el = document.getElementById('root')`,
     ...renderBlock,

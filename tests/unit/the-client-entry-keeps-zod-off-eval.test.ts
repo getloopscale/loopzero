@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js'
+import {
+  generateEntryClient,
+  generateZodJitless,
+  ZOD_JITLESS_ID,
+} from '../../packages/loopzero/src/router/entry.js'
 
 /**
  * #937 — every page load of the default scaffold filed a CSP violation report.
@@ -15,15 +19,13 @@ import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js
  * reaches the instance the page chunk uses.
  */
 
-const SETUP = `__loopZeroConfigureZod({ jitless: true })`
-
 describe('the client entry configures zod before anything renders', () => {
   it.each([true, false])('test_the_entry_turns_on_jitless_before_rendering (ssr=%s)', (ssr) => {
     const out = generateEntryClient(ssr)
 
-    expect(out).toContain(`import { config as __loopZeroConfigureZod } from 'zod'`)
-    expect(out).toContain(SETUP)
-    expect(out.indexOf(SETUP)).toBeLessThan(out.indexOf('createBrowserRouter('))
+    // The first line, so it runs before every module the entry imports (#88).
+    expect(out.split('\n')[0]).toBe(`import '${ZOD_JITLESS_ID}'`)
+    expect(generateZodJitless()).toContain('config({ jitless: true })')
   })
 })
 

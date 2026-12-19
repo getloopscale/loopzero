@@ -10,7 +10,12 @@
 
 import { broadcastRouteManifest } from '../devtools/server-side/route-manifest.js'
 import { generateEntryServer } from '../router/entry-server.js'
-import { generateEntryClient } from '../router/entry.js'
+import {
+  generateEntryClient,
+  generateZodJitless,
+  RESOLVED_ZOD_JITLESS_ID,
+  ZOD_JITLESS_ID,
+} from '../router/entry.js'
 import { generateRouteManifest } from '../router/generate.js'
 import { scanRoutes } from '../router/scan.js'
 import type { LoopZeroTransformer } from '../server/transformer.js'
@@ -53,6 +58,7 @@ export function resolveVirtualModuleId(id: string, ids: VirtualModuleIds): strin
   if (id === ids.VIRTUAL_MANIFEST_ID) return ids.RESOLVED_MANIFEST_ID
   if (id === ids.VIRTUAL_ENTRY_SERVER_ID) return ids.RESOLVED_ENTRY_SERVER_ID
   if (id === ids.VIRTUAL_RUNTIME_CONFIG_ID) return ids.RESOLVED_RUNTIME_CONFIG_ID
+  if (id === ZOD_JITLESS_ID) return RESOLVED_ZOD_JITLESS_ID
   // T1.2 — devtools virtual module. Only resolves in dev; build mode
   // never serves it because transformIndexHtml never injects the tag.
   if (id === DEVTOOLS_VIRTUAL_ID) return DEVTOOLS_RESOLVED_ID
@@ -93,6 +99,7 @@ export function loadVirtualModule(id: string, ctx: VirtualModulesCtx): string | 
       `export const TRANSFORMER_NAME = ${JSON.stringify(tName)}`,
     ].join('\n')
   }
+  if (id === RESOLVED_ZOD_JITLESS_ID) return generateZodJitless()
   if (id === DEVTOOLS_RESOLVED_ID) {
     // T1.2 — virtual module re-exports the real entry from loopzero's devtools subpath.
     return [
