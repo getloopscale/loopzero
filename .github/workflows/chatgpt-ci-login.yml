@@ -1,0 +1,87 @@
+# Keeps the ChatGPT login the live jobs run on alive (scripts/chatgpt-ci-login.mjs).
+#
+# The login lives in the CHATGPT_AUTH_JSON organization secret. Its refresh token is single use, so
+# this workflow is the ONLY thing that renews it: once a day, in one concurrency group, it renews
+# when fewer than five days are left and writes the new login back to the secret. The live jobs get
+# the login without its refresh token and can never rotate it.
+#
+# Writing an organization secret takes the loopzero-ci-auth GitHub App, whose one permission is
+# organization secrets. Its key is visible to this repository only.
+name: ChatGPT CI login
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  # `force` renews now, however far the login is from its end: run it once after changing this
+  # workflow, to prove the write-back to the secret works before a scheduled renewal depends on it.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Renew now, even with more than five days left
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Never two renewals at once: the second would present a refresh token the first already spent.
+concurrency:
+  group: chatgpt-ci-login
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    name: Renew the ChatGPT login
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # This job handles a login, so ADR-0021 pins the action by commit, as live-model.yml does.
+      - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
+        with:
+          node-version: '22'
+      - name: Build the OAuth client config (loopzero-agents)
+        run: node scripts/live-model-build.mjs agents
+      - name: Write the stored login
+        env:
+          CHATGPT_AUTH_JSON: ${{ secrets.CHATGPT_AUTH_JSON }}
+        run: |
+          if [ -z "$CHATGPT_AUTH_JSON" ]; then
+            echo "::error::CHATGPT_AUTH_JSON is empty: sign in with 'loopzero auth login openai' and store the file in the organization secret"
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/chatgpt"
+          printf '%s' "$CHATGPT_AUTH_JSON" > "$RUNNER_TEMP/chatgpt/auth.json"
+      - name: Renew when it ends within five days
+        id: renew
+        env:
+          FORCE: ${{ inputs.force == true }}
+        run: |
+          if [ "$FORCE" = true ]; then
+            node scripts/chatgpt-ci-login.mjs renew "$RUNNER_TEMP/chatgpt" --force
+          else
+            node scripts/chatgpt-ci-login.mjs renew "$RUNNER_TEMP/chatgpt"
+          fi
+      - name: Token that may write organization secrets
+        id: app-token
+        if: steps.renew.outputs.renewed == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.LOOPZERO_CI_AUTH_APP_ID }}
+          private-key: ${{ secrets.LOOPZERO_CI_AUTH_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-organization-secrets: write
+      - name: Store the renewed login
+        if: steps.renew.outputs.renewed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ORG: ${{ github.repository_owner }}
+        run: >-
+          gh secret set CHATGPT_AUTH_JSON --org "$ORG" --visibility selected
+          --repos loopzero,loopzero-sdk,loopzero-plugins < "$RUNNER_TEMP/chatgpt/auth.json"
+      - name: Remove the login from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/chatgpt"
