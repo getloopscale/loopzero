@@ -23,8 +23,11 @@ import { describeRunFailure, describeStreamedError } from './stream-errors.js'
 /** What a timeline turn reads of a run's `wait()`: its status and, when reported, usage and cost. */
 export interface TimelineRunResult extends RunUsageSource {
   readonly status: string
-  /** The SDK's `RunErrorDetail` of a failed run; its message names the failure in the reason (#102). */
-  readonly error?: { readonly message?: string }
+  /**
+   * The SDK's `RunErrorDetail` of a failed run; its message names the failure in the reason (#102).
+   * All of its fields are declared, so a run type that reports only a `code` still fits.
+   */
+  readonly error?: { readonly message?: string; readonly code?: string; readonly cause?: unknown }
 }
 
 /** The run of one timeline turn. A real SDK `Run` satisfies it. */
