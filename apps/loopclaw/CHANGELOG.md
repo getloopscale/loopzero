@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-19
+
 ### Changed
 
 - Runs on `loopzero-sdk` 0.15.0, with `loopzero-acp` 0.1.15, `loopzero-memory-loopmem` 0.2.12 and `loopzero-storage-postgres` 0.8.1, the releases that accept it as their peer. The SDK now writes its agent registry, credential pool and active personality under `<LOOPZERO_HOME>/projects/<encoded working directory>/` (or `LOOPZERO_STATE_DIR`), and still reads a file an earlier version left in the old place. LoopClaw's own memory directory does not move. (`loopzero-sdk` 0.15.0)
@@ -18,7 +20,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- After `/reset` or `/new`, the first turn's `memory_search` no longer finds the turn sent right before the reset. The SDK writes that turn's transcript after the run has ended, and the next turn could start before the write landed; it now waits for the retired agent's disposal, which waits for the write, and a turn still running at the reset has its transcript removed once its agent is disposed. (#151)
+- After `/reset` or `/new`, the first turn's `memory_search` no longer finds the turn sent right before the reset. The SDK writes that turn's transcript after the run has ended, and the next turn could start before the write landed; it now waits for the retired agent's disposal, which waits for the write, and a turn still running at the reset has its transcript removed once its agent is disposed. (getloopscale/loopzero#151)
 
 ## [0.7.0] - 2026-12-15
 
