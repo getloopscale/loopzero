@@ -12,7 +12,7 @@
  * session tests nothing while appearing to pass.
  */
 import { mkdirSync, mkdtempSync, utimesSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
-import { transcriptPath } from 'loopzero-sdk/persistence'
+import { encodeProjectDir, transcriptPath } from 'loopzero-sdk/persistence'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -31,7 +31,7 @@ import {
 function agedProject(count: number): { cwd: string; root: string; dir: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-int-root-'))
   const cwd = mkdtempSync(join(tmpdir(), 'gc-int-cwd-'))
-  const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
+  const dir = join(root, 'projects', encodeProjectDir(cwd))
   mkdirSync(dir, { recursive: true })
   const old = new Date(Date.now() - 400 * 86_400_000)
   for (let i = 0; i < count; i += 1) {

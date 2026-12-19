@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { encodeProjectDir } from 'loopzero-sdk/persistence'
+
 import {
   formatGcPlan,
   sessionsGcCommand,
@@ -140,7 +142,7 @@ describe('sessionsGcCommand — the seam the formatter tests never crossed', () 
   it('test_the_command_returns_rendered_lines_not_a_pending_promise', async () => {
     const root = mkdtempSync(join(tmpdir(), 'gc-cmd-root-'))
     const cwd = mkdtempSync(join(tmpdir(), 'gc-cmd-cwd-'))
-    const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
+    const dir = join(root, 'projects', encodeProjectDir(cwd))
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'only.jsonl'), '{"type":"user"}\n')
 
@@ -170,7 +172,7 @@ describe('sessionsGcCommand — the seam the formatter tests never crossed', () 
     // the default must stay the harmless one.
     const root = mkdtempSync(join(tmpdir(), 'gc-cmd-root-'))
     const cwd = mkdtempSync(join(tmpdir(), 'gc-cmd-cwd-'))
-    const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
+    const dir = join(root, 'projects', encodeProjectDir(cwd))
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'a.jsonl'), '{"type":"user"}\n')
 

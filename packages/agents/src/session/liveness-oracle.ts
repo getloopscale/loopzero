@@ -35,6 +35,7 @@
  */
 
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { encodeProjectDir } from 'loopzero-sdk/persistence'
 
 /**
  * The filesystem, as this module needs it. Every call is ONE operation against the budget, and any
@@ -130,11 +131,6 @@ type RecordedCwd =
   | { readonly kind: 'found'; readonly cwds: readonly string[] }
   | { readonly kind: 'absent' }
   | { readonly kind: 'unreadable'; readonly error: string }
-
-/** The encoding this module is the inverse-by-search of. Kept local: it is one line and it is ours. */
-function encodeProjectDir(cwd: string): string {
-  return cwd.replace(/[^a-zA-Z0-9]/g, '-')
-}
 
 /**
  * REMOVED 2026-08-16 — `likelyPath`, which turned every `-` back into `/` and was documented as

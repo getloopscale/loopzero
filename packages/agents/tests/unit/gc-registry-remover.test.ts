@@ -28,7 +28,7 @@
  *    settle (EC-8).
  */
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, utimesSync } from 'node:fs'
-import { transcriptPath } from 'loopzero-sdk/persistence'
+import { encodeProjectDir, transcriptPath } from 'loopzero-sdk/persistence'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -46,7 +46,7 @@ import { runTranscriptGC, type TranscriptGCPlan } from '../../src/session/gc/tra
 function seedSession(id: string): { cwd: string; root: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-remover-'))
   const cwd = mkdtempSync(join(tmpdir(), 'gc-project-'))
-  const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
+  const dir = join(root, 'projects', encodeProjectDir(cwd))
   mkdirSync(dir, { recursive: true })
   // Through the SDK's own path builder, not a hand-rolled name. SDK 5.x names the file with a
   // one-way hash of the id, so a fixture that spells the name itself writes where production code
@@ -201,7 +201,7 @@ describe('deleteSession — the registry seam accepts what the ecosystem actuall
 function projectWithTwoSessions(): { cwd: string; root: string; older: string } {
   const root = mkdtempSync(join(tmpdir(), 'gc-sweep-'))
   const cwd = mkdtempSync(join(tmpdir(), 'gc-project-'))
-  const dir = join(root, 'projects', cwd.replace(/[/\\]/g, '-'))
+  const dir = join(root, 'projects', encodeProjectDir(cwd))
   mkdirSync(dir, { recursive: true })
   for (const id of ['older', 'newer']) {
     writeFileSync(
