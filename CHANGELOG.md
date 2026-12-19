@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.10.0, create-loopzero 0.5.1, loopzero-host 0.7.1, loopzero 0.14.0] - 2026-12-19
+
 ### Changed
 
 - `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.15.0 or later. An app that pins an older version has to move the pin. `loopzero migrate layout` takes the state root and the user root from `loopzero-sdk/persistence`.

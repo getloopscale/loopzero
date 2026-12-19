@@ -1,5 +1,17 @@
 # loopzero-agents
 
+## 0.10.0
+
+### Minor Changes
+
+- 4926869: `loopzero-agents` needs `loopzero-sdk` 0.15.0. `loopzero-agents/persistence` also exports `stateRoot` and `userRoot`, `loopzero-agents/sandbox` exports `SandboxFileTooLargeError`, `SandboxNotSupportedError` and the type `HostedStreamingOptions`, and the package root exports `TaskCancelWatchError` and `TaskStoreUnreadableError`.
+
+### Patch Changes
+
+- 4926869: `AuthProvider.ensureFresh` no longer hangs when it renews an OAuth credential on `loopzero-sdk` 0.13.0 or later. It took the file lock next to `auth.json` and then called `ensureFreshCredential`, which takes the same lock since that release, so the refresh waited on itself until the lock gave up. The lock is the SDK's alone now, and a renewal that only `refreshBeforeMs` makes due still happens.
+- c85e973: A scheduled run is told that its answer is sent to the job's destination as it is, so a task worded as "post this text to the channel" is done by answering with that text. Told only when to answer `[SILENT]`, a model with no send tool answered `[SILENT]` to such a task and the job delivered nothing. (#153)
+- cc333d8: `TimelineRunResult.error` declares `message`, `code` and `cause`. Declared with `message` alone, it refused a run type whose `error` reports only a `code`, so an app passing its own run type to `timelineSessionTurn` stopped compiling.
+
 ## 0.9.1
 
 ### Patch Changes

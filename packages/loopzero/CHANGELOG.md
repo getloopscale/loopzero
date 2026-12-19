@@ -1,5 +1,21 @@
 # loopzero
 
+## 0.14.0
+
+### Minor Changes
+
+- 4926869: `loopzero` needs `loopzero-sdk` 0.15.0 or later as its peer, the floor of the `loopzero-agents` it depends on. `loopzero migrate layout` takes the state root and the user root from `loopzero-sdk/persistence`, so it finds the folders the installed SDK uses. On a project with an older `loopzero-sdk`, or none, it now stops before changing anything, names the installed version and says to run `npm install loopzero-sdk@^0.15.0`; it no longer moves the build output while leaving the runtime state in `.loopzero/`. An app that pins an older `loopzero-sdk` has to move the pin, or npm reports the peer conflict.
+
+### Patch Changes
+
+- 057e192: `loopzero migrate layout` no longer stops on the agent registry when the project already ran on `loopzero-sdk` 0.15 before it migrated. That SDK rewrites `agents/registry.json` at the state root on every run, so the copy left in `.loopzero/agents/` is older and nothing reads it. When the one at the state root is at least as new, it stays, the project copy moves beside it as `registry.json.stale`, and the command says so. A registry in the project that is newer, and any other file whose destination exists, is still refused. (#152)
+- 8b3903d: The client entry turns zod's `jitless` mode on in a module it imports first, `/@loopzero/zod-jitless`, so no module the page imports can make zod probe for `eval`. The call used to sit in the entry's body, which runs after every import, and `loopzero-ui` builds a schema while it is imported, so every page load still filed a `script-src` report under the default CSP. (#88)
+- Updated dependencies [4926869]
+- Updated dependencies [4926869]
+- Updated dependencies [c85e973]
+- Updated dependencies [cc333d8]
+  - loopzero-agents@0.10.0
+
 ## 0.13.0
 
 ### Minor Changes
@@ -1114,8 +1130,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                        were found and every /api/agents/* route will 404.
+                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
