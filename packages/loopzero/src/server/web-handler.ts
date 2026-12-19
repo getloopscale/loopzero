@@ -234,8 +234,12 @@ async function runHandler(
 ): Promise<{ ok: true; result: unknown } | { ok: false; response: Response }> {
   const url = new URL(request.url)
   const queryRaw = searchParamsToObject(url.searchParams)
+  // The parsers read a clone, so the handler's `request` keeps its body: a webhook handler that
+  // verifies a signature reads the raw bytes with `request.text()` (getloopscale/loopzero#133).
+  // The Node executor gives the handler a fresh Request for the same reason.
+  const bodySource = request.body === null ? request : request.clone()
   const bodyRaw =
-    bodyParser === 'full' ? await parseBodyFull(request) : await parseBodyInline(request)
+    bodyParser === 'full' ? await parseBodyFull(bodySource) : await parseBodyInline(bodySource)
   // T3.1 — route params resolved upstream (matchRoute) and threaded via
   // opts.params. Defaults to `{}` so callers that don't supply params keep the
   // prior behavior (a route declaring config.params then fails validation).
