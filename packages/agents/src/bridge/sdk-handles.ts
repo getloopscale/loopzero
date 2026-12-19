@@ -50,7 +50,11 @@ export interface SdkTurnOutcome {
   result?: string
   usage?: { totalTokens?: number; inputTokens?: number; outputTokens?: number }
   status?: string
-  error?: { message: string; code?: string }
+  /**
+   * The SDK's `RunErrorDetail`. `cause` is the typed `LoopZeroAgentError` the loop threw, when the
+   * SDK reports one (loopzero#474); it is what a failure's retry verdict follows (#102).
+   */
+  error?: { message: string; code?: string; cause?: unknown }
   /** The SDK's priced cost; an undefined `amountUsd` means unpriced, never free. */
   cost?: CostBreakdown
   durationMs?: number

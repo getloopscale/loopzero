@@ -13,7 +13,9 @@ import {
   type DelegationResult,
 } from './delegation-types.js'
 import type { AgentTurnMessage, AgentTurnRun } from './run-agent-turn.js'
+import { runFailureError, runFailureEvent } from './run-failure.js'
 import type { SdkSendOptions } from './sdk-adapter.js'
+import { describeError, describeStreamedError } from './stream-errors.js'
 
 /**
  * The agent a factory builds. It sends and is disposed: through `dispose()` when it has one, else
@@ -41,7 +43,6 @@ async function disposeAgent(agent: DelegationFactoryAgent): Promise<void> {
   const dispose = agent[Symbol.asyncDispose]
   if (typeof dispose === 'function') await dispose.call(agent)
 }
-import { describeError, describeStreamedError } from './stream-errors.js'
 
 export interface DelegationPortFromAgentFactoryOptions {
   /** Options for every `send`. The delegating signal, when there is one, replaces `signal` here. */
@@ -124,6 +125,23 @@ function passesThrough(error: unknown): boolean {
   )
 }
 
+/**
+ * getloopscale/loopzero#102: the typed error a failed worker run becomes.
+ *
+ * The message the run reported through `wait()` comes first; the streamed description is the
+ * fallback, and only when neither exists does the text name the status. The code, the retry verdict
+ * and the SDK's typed error (`wait().error.cause`) travel on the `LoopZeroAgentError`, which the
+ * `DelegationError` wrapping it carries as its own `cause`.
+ */
+function workerFailure(streamed: string | undefined, result: Omit<Settled, 'streamed'>): Error {
+  const reported = result.error?.message
+  let message: string | undefined
+  if (reported !== undefined && reported.trim() !== '')
+    message = `the worker's run failed: ${reported}`
+  else if (streamed !== undefined) message = `the worker's run streamed an error (${streamed})`
+  return runFailureError(runFailureEvent(result.status ?? 'error', { ...result.error, message }))
+}
+
 async function runOnce(
   create: () => Promise<DelegationFactoryAgent>,
   task: AgentTurnMessage,
@@ -140,7 +158,7 @@ async function runOnce(
       ...(signal === undefined ? {} : { signal }),
     })
     const { streamed, ...result } = await untilSettled(run, signal)
-    if (streamed !== undefined) throw new Error(`the worker's run streamed an error (${streamed})`)
+    if (streamed !== undefined || result.status === 'error') throw workerFailure(streamed, result)
     if (result.status !== 'finished')
       throw new Error(`the worker's run ended with status ${String(result.status)}`)
     // The SDK accounts the worker's cost; this port reports none it measured.

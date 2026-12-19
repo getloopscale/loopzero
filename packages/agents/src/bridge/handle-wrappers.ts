@@ -18,6 +18,7 @@ import { GuardrailViolationError, runInputGuards, runOutputGuards } from '../gua
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 import { type SdkMessage, translateSdkEvent } from './event-translator.js'
+import { runFailureEvent, runStatusFallback, withRunFailureDetail } from './run-failure.js'
 import { doneUsage } from './sdk-adapter-create-options.js'
 import type { SdkAgentHandle, SdkSendOptions, SdkTurnHandle } from './sdk-handles.js'
 
@@ -146,23 +147,39 @@ function guardTurn(
           if (kind === 'error') streamedError = true
         }
       }
-      if (streamedError) yield errorStatus('run error')
       let out: Awaited<ReturnType<SdkTurnHandle['wait']>>
       try {
         out = await guardedOutcome()
       } catch (err) {
         if (!(err instanceof GuardrailViolationError)) throw err
+        if (streamedError) yield errorStatus(WITHHELD_STREAMED_ERROR)
         yield errorStatus(err.message)
         return
       }
       if (out.result !== undefined) {
         yield { type: 'assistant', message: { content: [{ type: 'text', text: out.result }] } }
       }
-      // `'run error'` when the run gave no message: the eval runner's own `run <status>` fallback.
-      if (out.status === 'error') yield errorStatus(out.error?.message ?? 'run error')
+      // getloopscale/loopzero#102: ONE terminal status for a failed run, carrying the message the
+      // run reported through `wait()`. A fixed "run error" went out first whenever the inner stream
+      // carried an error event, and a reader that keeps the first error (the delegation port does)
+      // never saw the real one. The inner event's own text is still withheld; the fallback, used
+      // only when `wait()` has no message either, names the status.
+      if (streamedError || out.status === 'error') {
+        const message = out.error?.message
+        if (message !== undefined && message.trim() !== '') yield errorStatus(message)
+        else if (out.status === 'error') yield errorStatus(runStatusFallback(out.status))
+        else yield errorStatus(WITHHELD_STREAMED_ERROR)
+      }
     },
   }
 }
+
+/**
+ * What a guarded stream says about an inner error event when the run reported no message of its own:
+ * the event's text is withheld, since it may hold what a guard exists to redact.
+ */
+const WITHHELD_STREAMED_ERROR =
+  'the run streamed an error event; its text is withheld from a guarded stream'
 
 /** The SDK's terminal message for a failed run, less the agent and run ids this layer never sees. */
 function errorStatus(message: string): SdkMessage {
@@ -200,28 +217,28 @@ export function withTypedStream(handle: SdkAgentHandle<SdkMessage>): SdkAgentHan
               stream: async function* () {
                 let terminal = false
                 let failed = false
-                for await (const message of source.call(turn)) {
-                  for (const event of translateSdkEvent(message, message.run_id ?? '')) {
-                    if (event.type === 'error') failed = true
-                    if (event.type !== 'done') {
-                      yield event
-                      continue
-                    }
-                    terminal = true
-                    yield doneFromOutcome(event, await turn.wait())
+                const translated = async function* (): AsyncGenerator<AgentStreamEvent> {
+                  for await (const message of source.call(turn)) {
+                    yield* translateSdkEvent(message, message.run_id ?? '')
                   }
+                }
+                // getloopscale/loopzero#102: a failed status is completed from `wait()`: its message
+                // when the status had none, its code, and the typed cause the retry verdict follows.
+                for await (const event of withRunFailureDetail(translated(), () => turn.wait())) {
+                  if (event.type === 'error') failed = true
+                  if (event.type !== 'done') {
+                    yield event
+                    continue
+                  }
+                  terminal = true
+                  yield doneFromOutcome(event, await turn.wait())
                 }
                 // A guarded turn's stream ends after its text without a FINISHED status; the typed
                 // contract still owes the reader a terminal event, built from the run outcome.
                 if (!terminal && !failed) {
                   const out = await turn.wait()
                   if (out.status === 'error') {
-                    yield {
-                      type: 'error',
-                      code: 'AGENT_ERROR',
-                      message: out.error?.message ?? 'run error',
-                      retryable: false,
-                    }
+                    yield runFailureEvent(out.status, out.error ?? {})
                   } else if (out.status !== 'cancelled') {
                     // A cancelled run ends without a terminal event; its outcome is the caller's.
                     yield doneFromOutcome(

@@ -116,6 +116,15 @@ export type ErrorEvent = {
   code: string
   message: string
   retryable: boolean
+  /** The provider's HTTP status, when the failure came from a provider call that had one (#102). */
+  statusCode?: number
+  /**
+   * The original error behind the event, for the server (#102): the SDK's typed `LoopZeroAgentError`
+   * when the run reported one. Defined non-enumerable where this package sets it, so it is not
+   * spread into a UI chunk or written out with the event as JSON; it can carry a provider's raw
+   * response body.
+   */
+  cause?: unknown
 }
 
 /**
@@ -409,7 +418,8 @@ const VALIDATORS: Record<AgentStreamEvent['type'], (e: Record<string, unknown>) 
     optional(e.diff, isStr) &&
     optional(e.startLine, isNum) &&
     optional(e.endLine, isNum),
-  error: (e) => isStr(e.code) && isStr(e.message) && isBool(e.retryable),
+  error: (e) =>
+    isStr(e.code) && isStr(e.message) && isBool(e.retryable) && optional(e.statusCode, isNum),
   done: (e) =>
     isStr(e.result) &&
     validUsage(e.usage) &&

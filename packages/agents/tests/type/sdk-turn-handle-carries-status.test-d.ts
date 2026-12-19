@@ -31,10 +31,10 @@ describe('SdkTurnHandle', () => {
     expectTypeOf<ResolvedTurn>().toHaveProperty('status').toEqualTypeOf<string | undefined>()
   })
 
-  it('resolves an optional error carrying a message', () => {
+  it('resolves an optional error carrying a message and the typed cause', () => {
     expectTypeOf<ResolvedTurn>()
       .toHaveProperty('error')
-      .toEqualTypeOf<{ message: string; code?: string } | undefined>()
+      .toEqualTypeOf<{ message: string; code?: string; cause?: unknown } | undefined>()
   })
 })
 

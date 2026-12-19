@@ -40,6 +40,7 @@ import {
 } from './model-selection.js'
 import { type PendingRefusal, refusalFromRunEvent, resolveRefusal } from './pending-refusal.js'
 import { dropRunRefusals, retainRun } from './refusal-ledger.js'
+import { closingRunFailure, withRunFailureDetail } from './run-failure.js'
 import { assembleM8CreateOptions, realUsageDone } from './sdk-adapter-create-options.js'
 import type { SdkRunUsage } from './sdk-adapter-create-options.js'
 import { sdkErrorEvent } from './sdk-error.js'
@@ -678,12 +679,13 @@ function buildSendInput(message: string, overrides: RuntimeOverrides): string {
 async function* streamTimeline(
   sendPromise: Promise<unknown>,
   runId: string,
-  state: { sawError: boolean; lastEventType: string },
+  state: TimelineState,
   outcome: TurnOutcome | undefined,
   refusals: ReadonlyMap<string, PendingRefusal>,
 ): AsyncGenerator<AgentStreamEvent> {
   const run = (await sendPromise) as {
     events: () => AsyncGenerator<SdkTimelineEvent>
+    wait: () => Promise<{ error?: { message?: string; code?: string; cause?: unknown } }>
     id?: unknown
     runId?: unknown
   }
@@ -701,7 +703,13 @@ async function* streamTimeline(
     const seen = createToolSeen()
     const emit = function* (events: AgentStreamEvent[]): Generator<AgentStreamEvent> {
       for (const event of events) {
-        if (event.type === 'error') state.sawError = true
+        if (event.type === 'error') {
+          // loopzero#474: a turn that failed before yielding anything hands its TYPED failure to the
+          // retry seam, which then asks `isTransientError` instead of guessing from the text.
+          if (outcome !== undefined && state.lastEventType === '') outcome.failure = event.cause
+          state.sawError = true
+          state.firstError ??= event
+        }
         // #142 — the SDK's `done` stays suppressed here; the tail block emits the terminal frame.
         if (event.type === 'done') continue
         state.lastEventType = event.type
@@ -710,30 +718,32 @@ async function* streamTimeline(
         yield event.type === 'tool_result' && refusal !== undefined ? { ...event, refusal } : event
       }
     }
-    for await (const ev of run.events()) {
-      // Denials seen so far take their ledger entries in the order they were reported, before any
-      // later tool_result could consume one out of order.
-      for (const p of refusals.values()) resolveRefusal(p, handleId)
-      const translated = translateTimelineEvent(ev, runId, seen)
-      // loopzero#474 — recover the run's TYPED failure, but ONLY for a turn that failed before
-      // yielding anything (`lastEventType === ''`): the one case the retry seam can act on, and one
-      // where `wait()` is already resolved. Awaiting it for a NON-terminal error could hang.
-      if (
-        outcome !== undefined &&
-        state.lastEventType === '' &&
-        translated.some((e) => e.type === 'error')
-      ) {
-        outcome.failure = (
-          await (
-            (await sendPromise) as { wait: () => Promise<{ error?: { cause?: unknown } }> }
-          ).wait()
-        ).error?.cause
+    const translated = async function* (): AsyncGenerator<AgentStreamEvent> {
+      for await (const ev of run.events()) {
+        // Denials seen so far take their ledger entries in the order they were reported, before any
+        // later tool_result could consume one out of order.
+        for (const p of refusals.values()) resolveRefusal(p, handleId)
+        yield* translateTimelineEvent(ev, runId, seen)
       }
-      yield* emit(translated)
+      // #388 — a tool result held for a second report the run never sent still belongs on the wire.
+      yield* flushPendingToolResults(seen)
     }
-    // #388 — a tool result held for a second report the run never sent still belongs on the wire.
-    yield* emit(flushPendingToolResults(seen))
+    // getloopscale/loopzero#102: the run's failure is completed from `wait()` once the timeline
+    // ended: the message the status lacked, the code, and the typed cause (loopzero#474), which also
+    // sets `retryable`. A failure followed by more events goes out as it came: awaiting `wait()` for a
+    // run that is still producing could hang.
+    for await (const event of withRunFailureDetail(translated(), () => run.wait())) {
+      yield* emit([event])
+    }
   }
+}
+
+/** What the timeline tells the tail block of {@link streamSdkAgent} about the turn. */
+interface TimelineState {
+  sawError: boolean
+  lastEventType: string
+  /** The turn's first error, which the terminal `RUN_FAILED` repeats (#102). */
+  firstError?: Extract<AgentStreamEvent, { type: 'error' }>
 }
 
 interface StreamSdkAgentOpts {
@@ -802,7 +812,7 @@ async function* streamSdkAgent(
     // `run.events()` appends messages and deltas as the loop reports them, so arrival order IS
     // model order, and `textAlreadyStreamed` tells us which text is a repeat instead of leaving us
     // to compare content. `state` survives only to carry the two facts the tail block below needs.
-    const state = { sawError: false, lastEventType: '' }
+    const state: TimelineState = { sawError: false, lastEventType: '' }
     const refusals = new Map<string, PendingRefusal>()
     const handle: { id?: string } = {}
     const sendOptions = buildSendOptions(overrides, factoryOpts, compiled, refusals, handle)
@@ -839,12 +849,9 @@ async function* streamSdkAgent(
     // always holds, which is the post-condition that was missing.
     if (state.sawError) {
       if (state.lastEventType !== 'error') {
-        yield {
-          type: 'error',
-          code: 'RUN_FAILED',
-          message: 'The turn ended with an error; see the earlier `error` event.',
-          retryable: false,
-        }
+        // #102: the terminal frame names the failure it closes, so a reader that keeps only the
+        // last error (the reflective loop did) still has the cause and the retry verdict.
+        yield closingRunFailure(state.firstError)
       }
     } else {
       // `modelIdOf(model)` and not `compiled.model`: `model` here is the RESOLVED value

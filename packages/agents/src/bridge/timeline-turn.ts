@@ -18,11 +18,13 @@ import {
   translateTimelineEvent,
   type SdkTimelineEvent,
 } from './sdk-timeline.js'
-import { describeStreamedError } from './stream-errors.js'
+import { describeRunFailure, describeStreamedError } from './stream-errors.js'
 
 /** What a timeline turn reads of a run's `wait()`: its status and, when reported, usage and cost. */
 export interface TimelineRunResult extends RunUsageSource {
   readonly status: string
+  /** The SDK's `RunErrorDetail` of a failed run; its message names the failure in the reason (#102). */
+  readonly error?: { readonly message?: string }
 }
 
 /** The run of one timeline turn. A real SDK `Run` satisfies it. */
@@ -102,16 +104,8 @@ export function runOutcome(
   streamedError: string | undefined,
   model?: string,
 ): BoundaryTurnOutcome {
-  if (streamedError !== undefined) {
-    return {
-      ok: false,
-      code: 'turn_failed',
-      reason: `the run streamed an error (${streamedError})`,
-    }
-  }
-  if (result.status === 'error') {
-    return { ok: false, code: 'turn_failed', reason: 'the run ended with status error' }
-  }
+  const reason = describeRunFailure(streamedError, result)
+  if (reason !== undefined) return { ok: false, code: 'turn_failed', reason }
   return model === undefined ? { ok: true } : { ok: true, usage: pricedTurnUsage(result, model) }
 }
 

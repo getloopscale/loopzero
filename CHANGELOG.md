@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero-agents`: a failed run no longer reaches the app as a bare `Agent error` with `retryable: false`, and a delegation failure no longer ends in `failed: Agent error` or `failed: run error`. The error event and `DelegationError` keep the message and code the run reported, `retryable` follows the SDK's typed error (a rate limit or a 5xx is retryable), and the original error stays reachable as `cause`. A run that reported nothing names its status. (#102)
+
 ## [create-loopzero 0.4.6, loopzero 0.12.1] - 2026-12-19
 
 ### Fixed

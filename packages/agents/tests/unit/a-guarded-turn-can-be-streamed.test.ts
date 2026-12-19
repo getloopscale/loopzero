@@ -183,7 +183,10 @@ describe('a guarded turn can be streamed', () => {
     ])
     const turn = await handle.send('say it')
 
-    expect(await collect(turn.stream)).toEqual([errorStatus('run error')])
+    // #102: no message anywhere: the fallback names the run status instead of a fixed "run error".
+    expect(await collect(turn.stream)).toEqual([
+      errorStatus('the run ended with status error and reported no message'),
+    ])
   })
 
   it('test_a_guard_that_throws_a_non_guardrail_error_makes_stream_rethrow_it', async () => {

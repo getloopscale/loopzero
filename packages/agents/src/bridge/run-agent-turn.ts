@@ -21,7 +21,11 @@ import {
   type OpenAICompletion,
 } from './openai-compatible-routes.js'
 import type { SdkSendOptions } from './sdk-adapter.js'
-import { describeError as describe, describeStreamedError } from './stream-errors.js'
+import {
+  describeError as describe,
+  describeRunFailure,
+  describeStreamedError,
+} from './stream-errors.js'
 
 /** What one `send` carries: the text alone, or the text with images the model reads on that turn. */
 export type AgentTurnMessage = string | SDKUserMessage
@@ -35,7 +39,7 @@ export interface AgentTurnRun {
   wait(): Promise<{
     readonly status?: string
     readonly result?: string
-    readonly error?: { readonly message?: string; readonly code?: string }
+    readonly error?: { readonly message?: string; readonly code?: string; readonly cause?: unknown }
     readonly usage?: { readonly inputTokens?: number; readonly outputTokens?: number }
     // `| undefined` stays: an app's run type declares it so under exactOptionalPropertyTypes.
     // eslint-disable-next-line sonarjs/no-redundant-optional
@@ -229,34 +233,125 @@ export async function runAgentTurn(options: RunAgentTurnOptions): Promise<AgentT
   }
 }
 
+/** Whether a text delta of the current step was already sent; the finished message repeats it. */
+interface TextTracker {
+  streamed: boolean
+}
+
+/** The secret mask, when the turn has secrets to keep off its events. */
+function installMask(options: RunAgentTurnOptions, state: TurnState): void {
+  if (options.secrets === undefined || options.secrets.length === 0) return
+  state.mask = createAgentEventMask(options.secrets, (event) => {
+    if (state.live) options.emit(event)
+  })
+}
+
+/** Read through a call, so a check after `mapEvent` (which may abort the turn) is not narrowed away. */
+function isLive(state: TurnState): boolean {
+  return state.live
+}
+
+/** Emits one event through `mapEvent` and the mask, and never after the turn stopped being live. */
+function createSender(
+  options: RunAgentTurnOptions,
+  state: TurnState,
+): (event: AgentStreamEvent) => void {
+  return (event) => {
+    if (!state.live) return
+    const mapped = options.mapEvent === undefined ? event : options.mapEvent(event)
+    // `mapEvent` may itself have aborted the signal: recheck before emitting.
+    if (mapped === undefined || !isLive(state)) return
+    if (state.mask === undefined) options.emit(mapped)
+    else state.mask.emit(mapped)
+  }
+}
+
+/** A run that appears after the abort is cancelled too. */
+function cancelLateRun(sending: Promise<AgentTurnRun>): void {
+  const cancelLate = (late: AgentTurnRun): void => {
+    void Promise.resolve()
+      .then(() => late.cancel?.())
+      .catch(ignore)
+  }
+  void sending.then(cancelLate, ignore)
+}
+
+/** A stream step's value, when it is a message with a type the translator can read. */
+function typedMessage(value: unknown): { readonly type: string } | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  return typeof (value as { type?: unknown }).type === 'string'
+    ? (value as { readonly type: string })
+    : undefined
+}
+
+/** The events of one stream message, without the text its deltas already sent. */
+function messageEvents(
+  message: { readonly type: string },
+  runId: string,
+  text: TextTracker,
+): AgentStreamEvent[] {
+  const isAssistant = message.type === 'assistant'
+  // The step's finished `assistant` message repeats text its deltas already sent.
+  const skipText = isAssistant && text.streamed
+  if (isAssistant) text.streamed = false
+  const events = translateMessage(message, runId)
+  return skipText ? events.filter((event) => event.type !== 'text_delta') : events
+}
+
+/** How an error event reads in the reason of a failed turn. */
+function streamedErrorOf(event: AgentStreamEvent): string {
+  return describeStreamedError(
+    typeof (event as { code?: unknown }).code === 'string' ? event : { ...event, code: undefined },
+  )
+}
+
+/**
+ * Reads the run's stream to its end, sending each event. Returns the outcome when the turn was
+ * cancelled meanwhile, otherwise the description of the first error the stream carried.
+ */
+async function drainStream(
+  run: AgentTurnRun,
+  stream: AsyncIterable<{ readonly type: string }>,
+  context: {
+    readonly options: RunAgentTurnOptions
+    readonly state: TurnState
+    readonly aborted: Promise<Aborted> | undefined
+    readonly text: TextTracker
+    readonly send: (event: AgentStreamEvent) => void
+  },
+): Promise<{ readonly cancelled: AgentTurnOutcome } | { readonly streamedError?: string }> {
+  const { options, state, aborted, text, send } = context
+  const iterator = stream[Symbol.asyncIterator]()
+  state.iterator = iterator
+  let streamedError: string | undefined
+  for (;;) {
+    const step = await raceAbort(iterator.next(), aborted)
+    if (step === ABORTED || !isLive(state)) return { cancelled: await cancelRun(run, iterator) }
+    if (step.done === true) return streamedError === undefined ? {} : { streamedError }
+    const message = typedMessage(step.value)
+    if (message === undefined) continue
+    for (const event of messageEvents(message, options.runId, text)) {
+      if (event.type === 'error') streamedError ??= streamedErrorOf(event)
+      send(event)
+    }
+  }
+}
+
 async function runTurn(
   options: RunAgentTurnOptions,
   state: TurnState,
   aborted: Promise<Aborted> | undefined,
 ): Promise<AgentTurnOutcome> {
-  const isLive = (): boolean => state.live
-  if (options.secrets !== undefined && options.secrets.length > 0) {
-    state.mask = createAgentEventMask(options.secrets, (event) => {
-      if (state.live) options.emit(event)
-    })
-  }
-  let textStreamed = false as boolean
-  let streamedError: string | undefined
-  const send = (event: AgentStreamEvent): void => {
-    if (!state.live) return
-    const mapped = options.mapEvent === undefined ? event : options.mapEvent(event)
-    // `mapEvent` may itself have aborted the signal: recheck before emitting.
-    if (mapped === undefined || !isLive()) return
-    if (state.mask === undefined) options.emit(mapped)
-    else state.mask.emit(mapped)
-  }
+  installMask(options, state)
+  const text: TextTracker = { streamed: false }
+  const send = createSender(options, state)
   const onDelta = ({ update }: { update: { type: string } }): void => {
     if (!state.live) return
     if (update.type !== 'text-delta' && update.type !== 'thinking-delta') return
     for (const event of translateInteractionUpdate(
       update as Parameters<typeof translateInteractionUpdate>[0],
     )) {
-      if (event.type === 'text_delta') textStreamed = true
+      if (event.type === 'text_delta') text.streamed = true
       send(event)
     }
   }
@@ -267,57 +362,25 @@ async function runTurn(
   })
   const sent = await raceAbort(sending, aborted)
   if (sent === ABORTED) {
-    // A run that appears after the abort is cancelled too.
-    void sending.then(
-      (late) =>
-        void Promise.resolve()
-          .then(() => late.cancel?.())
-          .catch(ignore),
-      ignore,
-    )
+    cancelLateRun(sending)
     return cancelRun(undefined)
   }
   const run = sent
   state.run = run
-  if (!isLive()) return cancelRun(run)
+  if (!isLive(state)) return cancelRun(run)
 
+  let streamedError: string | undefined
   if (run.stream !== undefined) {
-    const iterator = run.stream()[Symbol.asyncIterator]()
-    state.iterator = iterator
-    for (;;) {
-      const step = await raceAbort(iterator.next(), aborted)
-      if (step === ABORTED || !isLive()) return cancelRun(run, iterator)
-      if (step.done === true) break
-      const message = step.value as { type?: unknown } | null
-      if (typeof message !== 'object' || message === null || typeof message.type !== 'string') {
-        continue
-      }
-      const typed = message as { readonly type: string }
-      const isAssistant = message.type === 'assistant'
-      // The step's finished `assistant` message repeats text its deltas already sent.
-      const skipText = isAssistant && textStreamed
-      if (isAssistant) textStreamed = false
-      for (const event of translateMessage(typed, options.runId)) {
-        if (skipText && event.type === 'text_delta') continue
-        if (event.type === 'error')
-          streamedError ??= describeStreamedError(
-            typeof (event as { code?: unknown }).code === 'string'
-              ? event
-              : { ...event, code: undefined },
-          )
-        send(event)
-      }
-    }
+    const drained = await drainStream(run, run.stream(), { options, state, aborted, text, send })
+    if ('cancelled' in drained) return drained.cancelled
+    streamedError = drained.streamedError
   }
   const result = await raceAbort(run.wait(), aborted)
-  if (result === ABORTED || !isLive()) return cancelRun(run)
+  if (result === ABORTED || !isLive(state)) return cancelRun(run)
   state.mask?.flush()
-  if (streamedError !== undefined) return failed(`the run streamed an error (${streamedError})`)
+  const failure = describeRunFailure(streamedError, result)
+  if (failure !== undefined) return failed(failure)
   if (result.status === 'cancelled') return { ...finishedOutcome(result), cancelled: true }
-  if (result.status === 'error') {
-    const detail = result.error === undefined ? '' : `: ${result.error.message}`
-    return failed(`the run ended with status error${detail}`)
-  }
   return finishedOutcome(result)
 }
 

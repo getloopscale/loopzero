@@ -41,8 +41,8 @@ import type { AgentStreamEvent } from './agent-stream-events.js'
  *
  * ## Why retryability is read off the run, not off the event
  *
- * The translated event carries `retryable: false` for every agent error — `translateStatusEvent` has
- * nothing better to read, since a `status` message is text. Deciding from that text is the heuristic
+ * A `status` message is text, so the translated event alone cannot say whether a failure is
+ * transient; since #102 the adapter completes it from `wait()`, but deciding from text is the heuristic
  * this ecosystem already paid for (M93: `ECONNREFUSED …:443` classified as a 4xx because the port
  * matched). `RunResult.error.cause` is the SDK's own typed error (`script.errorDetail.cause`, set
  * from what the loop threw), so the adapter hands it over in {@link TurnOutcome} and the SDK's

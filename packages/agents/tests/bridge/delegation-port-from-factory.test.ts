@@ -220,7 +220,7 @@ describe('delegationPortFromAgentFactory', () => {
       .run('t')
       .catch((e: unknown) => e)
     expect(error).toBeInstanceOf(DelegationError)
-    expect((error as Error).message).toContain('run error')
+    expect((error as Error).message).toContain('the run ended with status')
     expect(w.dispose).toHaveBeenCalledTimes(1)
   })
 
@@ -231,7 +231,7 @@ describe('delegationPortFromAgentFactory', () => {
       .run('t')
       .catch((e: unknown) => e)
     expect(error).toBeInstanceOf(DelegationError)
-    expect((error as Error).message).toContain('run error')
+    expect((error as Error).message).toContain('the run streamed an error event')
     expect((error as Error).message).not.toContain('boom')
     expect(w.dispose).toHaveBeenCalledTimes(1)
   })

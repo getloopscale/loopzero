@@ -8,6 +8,7 @@
 import type { CostBreakdown, InteractionUpdate, SDKMessage } from 'loopzero-sdk'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
+import { type RunFailureDetail, runFailureEvent } from './run-failure.js'
 
 /** An SDK message with the ids a layer that never sees the run cannot supply made optional. */
 type WithOptionalRunIds<M> = M extends unknown
@@ -220,17 +221,33 @@ function translateStatusEvent(msg: MessageOf<'status'>): AgentStreamEvent[] {
       },
     ]
   }
-  if (s === 'ERROR' || s === 'EXPIRED') {
-    return [
-      {
-        type: 'error',
-        code: 'AGENT_ERROR',
-        message: asString(msg.message, 'Agent error'),
-        retryable: false,
-      },
-    ]
-  }
+  if (s === 'ERROR' || s === 'EXPIRED') return [runFailureEvent(s, statusFailureDetail(msg))]
   return []
+}
+
+/**
+ * getloopscale/loopzero#102: what a failed status message says about its failure, read untrusted.
+ *
+ * The published `SDKStatusMessage` declares `message` alone, and this used to read nothing else and
+ * answer "Agent error" with `retryable: false` for anything without it. A status message that carries
+ * an `error` object (its `message`, `code` and HTTP `status`) or a text `result` keeps them; the
+ * `error` object travels on as the event's `cause`. The run's typed failure, which the status never
+ * carries, is added later from `wait()` by `withRunFailureDetail`.
+ */
+function statusFailureDetail(msg: object): RunFailureDetail {
+  const error: unknown = Reflect.get(msg, 'error')
+  const errorObject = typeof error === 'object' && error !== null ? error : undefined
+  const candidates: unknown[] = [
+    Reflect.get(msg, 'message'),
+    typeof error === 'string' ? error : Reflect.get(errorObject ?? {}, 'message'),
+    Reflect.get(msg, 'result'),
+  ]
+  const code: unknown = Reflect.get(errorObject ?? {}, 'code')
+  return {
+    message: candidates.find((c) => typeof c === 'string' && c.trim() !== ''),
+    code,
+    ...(errorObject === undefined ? {} : { cause: errorObject }),
+  }
 }
 
 /**

@@ -22,6 +22,7 @@ import {
   type DelegationResult,
   DelegationError,
 } from '../bridge/delegation-types.js'
+import { runFailureError } from '../bridge/run-failure.js'
 import { debugLog } from '../debug-log.js'
 import { GuardrailError } from '../guardrails/index.js'
 
@@ -228,7 +229,8 @@ interface RoundResult extends RoundUsage {
   responseText: string
   toolCalls: { id: string; name: string; input: unknown; output: string }[]
   finishReason: LoopFinishReason
-  errorMessage: string
+  /** The round's first error event, typed, with the original error as its `cause` (#102). */
+  failure?: Error
 }
 
 /**
@@ -313,8 +315,27 @@ function accumulateEvent(
     applyDone(event, r)
   } else if (event.type === 'error') {
     signals.sawError = true
-    r.errorMessage = asString((event as { message?: unknown }).message, 'Unknown agent error')
+    r.failure ??= roundFailure(event)
   }
+}
+
+/**
+ * getloopscale/loopzero#102: a round's error event as the typed error its delegation failure wraps.
+ *
+ * The FIRST error is the one kept: the SDK adapter closes a failed turn with a second, terminal
+ * `RUN_FAILED`, and keeping the last one reported that frame in place of the failure. The code, the
+ * retry verdict and the original error (`event.cause`) travel with it, so `classifyTurnFailure` and
+ * `isTransientError` can read a delegation failure through its cause chain.
+ */
+function roundFailure(event: StreamEvent): Error {
+  const message = asString(event.message, '').trim()
+  return runFailureError({
+    type: 'error',
+    code: asString(event.code, 'AGENT_ERROR'),
+    message: message === '' ? 'the round streamed an error event with no message' : message,
+    retryable: event.retryable === true,
+    ...(event.cause === undefined ? {} : { cause: event.cause }),
+  })
 }
 
 /**
@@ -373,7 +394,6 @@ async function* consumeOneRound(
     cacheReadTokens: 0,
     cacheWriteTokens: 0,
     finishReason: 'stop',
-    errorMessage: '',
   }
   const signals: RoundSignals = {
     sawError: false,
@@ -452,7 +472,7 @@ function throwIfRoundFailed(
   budget: number,
   agentName: string,
 ): void {
-  if (r.finishReason === 'error') throw new DelegationError(agentName, r.errorMessage)
+  if (r.finishReason === 'error') throw new DelegationError(agentName, r.failure)
   if (Number.isFinite(budget) && acc.cost > budget) {
     throw new DelegationBudgetExceededError(agentName, acc.cost, budget)
   }

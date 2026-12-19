@@ -165,13 +165,14 @@ describe('V4-N.1 adapter emits real SDK usage', () => {
     expect(result.cacheWriteTokens).toBe(0)
   })
 
-  it('test_error_round_skips_wait_and_done', async () => {
-    // EC-1: a stream error is the terminal — the adapter must NOT call run.wait() or emit a done.
+  it('test_error_round_skips_done_and_reads_wait_once_for_the_cause', async () => {
+    // EC-1: a stream error is the terminal, so the adapter must NOT emit a done. Since #102 it reads
+    // run.wait() once, after the stream ended, for the failure's typed cause.
     h.streamMsgs = [{ type: 'status', status: 'ERROR', message: 'boom' }]
     const events = await drain()
     expect(events.some((e) => e.type === 'error')).toBe(true)
     expect(events.some((e) => e.type === 'done')).toBe(false)
-    expect(h.waitCalls).toBe(0)
+    expect(h.waitCalls).toBe(1)
   })
 
   it('test_wait_rejection_surfaces_error', async () => {
