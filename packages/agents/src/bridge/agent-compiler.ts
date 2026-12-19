@@ -290,6 +290,8 @@ export interface CompiledAgentOptions {
    * SDK re-reads the file and the enriched copy is lost.
    */
   subagents?: Readonly<Record<string, SubagentAgentDefinition>>
+  /** #159 — `subagents` is the whole set; the SDK is told to read no role files. */
+  subagentsExclusive?: boolean
   /**
    * Foreign configuration dialects, already authorised (getloopscale/loopzero#634).
    *

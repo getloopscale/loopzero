@@ -20,6 +20,7 @@ import type {
   CostBreakdown,
   HookApprovalGate,
   HookApprovalRequest,
+  LocalOptions,
   MemorySettings,
   TelemetrySettings,
   TokenUsage,
@@ -47,6 +48,8 @@ interface M8CreateOptions {
   /** SDK local options: settings source for SKILL.md discovery (EC-1) + per-run cwd (V4-L.2). */
   local?: {
     settingSources?: string[]
+    /** #159 — the levels of `agents/*.md` the SDK reads; `[]` when the declared subagents are all of them. */
+    subagentSources?: LocalOptions['subagentSources']
     compatSources?: ResolvedCompatSource[]
     cwd?: string
     baseDir?: string
@@ -349,6 +352,14 @@ function applyLocalSources(
   if (compiled.subagents !== undefined && Object.keys(compiled.subagents).length > 0) {
     options.agents = { ...compiled.subagents }
     applied.push('subagents')
+  }
+  // #159 — the declared set is the whole set: the SDK reads no `agents/*.md` from any root, so a
+  // role the app refused cannot come back from disk. Sent even with no role declared, because "none
+  // from disk" is itself the declaration. Needs loopzero-sdk 0.18.0: 0.17.0 ignores the key without
+  // a word and reads the files anyway, which is why the dependency floor is 0.18.0.
+  if (compiled.subagentsExclusive === true) {
+    options.local = { ...options.local, subagentSources: [] }
+    applied.push('subagentSources')
   }
   // B-060 — the external session store. Only when declared: an empty `local` block would hand
   // `Agent.create` a claim about setting sources and a cwd that no author made.

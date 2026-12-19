@@ -270,9 +270,15 @@ export interface AgentBuilder<
    * Distinct from `settingSources`, which DISCOVERS them: the framework reads the file and takes the
    * prompt straight from it, so an enriched definition — a `MEMORY.md` folded in by
    * `applySubagentMemory` is the measured case — had nowhere to go and was silently discarded.
+   *
+   * `exclusive: true` makes `map` the whole set (getloopscale/loopzero#159): the SDK then reads no
+   * `agents/*.md` (`local.subagentSources: []`), so an app that discovers its roles itself and refuses
+   * one does not see the runtime load it from disk anyway. Without it the SDK also discovers role
+   * files from the roots `settingSources` grants, and a name declared here wins over a file's.
    */
   subagents(
     map: Record<string, SubagentAgentDefinition>,
+    options?: { readonly exclusive?: boolean },
   ): AgentBuilder<TInput, TModel, TContext, TTools>
   /** `Agent.create({ sendDefaults })`: tool-result guard, pruning and per-tool timeout for every send. */
   sendDefaults(
@@ -464,8 +470,11 @@ function makeBuilder(config: DefineAgentConfig): AgentBuilder {
       makeBuilder({ ...config, modelFallback: options }),
     sessionDir: (dir: string) => makeBuilder({ ...config, sessionDir: dir }),
     thinking: (level: string) => makeBuilder({ ...config, thinking: level }),
-    subagents: (map: Record<string, SubagentAgentDefinition>) =>
-      makeBuilder({ ...config, subagents: map }),
+    subagents: (
+      map: Record<string, SubagentAgentDefinition>,
+      options?: { readonly exclusive?: boolean },
+    ) =>
+      makeBuilder({ ...config, subagents: map, subagentsExclusive: options?.exclusive === true }),
     capability: (c: Capability) =>
       makeBuilder({ ...config, capabilities: [...(config.capabilities ?? []), c] }),
     settingSources: (selection: SettingSourcesSelection) =>

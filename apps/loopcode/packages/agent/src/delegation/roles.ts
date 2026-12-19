@@ -215,6 +215,9 @@ async function roleAgentOptions(
     local: {
       cwd,
       settingSources: sources,
+      // #159 — a member delegates through this product's own tool, which resolves roles with
+      // `discoverRoles`; the SDK reading `agents/*.md` for it was a second way in for a refused role.
+      subagentSources: [],
       // The foreign dialect travels WITH the native one and never past it: `.claude/` is
       // repository-controlled and holds a `hooks.json` that executes shell, so the second root takes
       // the evidence the first one takes — the rule `setting-sources.ts` states for the parent,

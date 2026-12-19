@@ -492,7 +492,10 @@ function withProjectEntities(
         // framework reads the SDK's own skills manager, so a root the gate withheld is never readable.
         read: 'advertised',
       })
-        .subagents(ctx.namedSubagents)
+        // #159 — exclusive: these are every role this product runs, discovered by `discoverRoles` with
+        // their memory applied. Without it the SDK also loaded `agents/*.md` from the roots it was
+        // granted, so a role refused here came back from disk and ran without its notes.
+        .subagents(ctx.namedSubagents, { exclusive: true })
       // Setting sources and hook approval come from `codingAgentPreset` (see `codingPreset`).
       .hooks(lifecycleHooks)
   )

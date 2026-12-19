@@ -106,6 +106,23 @@ async function describedSubagents(agent: RuntimeAgent): Promise<string[]> {
 }
 
 describe('the runtime holds only roles this product discovered', () => {
+  // getloopscale/loopzero#159: LoopCode refuses a role whose memory scope it cannot honor. Before
+  // `local.subagentSources: []` the runtime read the same file from disk and the refused role was
+  // delegable anyway, without its notes.
+  it('test_a_role_this_product_refuses_is_not_delegable', async () => {
+    // Under the SDK's own user root, so the runtime reads the file whether or not LoopCode keeps it.
+    writeRole(join(stateDir, 'agents'), 'note-taker', 'team')
+    writeRole(join(stateDir, 'agents'), 'reviewer')
+
+    const agent = await buildRuntimeAgent(tempRoot('runtime-roles-cwd-'))
+    try {
+      expect(Object.keys(agent.options.agents ?? {}).sort()).toEqual(['reviewer'])
+      expect(await describedSubagents(agent)).toEqual(['reviewer'])
+    } finally {
+      await agent.close?.()
+    }
+  })
+
   it('test_a_role_under_loopzero_home_reaches_the_runtime_with_its_memory', async () => {
     writeRole(join(stateDir, 'agents'), 'state-role', 'user')
     writeUserMemory('state-role', 'NOTE-FROM-STATE-ROLE-MEMORY')

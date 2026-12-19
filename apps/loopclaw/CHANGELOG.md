@@ -14,7 +14,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - The npm package is bundled by `tsup` (`build:npm`, `build:web`), and `browser:install` runs `install-browser.mjs` from the package root instead of `tools/`.
-- Runs on `loopzero-sdk` 0.17.0, with `loopzero-acp` 0.1.17, `loopzero-memory-loopmem` 0.2.14 and `loopzero-storage-postgres` 0.8.3, the releases that accept it as their peer. The SDK's new user level (`LOOPZERO.md`, `rules/` and `agents/` under `LOOPZERO_HOME`) is read only when `settingSources` names `user`, and LoopClaw passes only `plugins` and `project`, so nothing it loads changes. (`loopzero-sdk` 0.16.0, 0.17.0)
+- Runs on `loopzero-sdk` 0.18.0, with `loopzero-acp` 0.1.18, `loopzero-memory-loopmem` 0.2.15 and `loopzero-storage-postgres` 0.8.4, the releases that accept it as their peer. The SDK's new user level (`LOOPZERO.md`, `rules/` and `agents/` under `LOOPZERO_HOME`) is read only when `settingSources` names `user`, and LoopClaw passes only `plugins` and `project`, so nothing it loads changes. (`loopzero-sdk` 0.16.0 to 0.18.0)
 
 ### Removed
 

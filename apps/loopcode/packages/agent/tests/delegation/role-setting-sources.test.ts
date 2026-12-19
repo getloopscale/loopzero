@@ -95,6 +95,14 @@ describe('what a delegated role is allowed to read', () => {
     ).toEqual([{ kind: 'claude-code', import: ['skills', 'subagents', 'plugins', 'context'] }])
   })
 
+  // getloopscale/loopzero#159: a member delegates through this product's tool, which resolves roles
+  // with `discoverRoles`. The SDK reading `agents/*.md` for the member let a refused role back in.
+  it('test_a_delegated_role_reads_no_role_files_from_disk', async () => {
+    const local = await localOf({ subagents: true, hooks: true })
+
+    expect(local.subagentSources).toEqual([])
+  })
+
   it('test_an_untrusted_role_declares_neither', async () => {
     // The gate is unchanged: the foreign root never travels further than the native one.
     const local = await localOf({ subagents: false, hooks: false })

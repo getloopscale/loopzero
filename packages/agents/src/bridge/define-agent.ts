@@ -167,6 +167,11 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
    */
   subagents?: Record<string, SubagentAgentDefinition>
   /**
+   * `subagents` is the whole set (getloopscale/loopzero#159): the SDK reads no `agents/*.md`, so a
+   * role the app refused cannot come back from disk. Set through `.subagents(map, { exclusive })`.
+   */
+  subagentsExclusive?: boolean
+  /**
    * loopzero-file-based-config — opt into `.loopzero/` file-based config (skills, subagents, hooks,
    * MCP, context, cron). The SDK discovers config from these roots under the app's `cwd`:
    * `project` = `<cwd>/.loopzero/`, `user` = `~/.loopzero/`. Absent ⇒ inline (code) config only.
@@ -329,6 +334,19 @@ export function isAgentDefinition(value: unknown): value is AgentDefinition {
  * Lower a definition to the SDK-ready {@link CompiledAgentOptions} — the same shape
  * `compileAgent` (decorator path) produces, so both surfaces converge on one runtime.
  */
+/**
+ * The author's subagents and whether they are the whole set (#159). Absent ⇒ no key, so an agent
+ * that declares none compiles exactly as it did before either field existed.
+ */
+function compileSubagents(
+  def: AgentDefinition,
+): Pick<CompiledAgentOptions, 'subagents' | 'subagentsExclusive'> {
+  return {
+    ...(def.subagents !== undefined ? { subagents: def.subagents } : {}),
+    ...(def.subagentsExclusive === true ? { subagentsExclusive: true } : {}),
+  }
+}
+
 export function compileAgentDefinition(def: AgentDefinition): CompiledAgentOptions {
   const capabilities = def.capabilities
   if (capabilities === undefined || capabilities.length === 0) return compileDeclared(def, false)
@@ -392,7 +410,7 @@ function compileDeclared(def: AgentDefinition, deferApprovals: boolean): Compile
     // #825 — the author's own subagents, carried verbatim. Absent ⇒ no key, so an agent that
     // declares none is indistinguishable from one written before the field existed, and the SDK
     // goes on discovering from `settingSources` exactly as it did.
-    ...(def.subagents !== undefined ? { subagents: def.subagents } : {}),
+    ...compileSubagents(def),
     // loopzero-file-based-config + M68 — the selection is resolved here, and refusing at compile time
     // rather than at run assembly is `error-handling.md` § 3: validate at the entry, fail before the
     // value travels.

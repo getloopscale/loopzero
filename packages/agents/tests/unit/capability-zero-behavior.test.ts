@@ -94,6 +94,8 @@ const WAIST_FIELDS = [
   'withheldBuiltinTools',
   // #1855 — `skillsRead`, from `AgentBuilder.skills(selection, { read })`; no capability yet.
   'skillsRead',
+  // #159 — `subagentsExclusive`, from `AgentBuilder.subagents(map, { exclusive })`; no capability yet.
+  'subagentsExclusive',
   // `AgentBuilder.sendDefaults()` / `.modelFallback()` / `.sessionDir()` / `.thinking()`; no capability yet.
   'sendDefaults',
   'modelFallback',
@@ -126,6 +128,7 @@ const NOT_EXPRESSIBLE_YET = [
   'sendDefaults',
   'sessionDir',
   'skillsRead',
+  'subagentsExclusive',
   'thinking',
 ] as const satisfies readonly WaistField[]
 

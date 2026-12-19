@@ -40,15 +40,14 @@ describe('satisfiesSdkRange', () => {
   })
 
   it('test_supported_range_rejects_sdk_below_the_peer_floor', () => {
-    // 0.15.0 is the floor of the loopzero-agents this package depends on, and the first SDK whose
-    // `loopzero-sdk/persistence` exports the `stateRoot` and `userRoot` that `loopzero migrate layout`
-    // imports (SDK CHANGELOG 0.15.0).
-    expect(SUPPORTED_SDK_RANGE).toBe('>=0.15.0 <1.0.0')
+    // 0.18.0 is the floor of the loopzero-agents this package depends on: the first SDK that honours
+    // `local.subagentSources`, which 0.17.0 ignores while it still loads the role files (#159).
+    expect(SUPPORTED_SDK_RANGE).toBe('>=0.18.0 <1.0.0')
     expect(satisfiesSdkRange('0.0.1', SUPPORTED_SDK_RANGE)).toBe(false)
     expect(satisfiesSdkRange('0.1.0', SUPPORTED_SDK_RANGE)).toBe(false)
     expect(satisfiesSdkRange('0.8.0', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('0.14.0', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('0.15.0', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(satisfiesSdkRange('0.17.0', SUPPORTED_SDK_RANGE)).toBe(false)
+    expect(satisfiesSdkRange('0.18.0', SUPPORTED_SDK_RANGE)).toBe(true)
     expect(satisfiesSdkRange('0.99.0', SUPPORTED_SDK_RANGE)).toBe(true)
     expect(satisfiesSdkRange('1.0.0', SUPPORTED_SDK_RANGE)).toBe(false)
     expect(satisfiesSdkRange('16.0.0', SUPPORTED_SDK_RANGE)).toBe(false)
