@@ -121,7 +121,8 @@ function skillsDirOf(
  * and with memory off (no memory transcript of the conversation lands under the cwd). These options
  * carry no tool: only a `/control` turn's agent gets the start's `agentToolOptions` (B-382),
  * through `createAgentFactory`. The SDK still records each agent in
- * `<cwd>/.loopzero/agents/registry.json`; no option turns that off.
+ * `<stateRoot(cwd)>/agents/registry.json` (`loopzero-sdk/persistence`), outside the workspace, which
+ * is why `loopclaw backup` copies that root too (#155); no option turns the record off.
  */
 export function agentOptionsFor(
   env: BindEnvironment,

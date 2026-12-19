@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   backupInstance,
@@ -610,6 +610,64 @@ describe('loopclaw restore', () => {
       'session.jsonl',
     )
     expect(readFileSync(moved, 'utf8')).toBe('{"turn":"kept"}\n')
+  })
+
+  /**
+   * The SDK keeps the agent registry under `stateRoot(<workspace>)`, outside both LoopClaw roots
+   * (#155). The fixture is written where the SDK's own `stateRoot` puts it, with `LOOPZERO_HOME`
+   * pointed at each instance's home, as `loopclaw` runs with its user's home.
+   */
+  async function registryPath(owner: Instance): Promise<string> {
+    const { stateRoot } = await import('loopzero-sdk/persistence')
+    vi.stubEnv('LOOPZERO_HOME', join(owner.root, '.loopzero'))
+    try {
+      return join(stateRoot(owner.workspace), 'agents', 'registry.json')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  }
+
+  it("a backup carries the SDK's state for the workspace, and restore places it under the target workspace", async () => {
+    const source = populated()
+    const registry = await registryPath(source)
+    mkdirSync(join(registry, '..'), { recursive: true })
+    writeFileSync(registry, '{"agents":{"chat-1":{"model":"m"}}}\n')
+    const dir = join(tempDir(), 'backup')
+
+    const manifest = await backupInstance(source.env, dir, HOME(source))
+    const target = instance()
+    await restoreInstance(target.env, dir, HOME(target))
+
+    expect(manifest.files.map((entry) => entry.path)).toContain('sdk/agents/registry.json')
+    expect(readFileSync(await registryPath(target), 'utf8')).toBe('{"agents":{"chat-1":{"model":"m"}}}\n')
+  })
+
+  it('a backup of an instance whose SDK state does not exist yet holds state and workspace only, and restores', async () => {
+    const { dir, manifest } = await backedUp()
+    const target = instance()
+
+    await restoreInstance(target.env, dir, HOME(target))
+
+    expect(manifest.files.some((entry) => entry.path.startsWith('sdk/'))).toBe(false)
+    expect(existsSync(join(await registryPath(target), '..', '..'))).toBe(false)
+  })
+
+  it('restore refuses a target whose SDK state is not empty, and writes nothing', async () => {
+    const source = populated()
+    const registry = await registryPath(source)
+    mkdirSync(join(registry, '..'), { recursive: true })
+    writeFileSync(registry, '{}\n')
+    const dir = join(tempDir(), 'backup')
+    await backupInstance(source.env, dir, HOME(source))
+    const target = instance()
+    const occupied = await registryPath(target)
+    mkdirSync(join(occupied, '..'), { recursive: true })
+    writeFileSync(occupied, '{"agents":{}}\n')
+
+    await expect(restoreInstance(target.env, dir, HOME(target))).rejects.toThrow(/is not empty/)
+
+    expect(existsSync(target.state)).toBe(false)
+    expect(readFileSync(occupied, 'utf8')).toBe('{"agents":{}}\n')
   })
 
   it('restore refuses a backup whose state or workspace is a symbolic link, and writes nothing', async () => {

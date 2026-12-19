@@ -21,6 +21,7 @@ import {
   restore as hostRestore,
   uploadDirectory,
 } from 'loopzero-host/backup'
+import { encodeProjectDir } from 'loopzero-sdk/persistence'
 
 import { assertSupportedRuntime } from '../runtime.js'
 
@@ -39,7 +40,7 @@ export class BackupRefusal extends Error {
   }
 }
 
-/** One copied file: its path in the backup (`state/...` or `workspace/...`), its sha256 and size. */
+/** One copied file: its path in the backup (`state/...`, `workspace/...` or `sdk/...`), its sha256 and size. */
 export interface ManifestEntry {
   readonly path: string
   readonly sha256: string
@@ -49,6 +50,8 @@ export interface ManifestEntry {
 export interface Manifest {
   readonly version: 1
   readonly files: readonly ManifestEntry[]
+  /** The roots the backup holds; absent in a backup written before `loopzero-host/backup`, which held state and workspace. */
+  readonly roots?: readonly Root[]
   /** The workspace the backup was taken from, so a restore can re-home its session transcripts. */
   readonly workspace?: string
 }
@@ -61,14 +64,21 @@ export interface BackupOptions {
   readonly onFileCopied?: (path: string) => void
 }
 
-type Root = 'state' | 'workspace'
+type Root = 'state' | 'workspace' | 'sdk'
 
 interface Targets {
   readonly state: string
   readonly workspace: string
+  /**
+   * What the SDK keeps for the workspace, the agent registry among it: `stateRoot(<workspace>)`,
+   * which is outside the two roots above since `loopzero-sdk` 0.15 (#155).
+   */
+  readonly sdk: string
 }
 
+/** The roots of a backup written before the SDK's state had a root of its own. */
 const ROOTS: readonly Root[] = ['state', 'workspace']
+const ALL_ROOTS: readonly Root[] = ['state', 'workspace', 'sdk']
 const MANIFEST = 'manifest.json'
 
 /**
@@ -84,6 +94,19 @@ function blank(value: string | undefined): string | undefined {
   return trimmed === undefined || trimmed === '' ? undefined : trimmed
 }
 
+/**
+ * `stateRoot(workspace)` of `loopzero-sdk/persistence` for the environment the instance runs with,
+ * which may not be this process's: `LOOPZERO_STATE_DIR` when set, else
+ * `<LOOPZERO_HOME or ~/.loopzero>/projects/<encoded workspace>`. The SDK function reads
+ * `process.env`, so the same rule is applied here to the instance's own variables.
+ */
+function sdkStateRoot(env: NodeJS.ProcessEnv, overrides: Readonly<Record<string, string>>, homeDir: string, workspace: string): string {
+  const explicit = blank(overrides.LOOPZERO_STATE_DIR ?? env.LOOPZERO_STATE_DIR)
+  if (explicit !== undefined) return resolve(explicit)
+  const home = blank(overrides.LOOPZERO_HOME ?? env.LOOPZERO_HOME) ?? join(homeDir, '.loopzero')
+  return join(resolve(home), 'projects', encodeProjectDir(workspace))
+}
+
 /** The state directory and workspace the start would use: the configuration file, then the instance. */
 function resolveTargets(source: NodeJS.ProcessEnv, homeDir: string): Targets {
   const env: NodeJS.ProcessEnv = { ...source }
@@ -93,7 +116,8 @@ function resolveTargets(source: NodeJS.ProcessEnv, homeDir: string): Targets {
   const workspace = instance.workspace ?? blank(env.LOOPCLAW_WORKSPACE)
   if (state === undefined) throw new BackupRefusal('LOOPCLAW_STATE_DIR is unset: there is no state directory to back up or restore into')
   if (workspace === undefined) throw new BackupRefusal('LOOPCLAW_WORKSPACE is unset: there is no workspace to back up or restore into')
-  const targets = { state: resolve(state), workspace: resolve(workspace) }
+  const resolved = { state: resolve(state), workspace: resolve(workspace) }
+  const targets = { ...resolved, sdk: sdkStateRoot(env, instance.overrides, homeDir, resolved.workspace) }
   try {
     assertDisjoint([
       ['LOOPCLAW_STATE_DIR', targets.state],
@@ -114,13 +138,24 @@ function within(child: string, parent: string): boolean {
   return child === parent || child.startsWith(parent.endsWith(sep) ? parent : `${parent}${sep}`)
 }
 
+/**
+ * The roots a backup copies: the SDK's state joins state and workspace when it exists and is not
+ * already inside one of them (a `LOOPZERO_STATE_DIR` under the state directory is copied with it).
+ */
+function rootsToCopy(targets: Targets): Root[] {
+  const sdk = targets.sdk
+  const present = existsSync(sdk) && statSync(sdk).isDirectory()
+  const covered = present && [targets.state, targets.workspace].some((root) => within(realpathSync(sdk), realpathSync(root)))
+  return present && !covered ? [...ROOTS, 'sdk'] : [...ROOTS]
+}
+
 function requireSource(path: string, variable: string): void {
   if (!existsSync(path) || !statSync(path).isDirectory()) throw new BackupRefusal(`${variable} ${path} is not a directory`, path)
 }
 
 /**
- * Copy an instance's state directory and workspace to `<dir>/state` and `<dir>/workspace`
- * with a sha256 manifest, through `loopzero-host/backup`. SQLite databases use consistent snapshots
+ * Copy an instance's state directory and workspace to `<dir>/state` and `<dir>/workspace`, and the
+ * SDK's state for the workspace to `<dir>/sdk` when there is any (#155), with a sha256 manifest, through `loopzero-host/backup`. SQLite databases use consistent snapshots
  * without their sidecars. Unless live is requested, takes the instance lock and refuses a running
  * instance. Refuses nonempty targets, targets inside either source, and symbolic links. Directories
  * are written 0700 and files 0600 (NFR-003); the migration import is left out (NFR-002). A copy that
@@ -134,7 +169,8 @@ export async function backupInstance(env: NodeJS.ProcessEnv, dir: string, option
   requireSource(targets.workspace, 'LOOPCLAW_WORKSPACE')
   const target = resolve(dir)
   const real = realOrResolved(target)
-  for (const root of ROOTS) {
+  const roots = rootsToCopy(targets)
+  for (const root of roots) {
     const source = realpathSync(targets[root])
     if (within(real, source)) throw new BackupRefusal(`the backup directory ${target} is inside ${targets[root]}, which it copies`, target)
   }
@@ -143,7 +179,7 @@ export async function backupInstance(env: NodeJS.ProcessEnv, dir: string, option
   try {
     const written = await refusing(() =>
       hostBackup({
-        roots: { state: targets.state, workspace: targets.workspace },
+        roots: Object.fromEntries(roots.map((root) => [root, targets[root]])),
         out: target,
         exclude: (root, path) => root === 'state' && !path.includes('/') && excludedFromState(path),
         ...(options.onFileCopied === undefined ? {} : { onFileCopied: (path: string) => options.onFileCopied?.(join(target, path)) }),
@@ -151,7 +187,7 @@ export async function backupInstance(env: NodeJS.ProcessEnv, dir: string, option
     )
     const manifest: Manifest = { version: 1, files: written.files, workspace: targets.workspace }
     // The host manifest plus the workspace; `roots` stays so the package reads the backup directly.
-    writeFileSync(join(target, MANIFEST), `${JSON.stringify({ ...manifest, roots: [...ROOTS] }, null, 2)}\n`, { mode: 0o600 })
+    writeFileSync(join(target, MANIFEST), `${JSON.stringify({ ...manifest, roots }, null, 2)}\n`, { mode: 0o600 })
     chmodSync(join(target, MANIFEST), 0o600)
     return manifest
   } finally {
@@ -187,18 +223,32 @@ function readManifest(dir: string): Manifest {
     throw new BackupRefusal(`${path} is not a version 1 backup manifest`, path)
   }
   const workspace = typeof manifest.workspace === 'string' ? { workspace: manifest.workspace } : {}
-  return { version: 1, files: manifest.files, ...workspace }
+  const roots = manifest.roots ?? ROOTS
+  if (!Array.isArray(roots) || roots.some((root) => !ALL_ROOTS.includes(root)) || !ROOTS.every((root) => roots.includes(root))) {
+    throw new BackupRefusal(`${path} names roots other than state, workspace and sdk`, path)
+  }
+  return { version: 1, files: manifest.files, roots, ...workspace }
+}
+
+function rootsOf(manifest: Manifest): readonly Root[] {
+  return manifest.roots ?? ROOTS
+}
+
+/** `state/ and workspace/`, or `state/, workspace/ and sdk/`. */
+function listed(roots: readonly Root[]): string {
+  const names = roots.map((name) => `${name}/`)
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
 /** The root and the path under it of a manifest entry, refused when it leaves its root (EC-3). */
-function placeOf(entry: ManifestEntry): { readonly root: Root; readonly path: string } {
+function placeOf(entry: ManifestEntry, roots: readonly Root[]): { readonly root: Root; readonly path: string } {
   const segments = entry.path.split('/')
   const [root, ...rest] = segments
   const escapes = isAbsolute(entry.path) || entry.path.includes('\\') || segments.some((segment) => segment === '..' || segment === '' || segment === '.')
-  if (escapes || (root !== 'state' && root !== 'workspace') || rest.length === 0) {
-    throw new BackupRefusal(`the manifest entry ${JSON.stringify(entry.path)} leaves state/ and workspace/; nothing was restored`, entry.path)
+  if (escapes || !roots.includes(root as Root) || rest.length === 0) {
+    throw new BackupRefusal(`the manifest entry ${JSON.stringify(entry.path)} leaves ${listed(roots)}; nothing was restored`, entry.path)
   }
-  return { root, path: rest.join(sep) }
+  return { root: root as Root, path: rest.join(sep) }
 }
 
 /** A file to restore: where it is in the backup, where it goes under its root, and what it must hash to. */
@@ -215,12 +265,13 @@ interface Restorable {
  * own `state` or `workspace`, is refused.
  */
 function verifyBackup(dir: string, manifest: Manifest): Restorable[] {
-  const roots = { state: realpathSync(join(dir, 'state')), workspace: realpathSync(join(dir, 'workspace')) }
-  for (const root of ROOTS) {
+  const names = rootsOf(manifest)
+  const roots = Object.fromEntries(names.map((root) => [root, realpathSync(join(dir, root))])) as Record<Root, string>
+  for (const root of names) {
     if (roots[root] !== join(realpathSync(dir), root)) throw new BackupRefusal(`${join(dir, root)} is a symbolic link; a restore follows none`, root)
   }
   return manifest.files.map((entry) => {
-    const place = placeOf(entry)
+    const place = placeOf(entry, names)
     const from = join(dir, place.root, place.path)
     const stat = existsSync(from) ? lstatSync(from) : undefined
     if (stat === undefined || !stat.isFile() || realpathSync(from) !== join(roots[place.root], place.path)) {
@@ -259,12 +310,12 @@ export async function restoreInstance(env: NodeJS.ProcessEnv, dir: string, optio
       : rehomeTranscripts({ root: 'workspace', projectsDir: '.loopclaw/projects', from: manifest.workspace, to: targets.workspace })
   const lock = await takeInstanceLock(targets.state)
   try {
-    await assertEmptyOrAbsent(targets.state)
-    await assertEmptyOrAbsent(targets.workspace)
+    const roots = rootsOf(manifest)
+    for (const root of roots) await assertEmptyOrAbsent(targets[root])
     await refusing(() =>
       hostRestore({
         from: source,
-        roots: { state: targets.state, workspace: targets.workspace },
+        roots: Object.fromEntries(roots.map((root) => [root, targets[root]])),
         // A backup written before the package switch has a manifest without `roots`.
         legacyRoots: ROOTS,
         transform: (path, root) => {
@@ -273,8 +324,7 @@ export async function restoreInstance(env: NodeJS.ProcessEnv, dir: string, optio
         },
       }),
     )
-    chmodSync(targets.state, 0o700)
-    chmodSync(targets.workspace, 0o700)
+    for (const root of roots) chmodSync(targets[root], 0o700)
     return manifest
   } finally {
     await lock.release()

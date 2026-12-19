@@ -14,6 +14,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Runs on `loopzero-sdk` 0.15.0, with `loopzero-acp` 0.1.15, `loopzero-memory-loopmem` 0.2.12 and `loopzero-storage-postgres` 0.8.1, the releases that accept it as their peer. The SDK now writes its agent registry, credential pool and active personality under `<LOOPZERO_HOME>/projects/<encoded working directory>/` (or `LOOPZERO_STATE_DIR`), and still reads a file an earlier version left in the old place. LoopClaw's own memory directory does not move. (`loopzero-sdk` 0.15.0)
+- `loopclaw backup` also copies what the SDK keeps for the workspace, the agent registry among it, into `sdk/` of the backup, and `loopclaw restore` puts it where the SDK reads it for the target workspace. `loopzero-sdk` 0.15 keeps that state under `~/.loopzero/projects/` instead of the workspace, so without this a restored instance would lose it. A backup taken before this change still restores. (getloopscale/loopzero#155)
 
 ### Fixed
 
