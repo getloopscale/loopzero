@@ -6,13 +6,15 @@
  * (`tests/unit/every-live-step-resolves-the-same-model.test.ts`) pins the two equal, case for case.
  *
  * The default runs on a ChatGPT login (`openai-chatgpt/`) read from `LOOPZERO_AUTH_HOME`.
+ *
+ * @public Read by that root test, outside this workspace.
  */
 export const DEFAULT_LIVE_MODEL = 'openai-chatgpt/gpt-5.6-luna'
 
 const SUBSCRIPTION_PREFIX = 'openai-chatgpt/'
 
 /** The variable that names the directory holding the login's `auth.json`. */
-export const LOGIN_HOME_VARIABLE = 'LOOPZERO_AUTH_HOME'
+const LOGIN_HOME_VARIABLE = 'LOOPZERO_AUTH_HOME'
 
 export function resolveLiveModel(env: Record<string, string | undefined>): string {
   const configured = (env.LIVE_MODEL ?? '').trim()

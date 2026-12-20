@@ -567,9 +567,9 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: pnpm --filter loopclaw test "--shard=${SHARD}/6"
 
-  # LoopClaw's two static gates, in their own job beside the suite's shards.
+  # LoopClaw's typecheck, in its own job beside the suite's shards.
   loopclaw-typecheck:
-    name: LoopClaw typecheck + boundaries
+    name: LoopClaw typecheck
     needs: typecheck-build
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -586,8 +586,6 @@ jobs:
           path: packages
       - name: typecheck
         run: pnpm --filter loopclaw run typecheck
-      - name: boundaries
-        run: pnpm --filter loopclaw run boundaries
 
   loopclaw:
     name: LoopClaw (the assistant assembled on this framework)

@@ -12,10 +12,10 @@
 export const DEFAULT_LIVE_MODEL = 'openai-chatgpt/gpt-5.6-luna'
 
 /** The SDK route that runs on a ChatGPT login read from `LOOPZERO_AUTH_HOME`, with no API key. */
-export const SUBSCRIPTION_PREFIX = 'openai-chatgpt/'
+const SUBSCRIPTION_PREFIX = 'openai-chatgpt/'
 
 /** The variable that names the directory holding the login's `auth.json`. */
-export const LOGIN_HOME_VARIABLE = 'LOOPZERO_AUTH_HOME'
+const LOGIN_HOME_VARIABLE = 'LOOPZERO_AUTH_HOME'
 
 /**
  * @param {Record<string, string | undefined>} env
