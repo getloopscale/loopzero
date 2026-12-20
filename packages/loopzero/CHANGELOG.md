@@ -1,5 +1,18 @@
 # loopzero
 
+## 0.15.0
+
+### Minor Changes
+
+- 50e0cad: `AgentBuilder.subagents(map, { exclusive: true })` makes `map` the whole set of subagents: the runtime reads no `agents/*.md` from disk (`local.subagentSources: []`), so an app that discovers its own roles and refuses one does not see the runtime load it anyway. Without the option the runtime still discovers role files from the roots `settingSources` grants. `loopzero-agents` now needs `loopzero-sdk` 0.18.0, and `loopzero` raises its `loopzero-sdk` peer and the version `loopzero start` accepts to match: 0.17.0 ignores the option without a word and reads the files anyway. (#159)
+
+### Patch Changes
+
+- e8efea6: Build and scan errors about an undeclared route or agent policy, and the code `loopzero generate` writes, no longer cite internal decision records that are not published.
+- Updated dependencies [e8efea6]
+- Updated dependencies [50e0cad]
+  - loopzero-agents@0.12.0
+
 ## 0.14.1
 
 ### Patch Changes
@@ -1137,8 +1150,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                            were found and every /api/agents/* route will 404.
+                                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                              were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

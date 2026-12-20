@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.31.0
+
+### Minor Changes
+
+- be9570c: LoopCode draws in the LoopScale palette by default. On a dark terminal the prompt and the tool that is running are lime, a finished tool is green and a failed one red, diffs and code use the brand colours, and the light theme uses the olive and the darker tones that keep contrast on paper. `NO_COLOR` and the `no-color` theme still draw no colour, and a custom theme selected with `/theme custom:<name>` still draws on the toolkit's own base, as before.
+
+### Patch Changes
+
+- 50e0cad: A role LoopCode refuses is no longer delegable. LoopCode refuses a role whose `memory:` scope it cannot honor and says so, but since `loopzero-sdk` 0.16.0 the runtime also read the same file from `~/.loopzero/agents/` (or `$LOOPZERO_HOME/agents/`) and ran the role without its notes. The agent and every delegated role now get only the roles LoopCode kept. LoopCode runs on `loopzero-sdk` 0.18.0 and `loopzero-acp` 0.1.18. (#159)
+- 9d6c197: With `LOOPZERO_HOME` set, the subagents in `$LOOPZERO_HOME/agents/` are now LoopCode roles too, with the notes their `memory:` declares; the ones in `~/.loopzero/agents/` still load, and a role in `$LOOPZERO_HOME/agents/` wins over one of the same name there. Since `loopzero-sdk` 0.16.0 the SDK loads `$LOOPZERO_HOME/agents/` by itself, so without this those roles reached the agent without their memory.
+- e8efea6: LoopCode reads its version from its own `package.json` when the CLI bundle is built, so `loopcode --version` always matches the published package.
+
 ## 0.30.3
 
 ### Patch Changes
