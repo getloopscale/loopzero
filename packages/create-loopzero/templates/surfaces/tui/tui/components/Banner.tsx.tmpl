@@ -3,14 +3,11 @@ import { homedir } from 'node:os'
 import { Box, Text } from 'ink'
 import { type ReactElement } from 'react'
 
-import { AGENT } from '../../src/shared/agent.js'
 // The banner reads its visual tokens from the ONE restyle file — edit `tui/theme.ts` to rebrand.
 import { ACCENT, BANNER_TIPS, BANNER_WHATS_NEW, LOGO, WIDE_COLS } from '../theme.js'
 
 /** The app name — `{{name}}` is substituted at scaffold time. */
 const APP_NAME = '{{name}}'
-/** Model display label (from `shared/agent.ts` — the single branding source). */
-const MODEL = AGENT.model
 /** cwd with the home dir tildeified (`~/…`), so the banner line stays short. */
 const CWD = process.cwd().replace(homedir(), '~')
 
@@ -18,8 +15,11 @@ const CWD = process.cwd().replace(homedir(), '~')
  * The Claude-Code welcome box: a full-width rounded accent border with margins on every side. On a wide
  * terminal it lays out two columns — left is the `LoopZero` wordmark + a `✻` welcome line + model + cwd; right
  * is the getting-started tips + what's new. Below `WIDE_COLS` it collapses to a single column.
+ *
+ * `model` is the model the agent reported for the latest reply (`src/shared/model-label.ts`); the line
+ * is left out until a reply reports one.
  */
-export function Banner(): ReactElement {
+export function Banner({ model }: { model?: string } = {}): ReactElement {
   const cols = process.stdout.columns ?? 80
   const wide = cols >= WIDE_COLS
   return (
@@ -42,9 +42,11 @@ export function Banner(): ReactElement {
           <Text color={ACCENT} bold wrap="truncate-end">
             ✻ Welcome to {APP_NAME}
           </Text>
-          <Text dimColor wrap="truncate-end">
-            {MODEL}
-          </Text>
+          {model === undefined ? null : (
+            <Text dimColor wrap="truncate-end">
+              {model}
+            </Text>
+          )}
           <Text dimColor wrap="truncate-start">
             cwd: {CWD}
           </Text>

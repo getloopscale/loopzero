@@ -24,14 +24,13 @@ import { streamAgentTurnInProcess } from 'loopzero/server/agent'
 
 import * as chatAgent from '../src/server/agents/chat.js'
 import { AGENT } from '../src/shared/agent.js'
+import { reportedModel } from '../src/shared/model-label.js'
 // Composed from `tui/components/*`; restyle everything in the ONE file `tui/theme.ts`.
 import { Banner } from './components/Banner.js'
 import { DemoSurface, type Mode, type ToastPayload } from './components/Demos.js'
 import { UsagePanel } from './components/UsagePanel.js'
 import { PLACEHOLDER, THEME, THINKING_PHRASES } from './theme.js'
 
-/** Model label (footer) — from `shared/agent.ts`, the single branding source. */
-const MODEL = AGENT.model
 /** Compact token count for the footer: `128000 → 128k`, `12300 → 12.3k`, `462 → 462`. */
 const fmtK = (n: number): string =>
   n >= 1000 ? `${(Math.round(n / 100) / 10).toString().replace(/\.0$/, '')}k` : `${n}`
@@ -77,6 +76,8 @@ export function App(): ReactElement {
   // `<AgentTimeline events>` takes a mutable array; the hook's is readonly — copy, new identity per update.
   const events = useMemo(() => [...timeline.events], [timeline.events])
   const lastUsage = agent.thread.map(readTurnUsage).filter((u) => u !== undefined).at(-1)
+  // The model the agent reported for the latest reply; `LLM_MODEL` can change it, so it is never a label here.
+  const model = reportedModel(agent.thread)
   const rawApproval = findPendingApproval(agent.thread)
   const pendingApproval =
     rawApproval && !settledApprovals.includes(rawApproval.approvalId) ? rawApproval : undefined
@@ -145,7 +146,7 @@ export function App(): ReactElement {
       {/* InkInputProvider bridges Ink stdin to the interactive surfaces; `Stack` gives the Claude-Code cadence. */}
       <InkInputProvider>
         <Stack gap={1}>
-          <Banner />
+          <Banner model={model} />
 
           <AgentTimeline events={events} />
 
@@ -215,7 +216,7 @@ export function App(): ReactElement {
 
           {/* Claude Code's two-line footer: model (left) · context usage (right) · shortcuts hint (bottom). */}
           <StatusFooter
-            left={<Text>{MODEL}</Text>}
+            left={model === undefined ? undefined : <Text>{model}</Text>}
             right={
               lastUsage ? (
                 <Text>

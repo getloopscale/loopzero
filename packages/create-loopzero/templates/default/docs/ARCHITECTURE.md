@@ -51,7 +51,8 @@ agent file and what composes it (prompts, tools, skills) sit together with clean
 │   │       ├── conversations.ts   # where conversations are kept (the browser, by default)
 │   │       └── renderable.ts      # what the framework streams → what the library renders
 │   └── shared/             # Code imported by BOTH sides — and only that
-│       └── agent.ts        #   branding (name, model, greeting) — one source of truth
+│       ├── agent.ts        #   branding (name, greeting) — one source of truth
+│       └── model-label.ts  #   the model the agent reported for the latest reply
 ├── .loopzero/               # Agent context, read at runtime — no rebuild to change it
 │   ├── LOOPZERO.md             #   prepended every turn (priority 60)
 │   ├── rules/              #   path-scoped instructions, by glob (priority 45)
@@ -136,7 +137,7 @@ The same agent is reached from three interchangeable frontends — only the tran
 | tui     | `tui/`       | `InProcessTransport`                  |
 | desktop | `frontend/`  | `ChannelTransport` (`loopzero-tauri`) |
 
-All three render the same `loopzero-ui` chat and read `src/shared/agent.ts` for the greeting + model label.
+All three render the same `loopzero-ui` chat and read `src/shared/agent.ts` for the greeting; each names the model the agent reports for a reply (`src/shared/model-label.ts`).
 
 ## Frontend organization
 

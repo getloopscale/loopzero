@@ -2,4 +2,4 @@
 'create-loopzero': patch
 ---
 
-The chat page of a new project names the model the server reports for the latest reply, read from the turn's `metadata.model`. It showed the fixed label `gpt-4o-mini` from `shared/agent.ts`, so the page named the wrong model whenever `LLM_MODEL` picked another one. Before the first reply of a conversation the label is left out. (#164)
+A new project names the model the agent reports for the latest reply, read from the turn's `metadata.model`, on every surface: the chat page, the terminal banner and footer (`--surface tui`) and the desktop streaming indicator (`--surface desktop`). They showed the fixed label `gpt-4o-mini` from `shared/agent.ts`, so they named the wrong model whenever `LLM_MODEL` picked another one. Before the first reply the label is left out. `AGENT.model` is gone from `shared/agent.ts`; `shared/model-label.ts` reads the reported model. (#164)

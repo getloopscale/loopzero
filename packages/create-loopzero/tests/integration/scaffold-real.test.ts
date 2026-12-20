@@ -64,11 +64,11 @@ describe('scaffold (integration — real template)', () => {
     expect(chat).toContain('.tool(currentTimeTool)')
     expect(chat).toContain('.skills([dailyBriefingSkill])')
     // shared/ — one source of truth for cross-layer branding, imported by the agent + the frontend.
-    // The frontend consumes it from `app/lib/constants.ts`. The web app is organized type-based: the route
-    // surface (page/layout/…) at the app root, plus `components/`, `hooks/`, `lib/` — none of which are
-    // routes (a folder is only served when it holds a `page`/`layout`/… file).
+    // The frontend consumes it from `app/components/Sidebar.tsx`. The web app is organized type-based: the
+    // route surface (page/layout/…) at the app root, plus `components/`, `hooks/`, `lib/` — none of which
+    // are routes (a folder is only served when it holds a `page`/`layout`/… file).
     expect(existsSync(join(targetDir, 'src/shared/agent.ts'))).toBe(true)
-    expect(readFileSync(join(targetDir, 'src/app/lib/constants.ts'), 'utf-8')).toContain(
+    expect(readFileSync(join(targetDir, 'src/app/components/Sidebar.tsx'), 'utf-8')).toContain(
       "from '../../shared/agent'",
     )
     // components/ (real UI split), hooks/ (the transcript hook), lib/ (constants).

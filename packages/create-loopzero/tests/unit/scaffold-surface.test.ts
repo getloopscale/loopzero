@@ -105,7 +105,7 @@ describe('applySurface', () => {
     expect(app).toContain("from './components/Banner.js'")
     expect(app).toContain("from './components/UsagePanel.js'")
     expect(app).toContain("from './components/Demos.js'")
-    expect(app).toContain('<Banner />')
+    expect(app).toContain('<Banner model={model} />')
     expect(app).toContain('<UsagePanel')
     expect(app).toContain('<DemoSurface')
     expect(app).toContain('Stack')
@@ -137,7 +137,7 @@ describe('applySurface', () => {
     expect(app).toContain('settledApprovals')
     // Banner component (moved out of App.tsx): the Claude-Code two-column welcome box.
     const banner = read('tui/components/Banner.tsx')
-    expect(banner).toContain('export function Banner()')
+    expect(banner).toContain('export function Banner(')
     expect(banner).toContain('✻ Welcome to')
     expect(banner).toContain('{LOGO}')
     expect(banner).toContain('Tips for getting started')

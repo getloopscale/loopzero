@@ -17,6 +17,7 @@ import { Bot, Minus, Plus, Sparkles, Square, X } from 'lucide-react'
 import { ChannelTransport, useAgent } from 'loopzero/client'
 
 import { AGENT } from '../../src/shared/agent'
+import { reportedModel } from '../../src/shared/model-label'
 
 /**
  * M47 — the desktop webview renders the SAME agent-chat surface as the default web scaffold, from the exact
@@ -29,8 +30,6 @@ import { AGENT } from '../../src/shared/agent'
  * no Tailwind toolchain here; the app-level LAYOUT uses inline styles (reading the theme CSS vars, so
  * `ThemeSwitcher` still cascades) because the desktop bundle is plain Vite, not the framework's Tailwind build.
  */
-
-const MODEL_NAME = AGENT.model
 
 // `withGlobalTauri: true` (tauri.conf.json) injects this global; the module throws early if the app is opened
 // outside the desktop shell (e.g. a plain browser) so the failure is loud, not a silent white screen.
@@ -202,7 +201,7 @@ export function App(): ReactElement {
               {thread.map((message) => (
                 <ChatMessage key={message.id} message={message} />
               ))}
-              {isStreaming && <AgentStreaming model={MODEL_NAME} />}
+              {isStreaming && <AgentStreaming model={reportedModel(agentThread)} />}
             </ChatThread>
             {onlyGreeting && (
               <QuickActionChips

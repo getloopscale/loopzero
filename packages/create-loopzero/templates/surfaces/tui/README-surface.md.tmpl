@@ -66,7 +66,7 @@ useAgent().thread ◀───────────────────�
 
 | Layer | Owns | The surface imports it as |
 |---|---|---|
-| `shared/agent.ts` | branding (name · model label · greeting · contextWindow) — **single source of truth** | `AGENT` (Banner + App) |
+| `shared/agent.ts` | branding (name · greeting · contextWindow) — **single source of truth** | `AGENT` (Banner + App) |
 | `agents/chat.ts` | the agent's model + system prompt (persona) | `chatAgent` (the transport) |
 | `server/` (via `loopzero`) | the in-process runtime (`streamAgentTurnInProcess`) | one import |
 | `tui/` | the terminal surface (this folder) | — |
@@ -76,6 +76,6 @@ The surface never imports `ai` — `loopzero-tui` renders the conversation struc
 ### Extension points
 
 - **Restyle** → `tui/theme.ts` (accent, banner wordmark/copy, spinner words, placeholder) — one file, no component edits.
-- **Rebrand** → `shared/agent.ts` (name · greeting · model label · contextWindow).
+- **Rebrand** → `shared/agent.ts` (name · greeting · contextWindow). The model shown is the one the agent reports (`shared/model-label.ts`).
 - **Change behavior** → `agents/chat.ts` (model + system prompt).
 - **Delete the demos** → remove `tui/components/Demos.tsx`, the `<DemoSurface>` branch in `App.tsx`, the 4 demo entries in the `<ChatComposer commands>` list, and the `/plan|/ask|/select|/progress` cases in `handleSubmit`. Everything else keeps working.
