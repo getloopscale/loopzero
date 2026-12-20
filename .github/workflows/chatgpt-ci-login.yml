@@ -68,9 +68,9 @@ jobs:
         with:
           app-id: ${{ vars.LOOPZERO_CI_AUTH_APP_ID }}
           private-key: ${{ secrets.LOOPZERO_CI_AUTH_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          # The secret is shared with these repositories, and gh resolves them by name to set it.
-          repositories: loopzero,loopzero-sdk,loopzero-plugins
+          # The app's only permission is organization secrets, and it is installed on no repository:
+          # a token scoped to repositories is refused with 404, and this one can read none of them.
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] the app holds no repository permission
           permission-organization-secrets: write
       - name: Store the renewed login
         if: steps.renew.outputs.renewed == 'true'
