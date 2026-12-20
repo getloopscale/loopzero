@@ -57,6 +57,11 @@ interface SurfaceConfig {
   scripts: Record<string, string>
   /** `tsconfig.json` `include` for this surface (the default's `app/**` is removed with the web UI). */
   tsconfigInclude: string[]
+  /**
+   * Files of the web UI this surface keeps, as `[from, to]` paths in the project, copied before the web UI
+   * is removed. One copy of the code, in the default template, rather than one per surface.
+   */
+  keptFromWeb?: readonly (readonly [from: string, to: string])[]
 }
 
 const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
@@ -152,6 +157,9 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
       // shell spawns. Wired into tauri.conf.json beforeDev/BuildCommand — regenerated each launch.
       'build:sidecar': 'node build-sidecar.mjs',
     },
+    // The webview renders the same `useAgent` thread with the same `<ChatMessage>` as the web page, so it
+    // needs the same projection from the wire message to the renderer's message (getloopscale/loopzero#168).
+    keptFromWeb: [['src/app/lib/renderable.ts', 'frontend/src/renderable.ts']],
     tsconfigInclude: [
       'sidecar/**/*.ts',
       'frontend/src/**/*.ts',
@@ -244,7 +252,15 @@ export function applySurface(options: ApplySurfaceOptions): void {
   cpSync(src, options.targetDir, { recursive: true })
   substituteTmpls(options.targetDir, options.projectName)
 
-  // 2. Remove the web UI (a tui/desktop app ships no web surface).
+  // 2. Keep what the surface reuses from the web UI, then remove the web UI (a tui/desktop app ships no
+  // web surface).
+  for (const [from, to] of cfg.keptFromWeb ?? []) {
+    const source = join(options.targetDir, from)
+    if (!existsSync(source)) {
+      throw new Error(`surface ${options.surface} needs ${from}, which is missing`)
+    }
+    writeScaffoldFile(join(options.targetDir, to), readFileSync(source, 'utf-8'))
+  }
   for (const rel of WEB_ONLY_FILES) {
     const p = join(options.targetDir, rel)
     if (existsSync(p)) rmSync(p, { recursive: true, force: true })

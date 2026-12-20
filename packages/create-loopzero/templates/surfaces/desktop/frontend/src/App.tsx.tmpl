@@ -8,16 +8,17 @@ import {
   QuickActionChips,
   LoopZeroUIProvider,
   ThemeSwitcher,
-  type UIMessage,
   type QuickAction,
 } from 'loopzero-ui'
 import { Button } from 'loopzero-ui'
 import { createTauriChannelSource, type TauriCore } from 'loopzero-tauri'
 import { Bot, Minus, Plus, Sparkles, Square, X } from 'lucide-react'
-import { ChannelTransport, useAgent } from 'loopzero/client'
+import { ChannelTransport, useAgent, type UIMessage } from 'loopzero/client'
 
 import { AGENT } from '../../src/shared/agent'
 import { reportedModel } from '../../src/shared/model-label'
+
+import { toRenderable } from './renderable'
 
 /**
  * M47 — the desktop webview renders the SAME agent-chat surface as the default web scaffold, from the exact
@@ -199,7 +200,7 @@ export function App(): ReactElement {
           <div style={styles.column}>
             <ChatThread>
               {thread.map((message) => (
-                <ChatMessage key={message.id} message={message} />
+                <ChatMessage key={message.id} message={toRenderable(message)} />
               ))}
               {isStreaming && <AgentStreaming model={reportedModel(agentThread)} />}
             </ChatThread>
