@@ -1,5 +1,7 @@
 import cac from 'cac'
 
+import { VALID_TARGETS } from '../adapters/types.js'
+
 import type { FeedbackCommandOptions } from './commands/feedback.js'
 import { useToolchain } from './require-toolchain.js'
 import { cliVersion } from './version.js'
@@ -17,6 +19,12 @@ interface CliOptions {
 }
 
 const cli = cac('loopzero')
+
+/**
+ * The `--target` help, built from the list `build` validates against. A hand-written list named three
+ * of the nine targets, so the help read as if the other six were unsupported (getloopscale/loopzero#165).
+ */
+const TARGET_HELP = `Deploy target (${VALID_TARGETS.join(', ')})`
 
 /** An option's value as it was typed. The parser makes a number of one that looks like it. */
 function rawOption(name: string): string | undefined {
@@ -48,7 +56,7 @@ cli
 
 cli
   .command('build', 'Build for production')
-  .option('--target <target>', 'Deploy target (node, vercel, cloudflare)')
+  .option('--target <target>', TARGET_HELP)
   .action(async (options: CliOptions) => {
     try {
       await useToolchain()
@@ -79,7 +87,7 @@ cli
 cli
   .command('preview', 'Build for production, then serve it — one step (B-030)')
   .option('--port <port>', 'Port number')
-  .option('--target <target>', 'Deploy target (node, vercel, cloudflare)')
+  .option('--target <target>', TARGET_HELP)
   .action(async (options: CliOptions) => {
     try {
       await useToolchain()
