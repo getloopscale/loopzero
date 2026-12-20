@@ -43,6 +43,9 @@ jobs:
           node-version: '22'
       - name: Install LoopClaw's workspace
         run: pnpm install --frozen-lockfile --filter 'loopclaw...'
+      # The credential helper imports loopzero-agents/auth, which resolves to that package's dist.
+      - name: Build loopzero-agents and its workspace dependencies
+        run: node .github/actions/live-model/live-model-build.mjs agents
       # The owner's ChatGPT login, without its refresh token (.github/actions/chatgpt-login).
       - name: Write the ChatGPT login for this job
         id: chatgpt
