@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.15.1
+
+### Patch Changes
+
+- d351362: A mounted agent answers 400 `BAD_REQUEST` when the last entry of `messages` is not an object, such as `null`. It threw a `TypeError` reading `.parts`, so the client got a server error. (#161)
+
 ## 0.15.0
 
 ### Minor Changes
@@ -1150,8 +1156,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                              were found and every /api/agents/* route will 404.
+                                                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
