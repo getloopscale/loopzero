@@ -25,6 +25,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   CLAIMED_BY_ROUTER,
   loadKeybindings,
+  REBINDABLE,
   RESERVED_FOR_REFERENCE,
 } from '../../src/terminal-io/keybindings.js'
 
@@ -124,6 +125,10 @@ describe('reading the file', () => {
 
     expect(read.bound).toEqual([])
     expect(read.notApplied.join(' ')).toContain('could not be read')
+  })
+
+  it('test_the_rebindable_set_is_not_empty_so_these_arms_are_not_vacuous', () => {
+    expect(REBINDABLE.length).toBeGreaterThan(0)
   })
 })
 
