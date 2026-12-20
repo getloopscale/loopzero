@@ -132,11 +132,12 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
       'lucide-react': '^0.469.0',
       ai: '^7.0.0',
     },
+    // `vite` and `@vitejs/plugin-react` are NOT set here: the default template already declares them
+    // at the majors `loopzero` peers. A `vite@^6` override here made `npm install` fail with ERESOLVE
+    // against the framework's `vite@^7.3.8` peer (getloopscale/loopzero#167).
     devDeps: {
       tsx: '^4.19.0',
       '@tauri-apps/cli': '^2.0.0',
-      vite: '^6.0.0',
-      '@vitejs/plugin-react': '^4.3.0',
     },
     scripts: {
       dev: 'tauri dev',
