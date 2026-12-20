@@ -69,6 +69,8 @@ jobs:
           app-id: ${{ vars.LOOPZERO_CI_AUTH_APP_ID }}
           private-key: ${{ secrets.LOOPZERO_CI_AUTH_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
+          # The secret is shared with these repositories, and gh resolves them by name to set it.
+          repositories: loopzero,loopzero-sdk,loopzero-plugins
           permission-organization-secrets: write
       - name: Store the renewed login
         if: steps.renew.outputs.renewed == 'true'
