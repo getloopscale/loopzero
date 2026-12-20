@@ -84,9 +84,12 @@ jobs:
       build-command: pnpm build:packages
       # The suite follows the build for the same reason: LoopClaw's project tests an application
       # whose SDK pin is exact, so at the floor it failed on the app or ran out the clock, never on a
-      # range. The type tests have their own job in ci.yml. No quotes: the shared workflow runs the
-      # command as `$cmd`, so a quote would reach vitest.
-      test-command: pnpm test --project=!loopclaw --typecheck.enabled=false
+      # range. The assistant preset's integration test is left out for the same reason: it runs the
+      # app create-loopzero scaffolds, whose loopzero-gateway-agent 0.6.0 declares
+      # loopzero-gateway >=0.7.0, so with the gateway pinned to host's floor (0.2.0) it failed on
+      # a combination no install produces. The type tests have their own job in ci.yml. No quotes:
+      # the shared workflow runs the command as `$cmd`, so a quote would reach vitest.
+      test-command: pnpm test --project=!loopclaw --exclude=**/integration/assistant-preset.test.ts --typecheck.enabled=false
       # The whole suite on one runner took over 12 minutes at the floor, and three pull-request runs
       # were cancelled at the 15-minute ceiling (2026-12-19 and 12-20). ci.yml shards it the same way.
       floor-shards: 8
