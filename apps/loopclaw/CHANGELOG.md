@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-20
+
 ### Changed
 
 - The npm package is bundled by `tsup` (`build:npm`, `build:web`), and `browser:install` runs `install-browser.mjs` from the package root instead of `tools/`.
