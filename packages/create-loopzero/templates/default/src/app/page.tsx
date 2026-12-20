@@ -10,6 +10,7 @@ import { Composer } from './components/Composer'
 import { WelcomeScreen } from './components/WelcomeScreen'
 import { useConversations } from './hooks/use-conversations'
 import { useChatTranscript } from './hooks/use-transcript'
+import { reportedModel } from './lib/model-label'
 
 /**
  * The chat. This route is the composition root: it picks the conversation on screen and hands it
@@ -89,6 +90,7 @@ function Chat({
       onSubmit={handleSubmit}
       running={isStreaming}
       onStop={stop}
+      model={reportedModel(thread)}
       autoFocus
     />
   )

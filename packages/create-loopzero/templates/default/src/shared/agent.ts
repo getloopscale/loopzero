@@ -7,7 +7,11 @@
 export const AGENT = {
   /** Display name shown in the UI header and available to the agent's persona. */
   name: 'LoopZero agent',
-  /** Model display label. The provider-prefixed id the agent actually runs lives in `agents/chat.ts`. */
+  /**
+   * Model label for the terminal and desktop surfaces. The provider-prefixed id the agent actually runs
+   * lives in `agents/chat.ts`, and `LLM_MODEL` overrides it there without changing this label. The web
+   * chat page does not read it: it names the model the server reports for each reply.
+   */
   model: 'gpt-4o-mini',
   /**
    * The model's context-window size in tokens — the denominator the TUI status bar renders the current

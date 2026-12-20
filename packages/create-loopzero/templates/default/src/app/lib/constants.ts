@@ -1,12 +1,7 @@
-import { AGENT } from '../../shared/agent'
-
 /**
  * Chat UI copy, kept out of the view so the page and components stay declarative. Change the
  * wording here; nothing else needs to move.
  */
-
-/** The model id shown in the message box and while a reply starts (from `agents/chat.ts` via `shared/agent.ts`). */
-export const MODEL_NAME = AGENT.model
 
 /** The line the welcome screen opens with. */
 export const WELCOME_HEADLINE = 'Ready when you are.'

@@ -4,8 +4,8 @@ import { Button } from 'loopzero-ui'
 import { type UIMessage } from 'loopzero/client'
 import { ArrowDown } from 'lucide-react'
 
-import { MODEL_NAME } from '../lib/constants'
 import { messageText } from '../lib/conversations'
+import { reportedModel } from '../lib/model-label'
 import { toRenderable } from '../lib/renderable'
 import { MessageActions } from './MessageActions'
 import { ToolActivity } from './ToolActivity'
@@ -74,7 +74,7 @@ export function ChatPanel({ thread, isStreaming }: { thread: UIMessage[]; isStre
                 />
               )
             })}
-            {waitingForFirstToken && <AgentStreaming model={MODEL_NAME} />}
+            {waitingForFirstToken && <AgentStreaming model={reportedModel(thread)} />}
           </ChatThread>
         </div>
       </div>

@@ -4,7 +4,7 @@ Common changes, and where they go. See [ARCHITECTURE](./ARCHITECTURE.md) for the
 
 | I want to…                                          | Edit                                                                                                                        |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Change the model                                    | `src/server/agents/chat.ts` (`.model(...)`) + the label in `src/shared/agent.ts`                                            |
+| Change the model                                    | `src/server/agents/chat.ts` (`.model(...)`) or `LLM_MODEL` in `.env`; the chat page names the model each reply reports      |
 | Change the persona / rules                          | `src/server/agents/prompts/instructions.ts`                                                                                 |
 | Add a tool (an action the agent can take)           | new `src/server/agents/tools/<name>.ts`, then `.tool(<name>Tool)` in `src/server/agents/chat.ts`                            |
 | Add a skill (a procedure the model loads on demand) | `Skill.create(...)` in `src/server/agents/skills/<name>.ts`, then add it to `.skills([...])` in `src/server/agents/chat.ts` |

@@ -96,6 +96,24 @@ describe('default chat page', () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('[]')
   })
 
+  it('names the model the server reported for the reply, not a label fixed in the bundle', () => {
+    // getloopscale/loopzero#164: the label was the literal in `shared/agent.ts`, so it read
+    // `gpt-4o-mini` while `LLM_MODEL` had the server run another model.
+    const answered: UIMessage[] = [
+      SAVED[0]!,
+      { ...SAVED[1]!, metadata: { model: 'meta-llama/llama-3.3-70b-instruct:free' } },
+    ]
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(upsertConversation([], 'conversation-1', answered, 1)),
+    )
+    renderApp()
+    expect(screen.queryByText('gpt-4o-mini')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Draft the launch email' }))
+    expect(screen.getByText('meta-llama/llama-3.3-70b-instruct:free')).toBeDefined()
+    expect(screen.queryByText('gpt-4o-mini')).toBeNull()
+  })
+
   it('a streamed message renders through the conversion the app actually uses', () => {
     // Typed as what `useAgent()` RETURNS, not as what `<ChatMessage>` takes. Those are different
     // types on purpose, and a scaffold that conflated them failed its own typecheck twice
