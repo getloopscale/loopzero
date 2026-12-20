@@ -82,4 +82,12 @@ jobs:
       # ranges from. `build` also compiles `apps/loopclaw`, which pins `loopzero-sdk` exactly and uses
       # APIs the shared floor lacks, so the leg failed on the application instead of on a range (#2768).
       build-command: pnpm build:packages
+      # The suite follows the build for the same reason: LoopClaw's project tests an application
+      # whose SDK pin is exact, so at the floor it failed on the app or ran out the clock, never on a
+      # range. The type tests have their own job in ci.yml. No quotes: the shared workflow runs the
+      # command as `$cmd`, so a quote would reach vitest.
+      test-command: pnpm test --project=!loopclaw --typecheck.enabled=false
+      # The whole suite on one runner took over 12 minutes at the floor, and three pull-request runs
+      # were cancelled at the 15-minute ceiling (2026-12-19 and 12-20). ci.yml shards it the same way.
+      floor-shards: 8
       run-impact-check: ${{ github.base_ref == 'main' || inputs.full == true }}
