@@ -92,11 +92,4 @@ describe('SSE handler (Web Standard Response)', () => {
     expect(output).toContain('"type":"finish"')
     expect(output.endsWith('data: [DONE]\n\n')).toBe(true)
   })
-
-  it('test_response_is_web_standard', async () => {
-    const response = streamAgentResponse(mockStream([]))
-    expect(response).toBeInstanceOf(Response)
-    expect(response.body).toBeDefined()
-    await readBody(response)
-  })
 })

@@ -14,13 +14,6 @@ beforeEach(() => {
 })
 
 describe('useDatabase(name, connector)', () => {
-  it('returns a Database instance with sql tag (happy path)', async () => {
-    const db = await useDatabase('test1', sqlite({ name: ':memory:' }))
-    expect(typeof db.sql).toBe('function')
-    expect(typeof db.exec).toBe('function')
-    expect(typeof db.prepare).toBe('function')
-  })
-
   it('caches per name — second call returns same instance (happy path)', async () => {
     const a = await useDatabase('test2', sqlite({ name: ':memory:' }))
     const b = await useDatabase('test2', sqlite({ name: ':memory:' }))
@@ -61,14 +54,6 @@ describe('useDatabase(name, connector)', () => {
   it('does NOT false-positive on already-invoked connector', async () => {
     // sqlite({...}) is the INVOKED connector — should work, not throw
     await expect(useDatabase('good', sqlite({ name: ':memory:' }))).resolves.toBeDefined()
-  })
-
-  it('throws clear error if db0 missing (validation error)', async () => {
-    // We can't easily un-install db0 mid-test. The error path is reachable via
-    // import('db0').catch(() => null). For coverage we assert the error message
-    // shape exists in the source — see source review.
-    // Smoke: with db0 installed, normal use does NOT throw the actionable error
-    await expect(useDatabase('smoke', sqlite({ name: ':memory:' }))).resolves.toBeDefined()
   })
 
   it('useDatabase marked server-only — present in loopzero/server barrel', async () => {

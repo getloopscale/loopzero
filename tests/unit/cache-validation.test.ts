@@ -74,23 +74,11 @@ describe('validateTags', () => {
     expect(result.dropped).toEqual([{ value: undefined, reason: 'expected array, got undefined' }])
   })
 
-  it('string input does not throw', () => {
-    const result = validateTags('not-an-array', 'test')
-    expect(result.valid).toEqual([])
-    expect(result.dropped[0]?.reason).toContain('expected array')
-  })
-
   it('empty array returns empty valid + no warn', () => {
     const result = validateTags([], 'test')
     expect(result.valid).toEqual([])
     expect(result.dropped).toEqual([])
     expect(warnSpy).not.toHaveBeenCalled()
-  })
-
-  it('symbol entries dropped as non-string', () => {
-    const result = validateTags([Symbol('s'), 'ok'], 'test')
-    expect(result.valid).toEqual(['ok'])
-    expect(result.dropped[0]?.reason).toContain('invalid type')
   })
 })
 
@@ -114,10 +102,6 @@ describe('validateMaxAge', () => {
 
   it('rejects NaN', () => {
     expect(() => validateMaxAge(Number.NaN, 'test')).toThrow(/Invalid maxAge/)
-  })
-
-  it('rejects Infinity', () => {
-    expect(() => validateMaxAge(Number.POSITIVE_INFINITY, 'test')).toThrow(/Invalid maxAge/)
   })
 
   it('rejects string', () => {

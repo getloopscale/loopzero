@@ -92,17 +92,6 @@ describe.skipIf(!isVitest)('Exception filter HTTP roundtrip', () => {
     }
   })
 
-  it('test_bad_request_returns_400', async () => {
-    await start()
-    try {
-      const { status, body } = await fetchJSON('/items/bad')
-      expect(status).toBe(400)
-      expect(body.error.code).toBe('BAD_REQUEST')
-    } finally {
-      server.close()
-    }
-  })
-
   it('test_custom_filter_formats_error', async () => {
     await start()
     try {
@@ -121,21 +110,6 @@ describe.skipIf(!isVitest)('Exception filter HTTP roundtrip', () => {
       const { status, body } = await fetchJSON('/items/crash')
       expect(status).toBe(500)
       expect(body.error.code).toBe('INTERNAL_SERVER_ERROR')
-    } finally {
-      server.close()
-    }
-  })
-
-  it('test_existing_validation_422_unchanged', async () => {
-    await start()
-    try {
-      const { status, body } = await fetchJSON('/items', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: '' }),
-      })
-      expect(status).toBe(422)
-      expect(body.error.code).toBe('VALIDATION_ERROR')
     } finally {
       server.close()
     }

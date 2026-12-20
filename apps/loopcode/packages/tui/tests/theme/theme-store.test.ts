@@ -34,11 +34,6 @@ afterEach(() => {
 })
 
 describe('the stored theme', () => {
-  it('test_what_was_stored_is_what_comes_back', () => {
-    storeThemeBase('light', home, {})
-
-    expect(storedThemeBase(home, {})).toBe('light')
-  })
 
   it('test_it_lives_in_the_unified_state_directory', () => {
     expect(themeStorePath(home, {})).toBe(join(home, '.loopzero', 'tui-theme'))

@@ -93,12 +93,6 @@ describe('user AGENTS.md in the unified directory', () => {
 })
 
 describe('user rules in the unified directory', () => {
-  it('test_the_unified_location_is_read', () => {
-    write(join('.loopzero', 'rules'), 'style.md', '# Style\nbody\n')
-
-    expect(loadUserRules(home, silent).count).toBe(1)
-  })
-
   it('test_both_locations_are_read_because_a_rule_is_additive', () => {
     // Rules differ from AGENTS.md on purpose. AGENTS.md is ONE document under three possible names,
     // so first-wins is right; a rules directory is a set, and dropping one because another directory

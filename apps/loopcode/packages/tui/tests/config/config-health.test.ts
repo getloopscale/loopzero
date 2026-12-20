@@ -26,14 +26,6 @@ describe('configHealthNotice', () => {
     expect(configHealthNotice(() => ({ sandbox_mode: 'read-only' }))).toBeUndefined()
   })
 
-  it('test_an_unreadable_config_names_the_reason', () => {
-    const notice = configHealthNotice(() => {
-      throw new Error('malformed JSON at /p/.loopzero/settings.json')
-    })
-
-    expect(notice).toContain('malformed JSON at /p/.loopzero/settings.json')
-  })
-
   it('test_it_says_settings_json_not_config_toml', () => {
     // The message used to name `config.toml`, the format `settings.json` replaced — sending a reader
     // to a file that is not the one that failed.
@@ -41,7 +33,7 @@ describe('configHealthNotice', () => {
       throw new Error('malformed JSON at /p/.loopzero/settings.json')
     })
 
-    expect(notice).toContain('settings.json')
+    expect(notice).toContain('malformed JSON at /p/.loopzero/settings.json')
     expect(notice).not.toContain('config.toml')
   })
 

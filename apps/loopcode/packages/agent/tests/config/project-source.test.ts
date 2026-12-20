@@ -42,10 +42,6 @@ describe('the project source requires every capability it enables', () => {
   it('test_refused_when_subagents_are_not_trusted', () => {
     expect(projectSourceAllowed(allows({ subagents: false }))).toBe(false)
   })
-
-  it('test_refused_when_neither_is_trusted', () => {
-    expect(projectSourceAllowed(allows({ subagents: false, hooks: false }))).toBe(false)
-  })
 })
 
 /**

@@ -72,9 +72,6 @@ describe('copyToClipboard', () => {
     expect(() =>
       copyToClipboard('hello', { candidates: CANDIDATES, runner: runner(() => absent) }),
     ).toThrow(NoClipboardError)
-  })
-
-  it('test_the_error_names_what_to_do_instead', () => {
     expect(() =>
       copyToClipboard('hello', { candidates: CANDIDATES, runner: runner(() => absent) }),
     ).toThrow(/\/export/)

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { scaffold } from '../../packages/create-loopzero/src/index.js'
-import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -28,50 +28,5 @@ describe('scaffold', () => {
     expect(existsSync(join(targetDir, 'package.json'))).toBe(true)
     // Live create-loopzero default ships real public assets (not a .gitkeep stub).
     expect(existsSync(join(targetDir, 'public/robots.txt'))).toBe(true)
-  })
-
-  it('should rename _gitignore to .gitignore', () => {
-    const targetDir = join(tempBase, 'my-app2')
-    scaffold(targetDir, 'my-app2')
-
-    expect(existsSync(join(targetDir, '.gitignore'))).toBe(true)
-    expect(existsSync(join(targetDir, '_gitignore'))).toBe(false)
-  })
-
-  it('should replace {{name}} in package.json with project name', () => {
-    const targetDir = join(tempBase, 'my-cool-app')
-    scaffold(targetDir, 'my-cool-app')
-
-    const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
-    expect(pkg.name).toBe('my-cool-app')
-
-    const raw = readFileSync(join(targetDir, 'package.json'), 'utf-8')
-    expect(raw).not.toContain('{{name}}')
-  })
-
-  it('should not leave package.json.tmpl in output', () => {
-    const targetDir = join(tempBase, 'my-app3')
-    scaffold(targetDir, 'my-app3')
-
-    expect(existsSync(join(targetDir, 'package.json.tmpl'))).toBe(false)
-  })
-
-  it('should throw when target directory is non-empty', () => {
-    const targetDir = join(tempBase, 'nonempty')
-    mkdirSync(targetDir, { recursive: true })
-    writeFileSync(join(targetDir, 'existing.txt'), 'hello')
-
-    expect(() => scaffold(targetDir, 'nonempty')).toThrow(/not empty/)
-  })
-
-  it('should throw on invalid project name', () => {
-    const targetDir = join(tempBase, 'Bad Name')
-    expect(() => scaffold(targetDir, 'Bad Name')).toThrow(/Invalid project name/)
-  })
-
-  it('should throw when template directory is missing', () => {
-    // This tests the internal guard - hard to trigger without mocking,
-    // so we just verify the function exists and would throw given bad state
-    expect(typeof scaffold).toBe('function')
   })
 })

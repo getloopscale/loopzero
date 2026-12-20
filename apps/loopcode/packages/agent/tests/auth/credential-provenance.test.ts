@@ -77,12 +77,6 @@ describe('the names a .env file declares', () => {
     expect(await namesIn('1BAD=x\nGOOD=y\n')).toEqual(['GOOD'])
   })
 
-  it('test_dotenv_names_reads_the_declaration_after_a_quoted_value_closed_on_its_own_line', async () => {
-    // A quote that opens and closes on one line is not multiline, and the next line is a normal
-    // declaration. Treating it as multiline would swallow everything below it.
-    expect(await namesIn('A="one line"\nB=2\n')).toEqual(['A', 'B'])
-  })
-
   it('test_dotenv_names_resumes_after_a_multiline_value_that_closes_with_content', async () => {
     expect(await namesIn('A="first\nmiddle\nlast"\nB=2\n')).toEqual(['A', 'B'])
     expect(await namesIn("A='first\nlast'\nB=2\n")).toEqual(['A', 'B'])

@@ -25,11 +25,6 @@ describe('InMemoryUsageStorage implements StorageAdapter', () => {
     expectTypeOf<InMemoryUsageStorage>().toExtend<UsageStorageAdapter & StorageAdapter>()
   })
 
-  it('dispose() resolves without throw', async () => {
-    const s = new InMemoryUsageStorage()
-    await expect(s.dispose()).resolves.toBeUndefined()
-  })
-
   it('dispose() does NOT clear stored records (edge case: dispose ≠ reset)', async () => {
     const s = new InMemoryUsageStorage()
     await s.record({

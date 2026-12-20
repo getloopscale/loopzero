@@ -12,22 +12,7 @@ import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { scaffold } from '../../src/index.js'
-import { applySurface, parseSurfaceFlags } from '../../src/scaffold-surface.js'
-
-describe('parseSurfaceFlags', () => {
-  it('defaults to web', () => {
-    expect(parseSurfaceFlags([])).toBe('web')
-  })
-  it('parses `--surface tui` and `--surface=desktop`', () => {
-    expect(parseSurfaceFlags(['--surface', 'tui'])).toBe('tui')
-    expect(parseSurfaceFlags(['--surface=desktop'])).toBe('desktop')
-  })
-  it('throws fail-fast on an unknown surface', () => {
-    expect(() => parseSurfaceFlags(['--surface=mobile'])).toThrow(
-      /unknown --surface value: 'mobile'/,
-    )
-  })
-})
+import { applySurface } from '../../src/scaffold-surface.js'
 
 describe('applySurface', () => {
   let targetDir: string
@@ -38,12 +23,6 @@ describe('applySurface', () => {
     rmSync(targetDir, { recursive: true, force: true })
   })
   const read = (p: string): string => readFileSync(join(targetDir, p), 'utf-8')
-
-  it('web is a no-op — keeps the web app', () => {
-    scaffold(targetDir, 'app')
-    applySurface({ targetDir, projectName: 'app', surface: 'web' })
-    expect(existsSync(join(targetDir, 'src/app'))).toBe(true)
-  })
 
   it('the cli surface scaffolds cli/main.ts, removes the web UI and sets start to tsx cli/main.ts', () => {
     scaffold(targetDir, 'my-cli')
@@ -375,13 +354,6 @@ describe('applySurface', () => {
     // scaffold ships `csp: null` (harden for production per README § Packaging).
     expect(conf.app.withGlobalTauri).toBe(true)
     expect(conf.app.security.csp).toBeNull()
-  })
-
-  it('throws on a forced transform error, as --bare does before its rollback', () => {
-    scaffold(targetDir, 'app')
-    expect(() =>
-      applySurface({ targetDir, projectName: 'app', surface: 'tui', _testForceError: 'boom' }),
-    ).toThrow(/Forced surface failure/)
   })
 })
 

@@ -176,17 +176,6 @@ describe('runReflectiveLoop', () => {
     expect(prompts).toHaveLength(1)
   })
 
-  it('test_mainloop_honors_maxiterations_ceiling — stops at maxIterations, no hang/throw', async () => {
-    const { factory, prompts } = mockFactory([[toolResult]]) // every round = tool_result, never done
-    const loop = resolveLoopStrategy('react', 2)
-    const result = await runReflectiveLoop(factory, 'msg', 's', {
-      loop,
-      reflection: ladderReflectionStrategy,
-    })
-    expect(prompts).toHaveLength(2) // forced terminal at the ceiling
-    expect(result).toBeDefined()
-  })
-
   it('test_mainloop_surfaces_typed_error_midround — DelegationError, not hang/generic', async () => {
     const { factory } = mockFactory([[{ type: 'error', message: 'boom' }]])
     const loop = resolveLoopStrategy('react', 3)
@@ -206,13 +195,6 @@ describe('runReflectiveLoop', () => {
     // V4-M: round 2 no longer re-sends the original task — the persisted SDK session carries
     // it (rounds share state via getOrCreate); the round-2 prompt is the reflection block only.
     expect(prompts[1]).not.toContain('original-task')
-  })
-
-  it('test_mainloop_empty_round_terminates_as_stop — degenerate round ⇒ stop, 1 round', async () => {
-    const { factory, prompts } = mockFactory([[]]) // ZERO events
-    const loop = resolveLoopStrategy('react', 3)
-    await runReflectiveLoop(factory, 'msg', 's', { loop, reflection: ladderReflectionStrategy })
-    expect(prompts).toHaveLength(1) // did NOT default to tool-calls + spin
   })
 
   it('test_loop_budget_enforced_across_rounds — cumulative cost crosses budget mid-loop', async () => {

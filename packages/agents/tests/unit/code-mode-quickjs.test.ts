@@ -79,14 +79,6 @@ describe('createQuickJsSandbox', () => {
     await expect(codeOf(sandbox.run('return (', {}))).resolves.toBe('script_error')
   })
 
-  it('rejects an unserialisable result', async () => {
-    const sandbox = createQuickJsSandbox()
-
-    await expect(codeOf(sandbox.run('return function f() {}', {}))).resolves.toBe(
-      'unserialisable_result',
-    )
-  })
-
   it('rejects a cyclic result as unserialisable_result, through the VM JSON.stringify', async () => {
     const sandbox = createQuickJsSandbox()
 

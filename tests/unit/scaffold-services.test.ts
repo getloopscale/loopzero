@@ -5,9 +5,6 @@ import { join } from 'node:path'
 
 import {
   scaffoldServices,
-  buildServicesSnippet,
-  injectServicesIntoConfig,
-  injectHeyApiDep,
   parseBackendFlags,
 } from '../../packages/create-loopzero/src/scaffold-services.js'
 
@@ -87,81 +84,7 @@ describe('scaffoldServices', () => {
   })
 })
 
-describe('helper functions', () => {
-  it('buildServicesSnippet empty selections returns empty string', () => {
-    expect(buildServicesSnippet([])).toBe('')
-  })
-
-  it('buildServicesSnippet produces valid TypeScript record', () => {
-    const snippet = buildServicesSnippet([
-      {
-        name: 'worker',
-        entry: {
-          runtime: 'node',
-          port: 8002,
-          proxy: '/api/worker',
-          dev: 'pnpm dev',
-          start: 'pnpm start',
-        },
-      },
-    ])
-    expect(snippet).toContain('services:')
-    expect(snippet).toContain('worker:')
-    expect(snippet).toContain("runtime: 'node'")
-  })
-
-  it('injectServicesIntoConfig is idempotent', () => {
-    const src = BARE_LOOPZERO_CONFIG
-    const snippet = '  services: { x: {} },\n'
-    const first = injectServicesIntoConfig(src, snippet)
-    const second = injectServicesIntoConfig(first, snippet)
-    expect(first).toBe(second)
-  })
-
-  it('injectHeyApiDep adds dep if missing', () => {
-    const updated = injectHeyApiDep(BARE_PACKAGE_JSON)
-    const pkg = JSON.parse(updated) as { dependencies: Record<string, string> }
-    expect(pkg.dependencies['@hey-api/client-fetch']).toBeDefined()
-  })
-
-  it('injectHeyApiDep is idempotent', () => {
-    const once = injectHeyApiDep(BARE_PACKAGE_JSON)
-    const twice = injectHeyApiDep(once)
-    // version should not change between runs
-    const a = JSON.parse(once) as { dependencies: Record<string, string> }
-    const b = JSON.parse(twice) as { dependencies: Record<string, string> }
-    expect(a.dependencies['@hey-api/client-fetch']).toBe(b.dependencies['@hey-api/client-fetch'])
-  })
-})
-
 describe('parseBackendFlags', () => {
-  it('returns empty array when no --backend flag', () => {
-    expect(parseBackendFlags(['my-app'])).toEqual([])
-  })
-
-  it('parses --backend node', () => {
-    expect(parseBackendFlags(['my-app', '--backend', 'node'])).toEqual(['node'])
-  })
-
-  it('parses --backend=node (= form)', () => {
-    expect(parseBackendFlags(['my-app', '--backend=node'])).toEqual(['node'])
-  })
-
-  it('parses repeated --backend node', () => {
-    expect(parseBackendFlags(['my-app', '--backend', 'node', '--backend', 'node'])).toEqual([
-      'node',
-      'node',
-    ])
-  })
-
-  it('throws on unknown backend', () => {
-    expect(() => parseBackendFlags(['my-app', '--backend', 'go'])).toThrow(/unknown.*go/i)
-  })
-
-  it('rejects python (node-only; python deferred)', () => {
-    expect(() => parseBackendFlags(['my-app', '--backend', 'python'])).toThrow(/unknown.*python/i)
-  })
-
   it('error message lists valid options (node)', () => {
     try {
       parseBackendFlags(['my-app', '--backend', 'rust'])

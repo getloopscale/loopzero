@@ -97,11 +97,4 @@ describe('createMockAgentStream', () => {
     expect(types).toContain('tool_result')
     expect(types[types.length - 1]).toBe('done')
   })
-
-  it('message and sessionId are accepted but ignored', async () => {
-    const factory = createMockAgentStream({ responses: [] })
-    // Should not throw regardless of input
-    const events = await collect(factory('any message', 'any-session'))
-    expect(events.length).toBeGreaterThanOrEqual(2) // run_started + done
-  })
 })

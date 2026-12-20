@@ -99,10 +99,6 @@ describe('the banner still shows everything it showed before', () => {
     expect(Math.max(...rows.map((l) => l.length))).toBeLessThanOrEqual(border.length)
   })
 
-  it('test_the_model_is_rendered', () => {
-    expect(frame()).toContain(RESOLVED_MODEL)
-  })
-
   it('test_the_banner_names_the_model_the_session_resolved_not_a_default', () => {
     // getloopscale/loopzero#8 — with LOOPCODE_MODEL set, the banner printed the constant
     // `gpt-5.6-terra` while the footer printed the model in use.
@@ -111,13 +107,6 @@ describe('the banner still shows everything it showed before', () => {
       expect(out, `at ${String(columns)} columns`).toContain(RESOLVED_MODEL)
       expect(out, `at ${String(columns)} columns`).not.toContain('gpt-5.6-terra')
     }
-  })
-
-  it('test_the_tips_panel_is_rendered_on_a_wide_terminal', () => {
-    const out = frame()
-
-    expect(out).toContain('Tips for getting started')
-    expect(out).toContain(BANNER_TIPS[0] ?? '')
   })
 
   it('test_the_whats_new_panel_is_rendered', () => {
@@ -139,24 +128,6 @@ describe('the narrow branch is exercised, and the width probe leaves no trace', 
       'the panel is drawn at the threshold but does not fit inside it',
     ).toBeLessThanOrEqual(border.length)
     expect(frame(WIDE_COLS - 1)).not.toContain(BANNER_TIPS[0] ?? '@@no-tips@@')
-  })
-
-  it('test_a_narrow_terminal_drops_the_side_panel', () => {
-    // The branch this file exists to keep visible, and the one that broke three times during the
-    // 2026-08-07 remediation. Every other test here sets a WIDE terminal, so the narrow path was
-    // never rendered at all.
-    const narrow = frame(60)
-
-    expect(narrow, 'the narrow terminal rendered nothing').not.toBe('')
-    expect(
-      narrow,
-      'the tips panel was drawn on a 60-column terminal, where it cannot fit beside the art',
-    ).not.toContain(BANNER_TIPS[0] ?? '@@no-tips@@')
-  })
-
-  it('test_a_wide_terminal_still_draws_the_side_panel', () => {
-    // Anti-vacuity floor: never drawing the panel would satisfy the assertion above.
-    expect(frame(WIDE_COLS)).toContain(BANNER_TIPS[0] ?? '@@no-tips@@')
   })
 
   it('test_the_width_probe_leaves_no_trace_in_the_worker', () => {

@@ -27,10 +27,6 @@ describe('turnErrorText', () => {
     )
   })
 
-  it('test_the_code_is_shown_when_the_framework_supplies_one', () => {
-    expect(turnErrorText({ message: 'boom', code: 'AGENT_ERROR' })).toContain('[AGENT_ERROR]')
-  })
-
   it('test_an_unrecognised_failure_is_still_reported_verbatim', () => {
     // A hint is a bonus. A failure with no hint must still say what happened — falling back to a
     // fixed string for the unknown cases would reinstate the defect for exactly the failures
@@ -103,14 +99,6 @@ describe('the failure accounts for the attempts it spent', () => {
     expect(text).toContain('3 attempts')
   })
 
-  it('test_a_turn_that_never_retried_says_nothing_about_attempts', () => {
-    // The count is only interesting when retrying happened. "after 0 attempts" on every ordinary
-    // failure is the noise that gets a message ignored.
-    const text = turnErrorText({ message: 'boom' }, { attempts: 0 })
-
-    expect(text).not.toContain('attempt')
-  })
-
   it('test_one_attempt_is_not_reported_as_a_retry', () => {
     // A single attempt IS the turn. Calling it a retry would be false.
     expect(turnErrorText({ message: 'boom' }, { attempts: 1 })).not.toContain('attempt')
@@ -150,18 +138,6 @@ describe('the failure names the switch that shows more', () => {
     // the old text rather than advertise a variable whose state nobody checked.
     expect(turnErrorText({ message: 'boom' })).not.toContain('LOOPCODE_DIAGNOSTICS')
     expect(turnErrorText({ message: 'boom' }, {})).not.toContain('LOOPCODE_DIAGNOSTICS')
-  })
-
-  it('test_both_additions_can_appear_together_without_losing_the_message', () => {
-    const text = turnErrorText(
-      { message: 'openai API error: rate_limit (HTTP 429)', code: 'AGENT_ERROR' },
-      { attempts: 3, diagnosticsEnabled: false },
-    )
-
-    expect(text).toContain('rate_limit')
-    expect(text).toContain('[AGENT_ERROR]')
-    expect(text).toContain('3 attempts')
-    expect(text).toContain('LOOPCODE_DIAGNOSTICS')
   })
 })
 

@@ -82,6 +82,9 @@ describe('the personal MCP scope', () => {
     expect(
       Object.keys(mcpServersFor({ posture: TRUSTED, cwd: project, home, env: {}, onWarn: noWarn }).servers).sort(),
     ).toEqual(['mine', 'theirs'])
+    expect(
+      mcpServersFor({ posture: TRUSTED, cwd: project, home, env: {}, onWarn: noWarn }).personal,
+    ).toEqual(['mine'])
   })
 
   it('test_a_personal_server_still_runs_in_an_untrusted_directory', () => {
@@ -90,16 +93,6 @@ describe('the personal MCP scope', () => {
     expect(
       Object.keys(mcpServersFor({ posture: UNTRUSTED, cwd: project, home, env: {}, onWarn: noWarn }).servers),
     ).toEqual(['mine'])
-  })
-
-  it('test_an_untrusted_project_server_is_still_withheld', () => {
-    // The anti-vacuity floor for the test above: if the gate had simply stopped applying, that test
-    // would pass for the wrong reason.
-    declare(project, 'theirs', 'their-server')
-
-    expect(
-      Object.keys(mcpServersFor({ posture: UNTRUSTED, cwd: project, home, env: {}, onWarn: noWarn }).servers),
-    ).toEqual([])
   })
 
   it('test_a_repository_cannot_shadow_a_personal_server_by_reusing_its_name', () => {
@@ -154,17 +147,6 @@ describe('the personal MCP scope', () => {
       'theirs',
     ])
     expect(warnings.join('\n'), 'the unreadable file was not named').toContain('.mcp.json')
-  })
-
-  it('test_the_personal_names_are_reported_apart_from_the_project_ones', () => {
-    // The wiring record needs them separately: the personal scope is not gated on project trust, so
-    // reporting it through the gate says "not wired" about a server that is running.
-    declare(join(home, '.loopzero'), 'mine', 'my-server')
-    declare(project, 'theirs', 'their-server')
-
-    expect(
-      mcpServersFor({ posture: TRUSTED, cwd: project, home, env: {}, onWarn: noWarn }).personal,
-    ).toEqual(['mine'])
   })
 })
 

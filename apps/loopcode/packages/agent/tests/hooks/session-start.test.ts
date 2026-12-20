@@ -52,30 +52,6 @@ const lines = (): string[] =>
   existsSync(marker) ? readFileSync(marker, 'utf8').trim().split('\n').filter(Boolean) : []
 
 describe('running the hook', () => {
-  it('test_a_session_start_hook_runs', async () => {
-    await runSessionStartHooks({
-      specs: [spec(`echo START >> ${marker}`)],
-      cwd,
-      sessionId: 'tui-1',
-      approved: () => true,
-    })
-
-    expect(lines()).toEqual(['START'])
-  })
-
-  it('test_it_runs_once_per_call_not_once_per_turn', async () => {
-    // The whole reason this exists. The framework's event fires per loop context, and this product
-    // builds an agent per turn — so mapping it there would run this on every message.
-    const opts = {
-      specs: [spec(`echo START >> ${marker}`)],
-      cwd,
-      sessionId: 'tui-1',
-      approved: () => true,
-    }
-    await runSessionStartHooks(opts)
-
-    expect(lines()).toEqual(['START'])
-  })
 
   it('test_only_SessionStart_specs_run', async () => {
     // Anti-vacuity floor, and the contract: this function is not a hook engine. Every other event

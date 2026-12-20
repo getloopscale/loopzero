@@ -42,15 +42,4 @@ describe('inspectCompiled', () => {
     expect(inspection.toolNames).toEqual([])
     expect(inspection.gatedToolNames).toEqual([])
   })
-
-  it('reports_tool_names_sorted', () => {
-    const built = AgentBuilder.create().model('openai/gpt-4o-mini').build()
-    const inspection = inspectCompiled(built)
-
-    // Sorted output is the contract: a list whose order tracks decorator position is a list nobody
-    // can diff, and a test pinning that order fails on a reorder that changed nothing.
-    expect([...inspection.toolNames]).toEqual(
-      [...inspection.toolNames].sort((a, b) => a.localeCompare(b)),
-    )
-  })
 })

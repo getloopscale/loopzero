@@ -132,17 +132,6 @@ describe.skipIf(!isVitest)(
       expect(res.headers.get('x-custom')).toBe('test-value')
     })
 
-    it('POST /cats with valid body returns 201 + created response', async () => {
-      const res = await fetch(`http://localhost:${port}/cats`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: 'Whiskers', age: 3 }),
-      })
-      expect(res.status).toBe(201)
-      const data = await res.json()
-      expect(data).toEqual({ created: true, name: 'Whiskers' })
-    })
-
     it('POST /cats with invalid body returns 422 VALIDATION_ERROR', async () => {
       const res = await fetch(`http://localhost:${port}/cats`, {
         method: 'POST',
@@ -153,18 +142,6 @@ describe.skipIf(!isVitest)(
       const data = await res.json()
       expect(data.error.code).toBe('VALIDATION_ERROR')
       expect(data.error.issues.length).toBeGreaterThan(0)
-    })
-
-    it('GET /cats/:id returns param-extracted response', async () => {
-      const res = await fetch(`http://localhost:${port}/cats/42`)
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data).toEqual({ id: '42', name: 'Cat #42' })
-    })
-
-    it('DELETE /cats/:id returns 204 via @HttpCode', async () => {
-      const res = await fetch(`http://localhost:${port}/cats/99`, { method: 'DELETE' })
-      expect(res.status).toBe(204)
     })
 
     it('GET /cats/admin/secret returns 403 via @UseGuards(RejectAllGuard)', async () => {

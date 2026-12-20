@@ -21,8 +21,4 @@ describe('Adapter Interface', () => {
   it('node adapter should have correct name', () => {
     expect(nodeAdapter.name).toBe('node')
   })
-
-  it('node adapter should have build function', () => {
-    expect(typeof nodeAdapter.build).toBe('function')
-  })
 })

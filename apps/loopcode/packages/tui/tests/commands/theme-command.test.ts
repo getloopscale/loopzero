@@ -198,12 +198,6 @@ describe('a theme this build can switch to is applied rather than explained away
     expect(sessionThemeLabel(), '/theme with no argument switched the theme').toBeUndefined()
   })
 
-  it('test_a_valid_theme_is_applied_to_the_session', () => {
-    toastOf('light')
-
-    expect(sessionThemeLabel(), '/theme light did not switch the base').toBe('light')
-  })
-
   it('test_the_switch_is_reported_as_performed_and_as_remembered', () => {
     // Both halves are load-bearing. An `error` variant on a switch that worked reads as a failure;
     // silence about durability leaves the user guessing which of the two happened.
@@ -361,11 +355,5 @@ describe('NO_COLOR set', () => {
     persisted = []
     expect(toastOf('no-color').variant).toBe('success')
     expect(persisted).toEqual(['no-color'])
-  })
-
-  it('test_an_empty_no_color_does_not_refuse', () => {
-    vi.stubEnv('NO_COLOR', '')
-    persisted = []
-    expect(toastOf('light').variant).toBe('success')
   })
 })

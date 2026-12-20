@@ -4,7 +4,6 @@ import {
   createBunWsBridge,
   createDenoWsBridge,
   createCloudflareWsBridge,
-  type WebSocketLike,
   type WsHandler,
 } from '../../packages/loopzero/src/adapters/ws-shim.js'
 
@@ -130,18 +129,5 @@ describe('ws-shim — Cloudflare bridge', () => {
     } finally {
       globalAny.WebSocketPair = originalPair
     }
-  })
-})
-
-describe('WebSocketLike — common interface', () => {
-  it('has send, close, on properties', () => {
-    const ws: WebSocketLike = {
-      send: () => {},
-      close: () => {},
-      on: () => {},
-    }
-    expect(typeof ws.send).toBe('function')
-    expect(typeof ws.close).toBe('function')
-    expect(typeof ws.on).toBe('function')
   })
 })

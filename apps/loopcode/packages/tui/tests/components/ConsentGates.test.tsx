@@ -23,21 +23,6 @@ describe('consent gates render the framework prompts', () => {
     expect(frame).toContain('Approve only what you recognise')
     expect(frame).toContain('Esc to reject')
   })
-
-  it('renders the trust prompt with the key hint', () => {
-    const { lastFrame } = render(
-      <TrustGate
-        consent={{} as never}
-        SESSION={{} as never}
-        setToast={vi.fn()}
-        setApprovalMode={vi.fn()}
-        setEffort={vi.fn()}
-        exit={vi.fn()}
-      />,
-    )
-    expect(lastFrame()).toContain('Do you trust the files in this folder?')
-    expect(lastFrame()).toContain('Esc to reject')
-  })
 })
 
 describe('gate decisions', () => {

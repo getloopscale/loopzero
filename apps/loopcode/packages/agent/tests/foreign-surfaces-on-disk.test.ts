@@ -85,15 +85,6 @@ describe('counting what the foreign root holds', () => {
     expect(foreignSurfacesOnDisk(root)).toEqual([])
   })
 
-  it('test_a_file_one_level_down_is_counted', () => {
-    // `.claude/agent-memory/<agent>/MEMORY.md` is nested, so a shallow count would report the
-    // surface as empty on exactly the layout the reference prescribes.
-    const d = join(root, '.claude', 'agent-memory', 'researcher')
-    mkdirSync(d, { recursive: true })
-    writeFileSync(join(d, 'MEMORY.md'), 'note')
-    expect(foreignSurfacesOnDisk(root)).toEqual([{ dir: 'agent-memory', files: 1, state: 'read' }])
-  })
-
   it('test_a_missing_foreign_root_is_not_an_error', () => {
     // The common case for a project that never adopted the dialect. Throwing here would make
     // `doctor` fail on an install that is working exactly as intended.

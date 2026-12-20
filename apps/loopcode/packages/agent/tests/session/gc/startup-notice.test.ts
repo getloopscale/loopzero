@@ -35,12 +35,9 @@ describe('startupNoticeFor', () => {
     expect(startupNoticeFor({ started: false, reason: 'unspawnable' })).toContain('unspawnable')
   })
 
-  it('test_a_failed_spawn_is_reported', () => {
-    expect(startupNoticeFor({ started: false, reason: 'spawn-failed' })).toContain('spawn-failed')
-  })
-
   it('test_the_notice_names_the_subsystem', () => {
     // stderr carries every subsystem's diagnostics; a bare reason would not say whose it is.
     expect(startupNoticeFor({ started: false, reason: 'spawn-failed' })).toContain('[sessions gc]')
+    expect(startupNoticeFor({ started: false, reason: 'spawn-failed' })).toContain('spawn-failed')
   })
 })

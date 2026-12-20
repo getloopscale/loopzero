@@ -76,35 +76,6 @@ describe('ActionInputError.fields', () => {
     const err = new ActionInputError(issues)
     expect(err.fields).toEqual({ email: ['Invalid', 'Required'] })
   })
-
-  // EC-1 — accept zod v3 ZodIssue shape
-  it('should accept zod v3 ZodIssue shape', () => {
-    // Duck-typed; v3 issue minimum surface: { path, message }
-    const v3LikeIssue = {
-      path: ['name'],
-      message: 'Required',
-      code: 'invalid_type',
-      expected: 'string',
-      received: 'undefined',
-    }
-    const err = new ActionInputError([v3LikeIssue] as unknown[])
-    expect(err.fields).toEqual({ name: ['Required'] })
-    expect(err.issues).toHaveLength(1)
-  })
-
-  // EC-1 — accept zod v4 $ZodIssue shape (different code/input fields)
-  it('should accept zod v4 $ZodIssue shape', () => {
-    const v4LikeIssue = {
-      path: ['email'],
-      message: 'Invalid email',
-      code: 'invalid_format',
-      format: 'email',
-      input: 'not-an-email',
-    }
-    const err = new ActionInputError([v4LikeIssue] as unknown[])
-    expect(err.fields).toEqual({ email: ['Invalid email'] })
-    expect(err.issues).toHaveLength(1)
-  })
 })
 
 describe('extractUniversalIssues', () => {

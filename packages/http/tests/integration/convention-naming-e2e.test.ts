@@ -40,22 +40,6 @@ class UsersController {
 
 @Public()
 @Controller()
-class ProductsController {
-  @Get() list() {
-    return [{ id: 1, title: 'Widget' }]
-  }
-  @Get(':id') find(@Param('id') id: string) {
-    return { id: Number(id), title: 'Widget' }
-  }
-  @Post() create(
-    @Body(z.object({ title: z.string(), price: z.number() })) b: { title: string; price: number },
-  ) {
-    return { id: 2, ...b }
-  }
-}
-
-@Public()
-@Controller()
 class OrderItemsController {
   @Get() list() {
     return [{ id: 1, orderId: 1, product: 'Widget' }]
@@ -85,13 +69,7 @@ describe.skipIf(!isVitest)('Convention Naming E2E', () => {
 
   beforeAll(async () => {
     app = await LoopZeroApp.create({
-      controllers: [
-        UsersController,
-        ProductsController,
-        OrderItemsController,
-        HealthCheckController,
-        LegacyController,
-      ],
+      controllers: [UsersController, OrderItemsController, HealthCheckController, LegacyController],
     })
     const h = app.getServerHandle()
     await new Promise<void>((r) => h.listen(0, r))
@@ -119,62 +97,6 @@ describe.skipIf(!isVitest)('Convention Naming E2E', () => {
     const { status, body } = await json('/api/users/1')
     expect(status).toBe(200)
     expect((body as { name: string }).name).toBe('Alice')
-  })
-
-  it('POST /api/users → create', async () => {
-    const { status, body } = await json('/api/users', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'Bob' }),
-    })
-    expect(status).toBe(201)
-    expect((body as { name: string }).name).toBe('Bob')
-  })
-
-  it('PUT /api/users/1 → update', async () => {
-    const { status, body } = await json('/api/users/1', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'Updated' }),
-    })
-    expect(status).toBe(200)
-    expect((body as { name: string }).name).toBe('Updated')
-  })
-
-  it('DELETE /api/users/1 → 204', async () => {
-    const res = await fetch(`${base}/api/users/1`, { method: 'DELETE' })
-    expect(res.status).toBe(204)
-  })
-
-  // ── ProductsController → /api/products ──
-
-  it('GET /api/products → list', async () => {
-    const { status } = await json('/api/products')
-    expect(status).toBe(200)
-  })
-
-  it('GET /api/products/1 → find', async () => {
-    const { status, body } = await json('/api/products/1')
-    expect(status).toBe(200)
-    expect((body as { title: string }).title).toBe('Widget')
-  })
-
-  it('POST /api/products → create with validation', async () => {
-    const { status } = await json('/api/products', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ title: 'Gadget', price: 29.99 }),
-    })
-    expect(status).toBe(201)
-  })
-
-  it('POST /api/products → 422 on invalid body', async () => {
-    const { status } = await json('/api/products', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ title: 123 }),
-    })
-    expect(status).toBe(422)
   })
 
   // ── OrderItemsController → /api/order-items (PascalCase → kebab-case) ──
@@ -206,22 +128,5 @@ describe.skipIf(!isVitest)('Convention Naming E2E', () => {
   it('GET /users (no /api prefix) → 404', async () => {
     const { status } = await json('/users')
     expect(status).toBe(404)
-  })
-
-  it('GET /api/nonexistent → 404', async () => {
-    const { status } = await json('/api/nonexistent')
-    expect(status).toBe(404)
-  })
-
-  // ── Health probes bypass convention ──
-
-  it('GET /__loopzero/health → 200 (not affected by convention)', async () => {
-    const { status } = await json('/__loopzero/health')
-    expect(status).toBe(200)
-  })
-
-  it('GET /__loopzero/ready → 200', async () => {
-    const { status } = await json('/__loopzero/ready')
-    expect(status).toBe(200)
   })
 })

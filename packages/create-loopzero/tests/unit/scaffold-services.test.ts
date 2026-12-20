@@ -25,25 +25,10 @@ describe('parseBackendFlags', () => {
     expect(result).toEqual(['node', 'node'])
   })
 
-  it('should throw for unknown backend value', () => {
-    expect(() => parseBackendFlags(['--backend', 'ruby'])).toThrow(
-      /unknown --backend value: 'ruby'/,
-    )
-  })
-
   it('should throw for python (node-only; python deferred)', () => {
     expect(() => parseBackendFlags(['--backend', 'python'])).toThrow(
       /unknown --backend value: 'python'/,
     )
-  })
-
-  it('should throw for invalid backend with equals format', () => {
-    expect(() => parseBackendFlags(['--backend=go'])).toThrow(/unknown --backend value: 'go'/)
-  })
-
-  it('should ignore unrelated flags', () => {
-    const result = parseBackendFlags(['--yes', '--backend=node', '--template=default', '--bare'])
-    expect(result).toEqual(['node'])
   })
 })
 

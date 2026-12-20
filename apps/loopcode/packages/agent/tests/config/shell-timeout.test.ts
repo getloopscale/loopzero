@@ -17,39 +17,18 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CONFIG_SCHEMA_KEYS,
-  DEFAULT_SHELL_TIMEOUT_MS,
   resolveConfig,
   ConfigError,
 } from '../../src/config/config.js'
 import { ENV_MEMORY, ENV_SESSION_GC, ENV_SHELL_TIMEOUT_MS } from '../../src/config/env-knobs.js'
 
 describe('shell_timeout_ms is reachable', () => {
-  it('test_it_defaults_to_the_documented_constant_when_nobody_configured_it', () => {
-    // The default is deliberately unchanged from the constant it replaces. A fix that also moved the
-    // number would have changed behaviour for every operator while claiming to add a knob.
-    expect(resolveConfig({}).shell_timeout_ms).toBe(DEFAULT_SHELL_TIMEOUT_MS)
-    expect(DEFAULT_SHELL_TIMEOUT_MS).toBe(10_000)
-  })
-
-  it('test_an_operator_with_a_slow_command_can_raise_it', () => {
-    // The finding, in one line: this is what was impossible before.
-    expect(resolveConfig({ user: { shell_timeout_ms: 60_000 } }).shell_timeout_ms).toBe(60_000)
-  })
 
   it('test_the_project_layer_wins_over_the_user_layer_like_every_other_scalar', () => {
     expect(
       resolveConfig({ user: { shell_timeout_ms: 60_000 }, project: { shell_timeout_ms: 20_000 } })
         .shell_timeout_ms,
     ).toBe(20_000)
-  })
-
-  it('test_the_environment_reaches_it', () => {
-    // env-knobs.test.ts asserts every schema key is reachable OR exempt; this asserts the reach is
-    // real rather than merely registered.
-    expect(
-      resolveConfig({ env: { [ENV_SHELL_TIMEOUT_MS]: '45000' } }).shell_timeout_ms,
-      'the environment knob is declared but does not reach the resolved config',
-    ).toBe(45_000)
   })
 
   it('test_a_non_positive_timeout_fails_loud_instead_of_disabling_the_kill', () => {

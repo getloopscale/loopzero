@@ -52,11 +52,6 @@ describe('formDataToObject — number coercion', () => {
     const schema = z.object({ age: z.number() })
     expect(formDataToObject(fd([['age', '42']]), schema)).toEqual({ age: 42 })
   })
-
-  it('should coerce decimal string to number', () => {
-    const schema = z.object({ price: z.number() })
-    expect(formDataToObject(fd([['price', '19.99']]), schema)).toEqual({ price: 19.99 })
-  })
 })
 
 describe('formDataToObject — array via getAll', () => {

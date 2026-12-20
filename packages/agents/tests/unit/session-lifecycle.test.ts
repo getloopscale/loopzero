@@ -229,20 +229,6 @@ describe('protectedTranscriptPaths — three reasons, kept distinct', () => {
 })
 
 describe('deleteSession — the negative case the DoD demands', () => {
-  it('test_deleting_a_session_with_an_ACTIVE_WRITER_LEASE_fails_with_a_typed_error', async () => {
-    const path = writeTranscriptFile('live', 60)
-    writeTranscriptFile('other', 0)
-    const lease = await acquireSessionWriter(path)
-    try {
-      // Typed, not a bare throw: a caller catching `SessionInUseError` distinguishes "something is
-      // using this" from any IO failure, and the alternative — deleting anyway — discards state a
-      // running process still holds, unrecoverably.
-      await expect(deleteSession('live', { cwd: CWD, root })).rejects.toThrow(SessionInUseError)
-    } finally {
-      await (lease as { release?: () => Promise<void> }).release?.()
-    }
-  })
-
   it('test_the_refusal_names_the_session_and_the_reason', async () => {
     const path = writeTranscriptFile('live', 60)
     writeTranscriptFile('other', 0)

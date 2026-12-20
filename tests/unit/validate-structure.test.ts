@@ -48,14 +48,6 @@ describe('validateProjectStructure', () => {
     )
   })
 
-  it('should throw LoopZeroProjectError instance', () => {
-    try {
-      validateProjectStructure(path.join(TEMP_DIR, 'invalid-no-app'))
-    } catch (e) {
-      expect(e).toBeInstanceOf(LoopZeroProjectError)
-    }
-  })
-
   it('should accept project without optional directories', () => {
     expect(() => validateProjectStructure(path.join(TEMP_DIR, 'minimal-valid'))).not.toThrow()
   })

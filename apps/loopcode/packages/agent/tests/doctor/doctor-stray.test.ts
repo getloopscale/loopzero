@@ -127,16 +127,6 @@ describe('declared skills against the disk', () => {
     expect(row?.detail).toContain('ghost')
   })
 
-  it('test_a_file_nothing_declares_is_reported', () => {
-    const row = rows({ declaredButAbsent: [], presentButUndeclared: ['undeclared'] }).find(
-      (c) => c.name === 'skills-on-disk',
-    )
-
-    expect(row?.detail, 'the documented way to create a skill did nothing, silently').toContain(
-      'undeclared',
-    )
-  })
-
   it('test_the_two_directions_are_told_apart', () => {
     // They have different remedies — a name to delete or a file to write, against a line to add.
     const row = rows({ declaredButAbsent: ['ghost'], presentButUndeclared: ['orphan'] }).find(

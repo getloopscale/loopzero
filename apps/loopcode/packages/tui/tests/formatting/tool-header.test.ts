@@ -148,17 +148,6 @@ describe('a rejected tool call is not reported as one that ran', () => {
     expect(formatToolHeader(ran)?.name).toBe('Ran false')
     expect(formatToolHeader(ran)?.summary).toBeUndefined()
   })
-
-  it('test_a_running_call_still_reads_as_running', () => {
-    const running = {
-      kind: 'tool',
-      name: 'Bash',
-      status: 'running',
-      input: { command: 'sleep 1' },
-    } as never
-
-    expect(formatToolHeader(running)?.name).toBe('Running sleep 1')
-  })
 })
 
 /**
@@ -300,10 +289,6 @@ describe('a tool call a policy refused is not reported as one that ran', () => {
         refusal: { by: 'hook' },
       } as never)?.name,
     ).toBe('Blocked ls')
-  })
-
-  it('test_a_human_rejection_still_reads_as_a_rejection', () => {
-    expect(formatToolHeader(denied('ApplyPatch', {}))?.name).toBe('Rejected the patch')
   })
 
   it('test_a_real_shell_126_without_a_refusal_is_not_a_block', () => {

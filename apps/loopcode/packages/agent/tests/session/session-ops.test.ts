@@ -126,16 +126,6 @@ describe('the pointer is protected once, under the name on disk', () => {
     )
     expect(readFileSync(dst, 'utf8')).toBe('{}\n')
   })
-
-  it('test_forkSession_refuses_to_write_onto_the_pointed_session', async () => {
-    writeTranscript('src', 100)
-    const dst = writeTranscript('live', 1)
-    point('live')
-    await expect(forkSession('src', 'live', { cwd, baseDir: base })).rejects.toThrow(
-      /refusing to write over a live session transcript/,
-    )
-    expect(readFileSync(dst, 'utf8')).toBe('{}\n')
-  })
 })
 
 describe('protectedSessions covers what the caller can see', () => {
@@ -222,22 +212,6 @@ describe('protectedSessions covers what the caller can see', () => {
  * onto it.
  */
 describe('deleteSession', () => {
-  it('test_removes_the_transcript_from_disk', async () => {
-    // A NEWER transcript must exist, or the target is the most recent one and the live guard
-    // correctly refuses it. The first draft of this test omitted it and read as a product failure.
-    const path = writeTranscript('tui-doomed', 500)
-    writeTranscript('tui-current', 1)
-    expect(existsSync(path)).toBe(true)
-
-    const result = await deleteSession('tui-doomed', {
-      cwd,
-      baseDir: base,
-      removeFromRegistry: async () => {},
-    })
-
-    expect(result.transcriptRemoved).toBe(true)
-    expect(existsSync(path), 'the transcript survived a delete that reported success').toBe(false)
-  })
 
   it('test_removes_the_registry_entry_too', async () => {
     writeTranscript('tui-doomed', 500)

@@ -24,11 +24,6 @@ import { translateSettings } from '../../src/config/settings-json.js'
 const OURS = { ownKeys: CONFIG_SCHEMA_KEYS, foreignRoot: false, hooksDelivery: 'ours' } as const
 
 describe('the hooks shape a settings.json may carry', () => {
-  it('test_a_flat_array_is_refused_by_name', () => {
-    expect(() => translateSettings({ hooks: [{ event: 'Stop', command: 'x' }] }, OURS)).toThrow(
-      /hooks/,
-    )
-  })
 
   it('test_the_refusal_shows_the_shape_that_works', () => {
     // Naming the defect without naming the fix would leave the operator exactly where the SDK's
@@ -39,6 +34,7 @@ describe('the hooks shape a settings.json may carry', () => {
     } catch (err) {
       said = (err as Error).message
     }
+    expect(said).toMatch(/hooks/)
     expect(said).toContain('"Stop"')
     expect(said).toContain('type')
     expect(said).toContain('command')

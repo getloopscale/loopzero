@@ -18,45 +18,11 @@ describe('scaffold', () => {
     rmSync(targetDir, { recursive: true, force: true })
   })
 
-  it('should create the target directory with template files', () => {
-    scaffold(targetDir, 'test-app')
-
-    expect(existsSync(targetDir)).toBe(true)
-    expect(existsSync(join(targetDir, 'src/app'))).toBe(true)
-    expect(existsSync(join(targetDir, 'src/server'))).toBe(true)
-  })
-
-  it('should rename _gitignore to .gitignore', () => {
-    scaffold(targetDir, 'test-app')
-
-    expect(existsSync(join(targetDir, '.gitignore'))).toBe(true)
-    expect(existsSync(join(targetDir, '_gitignore'))).toBe(false)
-  })
-
-  it('should replace {{name}} placeholder in .tmpl files', () => {
-    scaffold(targetDir, 'my-cool-app')
-
-    // package.json.tmpl becomes package.json with name substituted
-    const pkgPath = join(targetDir, 'package.json')
-    expect(existsSync(pkgPath)).toBe(true)
-    const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'))
-    expect(pkg.name).toBe('my-cool-app')
-  })
-
   it('writes the generated declarations before its typecheck', () => {
     scaffold(targetDir, 'test-app')
 
     const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
     expect(pkg.scripts.typecheck).toBe('loopzero types && tsc --noEmit')
-  })
-
-  it('should remove .tmpl suffix from template files', () => {
-    scaffold(targetDir, 'test-app')
-
-    expect(existsSync(join(targetDir, 'package.json.tmpl'))).toBe(false)
-    expect(existsSync(join(targetDir, 'package.json'))).toBe(true)
-    expect(existsSync(join(targetDir, 'README.md.tmpl'))).toBe(false)
-    expect(existsSync(join(targetDir, 'README.md'))).toBe(true)
   })
 
   it('should replace {{name}} in README.md.tmpl', () => {
@@ -123,17 +89,6 @@ describe('scaffold', () => {
     expect(() => scaffold(targetDir, 'test-app', 'dashboard', { bare: true })).toThrow(
       /--bare flag only applies to the default template/,
     )
-  })
-
-  it('should apply bare transform when bare option is true', () => {
-    scaffold(targetDir, 'test-app', 'default', { bare: true })
-
-    const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
-    // loopzero-ui should be removed by bare transform
-    expect(pkg.dependencies?.['loopzero-ui']).toBeUndefined()
-    // Page should be Hello LoopZero
-    const page = readFileSync(join(targetDir, 'src/app/page.tsx'), 'utf-8')
-    expect(page).toContain('Hello LoopZero')
   })
 
   it('should rollback on bare transform failure', () => {

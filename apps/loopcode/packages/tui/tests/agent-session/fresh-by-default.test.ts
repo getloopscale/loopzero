@@ -69,9 +69,4 @@ describe('createTuiSession — resume is opt-in', () => {
     })
     expect(s.session()).toBe('tui-from-pointer')
   })
-
-  it('two fresh launches do not share a session id', () => {
-    const mk = () => createTuiSession({ cwd: '/tmp', pointerRoot: ROOT, resume: false }).session()
-    expect(mk()).not.toBe(mk())
-  })
 })

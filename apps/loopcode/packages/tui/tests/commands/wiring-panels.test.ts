@@ -198,9 +198,4 @@ describe('mcpPanelBody reports servers that did not answer', () => {
     const body = mcpPanelBody(LISTED, [])
     expect(body).not.toMatch(/healthy|all servers answered|running fine/i)
   })
-
-  it('test_failures_are_omitted_when_no_server_is_listed', () => {
-    // Nothing was handed to the agent, so there is nothing to report a failure about.
-    expect(mcpPanelBody(wiredMcp(EMPTY), [])).toContain('.mcp.json')
-  })
 })

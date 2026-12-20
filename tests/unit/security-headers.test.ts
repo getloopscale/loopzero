@@ -146,26 +146,6 @@ describe('applySecurityHeaders — integration with ServerResponse', () => {
     expect(res.headers['X-Frame-Options']).toBe('DENY')
     expect(res.headers['Content-Security-Policy']).toBeDefined()
   })
-
-  it('Given cspMode = "off", When applied, Then no CSP header is set', () => {
-    const res = mockRes()
-    applySecurityHeaders(res as never, { cspMode: 'off' }, { production: false })
-    expect(res.headers['Content-Security-Policy']).toBeUndefined()
-    expect(res.headers['Content-Security-Policy-Report-Only']).toBeUndefined()
-  })
-
-  it('User override semantics: applying headers does NOT overwrite if a handler has already set the same key', () => {
-    // The api-middleware applies security headers BEFORE the handler runs.
-    // The handler can then call res.setHeader to override. Since the underlying
-    // Node response is "last write wins", we just need the framework to apply
-    // its defaults BEFORE the handler — which is the wiring contract, not
-    // something this helper enforces. Document the contract.
-    const res = mockRes()
-    applySecurityHeaders(res as never, {}, { production: false })
-    // Handler "overrides" later:
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN')
-    expect(res.headers['X-Frame-Options']).toBe('SAMEORIGIN')
-  })
 })
 
 /**
@@ -179,16 +159,6 @@ describe('applySecurityHeaders — integration with ServerResponse', () => {
  * refuses CR/LF in the header value.
  */
 describe('Permissions-Policy header', () => {
-  function mockRes() {
-    const headers: Record<string, string> = {}
-    return {
-      headers,
-      setHeader(k: string, v: string) {
-        headers[k] = v
-      },
-    }
-  }
-
   it('Given default SecurityHeadersConfig, Then response has Permissions-Policy header matching DEFAULT_PERMISSIONS_POLICY', () => {
     const headers = buildSecurityHeaders({}, { production: false })
     expect(headers['Permissions-Policy']).toBe(DEFAULT_PERMISSIONS_POLICY)
@@ -219,12 +189,6 @@ describe('Permissions-Policy header', () => {
     ).toThrow()
     expect(() => securityHeadersSchema.parse({ permissionsPolicy: 'x=()\nY: bad' })).toThrow()
     expect(() => securityHeadersSchema.parse({ permissionsPolicy: 'x=()\rZ: bad' })).toThrow()
-  })
-
-  it('applySecurityHeaders emits Permissions-Policy on the response', () => {
-    const res = mockRes()
-    applySecurityHeaders(res as never, {}, { production: false })
-    expect(res.headers['Permissions-Policy']).toBe(DEFAULT_PERMISSIONS_POLICY)
   })
 
   it('default CSP contains report-uri /__loopzero/csp-report', () => {

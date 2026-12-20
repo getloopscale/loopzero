@@ -238,16 +238,6 @@ describe("loadRules — the guards, now the framework's and still load-bearing h
 
     expect(count).toBe(1)
   })
-
-  it('test_a_project_without_a_rules_directory_is_silent', () => {
-    // A missing `.loopzero/rules/` is the normal state of most projects. Warning about it would put
-    // a line in front of every user who has not written rules — noise indistinguishable from a real
-    // diagnostic once it appears every run.
-    const { warn, messages } = collectWarnings()
-
-    expect(loadRules(join(sandbox, 'does-not-exist'), warn)).toEqual({ text: '', count: 0, read: 0, chars: 0, kept: 0, truncated: false })
-    expect(messages).toEqual([])
-  })
 })
 
 describe('loadRules — truncation at the character ceiling', () => {

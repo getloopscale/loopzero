@@ -35,10 +35,6 @@ describe('the typed-error contract holds on every path', () => {
     expect(readImageAttachment(path).mimeType).toBe('image/png')
   })
 
-  it('test_a_missing_file_is_the_typed_error', () => {
-    expect(() => readImageAttachment(join(dir, 'nope.png'))).toThrow(ImageAttachError)
-  })
-
   it('test_a_directory_named_like_an_image_is_the_typed_error', () => {
     // `statSync` succeeds on a directory, so the size check passes and the READ is what fails —
     // with EISDIR, which used to leave this function as an untyped Error.
@@ -55,6 +51,7 @@ describe('the typed-error contract holds on every path', () => {
     expect(() => readImageAttachment(join(dir, 'nope.png'))).toThrow(
       expect.objectContaining({ code: 'not_found' }),
     )
+    expect(() => readImageAttachment(join(dir, 'nope.png'))).toThrow(ImageAttachError)
   })
 
   it('test_the_cap_is_inclusive_and_one_byte_over_is_refused', () => {

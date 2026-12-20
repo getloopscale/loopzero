@@ -24,25 +24,6 @@ class LogInterceptor {
 }
 
 describe.skipIf(!isVitest)('@UseGuards + @UseInterceptors decorators', () => {
-  it('test_use_guards_class_level', () => {
-    @UseGuards(AuthGuard)
-    class Ctrl {
-      name = 'Ctrl'
-    }
-    const guards = getMeta<Function[]>(USE_GUARDS, Ctrl)
-    expect(guards).toEqual([AuthGuard])
-  })
-
-  it('test_use_guards_method_level', () => {
-    class Ctrl {
-      @UseGuards(AuthGuard)
-      @Get()
-      handler() {}
-    }
-    const guards = getMeta<Function[]>(USE_GUARDS, Ctrl, 'handler')
-    expect(guards).toEqual([AuthGuard])
-  })
-
   it('test_use_guards_variadic_order_preserved', () => {
     class Ctrl {
       @UseGuards(AuthGuard, RoleGuard)

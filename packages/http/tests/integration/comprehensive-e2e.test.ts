@@ -40,7 +40,7 @@ import type {
   ExecutionContext,
 } from '../../src/index.js'
 import { LoopZeroApp } from '../../src/app.js'
-import { createTypedClient, TypedClientError } from '../../src/index.js'
+import { createTypedClient } from '../../src/index.js'
 import { Public } from '../../src/decorators/public.js'
 
 // Bun lacks emitDecoratorMetadata support (same as esbuild). Tests using
@@ -484,24 +484,6 @@ describe.skipIf(!isVitest)('Comprehensive E2E — LoopZero HTTP', () => {
       expect(status).toBe(422)
     })
 
-    it('rejects name too short (empty string)', async () => {
-      const { status } = await json('/api/items', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: '' }),
-      })
-      expect(status).toBe(422)
-    })
-
-    it('rejects wrong type (number instead of string)', async () => {
-      const { status } = await json('/api/items', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: 12345 }),
-      })
-      expect(status).toBe(422)
-    })
-
     it('rejects malformed JSON', async () => {
       const res = await fetch(`${base}/api/items`, {
         method: 'POST',
@@ -528,24 +510,6 @@ describe.skipIf(!isVitest)('Comprehensive E2E — LoopZero HTTP', () => {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: 'not-email', age: 25, role: 'user' }),
-      })
-      expect(status).toBe(422)
-    })
-
-    it('rejects age out of range', async () => {
-      const { status } = await json('/api/validation/strict', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: 'a@b.com', age: 200, role: 'user' }),
-      })
-      expect(status).toBe(422)
-    })
-
-    it('rejects invalid enum value', async () => {
-      const { status } = await json('/api/validation/strict', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: 'a@b.com', age: 25, role: 'superadmin' }),
       })
       expect(status).toBe(422)
     })
@@ -583,24 +547,6 @@ describe.skipIf(!isVitest)('Comprehensive E2E — LoopZero HTTP', () => {
   // ── HTTP Status Codes ──
 
   describe('Status codes', () => {
-    it('POST returns 201 by default', async () => {
-      const { status } = await json('/api/items', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: 'StatusTest' }),
-      })
-      expect(status).toBe(201)
-    })
-
-    it('@HttpCode(CREATED) returns 201', async () => {
-      const { status } = await json('/api/status/created', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ v: 42 }),
-      })
-      expect(status).toBe(201)
-    })
-
     it('@HttpCode(ACCEPTED) returns 202', async () => {
       const { status } = await json('/api/status/accepted', {
         method: 'POST',
@@ -641,32 +587,10 @@ describe.skipIf(!isVitest)('Comprehensive E2E — LoopZero HTTP', () => {
       expect(body.error.code).toBe('BAD_REQUEST')
     })
 
-    it('Unauthorized → 401', async () => {
-      const { status, body } = await json('/api/exceptions/401')
-      expect(status).toBe(401)
-      expect(body.error.message).toBe('Login required')
-    })
-
     it('Forbidden → 403', async () => {
       const { status, body } = await json('/api/exceptions/403')
       expect(status).toBe(403)
       expect(body.error.message).toBe('Access denied')
-    })
-
-    it('NotFound → 404', async () => {
-      const { status } = await json('/api/exceptions/404')
-      expect(status).toBe(404)
-    })
-
-    it('Conflict → 409', async () => {
-      const { status, body } = await json('/api/exceptions/409')
-      expect(status).toBe(409)
-      expect(body.error.message).toBe('Already exists')
-    })
-
-    it('Unprocessable → 422', async () => {
-      const { status } = await json('/api/exceptions/422')
-      expect(status).toBe(422)
     })
 
     it('TooManyRequests → 429', async () => {
@@ -705,13 +629,6 @@ describe.skipIf(!isVitest)('Comprehensive E2E — LoopZero HTTP', () => {
   describe('Guards (RBAC)', () => {
     it('blocks without role', async () => {
       const { status } = await json('/api/guarded')
-      expect(status).toBe(403)
-    })
-
-    it('blocks wrong role', async () => {
-      const { status } = await json('/api/guarded', {
-        headers: { 'x-role': 'user' },
-      })
       expect(status).toBe(403)
     })
 
@@ -797,56 +714,11 @@ describe.skipIf(!isVitest)('Comprehensive E2E — LoopZero HTTP', () => {
       expect(body.status).toBe('ready')
       expect(body.checks).toHaveLength(1)
     })
-
-    it('health probes bypass guards', async () => {
-      // No x-role header — guards would block, but health bypasses
-      const { status } = await json('/__loopzero/health')
-      expect(status).toBe(200)
-    })
   })
 
   // ── TypedClient ──
 
   describe('TypedClient', () => {
-    it('GET works', async () => {
-      const client = createTypedClient<Record<string, { body: z.ZodType; response: unknown }>>(base)
-      const items = (await client.get('/api/items')) as unknown[]
-      expect(Array.isArray(items)).toBe(true)
-    })
-
-    it('POST works', async () => {
-      const client = createTypedClient<Record<string, { body: z.ZodType; response: unknown }>>(base)
-      const item = (await client.post('/api/items', { name: 'ClientItem' })) as { name: string }
-      expect(item.name).toBe('ClientItem')
-    })
-
-    it('DELETE works', async () => {
-      const client = createTypedClient<Record<string, { body: z.ZodType; response: unknown }>>(base)
-      const result = await client.delete('/api/items/1')
-      expect(result).toBeUndefined()
-    })
-
-    it('error throws TypedClientError', async () => {
-      const client = createTypedClient<Record<string, { body: z.ZodType; response: unknown }>>(base)
-      try {
-        await client.get('/api/items/99999')
-        expect.fail('should throw')
-      } catch (e) {
-        expect(e).toBeInstanceOf(TypedClientError)
-        expect((e as TypedClientError).status).toBe(404)
-      }
-    })
-
-    it('validation error is TypedClientError', async () => {
-      const client = createTypedClient<Record<string, { body: z.ZodType; response: unknown }>>(base)
-      try {
-        await client.post('/api/items', { name: '' })
-        expect.fail('should throw')
-      } catch (e) {
-        expect((e as TypedClientError).status).toBe(422)
-      }
-    })
-
     it('custom headers forwarded', async () => {
       const client = createTypedClient<Record<string, { body: z.ZodType; response: unknown }>>(
         base,

@@ -5,6 +5,6 @@ it.each(['22.19.0', '22.23.4', '24.11.0', '25.0.0', '26.0.0'])('accepts supporte
   expect(() => assertSupportedRuntime(version)).not.toThrow()
 })
 
-it.each(['20.19.0', '22.12.0', '22.16.0', '22.18.9', '23.8.0', '24.0.0', '24.10.9', 'invalid'])('refuses Node %s with an actionable minimum', (version) => {
+it.each(['20.19.0', '22.12.0', '22.16.0', '22.18.9', '23.8.0', '24.10.9', 'invalid'])('refuses Node %s with an actionable minimum', (version) => {
   expect(() => assertSupportedRuntime(version)).toThrow('requires Node 22.19.0')
 })

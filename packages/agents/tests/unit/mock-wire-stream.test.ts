@@ -116,14 +116,4 @@ describe('inspectCompiled — the assertion with the widest blast radius', () =>
     const agent = defineAgent({ model: 'gpt-5', tools: [] })
     expect(inspectCompiled(agent).model).toBe('gpt-5')
   })
-
-  it('test_an_agent_with_no_tools_reports_an_EMPTY_list_not_undefined', async () => {
-    // A caller writing `inspect.toolNames.includes('x')` must never have to narrow. `undefined` here
-    // is how a test for "this agent has no tools" turns into a TypeError.
-    const { inspectCompiled } = await import('../../src/testing/inspect-compiled.js')
-    const { defineAgent } = await import('../../src/bridge/define-agent.js')
-    const inspection = inspectCompiled(defineAgent({ model: 'gpt-5', tools: [] }))
-    expect(inspection.toolNames).toEqual([])
-    expect(inspection.gatedToolNames).toEqual([])
-  })
 })

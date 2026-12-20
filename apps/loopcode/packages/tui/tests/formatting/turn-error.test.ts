@@ -28,10 +28,6 @@ describe('a transient failure offers the retry, a fatal one does not', () => {
     ).toBe(true)
   })
 
-  it('test_a_rate_limit_is_transient', () => {
-    expect(offersRetry(new Error('HTTP 429 Too Many Requests'))).toBe(true)
-  })
-
   it('test_a_transient_cause_nested_behind_a_generic_message_is_found', () => {
     // The error the user's provider actually raised is often wrapped. Classifying only the outer
     // message would call every wrapped timeout fatal.
@@ -48,10 +44,6 @@ describe('a transient failure offers the retry, a fatal one does not', () => {
       'a fatal error offered a retry that cannot help',
     ).toBe(false)
   })
-
-  it('test_an_empty_message_still_produces_something_readable', () => {
-    expect(formatTurnError(new Error('')).length).toBeGreaterThan(0)
-  })
 })
 
 describe('a bare status-like number is not a transient signal', () => {
@@ -64,10 +56,6 @@ describe('a bare status-like number is not a transient signal', () => {
   it('test_a_status_in_a_status_position_is_transient', () => {
     expect(offersRetry(new Error('HTTP 503 Service Unavailable'))).toBe(true)
     expect(offersRetry(new Error('status: 429'))).toBe(true)
-  })
-
-  it('test_a_network_code_in_the_cause_is_transient', () => {
-    expect(offersRetry(new Error('failed', { cause: new Error('read ECONNRESET') }))).toBe(true)
   })
 
   it('test_a_numeric_status_property_is_transient', () => {

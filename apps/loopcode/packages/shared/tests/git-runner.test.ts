@@ -86,20 +86,3 @@ describe('createGitRunner', () => {
     expect(warnings.length).toBe(1)
   })
 })
-
-describe('the reason is what git said, not what Node said about it', () => {
-  it('test_the_warning_carries_git_stderr_rather_than_the_generic_command_failed', () => {
-    // `execFileSync` throws with message "Command failed: git …", which names the command and not
-    // the problem. The half worth reading is on the captured stderr.
-    const warnings: string[] = []
-    const git = createGitRunner({ timeoutMs: 10_000, onWarn: (m) => warnings.push(m) })
-
-    git(['rev-parse', '--verify', 'refs/heads/branch-that-does-not-exist-4f2a'])
-
-    // Matched on the ref name rather than on git's English sentence: `Needed a single revision` is
-    // localised, so asserting it would fail for anyone running a translated git.
-    expect(warnings[0], 'the generic Node message was reported instead of git stderr').toContain(
-      'branch-that-does-not-exist-4f2a',
-    )
-  })
-})

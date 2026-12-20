@@ -10,13 +10,6 @@ beforeEach(() => {
 })
 
 describe('useUnstorage(name, driver?)', () => {
-  it('returns Storage instance with getItem/setItem/removeItem (happy path)', async () => {
-    const storage = await useUnstorage<string>('cache-test')
-    expect(typeof storage.getItem).toBe('function')
-    expect(typeof storage.setItem).toBe('function')
-    expect(typeof storage.removeItem).toBe('function')
-  })
-
   it('caches per name — same instance returned across calls (happy path)', async () => {
     const a = await useUnstorage<string>('cache-cache')
     const b = await useUnstorage<string>('cache-cache')

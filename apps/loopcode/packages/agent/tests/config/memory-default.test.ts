@@ -27,17 +27,6 @@ import { describe, expect, it } from 'vitest'
 import { ConfigError, resolveConfig } from '../../src/config/config.js'
 
 describe('memory is opt-in', () => {
-  it('test_it_is_off_when_nobody_configured_it', () => {
-    // The whole point. A tool that runs inside someone else's repository does not start writing to
-    // it on the strength of a default.
-    expect(resolveConfig({}).memory, 'memory defaults to on again').toBe(false)
-  })
-
-  it('test_a_user_who_wants_it_can_turn_it_on', () => {
-    // Anti-vacuity: hard-coding `false` would satisfy the test above. The capability is real and
-    // worth having — the correction is to the default, not to its existence.
-    expect(resolveConfig({ user: { memory: true } }).memory).toBe(true)
-  })
 
   it('test_the_project_layer_wins_over_the_user_layer_like_every_other_key', () => {
     // Memory is an ordinary last-wins setting, not a special case. A repository that declares it

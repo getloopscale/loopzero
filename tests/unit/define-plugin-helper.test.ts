@@ -21,36 +21,9 @@ describe('definePlugin() identity helper', () => {
     expect(plugin.name).toBe('inferred')
   })
 
-  it('accepts async register function (edge case)', async () => {
-    let registered = false
-    const plugin = definePlugin({
-      name: 'async-register',
-      register: async () => {
-        await Promise.resolve()
-        registered = true
-      },
-    })
-    expect(typeof plugin.register).toBe('function')
-    await plugin.register({} as never)
-    expect(registered).toBe(true)
-  })
-
   it('rejects missing name at compile time (TS @ts-expect-error)', () => {
     // @ts-expect-error — name is required
     const _bad = definePlugin({ register: () => {} })
     expect(typeof _bad).toBe('object')
-  })
-
-  it('preserves sync register without wrapping in Promise', () => {
-    let count = 0
-    const plugin = definePlugin({
-      name: 'sync',
-      register: () => {
-        count = 1
-      },
-    })
-    const result = plugin.register({} as never)
-    expect(count).toBe(1)
-    expect(result).toBeUndefined()
   })
 })

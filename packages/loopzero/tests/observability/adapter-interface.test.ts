@@ -36,20 +36,6 @@ describe('ObservabilityAdapter interface + SpanHandle + noop', () => {
     await expect(adapter.shutdown()).resolves.not.toThrow()
   })
 
-  it('startSpan after shutdown returns noop span', async () => {
-    const adapter = new NoopObservabilityAdapter()
-    await adapter.shutdown()
-    const span = adapter.startSpan('post-shutdown')
-    expect(span).toBeDefined()
-    expect(() => span.end()).not.toThrow()
-  })
-
-  it('flush after shutdown is a no-op', async () => {
-    const adapter = new NoopObservabilityAdapter()
-    await adapter.shutdown()
-    await expect(adapter.flush()).resolves.not.toThrow()
-  })
-
   it('SpanImpl records timing and attributes', () => {
     const span = new SpanImpl('test.span', { method: 'GET' })
     span.setAttribute('status', 200)

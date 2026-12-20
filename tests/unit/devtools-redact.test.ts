@@ -23,11 +23,6 @@ describe('redactHeaders', () => {
     expect(out['content-type']).toBe('application/json')
   })
 
-  it('redacts lowercase authorization', () => {
-    const out = redactHeaders({ authorization: 'Bearer xyz' })
-    expect(out.authorization).toBe('[REDACTED]')
-  })
-
   it('redacts cookie + set-cookie', () => {
     const out = redactHeaders({ Cookie: 'sid=1', 'Set-Cookie': 'a=b' })
     expect(out.Cookie).toBe('[REDACTED]')

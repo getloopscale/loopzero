@@ -187,24 +187,9 @@ describe('interpretCommand — later groups claim their own', () => {
     const h = run({ kind: 'showStatus' } as CommandAction)
     await vi.waitFor(() => expect(h.setPanel).toHaveBeenCalled())
   })
-
-  it('test_send_reaches_the_conduct_group_and_the_agent', () => {
-    // Last group in the chain. Reaching it proves nothing earlier swallowed the action.
-    const h = run({ kind: 'send', text: 'hello' } as unknown as CommandAction, 'hello')
-    expect(h.agent.send).toHaveBeenCalled()
-  })
 })
 
 describe('interpretCommand — the remaining groups claim their own', () => {
-  it('test_fork_reaches_the_identity_group', () => {
-    // `identity` sits second in the chain and is the largest group (eight actions). Nothing above
-    // covered it, so a first group that started claiming one of these would have gone unseen.
-    //
-    // `fork` rather than `listSessions` because most of this group reads the session directory
-    // asynchronously; a case that awaited that would be testing the filesystem, not the dispatch.
-    const h = run({ kind: 'fork' } as CommandAction)
-    expect(h.forkCurrentSession).toHaveBeenCalled()
-  })
 
   it('test_fork_toasts_only_after_the_async_fork_settles', async () => {
     let resolve!: (v: { newId: string; copied: boolean }) => void

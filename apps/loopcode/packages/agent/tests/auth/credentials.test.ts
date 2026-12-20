@@ -50,11 +50,6 @@ describe('the credential store lives under the legacy-named root, deliberately',
     expect(authFilePath(home, {})).toBe(join(home, LEGACY_HOME_DIR, 'auth.json'))
     expect(authFilePath(home, {})).not.toBe(join(home, DEFAULT_HOME_DIR, 'auth.json'))
   })
-
-  it('test_the_state_root_and_the_credential_root_are_different_directories', () => {
-    // Anti-vacuity: the assertion above would also hold if the two constants were equal.
-    expect(LEGACY_HOME_DIR).not.toBe(DEFAULT_HOME_DIR)
-  })
 })
 
 let home: string

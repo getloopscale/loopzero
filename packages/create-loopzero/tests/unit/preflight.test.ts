@@ -46,19 +46,10 @@ describe('assertNodeVersion', () => {
     expect(() => assertNodeVersion('v24.0.0')).not.toThrow()
   })
 
-  it('should throw when current version is below minimum', () => {
+  it('should throw when current version is below minimum, naming both versions and the fix', () => {
     expect(() => assertNodeVersion('v18.19.0')).toThrow(/requires Node/)
-  })
-
-  it('should include detected version in error message', () => {
     expect(() => assertNodeVersion('v18.19.0')).toThrow('18.19.0')
-  })
-
-  it('should include the minimum version in error message', () => {
     expect(() => assertNodeVersion('v18.0.0')).toThrow(MIN_NODE_VERSION)
-  })
-
-  it('should suggest nvm install in error message', () => {
     expect(() => assertNodeVersion('v18.0.0')).toThrow('nvm install')
   })
 

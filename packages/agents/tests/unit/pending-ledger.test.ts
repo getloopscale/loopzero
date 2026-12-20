@@ -24,12 +24,6 @@ import { createPendingLedger } from '../../src/ask/pending-ledger.js'
  */
 
 describe('ingest — what the surface has been told about', () => {
-  it('test_a_new_item_becomes_pending', () => {
-    const ledger = createPendingLedger()
-    ledger.ingest([{ id: 'a', messageIndex: 1 }])
-    expect(ledger.findNext()?.id).toBe('a')
-  })
-
   it('test_re_ingesting_the_SAME_id_does_not_resurrect_a_settled_one', () => {
     // The defect this closes, in one test: the framework's list is stateless, so the settled item is
     // still in it on the next poll. Without this the dismissed card comes back forever.

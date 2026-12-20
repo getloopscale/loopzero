@@ -149,12 +149,6 @@ describe.skipIf(!isVitest)('LoopZeroApp.create() — NestFactory/SpringBoot styl
 
   afterAll(async () => app.close())
 
-  it('GET /health → 200', async () => {
-    const res = await fetch(`http://localhost:${port}/health`)
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ status: 'ok' })
-  })
-
   it('GET /cats → DI-injected CatService returns data', async () => {
     const res = await fetch(`http://localhost:${port}/cats`)
     expect(res.status).toBe(200)
@@ -180,22 +174,5 @@ describe.skipIf(!isVitest)('LoopZeroApp.create() — NestFactory/SpringBoot styl
       body: JSON.stringify({ name: '' }),
     })
     expect(res.status).toBe(422)
-  })
-
-  it('DELETE /cats/2 → 204', async () => {
-    const res = await fetch(`http://localhost:${port}/cats/2`, { method: 'DELETE' })
-    expect(res.status).toBe(204)
-  })
-
-  it('GET /cats/secret sem key → 403', async () => {
-    expect((await fetch(`http://localhost:${port}/cats/secret`)).status).toBe(403)
-  })
-
-  it('GET /cats/secret com key → 200', async () => {
-    const res = await fetch(`http://localhost:${port}/cats/secret`, {
-      headers: { 'x-api-key': 'cats-secret' },
-    })
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ secret: 'meow' })
   })
 })

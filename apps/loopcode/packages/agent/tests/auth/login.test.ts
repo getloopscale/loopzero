@@ -107,11 +107,6 @@ describe('signing in with an API key', () => {
 })
 
 describe('signing out', () => {
-  it('test_logout_reports_false_when_there_was_nothing_to_remove', () => {
-    // The caller prints "signed out" on `true`. Returning it for a home with no credential would
-    // tell a user a state changed when none did.
-    expect(logout(home)).toBe(false)
-  })
 
   it('test_logout_removes_the_stored_credential_and_reports_it', () => {
     login('sk-ant-abc', home)

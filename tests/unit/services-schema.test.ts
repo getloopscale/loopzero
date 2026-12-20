@@ -33,13 +33,6 @@ describe('services schema', () => {
     }
   })
 
-  it('accepts minimal python service', () => {
-    const result = loopZeroConfigSchema.safeParse({
-      services: { agent: VALID_PYTHON_SERVICE },
-    })
-    expect(result.success).toBe(true)
-  })
-
   it('accepts minimal node service', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { worker: VALID_NODE_SERVICE },

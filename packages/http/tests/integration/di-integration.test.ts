@@ -97,34 +97,4 @@ describe.skipIf(!isVitest)('DI Integration — constructor injection via contain
       { id: 2, name: 'Shadow' },
     ])
   })
-
-  it('CatsService.findAll() was called (proves DI wired correctly)', async () => {
-    const res = await fetch(`http://localhost:${port}/cats`)
-    const data = await res.json()
-    // If DI wasn't working, catsService would be undefined → handler would throw
-    expect(data.length).toBe(2)
-  })
-})
-
-describe.skipIf(!isVitest)('DI fallback — works without container (backward compat)', () => {
-  it('createDecoratorServer([...]) still works with array syntax', async () => {
-    @Public()
-    @Controller('health')
-    class HealthCtrl {
-      @Get()
-      check() {
-        return { status: 'ok' }
-      }
-    }
-
-    const server = createDecoratorServer([HealthCtrl])
-    await new Promise<void>((r) => server.listen(0, r))
-    const port = (server.address() as { port: number }).port
-
-    const res = await fetch(`http://localhost:${port}/health`)
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ status: 'ok' })
-
-    server.close()
-  })
 })

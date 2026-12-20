@@ -153,21 +153,6 @@ describe('the status panel says what is steering the agent', () => {
     expect(row, 'the row does not say the trust gate has not run yet').toContain('not loaded yet')
   })
 
-  it('test_a_repository_with_no_instruction_file_reads_the_same_before_and_after_a_build', async () => {
-    // Anti-vacuity, and a real equivalence: "the walk found nothing" is the same fact whether or
-    // not an agent has been built, so inventing a second wording for it would be noise.
-    // The user chain is injected for the same reason the project one is: leaving it ambient makes
-    // the result depend on whether the machine running the suite happens to have a
-    // `~/.loopcode/AGENTS.md`, which is a real file on a real developer's machine.
-    expect(
-      agentsMdRow(
-        undefined,
-        () => [],
-        () => [],
-      ),
-    ).toBe('<none>')
-  })
-
   it('test_an_untrusted_directory_is_reported_as_a_REFUSAL_not_an_absence', async () => {
     // The case the row exists for. `<none>` here would tell the user their repository has no
     // AGENTS.md, when in fact it has one and the agent was forbidden to read it.

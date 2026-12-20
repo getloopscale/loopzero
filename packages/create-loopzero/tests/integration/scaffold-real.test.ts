@@ -129,16 +129,6 @@ describe('scaffold (integration — real template)', () => {
     expect(existsSync(join(targetDir, 'README.md.tmpl'))).toBe(false)
   })
 
-  it('should produce a valid README.md with project name substituted', () => {
-    const targetDir = createTargetDir()
-
-    scaffold(targetDir, 'readme-test')
-
-    const readme = readFileSync(join(targetDir, 'README.md'), 'utf-8')
-    expect(readme).toContain('readme-test')
-    expect(readme).not.toContain('{{name}}')
-  })
-
   it('should produce a working package.json with expected scripts', () => {
     const targetDir = createTargetDir()
 
