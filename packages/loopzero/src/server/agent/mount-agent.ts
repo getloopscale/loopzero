@@ -70,8 +70,10 @@ export function parseAgentRequestBody(body: unknown): AgentRequestInput | null {
 
   // ai-sdk useChat shape: { id, messages: UIMessage[] } — take the last message's text parts.
   if (Array.isArray(b.messages) && b.messages.length > 0) {
-    const last = b.messages[b.messages.length - 1] as Record<string, unknown>
-    const parts = Array.isArray(last.parts) ? last.parts : []
+    const last: unknown = b.messages[b.messages.length - 1]
+    if (typeof last !== 'object' || last === null) return null
+    const lastParts = (last as Record<string, unknown>).parts
+    const parts: unknown[] = Array.isArray(lastParts) ? lastParts : []
     const text = parts.map(partText).join('')
     if (text.length === 0) return null
     const sessionId = typeof b.id === 'string' && b.id.length > 0 ? b.id : crypto.randomUUID()

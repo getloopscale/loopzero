@@ -73,6 +73,19 @@ describe('mountAgent', () => {
     expect(json.error.code).toBe('BAD_REQUEST')
   })
 
+  // getloopscale/loopzero#161: a last message that is not an object threw a TypeError reading `.parts`.
+  it.each([null, 'hi', 42, []])('test_returns_400_when_the_last_message_is_%j', async (last) => {
+    const res = await mountAgent(
+      { default: defineAgent({ model: 'm' }) },
+      jsonRequest({ messages: [last] }),
+      'k',
+      { source: 'agents/echo.ts' },
+    )
+    expect(res.status).toBe(400)
+    const json = (await res.json()) as { error: { code: string } }
+    expect(json.error.code).toBe('BAD_REQUEST')
+  })
+
   it('test_fails_fast_on_non_agent_module', async () => {
     const err = await mountAgent(
       { default: { not: 'an agent' } },
