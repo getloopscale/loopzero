@@ -209,8 +209,7 @@ function assertControllerPathsReachable(
  * the gate and the decorator agreeing by coincidence rather than by construction.
  *
  * It is an opt-out, never a default. A route that is open says so in the file, where review sees
- * it; a route nobody thought about is the one that ships open, which is the whole reason ADR 0001
- * made absence stop meaning open on the file path.
+ * it; a route nobody thought about is the one that ships open.
  */
 
 /**
@@ -239,7 +238,7 @@ export class UndeclaredControllerAccessError extends Error {
         ``,
         `  ${file}`,
         ``,
-        `  A file route with no \`.policy\` fails this build for the same reason (ADR 0001): a route`,
+        `  A file route with no \`.policy\` fails this build for the same reason: a route`,
         `  nobody thought about is the one that ships open. The decorator path now says the same.`,
         ``,
         `  Require a session:`,

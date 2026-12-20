@@ -13,7 +13,7 @@ import { LoopZeroAgentError } from 'loopzero-sdk/errors'
  * ## Why this is framework and not runtime
  *
  * It makes no model call, dispatches no tool and stores no conversation. It is a rendezvous between
- * a paused turn and a surface — the "home the agent lives in" (ADR 0038 / ADR-0040 § D2), the same
+ * a paused turn and a surface — the "home the agent lives in", the same
  * category as the approval gate this is modelled on.
  *
  * ## Modelled on `ApprovalRegistry`, deliberately

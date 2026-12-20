@@ -1,7 +1,7 @@
 /**
  * M10 (loopzero-ai-first) — createToolHooksPlugin: beforeToolCall / afterToolCall observability.
  *
- * ADR-0040 § D2: a HOME/BOUNDARY plugin over the SDK's OWN `pre_tool_call` / `post_tool_call`
+ * A HOME/BOUNDARY plugin over the SDK's OWN `pre_tool_call` / `post_tool_call`
  * hooks (mirrors `createHitlPlugin`). No LLM, no loop reimplementation — the SDK owns the run.
  * `beforeToolCall` may VETO (return `{ block, message }`); `afterToolCall` observes the result.
  *

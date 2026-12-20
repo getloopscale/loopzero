@@ -4,7 +4,7 @@
  * `Number(process.env.X)` on an unset variable) read as set and enforced nothing; it is refused with
  * a `DelegationError` naming `budget`. A ceiling of 0 or below leaves nothing to spend: it ends the
  * run with `DelegationBudgetExceededError`, the class it always ended in, but before the first
- * round instead of after paying for it. `Infinity` keeps meaning no ceiling (docs/adr/0023).
+ * round instead of after paying for it. `Infinity` keeps meaning no ceiling.
  */
 import 'reflect-metadata'
 import { describe, expect, it } from 'vitest'

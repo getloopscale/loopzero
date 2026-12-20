@@ -20,8 +20,8 @@ import { writableRootsFor, type SandboxMode, type SandboxProvider } from 'loopze
  *
  * ## Why this is framework and not runtime
  *
- * It runs nothing. It applies configuration to factories the SDK owns — the boundary/home half of
- * ADR-0040 § D2, the same category as the approval gate and the ask channel.
+ * It runs nothing. It applies configuration to factories the SDK owns — the boundary/home half,
+ * the same category as the approval gate and the ask channel.
  *
  * ## Why ONE generic `bind` and not eleven named wrappers
  *

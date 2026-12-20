@@ -13,7 +13,7 @@ import type { AgentHandle } from '../../packages/agents/src/client/agent-handle.
 import type { UseAgentReturn } from '../../packages/agents/src/client/use-agent.js'
 
 /**
- * M41 (ADR-0050 D1/D2) — the seam IS `ai`'s `ChatTransport<UIMessage>`. Both shipped transports MUST
+ * M41 — the seam IS `ai`'s `ChatTransport<UIMessage>`. Both shipped transports MUST
  * be assignable to it, and `AgentTransport` extends it (adding the optional out-of-band `approve`).
  * These type assertions compile ONLY when the seam adoption holds.
  */

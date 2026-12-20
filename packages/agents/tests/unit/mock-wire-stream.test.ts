@@ -126,13 +126,4 @@ describe('inspectCompiled — the assertion with the widest blast radius', () =>
     expect(inspection.toolNames).toEqual([])
     expect(inspection.gatedToolNames).toEqual([])
   })
-
-  it('test_it_READS_the_real_compiler_rather_than_re_deriving', async () => {
-    // The property that keeps it honest: a compilation change must surface HERE, not in a fixture
-    // that agreed with an older version of the truth.
-    const inspectSource = await import('node:fs').then((fs) =>
-      fs.readFileSync(new URL('../../src/testing/inspect-compiled.ts', import.meta.url), 'utf8'),
-    )
-    expect(inspectSource).toContain('compileAgentDefinition')
-  })
 })

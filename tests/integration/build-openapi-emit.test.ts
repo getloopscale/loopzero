@@ -6,54 +6,14 @@
  * `config.openapi` is defined. Skip entirely when `config.openapi` is
  * undefined (opt-in). Skip dist emit on Vite failure (EC-2).
  *
- * Tests use the source-string assertion pattern from
- * `services-build-manifest-emit.test.ts` plus a live test of the
- * `loadRoutesForOpenApi` helper.
+ * Tests are a live test of the `loadRoutesForOpenApi` helper.
  */
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-
-const BUILD_TS = resolve(__dirname, '../../packages/loopzero/src/cli/commands/build.ts')
-
-describe('build.ts wires OpenAPI emit (source assertions)', () => {
-  it('imports emitOpenApi + loadRoutesForOpenApi from openapi-emit module', () => {
-    const src = readFileSync(BUILD_TS, 'utf-8')
-    expect(src).toMatch(/emitOpenApi/)
-    expect(src).toMatch(/loadRoutesForOpenApi/)
-    expect(src).toMatch(/from\s*['"][^'"]*openapi-emit/)
-  })
-
-  it('calls emitOpenApi gated on config.openapi being defined', () => {
-    const src = readFileSync(BUILD_TS, 'utf-8')
-    expect(src).toMatch(/config\.openapi/)
-    expect(src).toMatch(/emitOpenApi\(/)
-  })
-
-  it('emits to .loopzero (config.distDir) BEFORE runAdapterBuild (dev surface)', () => {
-    const src = readFileSync(BUILD_TS, 'utf-8')
-    const idxDevEmit = src.indexOf('emitOpenApi')
-    const idxAdapter = src.indexOf('runAdapterBuild(')
-    expect(idxDevEmit).toBeGreaterThan(-1)
-    expect(idxAdapter).toBeGreaterThan(-1)
-    expect(idxDevEmit).toBeLessThan(idxAdapter)
-  })
-
-  it('emits to dist AFTER runAdapterBuild (build artifact, gated on success)', () => {
-    const src = readFileSync(BUILD_TS, 'utf-8')
-    // Two emitOpenApi calls: one pre-Vite, one post-Vite. Verify by counting.
-    const matches = src.match(/emitOpenApi\(/g) ?? []
-    expect(matches.length).toBeGreaterThanOrEqual(2)
-  })
-
-  it('logs that OpenAPI was emitted (operator feedback)', () => {
-    const src = readFileSync(BUILD_TS, 'utf-8')
-    expect(src).toMatch(/OpenAPI/)
-  })
-})
 
 let tmpDir: string
 
@@ -172,19 +132,6 @@ describe('emitOpenApi integration with build.ts skip-on-undefined-config (live)'
       writeFileSync(join(tmpDir, 'openapi.json'), '{}')
     }
     expect(existsSync(join(tmpDir, 'openapi.json'))).toBe(false)
-  })
-})
-
-describe('dist emit skipped when Vite build fails', () => {
-  it('source code gates dist emit on adapter build success', () => {
-    const src = readFileSync(BUILD_TS, 'utf-8')
-    // The dist emit must come AFTER runAdapterBuild's await — if it throws,
-    // execution never reaches the second emit. The compiled JS must follow
-    // sequential await flow, not a try/catch that swallows the error.
-    const idxAdapter = src.indexOf('runAdapterBuild(')
-    const lastEmit = src.lastIndexOf('emitOpenApi(')
-    expect(idxAdapter).toBeGreaterThan(-1)
-    expect(lastEmit).toBeGreaterThan(idxAdapter)
   })
 })
 

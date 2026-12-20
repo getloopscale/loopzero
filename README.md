@@ -14,8 +14,7 @@
   <a href="#start-in-one-command"><strong>Quick start</strong></a> ·
   <a href="#build-your-own-or-use-ours"><strong>What you can build</strong></a> ·
   <a href="#the-code"><strong>The code</strong></a> ·
-  <a href="#the-ecosystem"><strong>Ecosystem</strong></a> ·
-  <a href="docs/guide.md"><strong>Guide</strong></a>
+  <a href="#the-ecosystem"><strong>Ecosystem</strong></a>
 </p>
 
 <p align="center">
@@ -301,16 +300,15 @@ Slack, Discord, Telegram, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessa
 
 ## Go deeper
 
-- [Guide](docs/guide.md): architecture, project structure, agents, HTTP decorators, server routes, the typed client, auth, WebSocket, the CLI, configuration and deploy.
-- [Changelog](CHANGELOG.md) and [migration notes](MIGRATION.md).
+- [Changelog](CHANGELOG.md).
 
 ## Status
 
 Beta. The framework is used to build real apps, and the API can still change between minor versions. Breaking changes are recorded in [`CHANGELOG.md`](CHANGELOG.md) against the version that carried them.
 
-`loopzero` is at `0.Y.Z`, so a `0.Y` bump is the breaking bump. Every export is stable unless its declaration carries an `@experimental` tag, and a stable export gets a deprecation window before it changes or goes away. [ADR 0035](docs/adr/0035-the-api-stability-policy-is-recorded-in-loopzero-sdk.md) records the policy.
+`loopzero` is at `0.Y.Z`, so a `0.Y` bump is the breaking bump. Every export is stable unless its declaration carries an `@experimental` tag, and a stable export gets a deprecation window before it changes or goes away.
 
-These are the experimental exports today, and a test keeps the list in step with the public surface. Each one says why in the source: `node:sqlite` is itself experimental in Node, `loopzero/boot` serves only reserved routes, and `ChannelManager` is in-memory only.
+These are the experimental exports today. Each one says why in the source: `node:sqlite` is itself experimental in Node, `loopzero/boot` serves only reserved routes, and `ChannelManager` is in-memory only.
 
 <!-- experimental-exports:start -->
 - `loopzero/boot`: `ConventionFetchHandle`, `ConventionFetchHandlerOptions`, `createConventionFetchHandler`
@@ -319,14 +317,14 @@ These are the experimental exports today, and a test keeps the list in step with
 - `loopzero/server/realtime`: `ChannelManager`
 <!-- experimental-exports:end -->
 
-- **18515 tests in 2290 files**, with zero type errors: unit, integration and type-level suites across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter`, `loopzero-remote`, `loopzero-host`, `loopzero-tauri`, `create-loopzero` and LoopClaw. One command: `pnpm test`. Measured 2026-12-10: 18142 passed, 367 skipped and 4 failed. Three of the failures were timeouts on a loaded machine, and the fourth is a stale public-surface baseline ([#80](https://github.com/getloopscale/loopzero/issues/80)). A number nobody re-measures is a claim, not a fact.
-- **CI gates every PR**: lint and format, typecheck and build, unit and type tests with a coverage floor of 80%, a typecheck of a freshly generated app, dead code (`knip`), package validation (`publint`, `attw` and an install smoke test), a production dependency audit, license compliance, and checks that the changelog and the code citations in the docs are current. Alongside them run the architecture guards (`dependency-cruiser` rules, `ls-lint` filename conventions, SDK surface parity), CodeQL and a secret scan in both the pre-commit hook and a workflow.
+- **Unit, integration and type-level suites** across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter`, `loopzero-remote`, `loopzero-host`, `loopzero-tauri`, `create-loopzero` and LoopClaw. One command: `pnpm test`.
+- **CI gates every PR**: lint and format, typecheck and build, unit and type tests with a coverage floor of 80%, a typecheck of a freshly generated app, dead code (`knip`), package validation (`publint`, `attw` and an install smoke test) and a production dependency audit. Alongside them run the architecture guards (`ls-lint` filename conventions), CodeQL and a secret scan in both the pre-commit hook and a workflow.
 - **Nine deploy targets**, with LoopScaleCloud as the principal one.
 - **There is no browser/E2E harness.** A change to rendering or hydration needs a reviewer to exercise it by hand.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the local gate (`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm knip`), the TDD cycle and the changelog rules. Security reports go through [SECURITY.md](SECURITY.md). Upgrading an app across versions is documented in [MIGRATION.md](MIGRATION.md) and the CHANGELOG.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the local gate (`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm knip`), the TDD cycle and the changelog rules. Security reports go through [SECURITY.md](SECURITY.md). Upgrading an app across versions is documented in the CHANGELOG.
 
 ## License
 

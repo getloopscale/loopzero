@@ -7,7 +7,7 @@
  * a {@link LoopOutcome}, asks the {@link ReflectionStrategy} for feedback, then
  * the {@link LoopStrategy} whether to continue. Bounded by `maxIterations`
  * (forced terminal at the ceiling — never an infinite loop). The bridge owns the
- * loop; the SDK owns the model call (sdk-runtime.md / ADR 0031 — no second runtime).
+ * loop; the SDK owns the model call (no second runtime).
  *
  * `runReflectiveLoop` is INTERNAL (not re-exported from the package barrel,
  * Drawback #4) — consumed by `delegate()` (T2.2) and `AgentRunner` (T3.1).

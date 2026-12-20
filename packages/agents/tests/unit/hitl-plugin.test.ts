@@ -5,7 +5,7 @@
  * RETURNS A PROMISE the SDK loop awaits (`manager.ts:122` `await h(ctx)`) — a genuine pause. On
  * approve it resolves `undefined` (allow); on deny it resolves `{ block: true, message }` (the
  * SDK veto — the loop surfaces a tool result the model self-corrects on). A non-gated tool passes
- * through untouched. This is the adapter seam (ADR 0038) — no LLM call, no loop reimplementation.
+ * through untouched. This is the adapter seam — no LLM call, no loop reimplementation.
  */
 import { describe, expect, it, vi } from 'vitest'
 

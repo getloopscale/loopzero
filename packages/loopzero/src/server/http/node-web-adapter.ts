@@ -2,8 +2,8 @@
  * T5a.2 Phase G slice 5/N — Node adapter shim for the Web request handler.
  *
  * Bridges Node's `IncomingMessage` + `ServerResponse` shape to the
- * Web-Standards `executeWebRequest` (Phase A → G slices 1-4). Per
- * ADR-0028 R3a, the Node adapter is the ONLY place IncomingMessage ↔
+ * Web-Standards `executeWebRequest` (Phase A → G slices 1-4). The
+ * Node adapter is the ONLY place IncomingMessage ↔
  * Request conversion happens — every other layer of `server/` flows
  * through Web `Request`/`Response`.
  *

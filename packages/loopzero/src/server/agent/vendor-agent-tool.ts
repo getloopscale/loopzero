@@ -1,5 +1,5 @@
 /**
- * M28 (ADR-0041) — `createVendorAgentTool`: expose a third-party agent SDK (Claude Agent SDK,
+ * M28 — `createVendorAgentTool`: expose a third-party agent SDK (Claude Agent SDK,
  * OpenAI, Cursor) behind a uniform `CustomTool`, mirroring the M17 ACP pattern.
  *
  * The vendor RUNTIME stays theirs — LoopZero only wires. The vendor client is INJECTED (the real

@@ -7,7 +7,7 @@ import type { RoutePolicyInput } from '../../packages/loopzero/src/core/contract
 
 /**
  * getloopscale/loopzero#365 - the agent endpoint resumes any conversation by id with
- * no owner check. `mountAgent` is not a `route()`, so ADR 0001's policy seam - the
+ * no owner check. `mountAgent` is not a `route()`, so the policy seam - the
  * one both HTTP executors and `callProcedure` evaluate - never reached the surface
  * this framework exists for.
  *

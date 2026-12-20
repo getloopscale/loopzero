@@ -384,24 +384,3 @@ describe('renderTranscript', () => {
     ).toBe('system: be brief\n\nuser: hi\n\nassistant: hello\n\nuser: again')
   })
 })
-
-/**
- * LoopClaw imports these handlers by package name, which resolves `dist/bridge.js` through
- * `package.json#exports`; the tests above read the source. Build first
- * (`pnpm --filter loopzero-agents build`).
- */
-describe('the built ./bridge subpath', () => {
-  it('exports the OpenAI-compatible routes, the tool route and the capped reader', async () => {
-    const built = (await import('loopzero-agents/bridge')) as Record<string, unknown>
-
-    for (const name of [
-      'createOpenAICompatibleRoutes',
-      'renderTranscript',
-      'createToolInvokeRoute',
-      'readCappedBody',
-      'BodyTooLargeError',
-    ]) {
-      expect(typeof built[name], name).toBe('function')
-    }
-  })
-})

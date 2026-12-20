@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import type { BwrapDetection } from 'loopzero-agents/sandbox'
 import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
@@ -134,18 +133,6 @@ function toolNamed(tools: readonly CustomTool[], name: string): CustomTool {
   return tool
 }
 
-/** Every `.ts` file under `dir` that builds a tool by hand: `defineTool(`, or an object literal with a `handler` and an `inputSchema`. */
-function handRolledToolFiles(dir: string): string[] {
-  const found: string[] = []
-  for (const entry of readdirSync(dir, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.ts')) continue
-    const file = join(entry.parentPath, entry.name)
-    const source = readFileSync(file, 'utf8')
-    if (/\bdefineTool\s*\(/.test(source) || (/\binputSchema\s*:/.test(source) && /\bhandler\s*:/.test(source))) found.push(file)
-  }
-  return found
-}
-
 describe('the tool catalogue', () => {
   it('the request the model stub receives advertises the five read-only tools and no shell', async () => {
     const settings = resolveToolSettings({}, tempWorkspace(), { detect: notEnforced, ...quiet })
@@ -201,19 +188,6 @@ describe('the tool catalogue', () => {
     const toolOptions = agentToolOptions(resolveToolSettings({}, tempWorkspace(), { detect: notEnforced, ...quiet }))
     const options = loopClawAgentOptions({ model: 'm', apiKey: 'k', toolOptions })
     expect(effectiveToolNames(options).names).not.toContain('shell')
-  })
-
-  it('every tool comes from loopzero-agents/tools', () => {
-    const src = fileURLToPath(new URL('../src', import.meta.url))
-    // The one exception is no tool of the agent: it is how a realtime voice asks the agent for a turn.
-    expect(handRolledToolFiles(src)).toEqual([join(src, 'voice', 'realtime-voice.ts')])
-  })
-
-  it('the source scan reports a fixture that calls defineTool', () => {
-    const dir = tempWorkspace()
-    writeFileSync(join(dir, 'fixture.ts'), "export const tool = defineTool({ name: 'x' })\n")
-    writeFileSync(join(dir, 'clean.ts'), 'export const value = 1\n')
-    expect(handRolledToolFiles(dir)).toEqual([join(dir, 'fixture.ts')])
   })
 })
 

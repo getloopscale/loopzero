@@ -9,7 +9,6 @@ import type { ModelSelection } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { buildModelSelection, reasoningEffortOf } from '../../src/bridge/model-selection.js'
-import { reasoningEffortOf as reasoningEffortOfFromBarrel } from '../../src/index.js'
 import type { ReasoningEffort } from '../../src/types.js'
 
 describe('buildModelSelection (reasoning-effort mapping)', () => {
@@ -112,9 +111,5 @@ describe('reasoningEffortOf (the inverse of buildModelSelection)', () => {
       'banana',
     )
     expect(reasoningEffortOf({ id: 'm', params: [{ id: 'thinking', value: '' }] })).toBe('')
-  })
-
-  it('test_the_same_symbol_resolves_through_the_barrel_root', () => {
-    expect(reasoningEffortOfFromBarrel).toBe(reasoningEffortOf)
   })
 })

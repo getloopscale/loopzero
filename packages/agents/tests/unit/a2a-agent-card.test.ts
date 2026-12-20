@@ -1,7 +1,7 @@
 /**
  * M15 (loopzero-ai-first) — A2A agent card generation.
  *
- * ADR-0040 § D2: exposing an agent's capabilities over HTTP (agent cards) is a HOME/DISCOVERY
+ * Exposing an agent's capabilities over HTTP (agent cards) is a HOME/DISCOVERY
  * concern — it advertises the app's agents to other systems. `buildAgentCard` is a pure data
  * transform from the framework's `AgentManifestEntry` to an A2A-spec card. No LLM, no runtime.
  *

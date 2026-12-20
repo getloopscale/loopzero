@@ -474,7 +474,7 @@ export async function tryServeApiRoute(c: RequestHandlerCtx): Promise<boolean> {
     return true
   }
   const method = (c.req.method ?? 'GET').toUpperCase()
-  // T3.1 (ADR-0016) — context object replaces 12 positional args
+  // T3.1 — context object replaces 12 positional args
   await executeRoute({
     route: match.route,
     method,

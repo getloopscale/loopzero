@@ -4,7 +4,7 @@ import { deployedAgentsFragment } from '../../packages/loopzero/src/adapters/dep
 
 /**
  * SI-012 and SI-017, both raised by the surface-closure inventory judge against a set of ten items
- * that said "a deployed target" where ADR 0014 decides TWO mechanisms, and that claimed routing
+ * that said "a deployed target" where there are TWO mechanisms, and that claimed routing
  * where the change altered admission.
  */
 describe('a deploy target admits by its two mechanisms', () => {
@@ -16,7 +16,7 @@ describe('a deploy target admits by its two mechanisms', () => {
 
   it('test_each_host_kind_resolves_identity_by_the_means_its_platform_allows', () => {
     // SI-017. One Worker case can satisfy every item phrased as "a deployed target" while the
-    // filesystem path — the one ADR 0014 records a reviewer would have dropped entirely — goes
+    // filesystem path — the one a reviewer would have dropped entirely — goes
     // unclaimed. These assert the two mechanisms apart, so neither can stand in for the other.
     const baked = emit({ kind: 'baked', agents: AGENTS, contextModule: 'server/context.js' })
     expect(baked, 'a host with no filesystem must take the factory from a baked module').toContain(

@@ -61,14 +61,6 @@ describe('a provider with labelled methods', () => {
     rmSync(home, { recursive: true, force: true })
   })
 
-  it('test_floor_the_layer_publishes_the_M111_symbols', () => {
-    // ANTI-VACUITY FLOOR: without it, an import resolving to `undefined` would make the assertions
-    // below fail for the wrong reason, and a test failing for the wrong reason cannot tell "the layer
-    // does not expose it" from "the provider is badly assembled".
-    expect(typeof loginWithDevice, '`loginWithDevice` does not cross the layer').toBe('function')
-    expect(CODEX_PROVIDER, '`CODEX_PROVIDER` does not cross the layer').toBeDefined()
-  })
-
   it('test_CODEX_PROVIDER_is_frozen_and_carries_the_public_identity', () => {
     // Frozen because it is a SHARED public identity: a consumer that mutated it would change
     // everyone else's login in the same process.

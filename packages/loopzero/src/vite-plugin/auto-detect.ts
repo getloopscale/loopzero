@@ -27,7 +27,7 @@ import { dirname, join } from 'node:path'
 import type { DetectResult } from './auto-detect-types.js'
 
 /**
- * D13 invariant (ADR 0021): loopzero-ui is ESM-only by design.
+ * D13 invariant: loopzero-ui is ESM-only by design.
  * Do NOT use `createRequire(...).resolve()` — `ERR_PACKAGE_PATH_NOT_EXPORTED`
  * at runtime for packages declaring `type:"module"` with no `require` condition.
  * Everything is a direct filesystem walk.

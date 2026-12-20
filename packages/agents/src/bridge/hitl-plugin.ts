@@ -2,7 +2,7 @@
  * M4 (loopzero-ai-first) — the HITL producer: a `pre_tool_call` plugin that pauses the SDK run
  * for a human-in-the-loop tool approval.
  *
- * ADR 0038: this is the ADAPTER seam — it makes the shipped-but-dead `@HumanInTheLoop` decorator
+ * This is the ADAPTER seam — it makes the shipped-but-dead `@HumanInTheLoop` decorator
  * FUNCTIONAL by wiring the SDK's OWN async `pre_tool_call` veto hook (which the SDK loop `await`s,
  * so returning a pending Promise genuinely PAUSES the run) to a human approval. It calls no LLM,
  * dispatches no tool, and runs no second loop — the SDK owns all of that.

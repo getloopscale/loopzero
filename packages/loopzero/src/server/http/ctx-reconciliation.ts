@@ -1,5 +1,5 @@
 /**
- * M33 Phase 1 — the ctx reconciliation contract (ADR-0044 D4 / blueprint §5.2, §8.5).
+ * M33 Phase 1 — the ctx reconciliation contract (blueprint §5.2, §8.5).
  *
  * ## The problem the deep research verified against our own code
  *

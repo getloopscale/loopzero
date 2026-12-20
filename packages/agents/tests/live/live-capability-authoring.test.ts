@@ -20,7 +20,7 @@ import { ModelCapability, SkillsCapability } from '../../src/capability/capabili
 import { applyCapabilities } from '../../src/capability/capability.js'
 import { CapabilityRegistry } from '../../src/capability/registry.js'
 
-import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
+import { resolveSdkLiveModel } from '../../../../.github/actions/live-model/live-model.mjs'
 
 import { hasLiveCredential, liveApiKey, liveCredentialName } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'

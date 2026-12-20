@@ -1,5 +1,5 @@
 /**
- * M41 (ADR-0050 D6) — AgentClient: the framework-agnostic store `useAgent` binds over. It drives ANY
+ * M41 — AgentClient: the framework-agnostic store `useAgent` binds over. It drives ANY
  * `AgentTransport` (web `HttpTransport` OR terminal `InProcessTransport`) with the SAME behavior —
  * accumulate messages by id, status transitions, abort, approve routing, reconnect. Tested DOM-free.
  */

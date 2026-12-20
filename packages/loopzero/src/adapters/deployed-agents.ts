@@ -95,7 +95,7 @@ export type DeployedAgentsSource =
       /**
        * B-185 — the app's `server/context.ts`, as a specifier relative to the emitted entry, or
        * `undefined` when the app has none. A Worker has no filesystem on which to find it, so it is
-       * baked like the agent modules beside it (ADR 0014). `undefined` is the ordinary case for an
+       * baked like the agent modules beside it. `undefined` is the ordinary case for an
        * app that declares no context, and emitting an import of a file that is not there would
        * fail the BUILD rather than the request — which is why `planDeployedPlugins` takes the same
        * road for plugins.
@@ -119,7 +119,7 @@ export type DeployedAgentsSource =
       /**
        * B-185 — an expression yielding the app's `server/` directory, which this host already
        * declares (`bun.ts:95`, `deno-deploy.ts:69`) and already hands to `executeRoute`. A host
-       * with a filesystem locates its own `context.ts`, so it needs no baking (ADR 0014, and the
+       * with a filesystem locates its own `context.ts`, so it needs no baking (the
        * split `deployed-agents.ts` already argues for routes two docblocks above).
        */
       readonly serverDir?: string
@@ -261,9 +261,9 @@ export function deployedAgentsFragment(
     hostBypass: ` && !__loopZeroIsAgentCardPath(${pathname})`,
     imports: [
       // `loopzero/adapters/agent-mount`, not `loopzero/server`: `mount-agent` is deliberately not on
-      // the app-facing surface (ADR 0041), and a generated entry is not an app. See that module.
+      // the app-facing surface, and a generated entry is not an app. See that module.
       // B-185 — the identity entry differs by host: a filesystem host LOCATES its own
-      // `context.ts`, a Worker is handed the baked factory (ADR 0014). `createWebShim` is not here
+      // `context.ts`, a Worker is handed the baked factory. `createWebShim` is not here
       // because all three entries already import it at module level.
       `import { mountAgent, resolveProvider, matchAgentAuxRoute, serveMatchedAuxRoute${resolution.identityImport}${source.kind === 'scan' ? ', scanAgents' : ''} } from '${prefix}loopzero/adapters/agent-mount'`,
       ...resolution.imports,
@@ -286,7 +286,7 @@ export function deployedAgentsFragment(
       // direction is not, and is the honest limit of this line.
       String.raw`const __loopZeroIsAgentCardPath = (p) => /^\/\.well-known\/[^/]+\/agent-card\.json$/.test(p)`,
       // B-185 — one factory, two call sites: the aux branch on a hit, and the run handler below.
-      // Declared rather than inlined twice so the mechanism ADR 0014 decides has a single home.
+      // Declared rather than inlined twice so the mechanism has a single home.
       // `async` because the entry's plugin runner is a promise: `createPluginRunnerFromConfig` is
       // async, so the runtime-config fragment declares `const LOOPZERO_PLUGIN_RUNNER = createPluginRunnerFromConfig(...)`
       // WITHOUT awaiting it, and every consumer awaits at the point of use. `await` is a reserved
@@ -402,7 +402,7 @@ function bakedResolution(
         (agent, index) =>
           `import * as ${varOf(index)} from '${TARGET_DIR_TO_PROJECT_ROOT}${agent.filePath}'`,
       ),
-      // B-185 — the app's context module, baked exactly like the agents above it (ADR 0014).
+      // B-185 — the app's context module, baked exactly like the agents above it.
       ...(contextModule === undefined
         ? []
         : [
@@ -418,7 +418,7 @@ function bakedResolution(
             // time reaches no handler at all.
             //
             // A relative `import()` is statically analysable, so wrangler bundles the module
-            // exactly as it bundled the static form — the reason ADR 0014 bakes it is unaffected.
+            // exactly as it bundled the static form — the reason it is baked is unaffected.
             // What changes is WHEN it evaluates, and therefore what a failure costs. It is only
             // a real improvement if the import stays inside the thunk; see the factory below.
             `const __loopZeroContext = () => import('${TARGET_DIR_TO_PROJECT_ROOT}${contextModule}')`,
@@ -459,7 +459,7 @@ function bakedResolution(
           ]
         : [
             `  // B-185 — a Worker has no filesystem to find \`context.ts\` on, so the module is baked`,
-            `  // and its factory handed straight to the resolver (ADR 0014).`,
+            `  // and its factory handed straight to the resolver.`,
             `  //`,
             `  // This function has TWO callers and is lazy on purpose. Both build a shim, and that is`,
             `  // correct at both: the aux branch calls it only AFTER a match, and the run handler is`,
@@ -532,7 +532,7 @@ function scannedResolution(source: {
         ? [`        const resolveSubject = undefined`]
         : [
             `  // B-185 — this host HAS a filesystem, so it locates its own \`context.ts\` and the`,
-            `  // existing resolver works unchanged; nothing is baked (ADR 0014). Lazy for the reason`,
+            `  // existing resolver works unchanged; nothing is baked. Lazy for the reason`,
             `  // the baked branch gives: both callers build a shim, and neither runs the app's own`,
             `  // \`createContext\` for a url nobody answers.`,
             `        const { req: __loopZeroReq, res: __loopZeroRes } = createWebShim(request)`,

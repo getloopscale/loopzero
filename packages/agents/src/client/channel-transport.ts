@@ -18,7 +18,7 @@ export interface ChannelTurnHandlers {
 
 /**
  * The injected push source — a Tauri `Channel`/`invoke` bridge, kept STRUCTURAL so core adds no
- * `@tauri-apps/*` dependency and the transport is testable with a fake (ADR-0051 D2). The Tauri app
+ * `@tauri-apps/*` dependency and the transport is testable with a fake. The Tauri app
  * wires it: `new Channel()`, `channel.onmessage = onLine`, `invoke('run_agent', { message, channel })`,
  * returning a teardown that aborts the sidecar turn.
  */
@@ -39,14 +39,14 @@ export interface ChannelTransportOptions {
 }
 
 /**
- * M42 (ADR-0051) — `ChatTransport` over a Tauri-`Channel`-shaped push source, for the desktop webview.
+ * M42 — `ChatTransport` over a Tauri-`Channel`-shaped push source, for the desktop webview.
  *
  * - `sendMessages`: start the turn via the injected source and bridge its pushed JSONL frames into a
  *   `ReadableStream<UIMessageChunk>` (built in `start` — a Channel is push, so the stream's queue buffers
- *   frames; ADR-0051 D3). A malformed JSONL line is SKIPPED, never fatal (ADR-0051 D4, Rule 8). `abortSignal`
+ *   frames). A malformed JSONL line is SKIPPED, never fatal (Rule 8). `abortSignal`
  *   tears down the source and closes the stream.
  * - `reconnectToStream`: always `null` — the M36 sidecar runs the turn directly (no durable server stream);
- *   this is the honest parity for a single-process push surface (ADR-0051 D5; mirrors `InProcessTransport`).
+ *   this is the honest parity for a single-process push surface (mirrors `InProcessTransport`).
  * - `approve`: routes to the injected `settle` (another Tauri `invoke`); absent `settle` → a typed error.
  *
  * The push source is INJECTED — core stays Tauri-agnostic and this transport is unit-tested with a fake.
@@ -84,7 +84,7 @@ export class ChannelTransport implements AgentTransport {
           {
             onLine: (line) => {
               if (closed) return
-              // Skip a malformed pushed line — one bad frame must never crash the webview (ADR-0051 D4).
+              // Skip a malformed pushed line — one bad frame must never crash the webview.
               let parsed: unknown
               try {
                 parsed = JSON.parse(line)

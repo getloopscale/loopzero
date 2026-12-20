@@ -6,7 +6,7 @@
  *
  * `line({ channelSecret: '' })` raised `DataError: Zero-length key is not supported` from inside
  * WebCrypto's `importKey`. `node:crypto`'s legacy `createHmac` tolerates a zero-length key and
- * WebCrypto does not, and WebCrypto is the path every validator here takes (ADR-0028, so the same
+ * WebCrypto does not, and WebCrypto is the path every validator here takes (so the same
  * code runs on Workers, Bun and Deno).
  *
  * The case is not exotic. `line({ channelSecret: process.env.LINE_CHANNEL_SECRET ?? '' })` is the

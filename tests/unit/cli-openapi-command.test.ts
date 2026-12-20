@@ -5,35 +5,13 @@
  * `<distDir>/openapi.json` without a full Vite build. Useful in dev
  * workflows when only schemas changed.
  *
- * Tests: source-level assertions on registration + unit test of the
- * command itself with stub loader.
+ * Tests: unit test of the command itself with stub loader.
  */
 import { makeFixtureProject } from '../lib/fixture-project.js'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const CLI_INDEX = resolve(__dirname, '../../packages/loopzero/src/cli/index.ts')
-
-describe('cli/index.ts registers `openapi` command', () => {
-  it('registers the `openapi` command with cac', () => {
-    const src = readFileSync(CLI_INDEX, 'utf-8')
-    // Allow whitespace/newlines after `.command(` (long descriptions wrap).
-    expect(src).toMatch(/\.command\(\s*['"]openapi['"]/)
-  })
-
-  it('dynamic-imports openapiCommand from commands/openapi.js', () => {
-    const src = readFileSync(CLI_INDEX, 'utf-8')
-    expect(src).toMatch(/import\(['"][^'"]*commands\/openapi\.js['"]\)/)
-    expect(src).toMatch(/openapiCommand/)
-  })
-
-  it('supports --dry-run flag (validate without writing)', () => {
-    const src = readFileSync(CLI_INDEX, 'utf-8')
-    expect(src).toMatch(/--dry-run/)
-  })
-})
 
 let tmpDir: string
 

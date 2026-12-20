@@ -4,7 +4,7 @@
  * Scans the top-level `agents/` directory (M2), loads the matched `agents/<name>.ts` through the
  * framework's OWN Vite pipeline (the SAME transpile `loopzero dev` uses — legacy `@Agent`/`@Tool`
  * decorators need it; Node's native loader can't transpile TS), resolves the provider apiKey, and
- * runs it in the terminal via the M4 harness (`runAgentInTerminal`). A dev-time surface (ADR 0039 D1),
+ * runs it in the terminal via the M4 harness (`runAgentInTerminal`). A dev-time surface,
  * not a CLI product. `deps` is injectable so the fail-fast branches are tested without Vite/an LLM.
  */
 import { loadEnv } from '../../config/load-env.js'

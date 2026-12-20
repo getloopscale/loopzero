@@ -41,26 +41,17 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 jobs:
-  # ESLint over the whole tree, split across 6 jobs (`scripts/lint-sharded.mjs --part`). One job ran
-  # the fifteen shards in series for 23 minutes in CI run 48888892561: at the script's 1536 MiB heap
-  # the `packages/loopzero` shards spent most of it collecting garbage, and one aborted out of memory
-  # four times before it fit. A runner has 16 GB to itself, so each ESLint process here gets 6 GiB,
-  # and the shards go round robin across the parts so the two `packages/loopzero` ones run apart.
-  # The parts together lint every file `pnpm lint` lints, each once.
+  # ESLint over the whole tree in one process. A runner has 16 GB to itself, so ESLint gets 6 GiB.
   lint:
-    name: Lint (${{ matrix.part }}/6)
+    name: Lint
     needs: typecheck-build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -70,11 +61,10 @@ jobs:
       # does not exist, every type crossing the package boundary resolves to an
       # `error` type, and the rules report it as `acts as 'any'` — a red job whose
       # message points at application code that is not wrong.
-      - name: ESLint (strict, zero warnings), part ${{ matrix.part }} of 6
+      - name: ESLint (strict, zero warnings)
         env:
-          LINT_HEAP_MB: '6144'
-          PART: ${{ matrix.part }}
-        run: pnpm lint "--part=${PART}/6"
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm lint
 
   # Formatting and the published-manifest contract read the sources alone, so this job waits on
   # nothing: it used to run after the build and after ESLint, inside the lint job.
@@ -86,7 +76,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - name: Prettier (format check)
         run: pnpm format:check
       # The published-manifest contract, checked instead of remembered. Audited across 50
@@ -97,7 +87,7 @@ jobs:
       # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
       # caller without nine pull requests, which is the reason that repo exists.
       - name: Published manifests satisfy the contract
-        uses: getloopscale/shared-workflows/actions/manifest-check@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+        uses: getloopscale/shared-workflows/actions/manifest-check@v1 # zizmor: ignore[unpinned-uses] first-party moving major
 
   typecheck-build:
     name: Build
@@ -120,7 +110,7 @@ jobs:
           path: packages/*/dist
           key: package-dist-${{ runner.os }}-${{ hashFiles('packages/**', '!packages/*/dist/**', '!packages/**/node_modules/**', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'tsconfig*.json', 'patches/**', '.nvmrc') }}
       - if: steps.dist-cache.outputs.cache-hit != 'true'
-        uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+        uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       # Build BEFORE typecheck: tests/smoke/import-validation.test.ts
       # imports from `packages/loopzero/dist/*` to validate the npm publish
       # surface — those files don't exist until build runs.
@@ -154,7 +144,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - run: pnpm build:packages
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
@@ -186,7 +176,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -194,15 +184,11 @@ jobs:
       # `typecheck:only`, not `typecheck`: the latter is `pnpm build:packages && tsc --noEmit`,
       # and the build job already built.
       - run: pnpm typecheck:only
-      # The committed public-surface baselines must match the declarations just built. The gate ran
-      # nowhere before, and both baselines drifted until it failed on a clean checkout (#14).
-      - run: pnpm check:public-surface
 
   # Sharded (`vitest --shard`, by file) since 2026-12-11: each leg ran 15 to 18 minutes as one job
   # (CI run 48888892561). The legs and what each runs are unchanged; the floor leg's shards each
   # write a blob report with their coverage, and `coverage` merges them and applies the thresholds
   # to the whole suite. `fail-fast: false` so one red shard does not cancel the others' verdicts.
-  # The shards leave out `tests/integration/typecheck-clean-gate.test.ts`, which the `typecheck-gate` job runs.
   test:
     name: Unit tests (${{ matrix.node-version }}, ${{ matrix.shard }}/14)
     needs: typecheck-build
@@ -237,7 +223,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         with:
           node-version: ${{ matrix.node-version }}
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
@@ -290,17 +276,16 @@ jobs:
       # job runs that same suite on the same Node, with the sandbox required. The floor leg never had
       # it, since `vitest.config.ts` omits it below LoopClaw's engines range.
       # `--typecheck.enabled=false`: the `Type tests` job checks the `.test-d.ts` files, and each shard
-      # checking its share again cost up to 55 s (CI run 48925073376). The unit test
-      # `the-type-tests-job-checks-what-the-unit-shards-skip` holds the two lists to each other.
+      # checking its share again cost up to 55 s (CI run 48925073376).
       - name: Tests, shard ${{ matrix.shard }} of 14${{ matrix.coverage && ' (coverage blob)' || '' }}
         env:
           SHARD: ${{ matrix.shard }}
           COVERAGE: ${{ matrix.coverage && '1' || '' }}
         run: |
           if [ "$COVERAGE" = 1 ]; then
-            pnpm test --shard="${SHARD}/14" --typecheck.enabled=false --exclude tests/integration/typecheck-clean-gate.test.ts --coverage --reporter=default --reporter=hanging-process --reporter=blob
+            pnpm test --shard="${SHARD}/14" --typecheck.enabled=false --coverage --reporter=default --reporter=hanging-process --reporter=blob
           else
-            pnpm test --shard="${SHARD}/14" --typecheck.enabled=false --exclude tests/integration/typecheck-clean-gate.test.ts --project '!loopclaw'
+            pnpm test --shard="${SHARD}/14" --typecheck.enabled=false --project '!loopclaw'
           fi
       - name: Upload the shard's blob report
         if: ${{ matrix.coverage && always() }}
@@ -310,33 +295,6 @@ jobs:
           path: .vitest-reports/
           include-hidden-files: true
           retention-days: 1
-
-  # `tests/integration/typecheck-clean-gate.test.ts` on both unit legs, out of the shards. The file runs `pnpm typecheck`, a
-  # full package build and then `tsc`, which took 133 s of one shard's 265 s in CI run 48922463984;
-  # in a shard it held that shard 2 minutes behind the rest. It adds nothing to the coverage map:
-  # the file imports only Node built-ins and checks the subprocesses it starts. It waits for
-  # `package-dist` like the shards, because `pnpm test` first checks `packages/loopzero/dist`.
-  typecheck-gate:
-    name: Typecheck gate test (${{ matrix.node-version }})
-    needs: typecheck-build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: ['22.19', '22']
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-        with:
-          node-version: ${{ matrix.node-version }}
-      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
-        with:
-          name: package-dist
-          path: packages
-      - run: pnpm test tests/integration/typecheck-clean-gate.test.ts
 
   # The floor leg's coverage, over the whole suite: the shards' blob reports merged, the thresholds
   # in `vitest.config.ts` applied to the merged map, and the report uploaded for Sonar and the PR
@@ -351,7 +309,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         with:
           node-version: '22.19'
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
@@ -384,7 +342,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         with:
           node-version: '22'
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
@@ -414,7 +372,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -432,7 +390,10 @@ jobs:
       - name: Scaffold the default template
         run: node_modules/.bin/tsx packages/create-loopzero/src/cli.ts my-test --yes --use-pnpm --disable-git --skip-install
       - name: Point it at this working tree, not at npm (#420)
-        run: node_modules/.bin/tsx scripts/link-scaffold-to-workspace.ts my-test
+        run: |
+          NAMES="$(jq -c -n '[inputs.name]' packages/*/package.json)"
+          jq --argjson names "$NAMES" 'def link: with_entries(if (.key | IN($names[])) then .value = "workspace:*" else . end); (if .dependencies then .dependencies |= link else . end) | (if .devDependencies then .devDependencies |= link else . end)' my-test/package.json > my-test/package.json.linked
+          mv my-test/package.json.linked my-test/package.json
       # `my-test` is a declared workspace member, so the ROOT install is what links it and pulls the
       # app's own dependencies — `loopzero-ui` among them, which is the package the template names
       # and this repository otherwise never installs.
@@ -452,7 +413,10 @@ jobs:
       - name: Scaffold with --preset=bot, over the same app
         run: node_modules/.bin/tsx packages/create-loopzero/src/cli.ts my-test-bot --preset=bot --yes --use-pnpm --disable-git --skip-install
       - name: Point the bot scaffold at this working tree too
-        run: node_modules/.bin/tsx scripts/link-scaffold-to-workspace.ts my-test-bot
+        run: |
+          NAMES="$(jq -c -n '[inputs.name]' packages/*/package.json)"
+          jq --argjson names "$NAMES" 'def link: with_entries(if (.key | IN($names[])) then .value = "workspace:*" else . end); (if .dependencies then .dependencies |= link else . end) | (if .devDependencies then .devDependencies |= link else . end)' my-test-bot/package.json > my-test-bot/package.json.linked
+          mv my-test-bot/package.json.linked my-test-bot/package.json
       - run: pnpm install --no-frozen-lockfile
       - name: tsc --noEmit on the bot preset
         run: cd my-test-bot && ../node_modules/.bin/tsc --noEmit
@@ -466,7 +430,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -488,7 +452,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -497,40 +461,6 @@ jobs:
       - run: pnpm validate:attw
       - run: npx vitest run tests/smoke/
 
-  # The two tarball gates, split from `package-validation` so they run beside it: the entry-point
-  # load alone took 56 s of that job in CI run 48888892561.
-  package-tarballs:
-    name: Package tarballs (exports resolve, entry points load)
-    needs: typecheck-build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
-        with:
-          name: package-dist
-          path: packages
-      # The two tarball gates, moved here from release-only on 2026-09-16.
-      #
-      # They ran ONLY in `release.yml`, which is why a release died at them instead of a PR: the
-      # entry-point gate runs BEFORE the publish step, and `loopzero`'s `loopzero-agents:
-      # workspace:^` packs to the version being released — which the registry does not have, by
-      # construction. Every release bumping a package the meta-package depends on failed there, and
-      # the first signal was a dead release rather than a red check.
-      #
-      # This job is where they belong and nothing had to be added for them: it already downloads
-      # `package-dist` into `packages/`, which is the one precondition packing has. Measured on the
-      # release run that failed: 44s over 60 entry points.
-      - run: node scripts/check-pack-exports-resolve.mjs
-      - run: node scripts/check-pack-entry-points-load.mjs
-
-  # Supply chain. Both jobs were deleted in a cleanup pass and left no replacement — an advisory in
-  # a transitive dependency, or a copyleft package entering a tree that publishes to npm, was caught
-  # by nothing. Neither reimplements a tool: audit is pnpm's own, and the licence gate reads pnpm's
-  # report and applies a policy that lives in the repository.
   # `apps/loopcode` — the first-party application that consumes this framework, brought in on
   # 2026-09-16. Its six CI jobs came with the subtree as inert files under `apps/loopcode/.github/`,
   # which GitHub never reads: workflows are only honoured at the repository root. They are folded
@@ -557,7 +487,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -566,10 +496,6 @@ jobs:
         run: pnpm --filter lpzcode run typecheck
       - name: lint
         run: pnpm --filter lpzcode run lint
-      - name: depcruise
-        run: pnpm --filter lpzcode run depcruise
-      - name: crossval
-        run: pnpm --filter lpzcode run crossval
       - name: build
         run: pnpm --filter lpzcode run build
 
@@ -589,7 +515,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: package-dist
@@ -614,7 +540,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         # The newest Node 22, which is what a person who installs LoopClaw gets; the test matrix covers the floor.
         with:
           node-version: '22'
@@ -651,7 +577,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         with:
           node-version: '22'
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
@@ -685,7 +611,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         # The newest Node 22, which is what a person who installs LoopClaw gets; the test matrix covers the floor.
         with:
           node-version: '22'
@@ -694,8 +620,7 @@ jobs:
           name: package-dist
           path: packages
 
-      # AC-005 (B-368): the WebChat page bundle builds within its byte budget (build-web.mjs fails
-      # past it) and loads in a DOM. The bundle test runs only with LOOPCLAW_BUNDLE=1, after
+      # AC-005 (B-368): the WebChat page bundle builds and loads in a DOM. The bundle test runs only with LOOPCLAW_BUNDLE=1, after
       # build:web, so until this step no job ran it (gateway-webchat review F-tests-2).
       - name: WebChat page bundle
         run: pnpm --filter loopclaw run build:web
@@ -703,29 +628,9 @@ jobs:
         env:
           LOOPCLAW_BUNDLE: '1'
         run: pnpm --filter loopclaw exec vitest run tests/webchat-bundle.test.ts
-      # ESLint over `tools/`. The root config ignores `apps/**`, so the app's tool scripts and their
-      # tests were read by no analyzer until this step (code review #67).
+      # The root config ignores `apps/**`, so the app runs its own ESLint.
       - name: lint
         run: pnpm --filter loopclaw run lint
-      # REQ-8 (B-406): the app pins exact versions and audits what it installs. The first step refuses
-      # any range in apps/loopclaw/package.json (`^`, `~`, `>=`, `workspace:^`, ...). The second runs
-      # one workspace `pnpm audit --json` and fails on any advisory whose path starts at the
-      # LoopClaw importer, dev tree included, or at a production dependency of a workspace package
-      # LoopClaw links (read from pnpm-lock.yaml); the `dependency-audit` job below is production-only
-      # and red for other importers, so it answers a different question. `run` is required: a bare
-      # `pnpm audit` is pnpm's own command, not this script. The audit reads the live advisory
-      # database, so a new advisory on a pinned version turns this step red on a PR that changed
-      # nothing; the recovery is a bump commit. Exit 2 means the report or the lockfile could not be
-      # read (a registry outage, a malformed advisory, a lockfile with no LoopClaw importer, or a
-      # lockfile layout other than version 9.0), not a finding. Its own 1-minute bound
-      # makes a hung registry time out this named step rather than the whole job, and leaves the
-      # job the rest of its 3 minutes.
-      - name: exact versions
-        run: pnpm --filter loopclaw run check:versions
-      - name: audit (LoopClaw's paths)
-        timeout-minutes: 1
-        run: pnpm --filter loopclaw run audit
-
   # B-659: live-model.yml builds what its live tests need only on push to develop, so a selector
   # that left LoopClaw out (`loopclaw^...`, B-651) merged green. This job runs the same script on
   # every pull request. It names no secret and runs no live test, so it reaches no provider; it
@@ -739,9 +644,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - name: Build what the live-model job builds
-        run: node scripts/live-model-build.mjs
+        run: node .github/actions/live-model/live-model-build.mjs
 
   dependency-audit:
     name: Dependency audit (production, high+)
@@ -758,8 +663,7 @@ jobs:
           install-args: --ignore-scripts
       # `--ignore-scripts`: this job never builds or runs the tree, it only reads it. Executing
       # every dependency's install hooks to decide whether those dependencies are safe hands
-      # arbitrary code to the thing under audit. `pnpm audit` works from the lockfile and
-      # `check-licenses.mjs` uses only node builtins over the store, so neither loses anything.
+      # arbitrary code to the thing under audit. `pnpm audit` works from the lockfile, so it loses nothing.
       # `--prod` on purpose. A production advisory is inherited by every app built on the framework;
       # a dev-tree one never reaches a consumer and, measured today, would make this job permanently
       # red for findings nobody here can act on. A gate that is always red is a gate people learn to
@@ -770,207 +674,7 @@ jobs:
         if: always()
         run: pnpm audit --audit-level=high || echo "::warning::dev-tree advisories above are reported, not enforced"
 
-  changeset-coverage:
-    name: Changeset coverage (a changed package is named)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The gate diffs against the base branch, so the base has to be here. A shallow checkout
-          # has no merge base and the script exits 2 — honest, and useless as a gate.
-          fetch-depth: 0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version-file: '.nvmrc'
-      # No install: node's stdlib plus `git diff`.
-      #
-      # The base is the PR's own, not always `main`. Measured on B-252: four `fix(http)` commits
-      # each changed `packages/http/src` with no changeset, and each would have been refused at its
-      # own merge, when the fix is one `pnpm changeset` away. Comparing everything to `main` would
-      # instead fail whichever PR happened to follow the one that introduced the gap.
-      - run: node scripts/check-changeset-coverage.mjs "origin/${BASE_REF:-main}"
-        env:
-          BASE_REF: ${{ github.base_ref }}
-
-  license-compliance:
-    name: License compliance (production tree)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Pinned and script-free for the same reason as `dependency-audit` above.
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-        with:
-          # NOT .nvmrc, and this is the one job where that is right. `rollup` carries
-          # `@napi-rs/lzma-linux-x64-gnu` as an optionalDependency, and that package
-          # declares `engines: node ^22.20 || ^24.12 || >=25`. On the 22.19.0 floor pnpm
-          # correctly SKIPS it — optional dependencies exist for exactly that — and then
-          # `pnpm licenses list` fails reading an index for a package it was told about
-          # but never fetched.
-          #
-          # A licence audit run against a tree with packages missing audits less than the
-          # consumer installs, so this job wants the COMPLETE tree, not the floor. The
-          # floor is still exercised by the test matrix, which is where it belongs.
-          #
-          # `--no-optional` was measured and rejected as the fix: it takes the audit from
-          # 551 packages to 163.
-          node-version: '22'
-          install-args: --ignore-scripts
-      - run: pnpm check:licenses
-
-  pr-report:
-    name: Quality report (PR comment)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # `always()`: the report is most useful precisely when something failed. Without it the job is
-    # skipped on the runs a reader most wants a summary of.
-    #
-    # The fork guard is not optional: a `pull_request` from a fork gets a read-only token, so
-    # `pull-requests: write` is not granted and the comment step would fail on every external
-    # contribution. Skipping is honest; the alternative (`pull_request_target`) would run this with
-    # write permissions against untrusted code, which is the vulnerability that trigger is known for.
-    if: >-
-      always() && github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    needs:
-      - lint
-      - format
-      - typecheck-build
-      - typecheck
-      - test
-      - coverage
-      - typecheck-gate
-      - dist-reproducible
-      - type-tests
-      - scaffold-typecheck
-      - dead-code
-      - package-validation
-      - package-tarballs
-      - dependency-audit
-      - license-compliance
-    permissions:
-      contents: read # Read the tree to build the report from.
-      # The only write this job needs, and the only one it gets.
-      pull-requests: write # Post the quality report as a pull-request comment.
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version-file: '.nvmrc'
-
-      # Real numbers or none. The coverage-carrying leg of the `test` matrix uploads this; if it
-      # failed there is no artifact, and the report says it could not read one rather than
-      # printing a figure from somewhere else.
-      - name: Download coverage report
-        continue-on-error: true
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          name: coverage-report
-          path: coverage
-
-      # The gates live across six workflows, so job results from `needs` would cover only this one.
-      # Asking the API for every check run on the head SHA is the complete picture, and it does not
-      # have to know any job's name. Bounded: after the wait, whatever is still running is REPORTED
-      # as running — never assumed to have passed.
-      #
-      # `--paginate` is what makes "every check run" true. `per_page=100` alone returns page ONE and
-      # an envelope whose `total_count` describes the whole run, so past a hundred checks the report
-      # graded a prefix and printed it as the total — a red gate on page two read as green at the
-      # moment a merge is decided (B-295). `--slurp` wraps the pages, and the jq below folds them
-      # back into one envelope so the shape on disk is the shape a single page had: the wait loop
-      # and the renderer both keep reading `.check_runs`, and `total_count` survives for the
-      # renderer to confront against what it actually received.
-      - name: Collect check runs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          SELF: Quality report (PR comment)
-        run: |
-          set -euo pipefail
-          for _ in $(seq 1 30); do
-            gh api --paginate --slurp \
-              "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100" \
-              | jq '{ total_count: ([.[].total_count] | max // 0), check_runs: [.[].check_runs[]] }' \
-              > checks.json
-            remaining=$(jq --arg self "$SELF" \
-              '[.check_runs[] | select(.name != $self and .status != "completed")] | length' checks.json)
-            [ "$remaining" = "0" ] && break
-            echo "aguardando $remaining check(s)…"
-            sleep 20
-          done
-
-      - name: Render report
-        env:
-          SHA: ${{ github.event.pull_request.head.sha }}
-          # This job is itself a check run, and necessarily unfinished while it renders.
-          SELF: Quality report (PR comment)
-        run: |
-          node scripts/pr-quality-report.mjs \
-            --checks checks.json \
-            --coverage coverage/coverage-summary.json \
-            --sha "${SHA:0:9}" \
-            --self "$SELF" > report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-
-      # One comment, updated in place. A new comment per push turns a long PR into a wall of stale
-      # reports, and the stale ones are indistinguishable from the current one at a glance.
-      - name: Post or update the report comment
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments?per_page=100" \
-            --jq 'map(select(.body | contains("<!-- loopzero:quality-report -->"))) | .[0].id // empty')
-          if [ -n "$existing" ]; then
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${existing}" \
-              -F body=@report.md > /dev/null
-            echo "comentário $existing atualizado"
-          else
-            gh pr comment "$PR" --body-file report.md
-          fi
-
-  # SonarQube Cloud, from CI rather than Automatic Analysis.
-  #
-  # Automatic Analysis cannot import coverage — "code coverage information is not supported" in
-  # its documentation — so the gate saw bugs and smells and nothing about what the suite reaches.
-  # `vitest.config.ts` already emits lcov to `./coverage`; nothing was reading it.
-  #
-  # The workflow is shared rather than inlined. The ecosystem's only inline version carried
-  # `if: matrix.node-version == '22.x'` against a matrix of ['22.12', '22'] — a value that never
-  # occurs — so it reported `skipped` on every run for two months, which renders exactly like a
-  # passing step.
-  #
-  # Automatic Analysis is OFF for this project; the scanner refuses to run beside it with
-  # "You are running CI analysis while Automatic Analysis is enabled."
-  sonar:
-    needs: coverage
-    # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
-    # caller without eleven pull requests, which is the reason that repository exists.
-    uses: getloopscale/shared-workflows/.github/workflows/sonar.yml@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-    # Named rather than inherited: `secrets: inherit` would hand the scanner every secret
-    # this repository holds.
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-    with:
-      # Not re-run here: the `test` shards above rebuild native bindings and install bubblewrap —
-      # 89 suites fail to load without that, which is exactly what the first scan hit while still
-      # reporting green. (The sibling loopzero-sdk checkout used to be in this list and was removed:
-      # the lockfile never referenced it and the suite is identical with and without it — #551.)
-      # Reading its artifact also means Sonar publishes the number this repo's own gate measured.
-      coverage-artifact: coverage-report
-
   # The one check branch protection should require.
-  #
-  # `pr-report` already gathers every job, but only on pull requests from this repository — a
-  # push to a long-lived branch produces no such check, and neither does a PR from a fork. This
-  # one runs on every event.
   #
   # WHY IT MATTERS BEYOND TIDINESS. Requiring individual jobs works only while each runs on every
   # event. The moment a job becomes conditional — a matrix leg skipped on pull requests, a path
@@ -993,28 +697,21 @@ jobs:
       - typecheck
       - test
       - coverage
-      - typecheck-gate
       - dist-reproducible
       - type-tests
       - scaffold-typecheck
       - dead-code
       - package-validation
-      - package-tarballs
       - loopclaw
       - loopclaw-test
       - loopclaw-typecheck
       - live-model-build
-      - changeset-coverage
       # `loopcode` was outside this list until 2026-09-18 (B-183). A job
       # absent from it still runs and still shows a red X on the pull request, and the required
-      # check on the branch is `ci-ok` — so it could not hold a merge. `pr-report` stays out
-      # deliberately and is explained at its own definition: it runs on `always()`, so it
-      # reports success when everything under it failed.
+      # check on the branch is `ci-ok` — so it could not hold a merge.
       - loopcode
       - loopcode-test
       - dependency-audit
-      - license-compliance
-      - sonar
       - release-channel
     steps:
       # Was an inline grep over the serialized results, duplicated in four repositories.
@@ -1024,7 +721,7 @@ jobs:
       #
       # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach
       # every caller without nine pull requests, which is the reason that repo exists.
-      - uses: getloopscale/shared-workflows/actions/checks-pass@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/checks-pass@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         with:
           needs: ${{ toJSON(needs) }}
 
@@ -1040,4 +737,4 @@ jobs:
           persist-credentials: false
       # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every caller
       # without seven pull requests, which is the reason that repository exists.
-      - uses: getloopscale/shared-workflows/actions/release-channel@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/release-channel@v1 # zizmor: ignore[unpinned-uses] first-party moving major

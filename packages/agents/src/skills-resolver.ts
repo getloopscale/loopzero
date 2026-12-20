@@ -1,5 +1,5 @@
 /**
- * M13 (loopzero-ai-first) — per-request skills resolution (ADR-0040 § D2, home/boundary concern).
+ * M13 (loopzero-ai-first) — per-request skills resolution (home/boundary concern).
  *
  * The static `skills.enabled` filter already works (`compile-skills` maps `include` → the SDK's
  * `enabled`). This adds a PER-REQUEST resolver so multi-tenant apps expose different skill sets to

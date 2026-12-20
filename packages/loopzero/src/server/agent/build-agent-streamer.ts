@@ -1,5 +1,5 @@
 /**
- * M39 (ADR-0048) — shared agent-run streamer builders, extracted from
+ * M39 — shared agent-run streamer builders, extracted from
  * `mount-agent.ts` (DRY / G12) so the thread routes drive the SAME SDK run path
  * as the plain POST. Reuses SDK primitives (`compileAgentModule` +
  * `streamAgentUIMessages`) — it does NOT reimplement the loop (G2).

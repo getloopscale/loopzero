@@ -14,9 +14,9 @@ import {
  * `RateLimitResult` synchronously and cannot await. Every durable store is network-backed and
  * therefore async, so the declared seam rejects exactly the class of store the problem requires.
  *
- * ADR 0018 decides this is NEW surface rather than a reshaped facade: `createRateLimiterWeb` keeps
+ * This is NEW surface rather than a reshaped facade: `createRateLimiterWeb` keeps
  * its signature, its guard and its throw, because changing it spends a break on a **promise owed**
- * reached through an umbrella `docs/api/rate-limit-subpath-surface.md:25` records as DEPRECATED with
+ * reached through an umbrella recorded as DEPRECATED with
  * removal at `0.x+2`.
  *
  * The contract this exercises is already written and already consumed:
@@ -47,7 +47,7 @@ function recordingStore(initial = 0): RateLimitStore & { calls: string[] } {
   }
 }
 
-describe('a durable limiter awaits the store it was given (ADR 0018)', () => {
+describe('a durable limiter awaits the store it was given', () => {
   it('test_it_awaits_incr_rather_than_refusing_a_non_in_memory_store', async () => {
     const store = recordingStore()
     const check = createDurableRateLimiterWeb({ windowMs: 60_000, max: 3 }, { store })

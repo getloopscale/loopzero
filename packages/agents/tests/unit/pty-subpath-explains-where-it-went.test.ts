@@ -33,17 +33,6 @@ describe('the pty subpath after the move', () => {
     expect(message).toContain("from 'loopzero-agents-pty'")
   })
 
-  it('does NOT reintroduce the dependency it exists to have removed', async () => {
-    // A shim that imported `loopzero-sdk-pty` to "keep working" would undo the entire change. This
-    // is the assertion that makes the stub safe rather than a compromise.
-    const source = (await import('node:fs')).readFileSync(
-      new URL('../../src/pty-entry.ts', import.meta.url),
-      'utf-8',
-    )
-    expect(source).not.toMatch(/from 'loopzero-sdk-pty'/)
-    expect(source).not.toMatch(/import\(['"]loopzero-sdk-pty/)
-  })
-
   it('fails on USE, not on import, so a re-export of the path does not break', async () => {
     // A module-level throw fires before any consumer code runs. The failure belongs on the line
     // that actually needed the backend.

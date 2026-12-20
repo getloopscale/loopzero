@@ -58,7 +58,7 @@ export const MEMORY_BYTE_CAP = 25_000
  * `createRequire` instead of sharing it.
  *
  * So the choice was a message every consumer pays 161 bytes for against one that no consumer pays
- * for. `bundle-size.test.ts` argues the rest: the root barrel is what every consumer carries
+ * for. The root barrel is what every consumer carries
  * unconditionally, and raising a ceiling to fit one change approves the next kilobyte without
  * being asked. The fact lives here and in `the-sdk-version-that-parses-memory.test.ts`, which
  * fails if it stops being true.

@@ -10,8 +10,7 @@
  * For an agent framework that is the worst shape a truncation can take: the user reads a plausible
  * half-answer, and the product has told them by every available signal that it is complete.
  *
- * It is `docs/adr/0002-an-abnormal-ending-is-never-reported-as-normal.md` at the executor layer, so
- * it reaches EVERY streaming route on EVERY target — the Node server driving a real
+ * It is at the executor layer, so it reaches EVERY streaming route on EVERY target — the Node server driving a real
  * `ServerResponse`, and the six Web adapters through `createWebShim`. Both are driven here, because
  * "abnormal" means something different on each: a destroyed socket aborts the chunked encoding for
  * a Node consumer, and an errored stream is what a Web consumer can observe.

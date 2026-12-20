@@ -16,9 +16,6 @@
  * omission the helper exists to remove. Files are isolated from one another (the default `forks`
  * pool re-instantiates the module graph per file), so `made` never spans two files.
  *
- * VERIFIED by running it rather than reasoned from the docs — `temp-root.test.ts` creates a root and
- * asserts, from a later hook, that it is gone.
- *
  * ## Why `afterAll` and not `afterEach`
  *
  * Because a root created at MODULE scope — which several callers here do, to share one fixture

@@ -33,7 +33,7 @@ const decoratedAgent = {
   compiled: applyCapabilities([new ModelCapability('test-model')]),
   strategy: 'plan-act-reflect' as const,
   maxIterations: 3,
-  // `@Compaction` is a runner concern, not a waist field (ADR 0002 § Group B).
+  // `@Compaction` is a runner concern, not a waist field.
   compaction: { name: 'token-budget', keepTokens: 8000 },
 }
 

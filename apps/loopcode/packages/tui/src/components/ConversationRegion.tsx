@@ -113,7 +113,7 @@ function ConversationOverlays(props: ConversationRegionProps): ReactElement {
         <KeyboardHelp
           shortcuts={[
             // B-028 / B-006 — the rows THIS build wires, derived by the library from the
-            // declaration in `composer-capabilities.ts`. `shell` is absent there by ADR 0001.
+            // declaration in `composer-capabilities.ts`. `shell` is absent there.
             ...composerShortcutsFor(THIS_BUILD),
             // Not derivable from `composer-capabilities.ts`: that declares what the COMPOSER can
             // do, and this key belongs to the transcript above it. A shortcut absent from the help

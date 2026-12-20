@@ -100,7 +100,7 @@ async function resolve(sources: AgentSubjectSources): Promise<RouteSubject | nul
 export type HostContextFactory = (args: { request: unknown; response: unknown }) => unknown
 
 /**
- * The half that CALLS an already-resolved context factory (B-185, ADR 0014).
+ * The half that CALLS an already-resolved context factory (B-185).
  *
  * {@link createAgentSubjectResolver} does two things: it LOCATES `context.ts` on a filesystem —
  * `existsSync` plus `loadModule`, inside `createServerContext` — and then CALLS what it found. A

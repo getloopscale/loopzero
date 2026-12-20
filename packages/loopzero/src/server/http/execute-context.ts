@@ -2,7 +2,7 @@
  * server/http/execute-context.ts
  *
  * `ExecuteRouteContext` — the parameter object passed to `executeRoute()`
- * and `executeAction()` per ADR-0016 (T3.1 of architecture-cleanup).
+ * and `executeAction()` (T3.1 of architecture-cleanup).
  *
  * Replaces the 12-positional-param signature with a single named-field
  * object, eliminating 3 of 4 eslint-disable comments on `executeRoute`.

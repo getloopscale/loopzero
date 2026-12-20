@@ -106,7 +106,7 @@ function assertNoDottedSegment(filePath: string, routesDir: string): void {
 }
 
 /**
- * ADR 0001, Decision point 5 — a route declares its policy explicitly, `public`
+ * A route declares its policy explicitly, `public`
  * included, and absence stops meaning open.
  *
  * The refusal lives here, next to the dotted-basename refusal, because this is

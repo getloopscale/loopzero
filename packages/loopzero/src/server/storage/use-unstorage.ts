@@ -4,12 +4,6 @@
  *
  * ## Why `unstorage`, and why this says so inline rather than citing an ADR
  *
- * This line used to read "see ADR-0009 (`unstorage` adoption for KV drivers)". **That ADR has never
- * existed in any commit.** `0009` is `esbuilds-postinstall-stays-because-it-is-how-the-binary-is-chosen`,
- * about something else entirely, and `grep -rl unstorage docs/` exits 1 — the decision is recorded
- * under no number at all. A citation that RESOLVES and supports nothing is harder to notice than one
- * that 404s, which is why it survived as long as the file did.
- *
  * The reasoning, from the entry that announced this helper (the `0.2.2` section of `CHANGELOG.md`,
  * released 2026-06-02; cited by version because a line number in a changelog moves with every
  * release): KV drivers are delegated to `unstorage` because it already carries 20+ of them — Redis,

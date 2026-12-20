@@ -184,7 +184,7 @@ export function toTypedAgentFactory(
  * of a guard. Enforcing there would produce a gate that reports without gating, which is worse than
  * the current honest absence.
  *
- * So it lands where the framework already owns the boundary (ADR-0040 § D2 — guards at the boundary
+ * So it lands where the framework already owns the boundary (guards at the boundary
  * are framework core, not runtime), reusing `runInputGuards`/`runOutputGuards` rather than
  * reimplementing the policy: two copies of a security rule is how the two paths diverged in the
  * first place.

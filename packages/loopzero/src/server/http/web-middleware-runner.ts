@@ -36,9 +36,7 @@ export type WebNext = MiddlewareNext
  * A Web-path middleware: mutate `context`, return a `Response`, or call `next`.
  *
  * `next` is OPTIONAL in the parameter list so every middleware written against
- * the two-parameter shape keeps compiling and keeps behaving identically — see
- * `docs/adr/0006` clause 5, which rests that claim on a measured call site
- * rather than on confidence.
+ * the two-parameter shape keeps compiling and keeps behaving identically.
  */
 export type WebMiddleware = (
   request: Request,
@@ -58,7 +56,7 @@ export type WebMiddleware = (
  * What runs after the last middleware — the route handler, when the caller passes one.
  *
  * **It must be idempotent.** A middleware may call `next()` more than once, and each call really
- * invokes this again — `docs/adr/0006` rejects memoising by name, so that a careless double call
+ * invokes this again: memoising by name is rejected, so that a careless double call
  * stays visible rather than being silently collapsed into one result.
  *
  * The consequence is not academic. `context` below is the caller's own object, passed by
@@ -78,8 +76,7 @@ export type WebDownstream = (
  * Run middleware in order against a shared mutable `context`, composed right to
  * left so each frame can wrap the rest of the chain.
  *
- * What a frame yields is ONE rule with an explicit order (`docs/adr/0006`,
- * clause 6), and the order is the whole contract:
+ * What a frame yields is ONE rule with an explicit order, and the order is the whole contract:
  *
  *   1. the middleware's own `Response`, when it returned one — short-circuit
  *      (clause 1) and wrap-then-replace (clause 3) are the same branch;
@@ -222,7 +219,7 @@ export async function runWebMiddleware(
       frameSettled = true
       for (const [invocation, reason] of rejections) reportOne(invocation, reason)
 
-      // B-212. `docs/adr/0006` rejects memoising `next` BY NAME, because memoising "would also
+      // B-212. Memoising `next` BY NAME is rejected, because memoising "would also
       // silence a genuinely careless double call, which is the one thing the counter in AC-003
       // exists to detect" — and that counter lived only inside a test. So the design was justified
       // by a detector the shipped code did not have: a discarded invocation that REJECTS reaches

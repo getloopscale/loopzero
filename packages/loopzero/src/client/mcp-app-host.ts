@@ -1,5 +1,5 @@
 /**
- * M30 (ADR-0041) — client host for MCP App `ui://` resources.
+ * M30 — client host for MCP App `ui://` resources.
  *
  * Renders a tool's `ui://` HTML in a SANDBOXED iframe and bridges a capability-scoped guest API over
  * `postMessage`. Security is load-bearing:

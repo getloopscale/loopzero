@@ -14,7 +14,7 @@ import {
 /**
  * loopzero#514 — absence must mean the same thing on both route paths.
  *
- * A file route with no `.policy` fails the build: ADR 0001 made absence stop meaning open, because
+ * A file route with no `.policy` fails the build: absence stopped meaning open, because
  * a route nobody thought about is the one that ships open. That guarantee did not reach controllers
  * — measured against a real app, a `@Controller` with no guard SERVED an unauthenticated request
  * while the file route it would replace returned 403, and the build said nothing either way.

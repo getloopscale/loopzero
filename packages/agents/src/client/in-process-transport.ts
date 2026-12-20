@@ -65,7 +65,7 @@ function generatorToStream(gen: AsyncGenerator<UIMessageChunk>): ReadableStream<
 }
 
 /**
- * M41 (ADR-0050 D4) — `ChatTransport` over the in-process seam (`streamAgentTurnInProcess`), for the
+ * M41 — `ChatTransport` over the in-process seam (`streamAgentTurnInProcess`), for the
  * terminal/desktop surfaces that run client + server in ONE process (no HTTP loopback).
  *
  * - `sendMessages`: bridge the injected runner's `AsyncGenerator<UIMessageChunk>` into a

@@ -1,5 +1,5 @@
 /**
- * ADR 0001, applied to the agent surface (getloopscale/loopzero#365).
+ * Route access policy, applied to the agent surface (getloopscale/loopzero#365).
  *
  * `RouteConfig.policy` gave routes one access decision evaluated by both HTTP executors and
  * `callProcedure`. The agent endpoints are dispatched BEFORE route matching
@@ -39,7 +39,7 @@
  * where an operator can read it, and the wire gets one fixed sentence that names what the caller
  * must do. The status stays `403`: the decision is taken before any lookup, so `403` is returned
  * identically for an id that exists and one that never did, and a truthful `403` beats a `404`
- * whose truthfulness a reader cannot check (`docs/adr/0002-*`).
+ * whose truthfulness a reader cannot check.
  */
 import type {
   AccessDecision,
@@ -141,7 +141,7 @@ export class AgentPolicyTypeError extends Error {
  * The three-valued answer IS the contract, which is why the mixed return type is silenced below:
  * `undefined` is "not declared", `'public'` is "declared open", and a function is "declared
  * conditional". `RoutePolicy` is the framework's own public union, and collapsing it here would
- * erase the distinction ADR 0001 exists to make.
+ * erase that distinction.
  */
 /* eslint-disable-next-line sonarjs/function-return-type -- see the paragraph above */
 export function readAgentPolicy(mod: unknown, source: string): RoutePolicy | undefined {

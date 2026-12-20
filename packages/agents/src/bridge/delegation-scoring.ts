@@ -1,7 +1,7 @@
 /**
  * M25 (loopzero-ai-first) — background delegation + task-completion scoring.
  *
- * Two THIN wrappers over the M12 `delegate` (ADR 0038/0040): no new orchestration engine, no second
+ * Two THIN wrappers over the M12 `delegate`: no new orchestration engine, no second
  * loop, no new store. `delegateBackground` kicks off a sub-agent without blocking the supervisor and
  * hands back a handle to await later. `delegateWithScoring` runs `delegate`, scores the result with
  * an injected scorer, and re-delegates with the scorer's feedback until it passes or `maxRounds` is

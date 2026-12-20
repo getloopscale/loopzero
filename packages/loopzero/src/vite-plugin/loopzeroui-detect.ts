@@ -10,7 +10,7 @@
  * Reads `package.json` of `loopzero-ui` via filesystem walk under `node_modules`.
  * Paths come from a controlled CLI/config inputs; this is a build-time tool.
  *
- * D13 invariant (ADR 0021): loopzero-ui is ESM-only by design (`type: "module"`,
+ * D13 invariant: loopzero-ui is ESM-only by design (`type: "module"`,
  * exports['.'] with no `require` condition). Do NOT use `createRequire(...).resolve()` —
  * `ERR_PACKAGE_PATH_NOT_EXPORTED` at runtime. Use a direct filesystem walk instead.
  */

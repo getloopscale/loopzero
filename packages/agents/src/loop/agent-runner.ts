@@ -5,7 +5,7 @@
  * an already-compiled spec (the capability-authored agent). `delegate()` shares the same runtime.
  * `build()` is the compile boundary (no I/O, no IoC — standalone, mirrors
  * Spring's `ChatClient.builder(...).build()`); `stream()`/`run()` do the I/O via
- * `runReflectiveLoopStream` (the SAME loop `delegate()` drains — DRY, ADR 0031).
+ * `runReflectiveLoopStream` (the SAME loop `delegate()` drains — DRY).
  * V4-D-stream: `stream()` yields events live (SSE-first); `run()` drains it to a result.
  */
 import type {
@@ -421,7 +421,7 @@ export class AgentRunner {
       // Preserve the prototype: a class-based strategy carries `shouldContinue` on its prototype, and
       // an object-literal spread (`{ ...loop }`) copies only OWN enumerable props — dropping the method
       // and crashing the run. `Object.create` + `assign` keeps the prototype chain, overriding only the
-      // ceiling field (M54 review F-2; ADR-0004 D4 promised the custom's shouldContinue survives).
+      // ceiling field (M54 review F-2).
       const base = this.loopStrategy
       return Object.assign(Object.create(Object.getPrototypeOf(base) as object), base, {
         maxIterations,
@@ -441,7 +441,7 @@ export class AgentRunner {
 /**
  * M53 — what the runner actually needs in order to run: an already-compiled agent plus the two
  * loop knobs. It used to derive all of this from `walkAgentMetadata`, which chained the runner to
- * the decorator surface. `strategy` and `compaction` are the two non-waist channels ADR 0002 keeps
+ * the decorator surface. `strategy` and `compaction` are the two non-waist channels kept
  * (the builder's `.compaction()` already outranked the decorator; this just names the input).
  */
 /**

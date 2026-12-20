@@ -8,7 +8,7 @@ import type { RoundStreamFactory } from '../../src/loop/run-reflective-loop.js'
 
 /**
  * M54 — `.loopStrategy(custom)` opens the fourth OCP axis of the runner (stop criterion), by
- * composition (Strategy), never by subclassing (ADR-0001). These tests assert the SEAM: precedence
+ * composition (Strategy), never by subclassing. These tests assert the SEAM: precedence
  * over the spec, a free-form name, and — the point of the milestone — that a per-run `maxIterations`
  * override applies to a custom without crashing the by-name resolver the built-ins use.
  */

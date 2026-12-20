@@ -28,7 +28,7 @@ const CSRF_PROTECTED_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 // backward compat.
 export { sendJson, sendError } from './send-response.js'
 export type { SendErrorOptions, SendErrorInput } from './send-response.js'
-// T3.1 — ExecuteRouteContext (ADR-0016)
+// T3.1 — ExecuteRouteContext
 export type { ExecuteRouteContext } from './execute-context.js'
 
 interface StreamPipeCtx {
@@ -79,7 +79,7 @@ async function waitForDrain(res: ServerResponse): Promise<void> {
  *
  * @returns whether the body was delivered IN FULL. `false` means the response has been destroyed
  * and the caller must not end it — a short body closed cleanly is an abnormal ending reported as a
- * normal one (`docs/adr/0002-*`, getloopscale/loopzero#391). Logging the failure and then calling
+ * normal one (getloopscale/loopzero#391). Logging the failure and then calling
  * `res.end()` anyway was exactly that: status 200, chunked encoding terminated correctly, and a
  * reader that sees `done: true` on a half-answer.
  */
@@ -152,7 +152,7 @@ async function pipeWebStreamToResponse(
 // `parseRequestBody` (multipart + JSON) directly. Removed to shrink the
 // public surface and remove the duplicated METHODS_WITH_BODY constant.
 
-// eslint-disable-next-line max-lines-per-function, sonarjs/cognitive-complexity, complexity -- `executeRoute` is the framework's central request pipeline; its body length + branch density mirror the actual request lifecycle. T3.1 / ADR-0016 retired `max-params` (context object replaces 12 positional args). Branch complexity remains intentional: the request lifecycle has irreducible state machine arms (CSRF stage → Zod validate → middleware → handler → stream/JSON response). Remaining helpers `runCsrfStage`, `parseQueryAndBody`, `runHandlerStage`, etc. were extracted in earlier waves.
+// eslint-disable-next-line max-lines-per-function, sonarjs/cognitive-complexity, complexity -- `executeRoute` is the framework's central request pipeline; its body length + branch density mirror the actual request lifecycle. T3.1 retired `max-params` (context object replaces 12 positional args). Branch complexity remains intentional: the request lifecycle has irreducible state machine arms (CSRF stage → Zod validate → middleware → handler → stream/JSON response). Remaining helpers `runCsrfStage`, `parseQueryAndBody`, `runHandlerStage`, etc. were extracted in earlier waves.
 export async function executeRoute(ctx: ExecuteRouteContext): Promise<void> {
   // T3.1 — destructure the context with defaults applied
   const {
@@ -170,7 +170,7 @@ export async function executeRoute(ctx: ExecuteRouteContext): Promise<void> {
     disallowed,
     jobBackend,
   } = ctx
-  // ADR-0028 R3a / #117 / #119 — handlers AND plugin hooks see a Web `Request` in every runtime. Built
+  // #117 / #119 — handlers AND plugin hooks see a Web `Request` in every runtime. Built
   // once from the Node `IncomingMessage` (headers/URL/method; body stays on the parsed `ctx.body`) and
   // shared by every buildPluginCtx call + the handler invocation below.
   const webRequest = incomingMessageToHandlerRequest(req, res)
@@ -315,12 +315,12 @@ export async function executeRoute(ctx: ExecuteRouteContext): Promise<void> {
     }) => unknown
     const callableHandler = handler as RouteHandlerCallable
 
-    // ADR 0001 — the same evaluator the Web executor and `callProcedure` call.
+    // The same evaluator the Web executor and `callProcedure` call.
     // Placed immediately before the handler so any identity established upstream
     // (middleware, plugin hooks) is on `ctx` by the time the policy reads it.
     // Wiring only the two Web-shaped paths would have left production — this one —
     // unprotected while the parity test claimed otherwise, which is the
-    // looks-protected failure mode ADR 0001 rejects by name.
+    // looks-protected failure mode.
     const accessDecision = await evaluateRoutePolicy((rc as { policy?: RoutePolicy }).policy, {
       subject: subjectFromContext(ctx),
       query,
@@ -338,7 +338,7 @@ export async function executeRoute(ctx: ExecuteRouteContext): Promise<void> {
       )
       return
     }
-    // ADR-0028 R3a — handlers receive a Web `Request` in EVERY runtime (built once above, shared with
+    // Handlers receive a Web `Request` in EVERY runtime (built once above, shared with
     // the plugin hooks). The Node path previously leaked the raw `IncomingMessage` here, so any
     // Web-standard use of `ctx.request` (e.g. `ctx.request.headers.get(...)`,
     // `createSessionManagerWeb.getSession(ctx.request)`) threw at runtime even though it type-checked

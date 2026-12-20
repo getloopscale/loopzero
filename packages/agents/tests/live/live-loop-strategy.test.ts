@@ -18,7 +18,7 @@ import { ToolboxCapability, type ToolDeclaration } from '../../src/capability/to
 import { AgentRunner } from '../../src/loop/agent-runner.js'
 import type { LoopStrategy, LoopOutcome } from '../../src/loop/loop-strategy.js'
 
-import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
+import { resolveSdkLiveModel } from '../../../../.github/actions/live-model/live-model.mjs'
 
 import { hasLiveCredential, liveApiKey } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'

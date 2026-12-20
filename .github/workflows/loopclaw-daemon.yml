@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # This job handles the ChatGPT login, so ADR-0021 pins the action by commit.
+      # This job handles the ChatGPT login, so the action is pinned by commit.
       - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
         with:
           # The newest Node 22, which is what a person who installs LoopClaw gets.
@@ -54,7 +54,7 @@ jobs:
         # The type build ran out of heap on macos-latest with Node's default limit (#1273).
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: node scripts/live-model-build.mjs loopclaw
+        run: node .github/actions/live-model/live-model-build.mjs loopclaw
       # The owner's ChatGPT login, without its refresh token (.github/actions/chatgpt-login).
       - name: Write the ChatGPT login for this job
         id: chatgpt
@@ -67,4 +67,4 @@ jobs:
           LOOPCLAW_LIVE: '1'
         # bash -eo pipefail: the suite's exit code survives the pipe
         shell: bash
-        run: pnpm --filter loopclaw exec vitest run tests/live/daemon.live.test.ts --reporter=verbose 2>&1 | node scripts/redact-key-shapes.mjs
+        run: pnpm --filter loopclaw exec vitest run tests/live/daemon.live.test.ts --reporter=verbose 2>&1 | node .github/actions/live-model/redact-key-shapes.mjs

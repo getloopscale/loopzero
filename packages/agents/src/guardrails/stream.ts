@@ -1,5 +1,5 @@
 /**
- * M9 — apply output guards to a stream (ADR-0040 § D2).
+ * M9 — apply output guards to a stream.
  *
  * Generic over the event type (no dependency on the bridge's `StreamEvent` — keeps this module
  * pure per G1). When any guard defines `checkOutput`, the stream is BUFFERED: every event is held,

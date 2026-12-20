@@ -4,8 +4,8 @@ export interface PluginContext {
   /**
    * The incoming request as a Web `Request` — the same shape a plugin hook sees on the edge adapters
    * (`WebPluginContext.request`), so a hook that reads `request.headers.get(...)` / `request.url` /
-   * `request.method` is portable across `loopzero dev` / `loopzero start` (Node) and Web runtimes (#119,
-   * ADR-0028 R3a). Method + absolute URL + headers; the request body is not exposed here (onRequest /
+   * `request.method` is portable across `loopzero dev` / `loopzero start` (Node) and Web runtimes (#119).
+   * Method + absolute URL + headers; the request body is not exposed here (onRequest /
    * preHandler fire before the body is parsed — the handler reads it via `ctx.body`).
    *
    * `request.url` is ABSOLUTE (`http://host/api/thing`), because that is what a Web `Request`
@@ -78,8 +78,7 @@ export interface LoopZeroPlugin {
  *     },
  *   })
  *
- * Equivalent to `const p: LoopZeroPlugin = {...}` but more ergonomic. See
- * ADR-0008 (D1 + D6) for the rationale.
+ * Equivalent to `const p: LoopZeroPlugin = {...}` but more ergonomic.
  */
 export function definePlugin(plugin: LoopZeroPlugin): LoopZeroPlugin {
   return plugin

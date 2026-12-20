@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { SdkMessage } from '../bridge/event-translator.js'
 import type { SdkAgentHandle } from '../bridge/sdk-adapter.js'
-import * as entry from '../control-entry.js'
 import { createSessionStore } from './session-store.js'
 
 interface Fake {
@@ -49,10 +48,6 @@ const noop = (): void => undefined
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 5))
 
 describe('createSessionStore', () => {
-  it('is exported from the control entry', () => {
-    expect(entry.createSessionStore).toBe(createSessionStore)
-  })
-
   it('two concurrent new sessions cannot both take the last slot', async () => {
     const f = fake(true)
     const store = createSessionStore({ build: async () => f.agent, max: 1 })

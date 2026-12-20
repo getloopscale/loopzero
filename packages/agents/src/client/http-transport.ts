@@ -86,7 +86,7 @@ function toRecord(headers: Record<string, string> | Headers | undefined): Record
 }
 
 /**
- * M41 (ADR-0050 D3) — `ChatTransport` over the web agent path.
+ * M41 — `ChatTransport` over the web agent path.
  *
  * - `sendMessages`: `POST <api>` with the UIMessageStream `accept` + the `X-LoopZero-Action` CSRF header
  *   (HTTP method + headers are identical to the pre-M41 `useAgent` fetch; the body shape is a superset —
@@ -99,8 +99,7 @@ function toRecord(headers: Record<string, string> | Headers | undefined): Record
  * - `approve`: `POST <api>/approve/<id>` (out-of-band HITL settle).
  *
  * Implemented directly (not by subclassing `DefaultChatTransport`) because reconnect keys on our
- * server-minted `runId` captured from a response header, which the base class does not expose — see
- * ADR-0050 D3.
+ * server-minted `runId` captured from a response header, which the base class does not expose.
  */
 export class HttpTransport implements AgentTransport {
   #traceId: string | undefined

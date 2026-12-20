@@ -7,7 +7,7 @@
  * (`validateRouteInput`) so there is no drift, and reuses the SAME `config.response` server-fault
  * check. Failures throw typed errors (there is no HTTP status off-web).
  *
- * Design (ADR-0044 / blueprint §5.4): the AUTHOR passes structured input `{query?, body?, params?}`
+ * Design (blueprint §5.4): the AUTHOR passes structured input `{query?, body?, params?}`
  * — never synthesizes a Request. A minimal in-process `Request` is provided to the handler ONLY so
  * handlers that read `request.headers`/`request.url` still work; the
  * input itself is NOT parsed from it.
@@ -94,7 +94,7 @@ export async function callProcedure(
   const validated = validateRouteInput(config, input)
   if (!validated.ok) throw new ProcedureInputError(validated.channel, validated.error)
 
-  // ADR 0001 - the same policy the HTTP executors evaluate, from the same
+  // The same policy the HTTP executors evaluate, from the same
   // function. The docstring above still says "no middleware chain" and that
   // remains true: CORS, cookies and CSP are transport concerns and stay on the
   // transport. Access control is not one of those, and its absence here was the

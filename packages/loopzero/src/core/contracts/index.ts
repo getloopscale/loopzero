@@ -1,7 +1,7 @@
 /**
  * core/contracts/ — canonical home for shared client↔server contracts.
  *
- * Per ADR-0001 v3 invariant #3: this directory is the EXCEPTION to the
+ * This directory is the EXCEPTION to the
  * `no-cross-module-deep-import` rule. Any module may import directly from
  * `core/contracts/<file>.js`.
  *

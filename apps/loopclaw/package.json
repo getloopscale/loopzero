@@ -19,7 +19,7 @@
   "files": [
     "dist/service",
     "dist/web",
-    "tools/install-browser.mjs",
+    "install-browser.mjs",
     "README.md",
     "CHANGELOG.md"
   ],
@@ -148,6 +148,7 @@
     "react-dom": "19.2.7",
     "reflect-metadata": "0.2.2",
     "semver": "7.8.6",
+    "tsup": "8.5.1",
     "tsx": "4.22.4",
     "twilio": "6.2.0",
     "typescript": "5.9.3",
@@ -160,9 +161,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepublishOnly": "pnpm run build && pnpm run build:web && pnpm run build:npm && node ../../scripts/check-pack-no-workspace.mjs .",
-    "build:sea": "node tools/build-sea.mjs",
-    "build:web": "node tools/build-web.mjs",
+    "prepublishOnly": "pnpm run build && pnpm run build:web && pnpm run build:npm",
+    "build:web": "tsup --config tsup.web.config.ts",
     "start": "node dist/main.js",
     "import": "node dist/import-main.js",
     "skills-registry": "node dist/skills-registry-main.js",
@@ -170,14 +170,10 @@
     "test:live": "vitest run tests/live --no-file-parallelism --retry=1",
     "test:live:files": "vitest run --no-file-parallelism --retry=1",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json && tsc -p tsconfig.web.json",
-    "boundaries": "depcruise --config .dependency-cruiser.cjs src tests",
     "lint": "eslint .",
-    "check:versions": "node tools/check-exact-versions.mjs package.json",
-    "audit": "node tools/audit-loopclaw.mjs",
-    "joinery": "node tools/measure-app-joinery.mjs",
-    "browser:install": "node tools/install-browser.mjs",
+    "browser:install": "node install-browser.mjs",
     "desktop:sidecar": "node dist/desktop/sidecar.js",
     "tui": "node dist/tui/main.js",
-    "build:npm": "node tools/build-npm.mjs"
+    "build:npm": "tsup --config tsup.npm.config.ts"
   }
 }

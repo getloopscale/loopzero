@@ -7,7 +7,7 @@ import {
 } from '../../packages/loopzero/src/server/agent/mcp-app-resources.js'
 
 /**
- * M30 (ADR-0041) — MCP Apps: `ui://` HTML resources served by the MCP server (M16). A tool can
+ * M30 — MCP Apps: `ui://` HTML resources served by the MCP server (M16). A tool can
  * declare a `ui://` resource; the server advertises it via `resources/list` and serves the HTML via
  * `resources/read`. The client renders it in a SANDBOXED iframe (see mcp-app-host.test.ts).
  */

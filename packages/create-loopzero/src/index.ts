@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 
 import { applyBareTransform } from './bare-transform.js'
 import { applyBotPreset } from './bot-preset.js'
+import { pinFirstPartyVersions } from './first-party-pins.js'
 import type { PkgManager } from './pkg-manager.js'
 import { writeScaffoldFile } from './write-file.js'
 
@@ -146,7 +147,10 @@ export function scaffold(
       .replace(/\{\{name\}\}/g, resolvedName)
       .replace(/\{\{install\}\}/g, `${packageManager} install`)
       .replace(/\{\{run\}\}/g, runCommandOf(packageManager))
-    writeScaffoldFile(dst, replaced)
+    writeScaffoldFile(
+      dst,
+      entry === 'package.json.tmpl' ? pinFirstPartyVersions(replaced) : replaced,
+    )
     unlinkSync(src)
   }
 

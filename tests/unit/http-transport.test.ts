@@ -1,5 +1,5 @@
 /**
- * M41 (ADR-0050 D3) — HttpTransport: `ChatTransport` over the web agent path. Byte-identical wire to
+ * M41 — HttpTransport: `ChatTransport` over the web agent path. Byte-identical wire to
  * the pre-M41 `useAgent` fetch (POST + `X-LoopZero-Action` + UIMessageStream SSE), plus M37 reconnect
  * (`GET <api>/runs/<runId>/stream`, 404 → null) and out-of-band approve (`POST <api>/approve/<id>`).
  */

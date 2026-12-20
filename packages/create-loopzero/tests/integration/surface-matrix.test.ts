@@ -88,7 +88,7 @@ describe('surface matrix — full scaffold per surface', () => {
     expect(has('index.html')).toBe(false)
     expect(noTmplLeftover()).toBe(true)
 
-    // Unified-client wiring (ADR-0054 D2) + Claude-Code render via loopzero-tui + {{name}}
+    // Unified-client wiring + Claude-Code render via loopzero-tui + {{name}}
     const app = read('tui/App.tsx')
     for (const s of [
       'useAgent',

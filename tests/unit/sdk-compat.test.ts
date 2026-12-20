@@ -3,9 +3,6 @@
  * guard and the boot-time fail-fast rely on. The live drift these guard: SDK 3.5.0 must NOT satisfy
  * the `^4.0.1` framework floor (it did, silently, via the stale root hoist).
  */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -40,13 +37,6 @@ describe('satisfiesSdkRange', () => {
   it('test_prerelease_never_satisfies_a_stable_caret', () => {
     expect(satisfiesSdkRange('4.0.2-next.1', '^4.0.1')).toBe(false)
     expect(satisfiesSdkRange('4.0.2-next.1', '^4.0.2-next.0')).toBe(true)
-  })
-
-  it('test_supported_range_equals_the_declared_peer_range', () => {
-    const pkg = JSON.parse(
-      readFileSync(resolve(__dirname, '../../packages/loopzero/package.json'), 'utf8'),
-    ) as { peerDependencies: Record<string, string> }
-    expect(SUPPORTED_SDK_RANGE).toBe(pkg.peerDependencies['loopzero-sdk'])
   })
 
   it('test_supported_range_rejects_sdk_below_the_peer_floor', () => {

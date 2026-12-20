@@ -17,9 +17,7 @@ import { SessionStoreCapability } from '../../src/capability/agent-capabilities.
  * it was to do exactly that — so the doctrine and the capability disagreed, and the consumer paid.
  *
  * Both halves matter and the item says so: forwarding a capability whose TYPE cannot be named does
- * not close it. `SessionStore` crosses the barrel with the capability, and
- * `every-public-type-crosses-the-barrel.test.ts` now derives that requirement rather than listing
- * it — so this is the first of these where the type half is checked by construction.
+ * not close it. `SessionStore` crosses the barrel with the capability.
  */
 const STORE = {
   load: () => Promise.resolve(undefined),

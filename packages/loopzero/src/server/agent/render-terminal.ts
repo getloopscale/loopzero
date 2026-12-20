@@ -17,8 +17,8 @@
  * split the presenter was designed for (format there, render here).
  * On a HITL `tool-approval-request` it delegates to the injected `onApproval` (the entry wires that to
  * a readline prompt + the approval registry). This is the ONLY new code M5 adds — no runtime, no LLM
- * call, no tool dispatch (ADR 0039 D2). I/O is INJECTED (`stdout`, prompt streams) so the whole
- * surface is deterministically testable without a TTY (ADR 0039 D4 / ADR-M5a).
+ * call, no tool dispatch. I/O is INJECTED (`stdout`, prompt streams) so the whole
+ * surface is deterministically testable without a TTY.
  */
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'

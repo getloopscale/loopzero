@@ -23,6 +23,6 @@ export type {
 /**
  * The SDK types a review carries (`AdvisorModelAnswer.usage` / `.cost`, `AdvisorReview.usage` /
  * `.cost`), re-exported so a consumer names them from this entry instead of importing
- * `loopzero-sdk` directly (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
+ * `loopzero-sdk` directly.
  */
 export type { CostBreakdown, TokenUsage } from 'loopzero-sdk'

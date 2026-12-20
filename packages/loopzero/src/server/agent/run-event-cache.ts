@@ -1,11 +1,11 @@
 /**
- * M37 (ADR-0046) — the durable event cache behind resumable agent streams.
+ * M37 — the durable event cache behind resumable agent streams.
  *
  * As an agent turn streams over SSE, each `UIMessageChunk` frame is `append`ed
  * here keyed by a transport `runId`. A client that drops and reconnects (or a
  * second client that observes) `attach`es to the run: it replays the frames it
  * missed (`seq > Last-Event-ID`) and then follows the live tail. This is the
- * TRANSPORT half of durable agents (ADR-0040/0044) — it caches serialized
+ * TRANSPORT half of durable agents — it caches serialized
  * frames, it does NOT run the agent loop.
  *
  * Single-process by default (an in-memory `Map`, same contract as the HITL
@@ -193,7 +193,7 @@ export function createInMemoryRunEventCache(opts: RunEventCacheOptions = {}): Ru
 /**
  * Process-wide singleton — the SSE encoder (`durableUiMessageStreamResponse`) and
  * the reconnect endpoint MUST share ONE cache. Lazily created; a multi-instance
- * deploy swaps this accessor for a shared-store impl (ADR-0046 D4) without
+ * deploy swaps this accessor for a shared-store impl without
  * touching callers. Tests use {@link createInMemoryRunEventCache} directly.
  */
 let serverCache: RunEventCache | undefined
@@ -202,7 +202,7 @@ export function getRunEventCache(): RunEventCache {
   return serverCache
 }
 
-/** Mint a stable transport `runId` (the reconnect key, ADR-0046 D2). */
+/** Mint a stable transport `runId` (the reconnect key). */
 export function mintRunId(): string {
   return `run-${crypto.randomUUID()}`
 }

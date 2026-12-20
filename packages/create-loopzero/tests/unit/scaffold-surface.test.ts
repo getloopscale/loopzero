@@ -1,5 +1,5 @@
 /**
- * M45 (ADR-0054) — `create-loopzero --surface web|tui|desktop`. Scaffolds the terminal (Ink) and
+ * M45 — `create-loopzero --surface web|tui|desktop`. Scaffolds the terminal (Ink) and
  * desktop (Tauri) surfaces, each wired to the M41/M42/M44 unified client (the DX-track payoff — NOT the
  * raw seam). `--surface` is a flag (mirrors `--backend`); the boilerplate lives in scaffolder templates.
  */
@@ -87,7 +87,7 @@ describe('applySurface', () => {
     expect(demo).toContain("from './theme.js'")
     expect(demo).toContain('output-error') // the failed-tool state is exercised
 
-    // ADR-0054 D2 — the unified client, NOT the raw seam consumption.
+    // The unified client, NOT the raw seam consumption.
     const app = read('tui/App.tsx')
     expect(app).toContain('InProcessTransport')
     expect(app).toContain('useAgent')
@@ -280,7 +280,7 @@ describe('applySurface', () => {
     scaffold(targetDir, 'my-desk')
     applySurface({ targetDir, projectName: 'my-desk', surface: 'desktop' })
 
-    // Three tiers (ADR-0045): webview / Rust shell / Node sidecar.
+    // Three tiers: webview / Rust shell / Node sidecar.
     expect(existsSync(join(targetDir, 'sidecar/sidecar.ts'))).toBe(true)
     expect(existsSync(join(targetDir, 'sidecar/sidecar-core.ts'))).toBe(false) // M47 — replaced by loopzero-tauri/sidecar
     expect(existsSync(join(targetDir, 'src-tauri/Cargo.toml'))).toBe(true)
@@ -356,17 +356,17 @@ describe('applySurface', () => {
 
     // The sidecar externalBin launcher generator ships, is wired into `build:sidecar`, and runs before
     // dev/build so `src-tauri/binaries/loopzero-sidecar-<triple>` exists when the Rust shell spawns it.
-    expect(existsSync(join(targetDir, 'scripts/build-sidecar.mjs'))).toBe(true)
+    expect(existsSync(join(targetDir, 'build-sidecar.mjs'))).toBe(true)
     const pkgScripts = (JSON.parse(read('package.json')) as { scripts: Record<string, string> })
       .scripts
-    expect(pkgScripts['build:sidecar']).toBe('node scripts/build-sidecar.mjs')
+    expect(pkgScripts['build:sidecar']).toBe('node build-sidecar.mjs')
     const conf = JSON.parse(read('src-tauri/tauri.conf.json')) as {
       build: { beforeDevCommand: string; beforeBuildCommand: string }
       bundle: { icon: string[] }
       app: { withGlobalTauri?: boolean; security: { csp: string | null } }
     }
-    expect(conf.build.beforeDevCommand).toContain('scripts/build-sidecar.mjs')
-    expect(conf.build.beforeBuildCommand).toContain('scripts/build-sidecar.mjs')
+    expect(conf.build.beforeDevCommand).toContain('build-sidecar.mjs')
+    expect(conf.build.beforeBuildCommand).toContain('build-sidecar.mjs')
     expect(conf.bundle.icon).toContain('icons/icon.ico')
 
     // White-screen guards: App.tsx reads `globalThis.__TAURI__.core` at module scope, so the global
@@ -458,7 +458,7 @@ describe('build:bin', () => {
     scaffold(targetDir, 'my-tui')
     applySurface({ targetDir, projectName: 'my-tui', surface: 'tui' })
     const pkg = pkgOf()
-    expect(pkg.scripts['build:bin']).toBe('node scripts/build-bin.mjs')
+    expect(pkg.scripts['build:bin']).toBe('node build-bin.mjs')
     expect(pkg.scripts.build).toBe('tsc --noEmit')
     expect(pkg.devDependencies.esbuild).toBeDefined()
     expect(pkg.devDependencies['create-loopzero']).toBeDefined()
@@ -474,7 +474,7 @@ describe('build:bin', () => {
       join(targetDir, 'node_modules', 'create-loopzero'),
       'dir',
     )
-    const mod = (await import(pathToFileURL(join(targetDir, 'scripts/build-bin.mjs')).href)) as {
+    const mod = (await import(pathToFileURL(join(targetDir, 'build-bin.mjs')).href)) as {
       bundleOptions: (root: string) => Record<string, unknown> & {
         banner: { js: string }
         external: string[]

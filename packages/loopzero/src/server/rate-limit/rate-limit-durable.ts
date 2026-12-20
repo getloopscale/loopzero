@@ -2,8 +2,7 @@ import { slidingCount, type RateLimitStore } from './rate-limit-store.js'
 import type { RateLimitConfig, RateLimitResult } from './rate-limit.js'
 
 /**
- * A rate limiter that AWAITS the store it was given — B-257, decided by
- * [ADR 0018](../../../../../docs/adr/0018-a-durable-rate-limit-gets-its-own-path-beside-the-sync-facade.md).
+ * A rate limiter that AWAITS the store it was given — B-257.
  *
  * ## Why this is new surface rather than a reshaped `createRateLimiterWeb`
  *
@@ -12,9 +11,8 @@ import type { RateLimitConfig, RateLimitResult } from './rate-limit.js'
  * synchronously and cannot await. Every durable store is network-backed and therefore async, so the
  * declared seam rejects exactly the class of store the problem requires.
  *
- * Changing that signature would spend a breaking change on a **promise owed** — the symbol is
- * recorded as one in `docs/api/rate-limit-subpath-surface.md:25` — reached through `loopzero/server`,
- * an umbrella the same row records as **DEPRECATED, removal at `0.x+2`**. A break on a path that
+ * Changing that signature would spend a breaking change on a **promise owed**, reached through `loopzero/server`,
+ * an umbrella recorded as **DEPRECATED, removal at `0.x+2`**. A break on a path that
  * disappears two minors later costs a break's full price for two minors of use. The path beside it
  * costs two code paths for one concept, which is bounded and reversible: when the umbrella goes, the
  * facade can follow.
@@ -24,7 +22,7 @@ import type { RateLimitConfig, RateLimitResult } from './rate-limit.js'
  * ## What this does NOT do
  *
  * It ships no store. `rate-limit-store.ts:5-7` names Redis and Cloudflare KV as what a deployment
- * OPTS INTO, and `docs/adr/0017:32-34` states the principle: *"a framework that shipped one would be
+ * OPTS INTO: *"a framework that shipped one would be
  * choosing everybody's datastore."* This is the path by which an application reaches a store it
  * brought.
  *
@@ -52,7 +50,7 @@ export function createDurableRateLimiterWeb(
       const state = await store.incr(key, config.windowMs)
       return resultFromDurableState(state, config)
     } catch (reason) {
-      // ADR 0019 — a request that could not be COUNTED is refused, not served.
+      // A request that could not be COUNTED is refused, not served.
       //
       // The precedent is this repository's own and one item old: when a runtime cannot NAME a
       // caller, the generated entry answers 503 rather than keying everyone on a constant
@@ -91,7 +89,7 @@ export function createDurableRateLimiterWeb(
 }
 
 /**
- * The answer to a request that could not be counted — ADR 0019.
+ * The answer to a request that could not be counted.
  *
  * `limited: true` refuses it. `X-RateLimit-Unavailable: store` says WHY, because a refusal that
  * looks like a budget refusal turns a dependency outage into "every caller is suddenly rate

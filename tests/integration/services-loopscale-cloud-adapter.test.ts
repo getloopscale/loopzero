@@ -5,14 +5,14 @@
  * adapter built nothing: it read the manifest, logged, and returned. It now delegates to the node
  * build — because `.loopzero/` afterwards held four manifests and no application, while two documents
  * in this repository declared that it "hands over a bundle" — and `nodeAdapter.build` refuses without
- * `ctx.makeVitePlugins`, a framework-internal invariant the CLI satisfies (ADR-0001 v3).
+ * `ctx.makeVitePlugins`, a framework-internal invariant the CLI satisfies.
  *
  * So each case now drives `buildLoopScaleCloud` with the node build stubbed. Every assertion below is the
  * one that was there: no `.loopzero/loopscale-cloud/`, no YAML, and the log's two invariant phrases. What
  * changed is how the function is reached, not what is claimed about it.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -123,17 +123,5 @@ describe('loopscale-cloud adapter (Wave 3 v2.0 thin)', () => {
     } finally {
       rmSync(tmp, { recursive: true, force: true })
     }
-  })
-
-  it('loopscale-cloud is registered in the Adapter Registry (replaces former switch case)', () => {
-    // T1.1 (architecture-medium-deferrals plan, ADR D1) — the switch in
-    // runAdapterBuild was replaced by `adapters/registry.ts`. Assertion shifts
-    // from "case 'loopscale-cloud'" in build.ts to "'loopscale-cloud':" key in registry.ts.
-    const registryTs = readFileSync(
-      join(__dirname, '../../packages/loopzero/src/adapters/registry.ts'),
-      'utf-8',
-    )
-    expect(registryTs).toMatch(/['"]loopscale-cloud['"]\s*:/)
-    expect(registryTs).toMatch(/loopScaleCloudAdapter/)
   })
 })

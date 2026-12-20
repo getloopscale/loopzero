@@ -13,7 +13,7 @@ export interface CreateAgentClientOptions {
 }
 
 /**
- * M44 (ADR-0053) — the standalone (no-React) agent client. A plain handle over the framework-agnostic
+ * M44 — the standalone (no-React) agent client. A plain handle over the framework-agnostic
  * {@link AgentClient} store: drive a turn, observe state, settle HITL — from a node script, a CLI, a
  * test, or a non-React UI, over ANY {@link AgentTransport}.
  */

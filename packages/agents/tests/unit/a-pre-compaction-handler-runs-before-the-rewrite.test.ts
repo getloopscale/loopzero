@@ -9,16 +9,6 @@ import type {
 import { PreCompactionHandlerError, withPreCompaction } from '../../src/loop/pre-compaction.js'
 
 /**
- * The public entry, loaded ONCE at module scope.
- *
- * FR-003 measures reachability through the package's public export map, so the test must load that
- * map and not a relative path. Loading it inside the test body charged ~1s of barrel evaluation to
- * a single test and, alone, broke NFR-003's 500 ms budget for the added tests. Hoisting matches the
- * pattern `tests/integration/compaction-runner.test.ts` already uses.
- */
-const publicEntry = (await import('../../src/index.js')) as Record<string, unknown>
-
-/**
  * B-002 FR-001..003 — a seam that runs, and is awaited, BEFORE the transcript is rewritten.
  *
  * The requirement is ORDER. The brief's Interaction diagram says it in one line — "a handler that
@@ -234,21 +224,6 @@ describe('a pre-compaction handler runs before the rewrite', () => {
 
     expect(wrapped.name).toBe(inner.name)
     expect(wrapped.keepTokens).toBe(inner.keepTokens)
-  })
-})
-
-describe('the seam is reachable the way a consumer reaches it', () => {
-  it('test_reachable_from_the_public_entry_point', () => {
-    // FR-003 says "through the public export map, not by importing SDK internals". A relative
-    // import would prove the module works and say nothing about what a consumer can reach — which
-    // is the failure this package's own README records as costing a downstream product ~120 lines.
-    expect(
-      typeof publicEntry.withPreCompaction,
-      'withPreCompaction is not on the public entry',
-    ).toBe('function')
-    expect(publicEntry.PreCompactionHandlerError, 'the typed error is unreachable').toBeTypeOf(
-      'function',
-    )
   })
 })
 

@@ -268,7 +268,7 @@ describe('a failure after the first byte is not reported as a clean ending', () 
     expect(decoder.decode(first.value)).toBe('partial payload')
 
     failHandler(new Error('handler blew up mid-stream'))
-    // ADR-0002: the consumer must see a broken stream. A `done: true` here
+    // The consumer must see a broken stream. A `done: true` here
     // would report a truncated body as a complete one.
     await expect(reader.read()).rejects.toThrow('handler blew up mid-stream')
   })

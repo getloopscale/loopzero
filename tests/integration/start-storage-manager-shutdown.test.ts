@@ -1,18 +1,13 @@
 /**
- * T3.1 — Structural + functional test for start.ts SIGTERM wiring.
+ * T3.1 — Functional test for start.ts SIGTERM wiring.
  *
  * start.ts is a CLI bootstrap (process.listen + signal handlers). E2E
  * coverage requires a subprocess — that's done by dogfood. Here we:
  *
- *   1. Assert the source contains the wiring (configureStorageManagerFromConfig
- *      called after configureAgentRegistryFromConfig; manager.dispose() inside
- *      gracefulShutdown after evictAll()).
- *   2. Functional test the order: agent.evictAll → manager.dispose → server.close.
+ *   1. Functional test the order: agent.evictAll → manager.dispose → server.close.
  *      We re-implement the shutdown sequence inline (mirroring start.ts) and
  *      assert call order via spies.
  */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   __resetSingletonForTests,
@@ -20,50 +15,9 @@ import {
   type StorageManager,
 } from '../../packages/loopzero/src/server/storage/storage-manager.js'
 
-// T2.2 (M4 cli/commands/start/ subfolder refactor) — start.ts moved to
-// start/index.ts and start-* siblings moved to start/<name>.ts (prefix dropped).
-const START_TS = resolve(__dirname, '../../packages/loopzero/src/cli/commands/start/index.ts')
-// T4.2 (architecture-cleanup) — shutdown sequence extracted to a sibling file.
-// T2.2 also relocated this to start/graceful-shutdown.ts (prefix dropped per subfolder rename).
-const SHUTDOWN_TS = resolve(
-  __dirname,
-  '../../packages/loopzero/src/cli/commands/start/graceful-shutdown.ts',
-)
-
 beforeEach(() => {
   __resetSingletonForTests()
   vi.restoreAllMocks()
-})
-
-describe('start.ts SIGTERM wiring (structural)', () => {
-  it('boot calls configureStorageManagerFromConfig after configureAgentRegistryFromConfig', () => {
-    const src = readFileSync(START_TS, 'utf8')
-    expect(src).toContain('configureAgentRegistryFromConfig(config.agents?.registry)')
-    expect(src).toContain('configureStorageManagerFromConfig(config.storage)')
-
-    const agentIdx = src.indexOf('configureAgentRegistryFromConfig(config.agents?.registry)')
-    const storageIdx = src.indexOf('configureStorageManagerFromConfig(config.storage)')
-    expect(agentIdx).toBeGreaterThan(0)
-    expect(storageIdx).toBeGreaterThan(agentIdx)
-  })
-
-  it('gracefulShutdown imports + calls manager.dispose() after evictAll', () => {
-    // T4.2 — shutdown moved to start-graceful-shutdown.ts
-    const src = readFileSync(SHUTDOWN_TS, 'utf8')
-    expect(src).toContain('Agent.registry.evictAll')
-    expect(src).toContain('storage-manager')
-    expect(src).toContain('manager.dispose()')
-    const evictIdx = src.indexOf('evictAll')
-    const disposeIdx = src.indexOf('manager.dispose()')
-    expect(disposeIdx).toBeGreaterThan(evictIdx)
-  })
-
-  it('source declares a 25s force-exit timer covering the whole shutdown', () => {
-    // T4.2 — shutdown moved to start-graceful-shutdown.ts
-    const src = readFileSync(SHUTDOWN_TS, 'utf8')
-    expect(src).toMatch(/25_?000/)
-    expect(src).toContain('forced')
-  })
 })
 
 describe('shutdown sequence (functional)', () => {

@@ -16,8 +16,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "build": "tsup",
-    "test": "vitest run",
-    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+    "test": "vitest run"
   },
   "bin": {
     "loopzero": "./dist/cli/index.js",

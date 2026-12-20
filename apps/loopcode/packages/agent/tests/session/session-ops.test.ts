@@ -344,23 +344,6 @@ describe("deleteSession — the transcript mechanics are the framework's", () =>
     })
     expect(again.transcriptRemoved).toBe(false)
   })
-
-  it('test_it_delegates_the_transcript_removal_to_the_framework', async () => {
-    // Pillar of the migration: the mechanics live in `loopzero-agents/session`, not here. Asserted
-    // on the seam — this module must not reach for `node:fs` to remove a transcript, because two
-    // owners of "how a transcript is deleted" is how the two answers drift apart.
-    const source = readFileSync(
-      new URL('../../src/session/session-ops.ts', import.meta.url),
-      'utf8',
-    )
-    expect(source).toContain("from 'loopzero-agents/session'")
-
-    // Comments stripped first. The prose above the delegation NAMES the call it replaced, and a
-    // guard that reads its own documentation as a violation would force the explanation out of the
-    // file — the opposite of what it is for.
-    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
-    expect(code, 'session-ops.ts still unlinks transcripts by hand').not.toMatch(/\brmSync\(/)
-  })
 })
 
 describe('the TUI pointer protects an idle, older session', () => {

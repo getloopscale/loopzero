@@ -56,8 +56,7 @@ describe('the listen address follows the configuration', () => {
  * Worse than the refusal was the print. `loopzero start` logged `localhost` whether
  * it had bound the loopback or every interface, so a container serving everyone
  * and a container serving nobody produced byte-identical output. That is
- * `docs/adr/0002-an-abnormal-ending-is-never-reported-as-normal.md` in the
- * startup path: two opposite states, one observable.
+ * two opposite states, one observable.
  */
 describe('the environment gets a say, and the log stops lying', () => {
   it('test_HOST_is_honoured_when_config_says_nothing', () => {

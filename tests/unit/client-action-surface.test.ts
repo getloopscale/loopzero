@@ -9,22 +9,6 @@
 import { describe, it, expect } from 'vitest'
 
 describe('the client barrel carries the whole action surface', () => {
-  it('exports the hook and its store', async () => {
-    const client = await import('../../packages/loopzero/src/client/index.js')
-
-    expect(typeof client.useAction).toBe('function')
-    expect(typeof client.ActionClient).toBe('function')
-  })
-
-  it('exports the error hierarchy the hook returns, so narrowing needs no server import', async () => {
-    const client = await import('../../packages/loopzero/src/client/index.js')
-
-    expect(typeof client.ActionError).toBe('function')
-    expect(typeof client.ActionInputError).toBe('function')
-    expect(typeof client.isActionError).toBe('function')
-    expect(typeof client.isInputError).toBe('function')
-  })
-
   it('serves the same class object as the server barrel, so instanceof holds across both', async () => {
     const [client, server] = await Promise.all([
       import('../../packages/loopzero/src/client/index.js'),

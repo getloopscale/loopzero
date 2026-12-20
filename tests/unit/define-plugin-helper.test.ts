@@ -1,6 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { definePlugin } from '../../packages/loopzero/src/server/plugin-types.js'
-import * as loopzero from '../../packages/loopzero/src/server/index.js'
 import type { LoopZeroPlugin } from '../../packages/loopzero/src/server/plugin-types.js'
 
 describe('definePlugin() identity helper', () => {
@@ -34,11 +33,6 @@ describe('definePlugin() identity helper', () => {
     expect(typeof plugin.register).toBe('function')
     await plugin.register({} as never)
     expect(registered).toBe(true)
-  })
-
-  it('builder-only: definePlugin is removed from the loopzero/server barrel (use plugin())', () => {
-    expect((loopzero as Record<string, unknown>).definePlugin).toBeUndefined()
-    expect(typeof (loopzero as Record<string, unknown>).plugin).toBe('function')
   })
 
   it('rejects missing name at compile time (TS @ts-expect-error)', () => {

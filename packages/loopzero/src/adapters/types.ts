@@ -45,7 +45,7 @@ export type DeployedEntryOptions = {
  *   that drive `viteBuild()` directly (currently: `nodeAdapter`).
  *   When omitted, adapters that need Vite must fail with an actionable
  *   error. This inverts the previous direct edge `adapters → vite-plugin`
- *   per ADR-0001 v3 (T1.1 of the architecture-cleanup plan).
+ *   (T1.1 of the architecture-cleanup plan).
  *
  *   The factory MAY return a Promise — `loopzero build` uses
  *   `loopZeroPluginAsync` to wire the full Plugin[] chain (actions virtual
@@ -82,7 +82,7 @@ export interface AdapterBuildContext {
    *
    * A Worker has no filesystem, so the Cloudflare entry has to bake its routes at build time
    * instead of scanning for them at request time. Importing the scanner here would put an
-   * `adapters → server` edge in the graph — the layering inversion ADR-0001 v3 removed for
+   * `adapters → server` edge in the graph — the layering inversion removed for
    * `vite-plugin`, and the one `adapters-may-only-depend-on-core-router-services` refuses. The CLI
    * already imports both sides, so it composes this and passes it in.
    */
@@ -99,7 +99,7 @@ export interface AdapterBuildContext {
      * B-185 — the app's `server/context.ts`, project-relative, or `undefined` when it has none.
      *
      * A Worker has no filesystem on which to find it at request time, so a target that bakes its
-     * agents bakes this too (ADR 0014) and hands the factory to the subject resolver. Decided HERE,
+     * agents bakes this too and hands the factory to the subject resolver. Decided HERE,
      * beside the agents, because this provider is the only place that holds `serverDir` — the same
      * inversion argument the `agents` field above records for #367.
      */
@@ -243,7 +243,7 @@ export interface DeployAdapter {
    * Who makes the entry's bare specifiers resolvable.
    *
    * The entry imports `loopzero/server/scan` and its siblings by bare specifier, and whether that
-   * breaks depends entirely on who resolves it afterwards — the table `docs/adr/0020` opens with:
+   * breaks depends entirely on who resolves it afterwards:
    *
    * `'this-adapter'`             nobody else does, so the adapter bundles the entry itself through
    *                              `bundleDeployedFunction`. Omitting the call ships source, and the

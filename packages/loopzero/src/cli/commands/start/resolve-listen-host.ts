@@ -20,8 +20,7 @@
  * The second export exists because the log lied. `loopzero start` printed `localhost`
  * whether it bound the loopback or every interface, so a container that serves
  * everyone and a container that serves nobody produced byte-identical output.
- * That is `docs/adr/0002-an-abnormal-ending-is-never-reported-as-normal.md` in the
- * startup path: the observable state must distinguish the two.
+ * The observable state must distinguish the two.
  */
 
 export interface ListenTarget {

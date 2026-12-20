@@ -9,7 +9,7 @@ import { z } from 'zod'
  * other. What changed is ownership: the union and its validation live here instead of arriving
  * from the `ai` package, so no consumer installs ai-sdk on our account.
  *
- * This reverses `ADR-0050 D1` and opens a deliberate exception to Unbreakable Rule 9. The exception
+ * This opens a deliberate exception to Unbreakable Rule 9. The exception
  * is only defensible because of the differential oracle (`tests/wire/differential.test.ts`): `ai`
  * stays a devDependency and every mirrored variant is proven byte-equivalent against it. Without
  * that oracle a hand-written mirror is strictly worse than the dependency — it fails silently in

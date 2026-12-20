@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createVendorAgentTool } from '../../packages/loopzero/src/server/agent/vendor-agent-tool.js'
 
 /**
- * M28 (ADR-0041) — createVendorAgentTool: expose a third-party agent SDK (Claude Agent SDK,
+ * M28 — createVendorAgentTool: expose a third-party agent SDK (Claude Agent SDK,
  * OpenAI, Cursor) behind a uniform `CustomTool` (like M17 ACP). The vendor RUNTIME stays theirs —
  * LoopZero only wires. The vendor client is injected (real SDK client in prod, a fake in tests), so
  * this never imports a vendor dep into core. Resume is threaded via the vendor's session id.

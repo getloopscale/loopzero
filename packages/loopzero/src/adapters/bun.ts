@@ -386,8 +386,7 @@ export async function buildBun(
 
 export const bunAdapter: DeployAdapter = {
   // The entry runs IN the project: it resolves `serverDir` against `cwd`, so `node_modules` is
-  // present and the scan has a tree to read. `docs/adr/0020` leaves this target alone for exactly
-  // that reason.
+  // present and the scan has a tree to read.
   readsSourceAtRunTime: true,
   specifiersResolvedBy: 'the-project-at-run-time',
   name: 'bun',

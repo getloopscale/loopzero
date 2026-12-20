@@ -22,8 +22,8 @@ export class DuplicatePluginError extends Error {
 /**
  * @deprecated Per T3.1 (C1 plugin scope encapsulation) — duplicate decoration
  * keys across sibling plugins are now PERMITTED because each plugin gets its
- * own child scope via `Object.create(parent)` (Fastify pattern, ADR-0028
- * blueprint D1). This class is retained for one minor cycle so consumers who
+ * own child scope via `Object.create(parent)` (Fastify pattern).
+ * This class is retained for one minor cycle so consumers who
  * `instanceof DuplicateDecorationError` continue to compile; the constructor
  * is no longer reachable from `PluginRunner.register()`. Removal scheduled
  * for 0.x+2 per CHANGELOG.

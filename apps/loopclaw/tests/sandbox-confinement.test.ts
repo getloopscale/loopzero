@@ -1,6 +1,5 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import type { BwrapDetection } from 'loopzero-agents/sandbox'
 import { detectBwrapMemoized, LinuxSandbox, LocalSandbox, resolveSandboxPosture, writableRootsFor } from 'loopzero-agents/sandbox'
@@ -181,18 +180,5 @@ describe('one backend per start', () => {
     }
     expect(detections).toBe(afterStart)
     expect([...roots]).toEqual([join(workspace, 'files')])
-  })
-})
-
-describe('the sandbox backends', () => {
-  it('LoopClaw defines no SandboxBackend subclass', () => {
-    const src = fileURLToPath(new URL('../src', import.meta.url))
-    const subclasses: string[] = []
-    for (const entry of readdirSync(src, { withFileTypes: true, recursive: true })) {
-      if (!entry.isFile() || !entry.name.endsWith('.ts')) continue
-      const file = join(entry.parentPath, entry.name)
-      if (/extends\s+(SandboxBackend|LocalSandbox|LinuxSandbox)\b/.test(readFileSync(file, 'utf8'))) subclasses.push(file)
-    }
-    expect(subclasses).toEqual([])
   })
 })

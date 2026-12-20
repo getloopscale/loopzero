@@ -1,7 +1,7 @@
 /**
  * loopzero start — production server orchestration spine.
  *
- * T4.2 (architecture-cleanup, ADR-0017): stages extracted to sibling modules.
+ * T4.2 (architecture-cleanup): stages extracted to sibling modules.
  *   - start-bootstrap-stages.ts   — config/registry/storage bootstrap + resolveSsrEntry
  *   - start-manifest-loader.ts    — manifest.json or scan fallback
  *   - start-ssr-setup.ts          — SSR entry-server + HTML template split
@@ -212,8 +212,8 @@ export async function startCommand(options: StartOptions): Promise<void> {
   if (exposure.kind === 'refused') {
     console.error(`\n  ${exposure.message}\n`)
     // Non-zero: an orchestrator restarting this container must see a failure, not a clean exit that
-    // reads as "the process decided to stop" (docs/adr/0002 — an abnormal ending is never reported
-    // as normal).
+    // reads as "the process decided to stop": an abnormal ending is never reported
+    // as normal.
     process.exitCode = 1
     return
   }

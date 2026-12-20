@@ -416,7 +416,7 @@ export async function serveMatchedAuxRoute(
     })
     if (admission.refusal !== null) return admission.refusal
     // SCOPED to this caller. `admitAux` answered "may you touch this agent's approvals"; it cannot
-    // answer "which of them are yours", and the registry is process-wide by contract (ADR 0017).
+    // answer "which of them are yours", and the registry is process-wide by contract.
     const registry = getApprovalRegistry()
     return registry.store === undefined
       ? handleListApprovals(registry, admission.subject)
@@ -427,7 +427,7 @@ export async function serveMatchedAuxRoute(
   // POST is already gated, and the `runId` is a 122-bit UUID minted BY THE SERVER (`mintRunId`) and
   // handed only to the caller that started the run — a capability the framework issued rather than
   // a name the caller chose. That is the property the thread and conversation keys lack, and it is
-  // the whole of the difference. Observe-by-runId is a FEATURE (ADR-0046 D5). Do NOT add a
+  // the whole of the difference. Observe-by-runId is a FEATURE. Do NOT add a
   // custom-header CSRF check here: browsers send NO custom headers with `EventSource`, so it would
   // break native SSE reconnect.
   if (route.kind === 'run-stream') {

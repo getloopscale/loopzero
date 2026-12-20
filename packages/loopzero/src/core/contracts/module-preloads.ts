@@ -83,7 +83,7 @@ export function injectModulePreloads(
  *
  * **Found at review, B-035.** This body existed TWICE, byte-identical modulo the function name —
  * `cli/commands/start/ssr-setup.ts` for the Node server and `adapters/cloudflare.ts` for the bake.
- * Nothing forced the copy: `.dependency-cruiser.cjs` permits `adapters/` -> `core/`, and
+ * Nothing forced the copy: `adapters/` may import `core/`, and
  * `cloudflare.ts` already imports from here. What was duplicated is the ACCEPTANCE RULE for a file
  * format, so tightening one side — rejecting `../` in a chunk name, say, which is the obvious next
  * hardening for a value that becomes an `href` — would have left the other accepting it, surfacing

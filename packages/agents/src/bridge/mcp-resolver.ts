@@ -1,5 +1,5 @@
 /**
- * M24 (ADR-0041) — MCP follow-ups, framework-side layer over the `@MCP` config (ADR-0040 § D2).
+ * M24 — MCP follow-ups, framework-side layer over the `@MCP` config.
  *
  * Three home/boundary helpers that compose with the existing `@MCP` / `defineAgent` surfaces — the
  * SDK still owns MCP server EXECUTION (`Agent.create({ mcpServers })`); these only shape the config:

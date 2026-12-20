@@ -74,7 +74,7 @@ describe('T3 — the refusal', () => {
 
   it('test_the_refusal_names_the_capability_and_the_trust_source', () => {
     // "denied" is not actionable; "denied, and the decision came from `default`" is. The provenance
-    // comes for free from the `TrustPosture` — half the reason it is the required evidence (ADR 0063).
+    // comes for free from the `TrustPosture` — half the reason it is the required evidence.
     const untrusted = postureFrom({ isTrusted: false })
     try {
       resolveSettingSources({ project: { trustedBy: untrusted } })
@@ -90,7 +90,7 @@ describe('T3 — the refusal', () => {
 
   it('test_the_refusal_does_not_silently_downgrade_to_user_only', () => {
     // Downgrading would be "cleverly ignoring": the consumer asked for A, got B, and the difference
-    // only shows when a hook it expected does not run (ADR 0064, alternative 3).
+    // only shows when a hook it expected does not run.
     const untrusted = postureFrom({ isTrusted: false })
     expect(() => resolveSettingSources({ user: true, project: { trustedBy: untrusted } })).toThrow()
   })

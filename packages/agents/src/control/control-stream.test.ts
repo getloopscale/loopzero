@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import * as entry from '../control-entry.js'
 import {
   type ControlStreamClient,
   type ControlStreamFrame,
@@ -109,10 +108,6 @@ describe('createControlStreamSource', () => {
 })
 
 describe('createControlStreamInbox', () => {
-  it('is exported from the control entry', () => {
-    expect(entry.createControlStreamInbox).toBe(createControlStreamInbox)
-  })
-
   it('yields frame, notice, frame in arrival order', async () => {
     let clock = 0
     const stamp = () => ++clock

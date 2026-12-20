@@ -18,7 +18,7 @@
  *
  * The test proves these surfaces compose into a working Web-Standards
  * request handler that runs under Node today AND would run unchanged
- * under CF Workers / Bun / Deno (per ADR-0028 R3a). The wrangler-dev
+ * under CF Workers / Bun / Deno. The wrangler-dev
  * smoke (Phase H plan AC for CF Workers) remains out-of-loop scope per
  * driver pause conditions — Cloudflare credentials required.
  *

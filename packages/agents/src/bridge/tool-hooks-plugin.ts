@@ -3,7 +3,7 @@ import type { LlmCallContext, PreUserSendContext } from 'loopzero-sdk'
 /**
  * M10 (loopzero-ai-first) — createToolHooksPlugin: `beforeToolCall` / `afterToolCall` observability.
  *
- * ADR-0040 § D2: a HOME/BOUNDARY plugin over the SDK's OWN `pre_tool_call` / `post_tool_call` /
+ * A HOME/BOUNDARY plugin over the SDK's OWN `pre_tool_call` / `post_tool_call` /
  * `pre_llm_call` / `post_llm_call` / `pre_user_send` hooks (mirrors {@link createHitlPlugin}). It
  * calls no LLM, dispatches no tool, runs no second loop — the SDK owns the run. `beforeToolCall`
  * may VETO a call; `afterToolCall` observes the result.

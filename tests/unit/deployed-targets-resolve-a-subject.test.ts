@@ -1,12 +1,12 @@
 /**
- * A deploy target resolves the caller's identity (T1.3 of B-185, ADR 0014).
+ * A deploy target resolves the caller's identity (T1.3 of B-185).
  *
  * The item's second DoD asks for "an unauthenticated caller refused, an authenticated non-owner
  * refused, an owner SERVED" on a deployed target. Only the first works today: 0 of 23 adapter files
  * pass `resolveSubject`, so `agent-access.ts:146` judges every policy against `subject: null` and an
  * owner is refused exactly like a stranger.
  *
- * TWO MECHANISMS, and the split is the decision ADR 0014 records. `deployed-agents.ts:74-79` argues
+ * TWO MECHANISMS. `deployed-agents.ts:74-79` argues
  * it for routes already: Bun and Deno have a filesystem and scan at request time, so they pass the
  * `serverDir` they already emit and use the existing resolver unchanged. A Worker has no filesystem
  * on which to find `context.ts`, so the generator bakes it — measured, with `serverDir: undefined`
@@ -32,7 +32,7 @@ describe('a deploy target resolves a subject', () => {
     expect(source).toMatch(/serverDir:\s*serverDir/)
 
     // And no baked context import: baking would tie an agent's identity to a rebuild on a target
-    // that can read `context.ts` at request time, which is what ADR 0014 refuses for these two.
+    // that can read `context.ts` at request time, which is what is refused for these two.
     expect(fragment.imports.join('\n')).not.toMatch(/context/i)
   })
 

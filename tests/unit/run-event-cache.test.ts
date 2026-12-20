@@ -6,7 +6,7 @@ import {
 } from '../../packages/loopzero/src/server/agent/run-event-cache.js'
 
 /**
- * M37 — the durable `RunEventCache` (ADR-0046 D4). Per-run ordered frame buffer
+ * M37 — the durable `RunEventCache`. Per-run ordered frame buffer
  * + live listeners; the load-bearing `attach()` snapshots replay frames AND
  * registers a live listener in one synchronous tick (no gap, no dup).
  */

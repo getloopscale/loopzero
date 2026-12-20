@@ -91,7 +91,7 @@ export class LiveSessionDeletionError extends LoopZeroAgentError {
  * that was not listed before the delete (archived sessions are excluded from the listing) is absent
  * after it too, and calling that a removal is a false success of exactly the shape #125 filed.
  */
-export type RegistryOutcome = 'removed' | 'still-present' | 'unverified'
+type RegistryOutcome = 'removed' | 'still-present' | 'unverified'
 
 export interface DeleteSessionResult {
   /** Whether a transcript file was found and unlinked. False when the registry outlived the file. */

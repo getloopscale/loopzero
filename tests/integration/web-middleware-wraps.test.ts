@@ -14,9 +14,7 @@ import { runWebMiddleware } from '../../packages/loopzero/src/server/http/web-mi
  * builder being run by the real runner. FR-001 and FR-004.
  *
  * Every case here turns on `next` — the parameter the runner does not pass today,
- * which is why this file is RED until T1.2. The contract each case pins is
- * `docs/adr/0006-the-web-runner-calls-next-for-a-void-middleware.md`, and the
- * clause numbers below are that ADR's.
+ * which is why this file is RED until T1.2.
  *
  * The three cases are not redundant. Each refutes a DIFFERENT wrong reading of
  * clause 6, and each wrong reading survived at least one panel round:
@@ -43,7 +41,7 @@ import { runWebMiddleware } from '../../packages/loopzero/src/server/http/web-mi
  */
 function callable(next: MiddlewareNext | undefined): MiddlewareNext {
   if (typeof next !== 'function') {
-    throw new TypeError('runWebMiddleware passed no callable `next` — docs/adr/0006 clause 3')
+    throw new TypeError('runWebMiddleware passed no callable `next`')
   }
   return next
 }
@@ -211,7 +209,7 @@ describe('the public builder runs in the Web runner', () => {
   })
 
   it('test_a_discarded_invocation_that_succeeded_is_reported_rather_than_silent', async () => {
-    // B-212. ADR 0006 rejects memoising `next` BY NAME, on the ground that memoising "would also
+    // B-212. Memoising `next` BY NAME is rejected, on the ground that memoising "would also
     // silence a genuinely careless double call, which is the one thing the counter in AC-003
     // exists to detect" — and that counter exists only inside a test. In production the second
     // invocation ran the application's own route handler again, concurrently, against the same
@@ -371,7 +369,7 @@ describe('the public builder runs in the Web runner', () => {
 
     const result = await runWebMiddleware(new Request('http://x/'), [handler], {}, downstream.run)
 
-    // ADR 0006 clause 7 rejects memoising `next`'s result BY NAME, on the ground that
+    // Memoising `next`'s result BY NAME is rejected, on the ground that
     // memoising "would also silence a genuinely careless double call, which is the one thing
     // the counter in AC-003 exists to detect".
     //

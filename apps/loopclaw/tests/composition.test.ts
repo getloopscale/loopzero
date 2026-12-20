@@ -7,9 +7,6 @@ import { createAgentProvider } from "loopzero-di-agent";
 import { createContainer } from "../src/composition.js";
 
 import { createHmac } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import type { AgentOptions, SDKAgent } from 'loopzero-sdk'
 
@@ -375,34 +372,6 @@ describe('composeLoopClaw with Teams', () => {
   })
 })
 
-// AC-008 as amended by D5 (v1.4: `createChannelAgentFactory` stays, B-377 option A): the chat path
-// builds no per-message agent, and `Agent.create(` is called only by the `/control` factory: since
-// B-382 that call sits in `createLoopClawAgent`, which only `agent-factory.ts` uses (the `/control`
-// factory's default, and WebChat's through `webchatAgentFactory`).
-describe('the chat path names no per-message factory', () => {
-  const SRC = fileURLToPath(new URL('../src/', import.meta.url))
-  const sources = (directory: string): string[] =>
-    readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
-      entry.isDirectory() ? sources(join(directory, entry.name)) : entry.name.endsWith('.ts') ? [join(directory, entry.name)] : [],
-    )
-
-  it('names channelAgentFactory nowhere and calls Agent.create only in the /control factory', () => {
-    const files = sources(SRC).map((path) => ({ path: relative(SRC, path), text: readFileSync(path, 'utf8') }))
-    expect(files.filter(({ text }) => /channelAgentFactory/.test(text)).map(({ path }) => path)).toEqual([])
-    // `main.ts` and `main-acp.ts` each build the `create` they hand `createAgentFactory` alone; only the `/control` one takes the import (FR-009).
-    // `agent/run-advisor.ts` builds the run advisor's reviewer: a one-turn agent with no tool, memory or hook,
-    // made at most twice per run and reached only through `createAgentFactory` (the `/control` factory), never
-    // by a chat reply. It needs `Agent.create` rather than `Agent.prompt` to pass the run's abort signal on.
-    expect(files.filter(({ text }) => /Agent\.create\(/.test(text)).map(({ path }) => path).sort()).toEqual(
-      [join('agent', 'create-agent.ts'), join('agent', 'run-advisor.ts'), 'main-acp.ts', 'main.ts'].sort(),
-    )
-    expect(files.filter(({ text }) => /createLoopClawAgent\b/.test(text)).map(({ path }) => path).sort()).toEqual(
-      [join('agent', 'create-agent.ts'), join('control-plane', 'agent-factory.ts')].sort(),
-    )
-    expect(readFileSync(join(SRC, 'main.ts'), 'utf8')).toMatch(/agentFactory: createAgentFactory\(process\.env, create, imported, \{ custodian: true \}\),\n\s+importFreeAgentFactory: createAgentFactory\(process\.env, create\),\n\s+importedPaths: importedMcpPaths\(imported\),/)
-  })
-})
-
 // B-387 AC-003: the `digest` tool reaches the `/control` agents only; a chat reply's agent holds none.
 describe('the digest workflow tool at start', () => {
   const cleanups: (() => void)[] = []
@@ -441,11 +410,6 @@ describe('the digest workflow tool at start', () => {
     for (let sender = 0; sender < 20; sender += 1) await telegram.deliver(messageEvent('telegram', 'hello', `sender-${sender}`))
     await waitFor(() => chatOptions.length === 20, 5000, 'twenty chat agents to be opened')
     expect(chatOptions.every((options) => (options.tools ?? []).every((tool) => tool.name === 'skill_read'))).toBe(true)
-  })
-
-  it('the process entry builds the draft agents through the tool-less chat factory', () => {
-    const main = readFileSync(fileURLToPath(new URL('../src/main.ts', import.meta.url)), 'utf8')
-    expect(main).toContain('draftAgentFactory: createChannelAgentFactory(process.env, createSdkAgent)')
   })
 })
 

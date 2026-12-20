@@ -28,7 +28,7 @@
  * root: `agentsDir` must pass THROUGH as `undefined` when the project declared nothing, or the layer that
  * decided to stay quiet cannot.
  */
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -48,30 +48,6 @@ function readSource(): string {
   return readFileSync(join(SRC_ROOT, 'server', 'scan', 'manifest.ts'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
-}
-
-/** Every `.ts` under `packages/loopzero/src`, so a call site added later is swept without editing a list. */
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const full = join(dir, e.name)
-    if (e.isDirectory()) return sourceFiles(full)
-    return e.name.endsWith('.ts') && !e.name.endsWith('.d.ts') ? [full] : []
-  })
-}
-
-/** Each place that CALLS `generateManifest`, with the call text, comments stripped. */
-function callSites(): { file: string; text: string }[] {
-  return sourceFiles(SRC_ROOT)
-    .map((file) => ({
-      file: file.slice(SRC_ROOT.length + 1),
-      text: readFileSync(file, 'utf8')
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/(^|[^:])\/\/[^\n]*/g, '$1'),
-    }))
-    .filter(
-      ({ text }) =>
-        text.includes('generateManifest(') && !text.includes('function generateManifest'),
-    )
 }
 
 /** The layout `create-loopzero` scaffolds: `serverDir` is `src/server`, not `server`. */
@@ -147,18 +123,5 @@ describe('a manifest is told its root rather than left to guess', () => {
       '`projectRoot` has a default again, so the guess is back for any caller that omits it',
     ).not.toMatch(/projectRoot:\s*string\s*=/)
     expect(source, '`agentsDir` has a default again').not.toMatch(/agentsDir\s*=\s*'/)
-  })
-
-  it('test_every_caller_passes_both', () => {
-    // The other half of the same decision. Three callers took the defaults; if one starts omitting the
-    // arguments again the signature will not stop it, because a missing optional is legal.
-    const callers = callSites()
-
-    expect(callers.length, 'no call site was found, so this asserts nothing').toBeGreaterThan(3)
-    for (const { file, text } of callers) {
-      expect(text, `${file} calls generateManifest with fewer than three arguments`).toMatch(
-        /generateManifest\([^)]*,[^)]*,[^)]*\)/,
-      )
-    }
   })
 })

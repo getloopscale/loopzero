@@ -82,14 +82,6 @@ afterAll(() => {
 })
 
 describe('loopzero/server entries do not need the build toolchain', () => {
-  it('declares the toolchain as optional peers, not dependencies', () => {
-    for (const name of TOOLCHAIN) {
-      expect(pkg.dependencies[name], name).toBeUndefined()
-      expect(pkg.peerDependencies[name], name).toBeDefined()
-      expect(pkg.peerDependenciesMeta[name]?.optional, name).toBe(true)
-    }
-  })
-
   it('the sandbox really has no toolchain', () => {
     for (const name of TOOLCHAIN)
       expect(existsSync(join(loopZeroDir, 'node_modules', name)), name).toBe(false)

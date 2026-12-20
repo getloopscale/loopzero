@@ -34,9 +34,6 @@ directory is not on your `PATH`. With no `pnpm` installed, it puts corepack's `p
 `~/.local/share/loopclaw/bin` for the build. It never writes into Node's global directory. Running
 it again rebuilds and rewrites the same launcher.
 
-Guides for particular hosts: [NVIDIA Jetson](docs/install/jetson.md) and
-[a Boat VM](docs/install/boat.md), as the host or as a worker.
-
 Then write the configuration and start:
 
 ```bash
@@ -1350,8 +1347,7 @@ the default `127.0.0.1`; with another loopback `LOOPCLAW_HOST` (`::1`, `127.x.y.
 address instead.
 
 Every request a forward delivers arrives from `127.0.0.1`, so the bearer token is the whole gate,
-and no LoopClaw route grants anything to a loopback peer (`tests/remote-access-source.test.ts`
-fails if LoopClaw's source starts reading `remoteAddress` or a forwarding header). Closing the forward and opening a new one needs no
+and no LoopClaw route grants anything to a loopback peer. Closing the forward and opening a new one needs no
 restart. SSH needs no extra setting; the trusted-proxy mode below is the other remote path.
 
 ### Trusted proxy (and Tailscale serve)
@@ -1981,12 +1977,3 @@ two required variables fails the start; with neither, `/webhooks/voice` answers 
 
 Aged tool results are pruned: every send passes the SDK's `pruneToolResults`, so a tool result older
 than 4 tool rounds is trimmed from the next request. `LOOPCLAW_PRUNE_TOOL_RESULT_ROUNDS` sets the count.
-
-## Standalone executable (no Node needed)
-
-`pnpm build && pnpm build:web && pnpm build:sea` writes `dist/sea/loopclaw`, a single executable (Node
-SEA), and `dist/sea/runtime/` beside it. Copy both together to a machine of the same OS and
-architecture: `./loopclaw start`, `acp`, `tui` and `import` run there with no Node and no checkout.
-`runtime/` holds the service bundles, the WebChat assets and the native addons (`node-pty`,
-`better-sqlite3`). The browser and meeting tools are not in the standalone build, and it has only
-been run on Linux x64.

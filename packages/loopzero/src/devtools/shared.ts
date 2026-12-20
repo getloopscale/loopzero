@@ -69,7 +69,7 @@ export interface RouteManifest {
  * Emitted by `trackAgentRun` (server-side) via the dispatcher in dev mode;
  * prod tree-shakes the entire wire (v1.1 EC-4 `__IS_DEV` IIFE guard).
  * Type lives here (devtools/shared) since both producer (server/cost) and
- * consumer (AgentsTab) need the shape; following architecture v3 ADR-0001
+ * consumer (AgentsTab) need the shape; following the architecture
  * rule "shared types in core/contracts" is the canonical home — for this
  * one we keep it in devtools/shared to minimize churn in core/contracts/.
  */

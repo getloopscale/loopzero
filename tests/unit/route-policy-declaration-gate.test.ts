@@ -11,8 +11,8 @@ import { scanServerRoutes } from '../../packages/loopzero/src/server/scan/scan.j
 import { executeWebRequest } from '../../packages/loopzero/src/server/web-handler.js'
 
 /**
- * ADR 0001, Decision point 5 - "a route declares its policy explicitly,
- * including `public`. Absence stops meaning open." - verified by the ADR's own
+ * "A route declares its policy explicitly,
+ * including `public`. Absence stops meaning open." - verified by its own
  * criterion: "a route with no declared policy fails the build, naming the file".
  *
  * The gate is on ROUTES SCANNED FROM THE FILE SYSTEM, which is what an

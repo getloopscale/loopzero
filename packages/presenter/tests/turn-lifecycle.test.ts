@@ -1,7 +1,7 @@
 /**
  * B-123 — folding a content-event stream into a product's lifecycle vocabulary.
  *
- * ADR 0007 decided the split: the NAMES belong to the product (`thread.started` is one wire contract
+ * The split: the NAMES belong to the product (`thread.started` is one wire contract
  * among several, and a framework that picks one has picked a side), and the FOLD does not. This is
  * the fold.
  *

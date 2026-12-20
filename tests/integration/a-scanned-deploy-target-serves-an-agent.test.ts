@@ -14,7 +14,7 @@ import { renderDenoEntry } from '../../packages/loopzero/src/adapters/deno-deplo
  * `deployedAgentsFragment` emits TWO different programs. `bakedResolution` writes a name-keyed
  * literal table and a baked context import; `scannedResolution` writes `scanAgents` + a cache, a
  * `find` over it, and `createAgentSubjectResolver` against the host's own `serverDir` — the other
- * half of ADR 0014. Every worker-EXECUTION test in this repository drives cloudflare, which is
+ * half. Every worker-EXECUTION test in this repository drives cloudflare, which is
  * baked. The scanned half was only ever PARSED, and the CHANGELOG's claim that "Bun and Deno
  * locate their own server/context.ts" rested on `toContain` over emitted text.
  *
@@ -226,7 +226,7 @@ describe('a scanned deploy target serves an agent through its emitted entry', ()
       await handler(new Request('https://app.test/api/agents/chat'))
 
       const seen = seenNow()
-      // ADR 0014's second mechanism: a host WITH a filesystem is handed its own directory rather
+      // The second mechanism: a host WITH a filesystem is handed its own directory rather
       // than a baked module. Asserting the call happened AND what it carried — a resolver built
       // with no serverDir would satisfy a laxer check and resolve nobody.
       expect(

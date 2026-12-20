@@ -1,7 +1,7 @@
 /**
  * The access policy a generated route carries until its author decides one.
  *
- * ADR 0001 made an undeclared `policy` a build error because "a route that nobody had thought
+ * An undeclared `policy` is a build error because "a route that nobody had thought
  * about was indistinguishable from a route deliberately left open". The generators then wrote
  * `'public'` — including on five methods that read and write a database table — so a generated
  * file was the not-thought-about case wearing the deliberate value, which is the precise state
@@ -22,8 +22,7 @@
  *
  * Five methods would mean five copies, and deleting four of them is the kind of chore that leaves
  * the fifth behind. One const is one thing to replace, and `grep -rn undecidedPolicy` counts the
- * routes still awaiting a decision — which is the number ADR 0001 wanted to make greppable, and
- * which `grep -c "policy('public')"` could not give once generated placeholders were mixed in with
+ * routes still awaiting a decision, which `grep -c "policy('public')"` could not give once generated placeholders were mixed in with
  * real decisions.
  */
 
@@ -38,7 +37,7 @@ export const UNDECIDED_POLICY_IDENT = 'undecidedPolicy'
  */
 export function undecidedPolicyDeclaration(routePath: string, what: string): string[] {
   return [
-    `// TODO(policy): every route declares who may call it (ADR 0001). Generated as a REFUSAL`,
+    `// TODO(policy): every route declares who may call it. Generated as a REFUSAL`,
     `// rather than 'public', because the generator cannot know your access model —`,
     `// ${what}.`,
     `// Replace this with 'public' if the route is genuinely open, or with a check such as`,
@@ -47,7 +46,7 @@ export function undecidedPolicyDeclaration(routePath: string, what: string): str
     `  allowed: false,`,
     `  reason:`,
     `    '${routePath} still carries the policy the generator wrote, which refuses everyone. ' +`,
-    `    'Declare who may call this route (ADR 0001).',`,
+    `    'Declare who may call this route.',`,
     `})`,
   ]
 }

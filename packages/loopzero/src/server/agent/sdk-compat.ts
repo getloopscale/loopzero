@@ -1,12 +1,11 @@
 /**
  * M48 (ecosystem-integration-guarantee) — the supported `loopzero-sdk` version range + a pure,
- * dependency-free `||`-aware caret semver check. Shared by the contract test's version-drift guard
- * (`tests/integration/contract-sdk-seam.test.ts`) and the boot-time fail-fast
+ * dependency-free `||`-aware caret semver check. Shared by the boot-time fail-fast
  * (`cli/commands/start/assert-sdk-compatible.ts`) — one source of truth for "which SDK loopzero runs on".
  *
  * Web-Standards discipline (G8/R3a): `server/` code uses no `node:*`. This is pure string logic.
  * Rule 9 (Don't Reinvent) trade-off (ADR D1): a small inline caret checker instead of a `semver`
- * dependency, matching the loopzero-ui seam's existing precedent (`contract-getloopscale-ui-vite-plugin.test.ts`).
+ * dependency, matching the loopzero-ui seam's existing precedent.
  */
 
 /** The single source of truth for the supported SDK range. Mirrors the `package.json` peer floor. */

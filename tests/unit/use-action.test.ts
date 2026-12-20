@@ -8,8 +8,7 @@
  * subscriptions drive is covered directly in `action-client.test.ts`, which is where it lives.
  *
  * Written with `createElement` rather than JSX because the root vitest project includes
- * `tests/**\/*.test.ts` only — a `.tsx` file here would run nowhere, which is the failure
- * `tests/unit/vitest-projects-cover-every-test.test.ts` exists to catch.
+ * `tests/**\/*.test.ts` only — a `.tsx` file here would run nowhere.
  */
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

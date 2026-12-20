@@ -10,7 +10,7 @@
  * `parseJsonBody` waited on `'end'` unconditionally. On a stream that had already ended, that event
  * cannot fire a second time, so the request hung: no status, no error, no timeout, nothing in the
  * log. Any future middleware, adapter or dispatcher that reads the stream and forgets to pass the
- * value on would reproduce exactly that silence. `docs/adr/0002` says an abnormal ending is never
+ * value on would reproduce exactly that silence. An abnormal ending is never
  * reported as a normal one; an ending that never arrives is the same failure with even less to read.
  *
  * So the parser now answers instead of waiting — a named `RequestBodyConsumedError`, and a 500,

@@ -1,9 +1,9 @@
 /**
- * M30 (ADR-0041) — MCP Apps: `ui://` HTML resources for the MCP server (M16).
+ * M30 — MCP Apps: `ui://` HTML resources for the MCP server (M16).
  *
  * A tool can declare a `ui://` HTML resource; the MCP server advertises it via `resources/list` and
  * serves the HTML via `resources/read`. The client renders it in a SANDBOXED iframe (see
- * `mcp-app-host.ts`). Pure data transforms here — no LLM, no runtime (ADR-0040 § D2 home concern).
+ * `mcp-app-host.ts`). Pure data transforms here — no LLM, no runtime.
  *
  * Security: only the `ui://` scheme is accepted (an app UI resource), never `http(s)://` — the HTML
  * is rendered sandboxed on the client, and the scheme gate keeps a tool from smuggling a remote URL

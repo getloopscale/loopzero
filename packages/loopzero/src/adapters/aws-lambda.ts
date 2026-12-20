@@ -34,8 +34,7 @@ export interface AwsLambdaBuildDeps {
    *
    * The entry imports five `loopzero/…` sub-paths by bare specifier, and nothing resolves them for
    * an uploaded Lambda: measured 2026-09-29, copying the written handler to a directory with no
-   * `node_modules` gave `ERR_MODULE_NOT_FOUND: Cannot find package 'loopzero'`. ADR 0020 names this
-   * target as needing the same call Vercel got.
+   * `node_modules` gave `ERR_MODULE_NOT_FOUND: Cannot find package 'loopzero'`.
    */
   bundleFunction?: (options: BundleDeployedFunctionOptions) => Promise<void>
   /**

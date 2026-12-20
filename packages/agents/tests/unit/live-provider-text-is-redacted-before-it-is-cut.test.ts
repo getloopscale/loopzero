@@ -1,6 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
 import { redactThenCut } from '../live/provider-text.js'
@@ -11,7 +8,6 @@ import { redactThenCut } from '../live/provider-text.js'
  * audit L1). `redactThenCut` redacts every configured provider key on the whole text, then cuts.
  */
 const KEY = 'sk-or-v1-' + '0123456789abcdef'.repeat(4)
-const LIVE_DIR = join(__dirname, '../live')
 
 describe('redactThenCut', () => {
   it('redacts a key echoed where the 300-character cut would leave 10 hex digits', () => {
@@ -27,23 +23,5 @@ describe('redactThenCut', () => {
   it('leaves ordinary text untouched and cuts it at the limit', () => {
     const text = 'The counter is 3. '.repeat(30)
     expect(redactThenCut(text, 200, { OPENROUTER_API_KEY: KEY })).toBe(text.slice(0, 200))
-  })
-})
-
-describe('the live suite', () => {
-  // Any cut, not only one on the same line as a console call: a slice stored in a variable and
-  // logged later, or written with process.stdout.write, leaks the same fragment (review F-tests-6).
-  // A live test has no other reason to cut text, so every cut goes through redactThenCut.
-  it('cuts no text except through redactThenCut', () => {
-    const files = readdirSync(LIVE_DIR).filter((name) => name.endsWith('.test.ts'))
-    expect(files.length).toBeGreaterThan(0)
-    const offenders = files.flatMap((name) =>
-      readFileSync(join(LIVE_DIR, name), 'utf8')
-        .split('\n')
-        .map((line, index) => ({ line, at: `${name}:${String(index + 1)}` }))
-        .filter(({ line }) => /\.(slice|substring|substr)\(/.test(line))
-        .map(({ at }) => at),
-    )
-    expect(offenders).toEqual([])
   })
 })

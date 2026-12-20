@@ -17,10 +17,10 @@ import { type Capability, type CompiledAgentOptionsDraft, setOnce } from './capa
  * M53 — the capabilities that replace the waist-bound agent decorators, one per field the decorator
  * pipeline produces today.
  *
- * M57 reverses ADR 0001 § 4 (which kept the pure-assignment ones as a factory function to avoid
+ * M57 reverses the earlier decision (which kept the pure-assignment ones as a factory function to avoid
  * "13 near-identical classes"): the authoring surface is now 100% classes, aligned with the SDK's
  * `X.create()`/class shape. The `FieldCapability` base keeps the assignment ones DRY (one line each);
- * the behaviour-carrying ones are written out. Rationale in ADR 0005.
+ * the behaviour-carrying ones are written out.
  */
 
 /**
@@ -28,7 +28,7 @@ import { type Capability, type CompiledAgentOptionsDraft, setOnce } from './capa
  * precedence. M57: this replaces the `fieldCapability(name, field)` factory function with a class, so
  * the authoring surface is 100% classes (aligned with the SDK's `X.create()` and the existing
  * `ModelCapability`). The subclasses below are one line each; the shared `apply` lives here (DRY).
- * NOT the Template-Method the ADR-0001 refused — that was inheritance of variable *behaviour*
+ * NOT the Template-Method that was refused — that was inheritance of variable *behaviour*
  * (`shouldContinue`); here the base carries *data* (name/field) and `apply` is identical for all.
  */
 export abstract class FieldCapability<

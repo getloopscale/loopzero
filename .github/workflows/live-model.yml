@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 # One model for every preflight and live step of both jobs. The default must equal DEFAULT_LIVE_MODEL
-# in scripts/live-model.mjs, which the preflight re-exports; the workflow test pins that.
+# in .github/actions/live-model/live-model.mjs, which the preflight re-exports.
 env:
   LIVE_MODEL: ${{ vars.LIVE_MODEL || 'openai-chatgpt/gpt-5.6-luna' }}
 
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # This job handles the ChatGPT login, so ADR-0021 pins the action by commit (loop-code-review #67).
+      # This job handles the ChatGPT login, so the action is pinned by commit (loop-code-review #67).
       - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
         with:
           # The newest Node 22, which is what a person who installs LoopClaw gets.
@@ -51,18 +51,18 @@ jobs:
         with:
           auth-json: ${{ secrets.CHATGPT_AUTH_JSON }}
       - name: Preflight (reach the ChatGPT backend)
-        env:
-          LOOPZERO_AUTH_HOME: ${{ steps.chatgpt.outputs.dir }}
-        run: node scripts/live-model-preflight.mjs
+        uses: ./.github/actions/live-model
+        with:
+          auth-home: ${{ steps.chatgpt.outputs.dir }}
       - name: Build the live suite's workspace dependencies
-        run: node scripts/live-model-build.mjs agents
+        run: node .github/actions/live-model/live-model-build.mjs agents
       - name: Live suite (LOOPZERO_LIVE_REQUIRED)
         env:
           LOOPZERO_AUTH_HOME: ${{ steps.chatgpt.outputs.dir }}
           LOOPZERO_LIVE_REQUIRED: '1'
         # bash -eo pipefail: the suite's exit code survives the pipe (D8)
         shell: bash
-        run: pnpm --filter ./packages/agents --fail-if-no-match test:live --reporter=verbose 2>&1 | node scripts/redact-key-shapes.mjs
+        run: pnpm --filter ./packages/agents --fail-if-no-match test:live --reporter=verbose 2>&1 | node .github/actions/live-model/redact-key-shapes.mjs
       # The A2A real-model test (B-407) lives in LoopCode, whose ci.yml job holds no credential, so
       # there it skipped green on every push. Run here with the login required, as the suite above.
       - name: A2A live test (LOOPZERO_LIVE_REQUIRED)
@@ -73,14 +73,13 @@ jobs:
         shell: bash
         # By path, with --fail-if-no-match: LoopCode's package is `lpzcode` since 2026-12-08, and
         # `--filter loopcode` matched nothing, so pnpm printed "No projects matched" and the A2A test
-        # never ran (run 48864397601). `apps/loopcode/standalone` is also named `lpzcode` and has its
-        # own test:live, so the package name alone would select two packages.
-        run: pnpm --filter ./apps/loopcode --fail-if-no-match test:live --reporter=verbose 2>&1 | node scripts/redact-key-shapes.mjs
+        # never ran (run 48864397601).
+        run: pnpm --filter ./apps/loopcode --fail-if-no-match test:live --reporter=verbose 2>&1 | node .github/actions/live-model/redact-key-shapes.mjs
   # Every live step runs vitest's verbose reporter, which prints each test with its time as it
   # finishes: the default prints a file only once it ends, so a job cancelled mid-file showed no test
   # at all (run 48984270656, 8 minutes of conversation-commands.live.test.ts with no line).
   #
-  # LoopClaw's live suite, in shards by measured duration (scripts/loopclaw-live-shards.mjs). It ran as the last step of
+  # LoopClaw's live suite, in shards by measured duration (.github/actions/live-model/loopclaw-live-shards.mjs). It ran as the last step of
   # `live-model` and could not fit that job's 10 minutes: about 110 files, one at a time, one of them
   # 182 s alone, and the job was cancelled 408 s into the step (run 48864397601). Each shard keeps the
   # same 10-minute bound and builds what its tests need itself.
@@ -93,7 +92,7 @@ jobs:
       # Each shard's verdict is its own: a red one must not cancel the others mid-turn.
       fail-fast: false
       matrix:
-        # Shards by measured duration (scripts/loopclaw-live-shards.mjs), about 4 minutes of tests each.
+        # Shards by measured duration (.github/actions/live-model/loopclaw-live-shards.mjs), about 4 minutes of tests each.
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,9 +108,9 @@ jobs:
         with:
           auth-json: ${{ secrets.CHATGPT_AUTH_JSON }}
       - name: Preflight (reach the ChatGPT backend)
-        env:
-          LOOPZERO_AUTH_HOME: ${{ steps.chatgpt.outputs.dir }}
-        run: node scripts/live-model-preflight.mjs
+        uses: ./.github/actions/live-model
+        with:
+          auth-home: ${{ steps.chatgpt.outputs.dir }}
       # LoopClaw's live tests (apps/loopclaw/tests/live) skip unless LOOPCLAW_LIVE=1, and no job set
       # it, so they skipped green on every push (S-004 loop-test-audit, TP-D2-skipped). Here they run
       # with the flag, the model and the login, so a missing one fails by name. A file whose check
@@ -124,7 +123,7 @@ jobs:
       # because webchat.live.test.ts needs the page bundle (GET /webchat is 503 without it). ci.yml's
       # `live-model-build` job runs the same script on every pull request (B-659).
       - name: Build LoopClaw and its workspace dependencies
-        run: node scripts/live-model-build.mjs loopclaw
+        run: node .github/actions/live-model/live-model-build.mjs loopclaw
       # daemon.live.test.ts (B-374) installs a real systemd user unit, and a runner has no user
       # manager until lingering starts one; this waits for the manager's bus, with a deadline.
       - name: Start the runner's systemd user manager
@@ -155,9 +154,9 @@ jobs:
         # the step before vitest, which given no file would run every LoopClaw test.
         shell: bash
         run: |
-          PLANNED="$(node scripts/loopclaw-live-shards.mjs "${SHARD}" 10)"
+          PLANNED="$(node .github/actions/live-model/loopclaw-live-shards.mjs "${SHARD}" 10)"
           mapfile -t FILES <<< "${PLANNED}"
-          XDG_RUNTIME_DIR="/run/user/$(id -u)" pnpm --filter ./apps/loopclaw --fail-if-no-match test:live:files --reporter=verbose "${FILES[@]}" 2>&1 | node scripts/redact-key-shapes.mjs
+          XDG_RUNTIME_DIR="/run/user/$(id -u)" pnpm --filter ./apps/loopclaw --fail-if-no-match test:live:files --reporter=verbose "${FILES[@]}" 2>&1 | node .github/actions/live-model/redact-key-shapes.mjs
   # B-374 (T5.2): LoopClaw's container checks, reached by `gh workflow run live-model.yml --ref <ref>
   # -f suite=loopclaw-container`. A dispatch reads the called workflow at the dispatched ref.
   loopclaw-container:

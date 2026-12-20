@@ -143,7 +143,7 @@ export class MiddlewareNextUnavailableError extends Error {
  * is the failure `rules/error-handling.md` exists to prevent: the middleware appears to work, the
  * code after it never runs, and nothing says so.
  *
- * Refusing is not the end state. `docs/adr/0003`'s amendment of 2026-09-21 leaves two large options
+ * Refusing is not the end state. Two large options remain
  * open — folding this path so the chain wraps the route, or retiring this contract — after a PLAN
  * panel refuted the premise that the fold is cheap. This change deliberately decides neither; it
  * makes the gap loud and typed so that whichever is chosen replaces a refusal rather than a lie.

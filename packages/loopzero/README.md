@@ -54,7 +54,7 @@ nothing said so.
 
 **This is a real limitation, not a bug being hidden.** Closing it means either folding the
 file-scan path so the chain wraps the route, or retiring this contract for a single one; both are
-large and the choice is open — `docs/adr/0003` § *AMENDED 2026-09-21* records what each costs.
+large and the choice is open.
 
 Write a `server/middleware/*.ts` middleware that returns a `Response` to answer the request, or
 returns nothing to continue. Use the Web path when you need code to run after the route.

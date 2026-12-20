@@ -90,7 +90,7 @@ describe('executeRoute with transformer', () => {
     const loader = async () => ({
       GET: { handler: () => ({ ok: true }) },
     })
-    // T3.1 (ADR-0016) — context object
+    // T3.1 — context object
     await executeRoute({
       route: createRoute(),
       method: 'GET',

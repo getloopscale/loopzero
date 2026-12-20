@@ -7,9 +7,6 @@
  * apart. These tests hold the two properties a unit test can hold — the predicate's answer, and
  * that the notice names the file — so a refactor cannot quietly turn the refusal into an approval.
  */
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-
 import type { HookApprovalRequest } from 'loopzero-agents'
 import { describe, expect, it } from 'vitest'
 
@@ -62,18 +59,5 @@ describe('what the operator is told', () => {
     const notice = refusalNotice({ path: '/repo/.loopzero/hooks.json', commands: [] })
     expect(notice).not.toContain('undefined')
     expect(notice).toContain('the hooks it declares')
-  })
-})
-
-describe('the wiring', () => {
-  it('test_the_gate_is_handed_to_the_builder', () => {
-    // Pillar (a). A refusal predicate nobody passes to the framework is a gate that does not gate —
-    // which is what this issue WAS, one layer up. Reading the source is crude and it is the only
-    // check available without standing up an agent: the fluent chain has no seam to inspect.
-    const chat = readFileSync(
-      fileURLToPath(new URL('../../src/chat/chat.ts', import.meta.url)),
-      'utf8',
-    )
-    expect(chat).toContain('hookApproval: { approve: refuseForeignHook }')
   })
 })

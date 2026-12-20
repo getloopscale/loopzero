@@ -9,7 +9,7 @@ import { telegram } from '../../packages/loopzero/src/server/webhook/providers/t
 import { discord } from '../../packages/loopzero/src/server/webhook/providers/discord.js'
 
 /**
- * M27 (ADR-0041) — channel webhook routes with per-platform signature validation. Positive cases use
+ * M27 — channel webhook routes with per-platform signature validation. Positive cases use
  * REAL signatures (Ed25519 for Discord, the echoed secret token for Telegram); negative cases prove
  * an invalid signature is rejected (401) — the security gate is the whole point.
  */

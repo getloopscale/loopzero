@@ -1,7 +1,7 @@
 /**
  * A generated CRUD resource must fail CLOSED (getloopscale/loopzero#416).
  *
- * ADR 0001 made an undeclared `policy` a build error on the reasoning that "a route that nobody
+ * An undeclared `policy` became a build error on the reasoning that "a route that nobody
  * had thought about was indistinguishable from a route deliberately left open". The generator then
  * wrote `'public'` on five methods that read and write a database table — so the generated file
  * WAS the not-thought-about case wearing the deliberate value, which is the exact state the gate

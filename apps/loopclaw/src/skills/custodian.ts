@@ -18,8 +18,7 @@ const body = (...sections: Array<[string, readonly string[]]>): string =>
   [GROUND_RULES, ...sections.map(([heading, lines]) => `## ${heading}\n\n${lines.join('\n')}`)].join('\n\n')
 
 /**
- * LoopClaw's operational playbooks (OC-155), inline so they travel inside the single executable
- * (`build:sea`). Each follows the five sections `loopzero-agents/custodian` checks, and names only
+ * LoopClaw's operational playbooks (OC-155), inline so they travel inside the bundle. Each follows the five sections `loopzero-agents/custodian` checks, and names only
  * `loopclaw` commands and variables that exist.
  */
 const PLAYBOOKS: readonly CustodianPlaybook[] = [

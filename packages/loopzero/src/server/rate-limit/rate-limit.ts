@@ -20,7 +20,7 @@ export interface RateLimitConfig {
    * accepts it and this type is what the parsed config narrows to.
    *
    * The synchronous facades below IGNORE it: they cannot await, which is the whole reason
-   * `createDurableRateLimiterWeb` exists beside them (ADR 0018). A deployed entry reads this field
+   * `createDurableRateLimiterWeb` exists beside them. A deployed entry reads this field
    * at BUILD time, through `adapters/deployed-rate-limit.ts`, and constructs the store in the
    * generated source — it is never read at request time by this module.
    */

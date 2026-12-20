@@ -37,8 +37,7 @@ export interface ServerInsertedHTML {
 /**
  * @deprecated No path in this repository inserts server HTML this way, measured
  * 2026-09-19 — a statement about this repository, not about every consumer of a
- * published package. `docs/adr/0007` records why it is deprecated rather than
- * deleted. A capability that finds a consumer un-deprecates.
+ * published package. A capability that finds a consumer un-deprecates.
  */
 export function createServerInsertedHTML(): ServerInsertedHTML {
   const pending = new Map<string, string>()

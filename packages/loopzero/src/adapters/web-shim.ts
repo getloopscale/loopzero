@@ -40,7 +40,7 @@
  *   the headers are out, `toResponse()` rejects and the adapter can still
  *   produce a 500; if it rejects after, the body stream is errored, so the
  *   consumer sees a broken stream rather than a short body that looks
- *   complete (ADR-0002).
+ *   complete.
  */
 
 export interface ShimRequest {
@@ -70,7 +70,7 @@ export interface ShimResponse {
    * There is no socket here, so the equivalent is erroring the body stream the `Response` already
    * carries: the consumer's `read()` rejects instead of reporting `done: true`.
    *
-   * The machinery existed — `failResponse` has said so, citing ADR-0002, since the shim was
+   * The machinery existed — `failResponse` has said so since the shim was
    * written — and had exactly one caller: a `toResponse(pending)` whose promise rejected. The
    * executor caught its own stream errors and resolved normally, so that path never ran and a
    * truncated body was delivered as a complete one.
@@ -104,7 +104,7 @@ export interface ShimContext {
    * being written to when the caller receives it.
    *
    * Pass the in-flight handler promise so a failure cannot be reported as a
-   * normal ending (ADR-0002):
+   * normal ending:
    *
    * ```js
    * return toResponse(executeRoute({ route, method, params, req, res, ... }))
@@ -332,7 +332,7 @@ function createResponseSide(): {
    * The handler failed. Before the headers went out this is still a status code
    * the adapter can choose; after, the only honest signal left is a broken body
    * stream — a short body closed cleanly would report an abnormal ending as a
-   * normal one (ADR-0002).
+   * normal one.
    */
   function failResponse(err: unknown): void {
     const beforeHeaders = !settled

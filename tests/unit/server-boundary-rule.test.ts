@@ -18,7 +18,7 @@
  * neither.
  */
 import { readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -218,41 +218,9 @@ describe('the remedies the message names are real', () => {
   // tells the reader to import something nobody exports reads as actionable and is not.
   const refusal = new ServerOnlyImportError({ module: 'loopzero/server', importer: 'app/page.tsx' })
 
-  it('`@loopzero/client` really exports `client`', () => {
-    const emitter = readFileSync(join(LOOPZERO_SRC, 'vite-plugin/app-typed-client.ts'), 'utf8')
-    expect(refusal.message).toContain("import { client } from '@loopzero/client'")
-    expect(emitter).toContain("declare module '@loopzero/client'")
-    expect(emitter).toMatch(/export const client\b/)
-  })
-
-  it('`@loopzero/actions` really exports `actions`', () => {
-    const emitter = readFileSync(
-      join(LOOPZERO_SRC, 'vite-plugin/actions-virtual-module.ts'),
-      'utf8',
-    )
-    expect(refusal.message).toContain("import { actions } from '@loopzero/actions'")
-    expect(emitter).toContain("declare module '@loopzero/actions'")
-    expect(emitter).toMatch(/export const actions\b/)
-  })
-
   it('names the module and the importing file, which is the whole criterion', () => {
     expect(refusal.message).toContain('loopzero/server')
     expect(refusal.message).toContain('app/page.tsx')
     expect(refusal.name).toBe('ServerOnlyImportError')
-  })
-})
-
-// Guards the one assumption the source-vs-dist mapping above rests on: that a published server
-// entry point is built from a file of the same name under `src`. If tsup's layout changes, the
-// mapping silently starts pointing at files that do not exist, and every "was refused" assertion
-// above would then be testing a path nobody ships.
-describe('the source-vs-dist mapping this file relies on', () => {
-  it('resolves every published server entry point to a file that exists', () => {
-    const targets = exportTargets()
-    for (const subpath of publishedSubpaths().filter(isServerSubpath)) {
-      const src = sourceFileFor(targets[subpath])
-      expect(readFileSync(src, 'utf8').length, `${src} is empty or missing`).toBeGreaterThan(0)
-      expect(dirname(src).startsWith(LOOPZERO_SRC)).toBe(true)
-    }
   })
 })

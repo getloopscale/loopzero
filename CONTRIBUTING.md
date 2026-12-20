@@ -66,18 +66,6 @@ answered about a different package than the one the sentence named.
 "Verify against the artifact, not the indicator" presumes there is ONE artifact. Two trees, one
 name, on one machine is the case where that rule fails silently.
 
-## Regenerating the `loopzero-agents` capability map
-
-`packages/agents/docs/capability-map.md` is generated from the built declarations; never edit it. From `packages/agents`:
-
-```bash
-pnpm build                                    # an unbuilt entry aborts the run
-pnpm exec tsx scripts/capability-map.mts      # rewrite the map
-pnpm exec tsx scripts/capability-map.mts --check   # verify, byte for byte
-```
-
-Review the diff for export changes you did not intend. The map is stamped with the `loopzero-sdk` version it was measured against: `--check` compares bytes strictly, while `capability-map-is-current.test.ts` skips the drift comparison when the installed SDK differs from the stamp.
-
 ## How to add a feature
 
 1. Open an issue (or comment on an existing one). Confirm scope before
@@ -148,8 +136,7 @@ one that claims less:
 
 - **Nothing scans for untyped stubs.** The rule above is honoured by the author and caught in
   review, not by a gate. The untyped worker stubs under `tests/unit/` predate this section and are
-  the largest known exception — `tests/unit/worker-stubs-cover-the-generated-imports.test.ts` covers
-  their export LIST against the generator, which is a different guarantee from covering their types.
+  the largest known exception.
 - **A recorded payload's date is not checked against anything.** A fixture recorded two years ago
   looks identical to one recorded today.
 - **"From the builder" is not mechanically distinguishable** from a hand-written value that happens
@@ -188,8 +175,9 @@ publisher, and that publisher expires unless a version is published within 2 day
 
 Versions are cut on `workspace`, before promotion, and no workflow writes to the repository:
 
-1. `pnpm version-packages` consumes the changesets, bumps the packages and their changelogs, syncs
-   the template pins and records the root `CHANGELOG.md`.
+1. `pnpm version-packages` consumes the changesets and bumps the packages and their changelogs.
+   `create-loopzero` pins new apps to the versions it was built with, so a release of `loopzero` or
+   `loopzero-agents` reaches new scaffolds only when `create-loopzero` has a changeset too.
 2. `loopclaw` is listed in the changesets `ignore`, so its version is bumped by hand in
    `apps/loopclaw/package.json`, with its entry in `apps/loopclaw/CHANGELOG.md`.
 3. The version commit is promoted to `develop` like any other commit. Once its gate is green there,

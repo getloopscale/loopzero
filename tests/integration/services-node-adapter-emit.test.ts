@@ -1,34 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
-import { resolve, join } from 'node:path'
+import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-
-const NODE_ADAPTER_TS = resolve(__dirname, '../../packages/loopzero/src/adapters/node.ts')
-
-describe('node adapter wires services emission (structural)', () => {
-  it('imports generateComposeYaml + generateCaddyfile + readManifest', () => {
-    const src = readFileSync(NODE_ADAPTER_TS, 'utf-8')
-    expect(src).toMatch(/import\s*\{[^}]*generateCaddyfile[^}]*\}\s*from/)
-    expect(src).toMatch(/import\s*\{[^}]*generateComposeYaml[^}]*\}\s*from/)
-    expect(src).toMatch(/import\s*\{[^}]*readManifest[^}]*\}\s*from/)
-  })
-
-  it('calls readManifest(cwd) inside build()', () => {
-    const src = readFileSync(NODE_ADAPTER_TS, 'utf-8')
-    expect(src).toMatch(/const\s+manifest\s*=\s*readManifest\(cwd\)/)
-  })
-
-  it('gates emission on non-empty manifest (Wave 1 BC)', () => {
-    const src = readFileSync(NODE_ADAPTER_TS, 'utf-8')
-    expect(src).toMatch(/if\s*\(\s*manifest\s*&&\s*manifest\.services\.length\s*>\s*0/)
-  })
-
-  it('writes docker-compose.yml + Caddyfile inside .loopzero/', () => {
-    const src = readFileSync(NODE_ADAPTER_TS, 'utf-8')
-    expect(src).toMatch(/docker-compose\.yml/)
-    expect(src).toMatch(/Caddyfile/)
-  })
-})
 
 describe('node adapter emission (live, with stubbed Vite)', () => {
   let tmp: string

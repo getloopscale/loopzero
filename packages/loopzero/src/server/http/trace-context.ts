@@ -1,7 +1,7 @@
 // T5a.1b — Web Crypto migration. randomUUID() moved to globalThis.crypto.
 // IncomingMessage stays as a type-only import (runtime-clean — TS erases at
 // build); full IncomingMessage→Request boundary migration deferred to a
-// later T5a.1c+ slice per ADR-0028 incremental leaf-first sequence.
+// later T5a.1c+ slice.
 import type { IncomingMessage } from 'node:http'
 
 /**

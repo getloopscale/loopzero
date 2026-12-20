@@ -4,7 +4,7 @@
  * `LOOPZERO_LIVE_REQUIRED=1` the credential the job's model needs must be set: the login's directory
  * (`LOOPZERO_AUTH_HOME`) on the ChatGPT route, a provider key on any other model.
  */
-import { liveCredentialNames } from '../../../../scripts/live-model.mjs'
+import { liveCredentialNames } from '../../../../.github/actions/live-model/live-model.mjs'
 import { LIVE_KEY_NAMES, requireProviderKeySetup } from '../../src/testing/provider-key.js'
 
 export {

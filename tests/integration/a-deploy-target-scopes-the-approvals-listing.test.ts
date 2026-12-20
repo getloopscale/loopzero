@@ -7,14 +7,14 @@
  *
  * Nothing about identity is stubbed. The app's `server/context.ts` is the real fixture shape the
  * dev-path test uses — a bearer id off the `authorization` header — and it is BAKED into the entry
- * as a static import, because a Worker has no filesystem to find it on (ADR 0014). The web shim,
+ * as a static import, because a Worker has no filesystem to find it on. The web shim,
  * the aux dispatcher, the subject resolver, the access policy and the approval registry are all
  * the real ones. `mountAgent` is stubbed, because running an agent needs an LLM and no branch
  * here reaches it.
  *
  * What this proves that the unit tests cannot: that the SAME `createContext` an app writes for the
  * dev path keeps working when the request is a Web `Request` synthesised into a `ShimRequest` — the
- * boundary ADR 0014 names as the one thing its decision can break.
+ * boundary named as the one thing the decision can break.
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

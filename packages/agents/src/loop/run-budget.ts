@@ -70,7 +70,7 @@ export function throwIfNextRoundRefused(
  * The run's USD ceiling from the run option `budget`, checked before any round (B-409, FR-005).
  *
  * A number is the ceiling; a `BudgetOptions` contributes its `maxCostUsd`. Both spellings are read
- * on the same terms (docs/adr/0023):
+ * on the same terms:
  * - `window` asks for spend kept across runs, which a single run has nowhere to keep, and a value
  *   that is not a number, or is `NaN`, caps nothing while reading as set (converting an unset
  *   environment variable with `Number` gives `NaN`). Both throw `DelegationError` naming the field.

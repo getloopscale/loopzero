@@ -3,8 +3,8 @@
  * reaches these fs calls.
  */
 // T5a.1b — Web Crypto migration. Build-time only; node:fs + node:path stay
-// because this is a manifest-write leaf (e.g. node_modules/.loopzero/jobs.json) and per
-// ADR-0028 the runtime-portable boundary is the request handler, not the
+// because this is a manifest-write leaf (e.g. node_modules/.loopzero/jobs.json) and
+// the runtime-portable boundary is the request handler, not the
 // scanner. Only node:crypto is swapped out — Web Crypto's
 // getRandomValues works in every supported runtime.
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
@@ -31,7 +31,7 @@ export function writeAtomic(path: string, content: string): void {
   // Include a random suffix so two concurrent writes don't trample each
   // other's tmp file. Web Crypto getRandomValues is non-blocking +
   // collision-safe for the tiny entropy we need (8 hex chars = 32 bits).
-  // Hex-encoded manually to avoid Buffer (runtime-agnostic per ADR-0028).
+  // Hex-encoded manually to avoid Buffer (runtime-agnostic).
   const randBuf = new Uint8Array(4)
   globalThis.crypto.getRandomValues(randBuf)
   let suffix = ''

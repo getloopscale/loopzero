@@ -4,7 +4,7 @@
  * T4.4 (architecture-cleanup) — barrel entrypoint enabling
  * `loopzero/server` to re-export cache via `export *`.
  *
- * ADR-0001 v3 invariant #3: cross-module imports MUST flow through this barrel.
+ * Cross-module imports MUST flow through this barrel.
  */
 
 export { defineCachedFunction } from './define-cached-function.js'

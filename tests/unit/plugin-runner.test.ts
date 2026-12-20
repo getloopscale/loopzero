@@ -292,7 +292,7 @@ describe('PluginRunner — decorateRequest', () => {
     expect((ctx.ctx as { db: { query: () => string } }).db.query()).toBe('fake-db')
   })
 
-  // MIGRATED 2026-06-06 (T3.1) — per ADR-0028 D1 + blueprint C1: cross-plugin
+  // MIGRATED 2026-06-06 (T3.1) — per blueprint C1: cross-plugin
   // decoration-key collisions are now PERMITTED because each plugin gets its
   // own scope via Object.create(parentApp) (Fastify pattern, see
   // plugin-runner.ts:buildPluginScope). The legacy DuplicateDecorationError

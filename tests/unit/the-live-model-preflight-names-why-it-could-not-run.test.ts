@@ -13,8 +13,8 @@ import {
   runPreflight,
   type PreflightAnswer,
   type PreflightAsk,
-} from '../../scripts/live-model-preflight.mjs'
-import { MIN_KEY_FRAGMENT, redact } from '../../scripts/redact-provider-keys.mjs'
+} from '../../.github/actions/live-model/live-model-preflight.mjs'
+import { MIN_KEY_FRAGMENT, redact } from '../../.github/actions/live-model/redact-provider-keys.mjs'
 
 /**
  * The live jobs' first step sends one turn to the ChatGPT backend on the job's login and prints why
@@ -24,7 +24,7 @@ import { MIN_KEY_FRAGMENT, redact } from '../../scripts/redact-provider-keys.mjs
  */
 const NOW = Date.UTC(2026, 11, 19, 12)
 const DAY_MS = 24 * 60 * 60 * 1000
-const PREFLIGHT = resolve(__dirname, '../../scripts/live-model-preflight.mjs')
+const PREFLIGHT = resolve(__dirname, '../../.github/actions/live-model/live-model-preflight.mjs')
 /** A JWT-shaped access token: header, payload and signature, base64url. */
 const ACCESS_TOKEN = [
   { alg: 'RS256' },
@@ -317,7 +317,7 @@ describe('redact', () => {
 })
 
 /**
- * The workflow runs the preflight as `node scripts/live-model-preflight.mjs`, through the module's
+ * The workflow runs the preflight as `node .github/actions/live-model/live-model-preflight.mjs`, through the module's
  * `isMain` entry, which no in-process case reaches. If that guard stopped matching, the step would
  * import the module, print nothing and exit 0 (review F-tests-2). The paths below reach no network.
  */

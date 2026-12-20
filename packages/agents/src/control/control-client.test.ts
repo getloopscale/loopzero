@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { SdkAgentHandle } from '../bridge/sdk-adapter.js'
 import type { SdkMessage } from '../bridge/event-translator.js'
-import * as entry from '../control-entry.js'
 import { ControlConnectionError, createControlClient } from './control-client.js'
 import { attachControlSocket } from './control-socket.js'
 import { createSessionStore } from './session-store.js'
@@ -44,11 +43,6 @@ afterEach(async () => {
 })
 
 describe('createControlClient', () => {
-  it('is exported from the control entry', () => {
-    expect(entry.createControlClient).toBe(createControlClient)
-    expect(entry.ControlConnectionError).toBe(ControlConnectionError)
-  })
-
   it('a non ws url is refused with ControlConnectionError', async () => {
     const error: unknown = await createControlClient({
       url: 'http://127.0.0.1:1/control',

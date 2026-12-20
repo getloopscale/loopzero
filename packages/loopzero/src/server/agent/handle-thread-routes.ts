@@ -1,5 +1,5 @@
 /**
- * M39 (ADR-0048) — the thread signal routes over the M37 durable transport:
+ * M39 — the thread signal routes over the M37 durable transport:
  *
  *  - `POST /api/agents/<name>/threads/<sessionId>/message` — a follow-up. ACTIVE
  *    run ⇒ FIFO-queue (dispatched as a continuation when it ends); IDLE ⇒ start a

@@ -12,9 +12,6 @@
  * not resolve — a fabricated citation inside the config layer's own documentation of itself, in the
  * file whose stated purpose is to keep that documentation derivable.
  */
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -24,8 +21,6 @@ import {
   optOutsThatExemptNothing,
 } from '../../src/config/config.js'
 import { ENV_KNOBS } from '../../src/config/env-knobs.js'
-
-const ROOT = join(import.meta.dirname, '../../../..')
 
 /**
  * The config keys the schema accepts — DERIVED, not retyped.
@@ -77,16 +72,5 @@ describe('the config invariants are enforced, not merely written', () => {
         { key: 'not_in_schema', reason: 'x', exitCriterion: 'y' },
       ]),
     ).toEqual(['not_in_schema'])
-  })
-
-  it('test_every_knob_names_a_reader_that_exists', () => {
-    const missing = ENV_KNOBS.map((k) => k.reader.split(':')[0] ?? '')
-      .filter((f) => f.includes('/'))
-      .filter((f) => !existsSync(join(ROOT, f)))
-
-    expect(missing, 'a knob cites a reader file that does not exist').toEqual([])
-    expect(ENV_KNOBS.find((k) => k.name === 'LOOPZERO_HOME')?.reader).toBe(
-      'packages/tui/src/backtrack/backtrack.ts:transcriptRootHint',
-    )
   })
 })

@@ -80,7 +80,7 @@ describe('adapter wiring — compiled decorators reach Agent.create()', () => {
     // asserted `settingSources` CONTAINED 'project'. The concern was real; the remedy was too broad.
     //
     // `project` is one root, not a menu: it enables SKILL.md discovery AND `hooks.json`, which
-    // executes shell. The SDK's own capability grant is all-or-nothing (ADR 0065), so there is no
+    // executes shell. The SDK's own capability grant is all-or-nothing, so there is no
     // way to buy the first without the second. Turning it on because an agent declared skills meant
     // every such agent silently ran whatever the working directory's hooks said.
     //

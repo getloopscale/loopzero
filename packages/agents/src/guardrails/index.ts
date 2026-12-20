@@ -1,7 +1,7 @@
 /**
  * M9 (loopzero-ai-first) — guardrails barrel.
  *
- * Pluggable input/output guards at the agent boundary (ADR-0040 § D2). Reuse the SDK runtime,
+ * Pluggable input/output guards at the agent boundary. Reuse the SDK runtime,
  * never reimplement it. Wire via `defineAgent({ guardrails: [...] })`.
  */
 export {

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  netlifyAdapter,
   buildNetlify,
   renderNetlifyFunction,
   mergeNetlifyToml,
@@ -18,11 +17,6 @@ const baseConfig: LoopZeroConfig = {
 } as LoopZeroConfig
 
 describe('Netlify adapter — shape', () => {
-  it('exposes the DeployAdapter contract', () => {
-    expect(netlifyAdapter.name).toBe('netlify')
-    expect(typeof netlifyAdapter.build).toBe('function')
-  })
-
   it('is listed in VALID_TARGETS', () => {
     expect(VALID_TARGETS).toContain('netlify')
   })

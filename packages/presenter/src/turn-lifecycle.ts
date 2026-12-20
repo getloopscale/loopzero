@@ -1,7 +1,7 @@
 /**
  * Fold a content-event stream into a product's own lifecycle vocabulary.
  *
- * ADR 0007 records the split this implements. `AgentOutputEvent` is CONTENT-shaped — this chunk is
+ * `AgentOutputEvent` is CONTENT-shaped — this chunk is
  * text, this one is a tool call — while every wire contract a CLI actually speaks is
  * LIFECYCLE-shaped: a thread has turns, a turn has items, a turn ends once with usage aggregated
  * across it. The presenter's three surfaces model the first axis and are structurally unable to

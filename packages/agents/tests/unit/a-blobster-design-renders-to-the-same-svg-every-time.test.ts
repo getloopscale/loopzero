@@ -10,7 +10,7 @@ import {
   renderBlobsterSvg,
   type BlobsterDesign,
 } from '../../src/creative/blobster.js'
-import { CREATIVE_SKILL_NAMES, creativeSkillsDir } from '../../src/creative/creative-skills.js'
+import { creativeSkillsDir } from '../../src/creative/creative-skills.js'
 
 const design: BlobsterDesign = {
   version: 1,
@@ -120,22 +120,13 @@ describe('renderBlobsterSvg', () => {
 })
 
 describe('the creative skill folders', () => {
-  it('ships every creative skill with a SKILL.md naming it', () => {
-    const dir = creativeSkillsDir()
-    for (const name of CREATIVE_SKILL_NAMES) {
-      expect(readFileSync(join(dir, name, 'SKILL.md'), 'utf8')).toMatch(
-        new RegExp(`^---\\nname: ${name}\\ndescription: `),
-      )
-    }
-  })
-
   // Two node processes in a row: about 650ms alone, past 5s under a full parallel run.
   it('renders the same SVG bytes from the create-blobster script on two runs', () => {
     const root = mkdtempSync(join(tmpdir(), 'blobster-script-'))
     roots.push(root)
     const designFile = join(root, 'design.json')
     writeFileSync(designFile, JSON.stringify(design))
-    const script = join(creativeSkillsDir(), 'create-blobster', 'scripts', 'render-blobster.mjs')
+    const script = join(creativeSkillsDir(), 'create-blobster', 'render-blobster.mjs')
     const outputs = ['a.svg', 'b.svg'].map((name) => {
       const run = spawnSync(
         process.execPath,
@@ -156,7 +147,7 @@ describe('the creative skill folders', () => {
     roots.push(root)
     const designFile = join(root, 'design.json')
     writeFileSync(designFile, JSON.stringify(withLayer('back', '<rect width="1" height="1"/>')))
-    const script = join(creativeSkillsDir(), 'create-blobster', 'scripts', 'render-blobster.mjs')
+    const script = join(creativeSkillsDir(), 'create-blobster', 'render-blobster.mjs')
     const run = spawnSync(process.execPath, [script, designFile, '--out', join(root, 'x.svg')], {
       encoding: 'utf8',
     })

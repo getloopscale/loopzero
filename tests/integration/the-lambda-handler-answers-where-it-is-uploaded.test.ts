@@ -1,8 +1,8 @@
 /**
  * The bundled Lambda handler answers a request from a directory with no `node_modules`.
  *
- * This is the exercise `docs/adr/0020` said this target was missing. That ADR named `netlify` and
- * `aws-lambda` as the two it did not change, "because neither has been exercised against its platform
+ * This is the exercise this target was missing. `netlify` and `aws-lambda` were the two left
+ * unchanged, "because neither has been exercised against its platform
  * and a fix nobody can verify is a claim rather than a repair" — and then changed `vercel` on the
  * strength of a weaker local property, "the directory loads standalone under node", with no Vercel
  * deployment either.

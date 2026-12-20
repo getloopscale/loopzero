@@ -99,11 +99,10 @@ function budgetMessage(
  * `loopzero-sdk` directly, it **could never reach the SDK's** — and an `instanceof` against this
  * barrel silently matched the wrong domain.
  *
- * It is the failure mode M73 documented in `auth-parity.test.ts`: when two classes compete for the
+ * It is the failure mode M73 documented: when two classes compete for the
  * same name, no behavioural test goes red — only an identity `toBe` catches it.
  *
- * `subpath-coverage.test.ts` recorded the collision as a `gap` on `./errors`, with the reason written
- * down and the acknowledgement that renaming was breaking and out of M78's scope. M91 paid the bill.
+ * Renaming was breaking and out of M78's scope. M91 paid the bill.
  */
 /**
  * M80 — extends {@link LoopZeroAgentError}, not plain `Error`.

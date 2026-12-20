@@ -32,7 +32,6 @@
     "packages/*/tests/**/*.ts",
     "tests/**/*.ts",
     "tests/**/*.tsx",
-    "scripts/**/*.ts",
     "vitest.config.ts"
   ],
   "exclude": ["node_modules", "dist", "referencias", "examples", "my-test"]

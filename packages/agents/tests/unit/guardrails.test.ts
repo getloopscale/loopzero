@@ -1,7 +1,7 @@
 /**
  * M9 (loopzero-ai-first) — guardrails: pluggable input/output guards at the agent boundary.
  *
- * ADR-0040 § D2: guardrails are a HOME/BOUNDARY concern — they filter the user message before
+ * Guardrails are a HOME/BOUNDARY concern — they filter the user message before
  * it reaches the SDK and the model output before it reaches the client. They REUSE the SDK
  * runtime (never reimplement the loop): the module here contains zero LLM calls. `outputModeration`
  * takes an INJECTED predicate (G2 — no provider call inside `packages/`).

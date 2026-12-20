@@ -1,4 +1,28 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { defineConfig } from 'tsup'
+
+/** Name to version of every public package in this repository, read when the build runs. */
+function firstPartyVersions(): Record<string, string> {
+  const versions: Record<string, string> = {}
+  for (const dir of readdirSync('..', { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue
+    let manifest: { name?: unknown; version?: unknown; private?: unknown }
+    try {
+      manifest = JSON.parse(
+        readFileSync(join('..', dir.name, 'package.json'), 'utf8'),
+      ) as typeof manifest
+    } catch {
+      continue
+    }
+    if (manifest.private === true) continue
+    if (typeof manifest.name === 'string' && typeof manifest.version === 'string') {
+      versions[manifest.name] = manifest.version
+    }
+  }
+  return versions
+}
 
 export default defineConfig({
   entry: {
@@ -26,4 +50,6 @@ export default defineConfig({
     js: '#!/usr/bin/env node',
   },
   external: ['cross-spawn'],
+  // The scaffold pins the packages released with this build (src/first-party-pins.ts).
+  define: { __FIRST_PARTY_VERSIONS__: JSON.stringify(firstPartyVersions()) },
 })

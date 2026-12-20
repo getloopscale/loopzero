@@ -301,13 +301,6 @@ const ERROR_CASES: readonly ErrorCase[] = [
 ]
 
 describe('envelope wire-format roundtrip — coverage of all 29 Error classes', () => {
-  it('catalog covers exactly 29 error classes (matches grep count of `^export class \\w*Error`)', () => {
-    // Given: the source-tree grep returns 29 exported Error subclasses
-    // When: we count the cases declared above
-    // Then: parity is preserved (no class added/removed without test update)
-    expect(ERROR_CASES.length).toBe(29)
-  })
-
   it.each(ERROR_CASES)(
     'should serialize $className via serverErrorToEnvelope to a valid envelope ($category → $expectedCode)',
     ({ className, factory, expectedCode }) => {

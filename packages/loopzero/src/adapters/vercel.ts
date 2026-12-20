@@ -153,7 +153,7 @@ function vercelHandlerFragment(
     `  } catch (streamErr) {`,
     `    // The handler failed after the head went out. Destroying the socket is`,
     `    // the only signal left that the body is incomplete — ending normally`,
-    `    // would report a truncated response as a complete one (ADR-0002).`,
+    `    // would report a truncated response as a complete one.`,
     `    nodeRes.destroy(streamErr)`,
     `  } finally {`,
     `    reader.releaseLock()`,
@@ -567,7 +567,7 @@ export async function buildVercel(
 
   // 4. Emit the serverless function, BUNDLED.
   //
-  // B-316 / ADR 0020 — Build Output API v3 uploads a `.func` directory as it is: nothing installs
+  // B-316 — Build Output API v3 uploads a `.func` directory as it is: nothing installs
   // dependencies for it and nothing bundles it. Writing the rendered entry straight out produced a
   // function that could not start, measured on this repository's own scaffold:
   //

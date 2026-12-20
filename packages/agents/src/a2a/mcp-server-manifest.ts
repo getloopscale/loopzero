@@ -1,5 +1,5 @@
 /**
- * M16 (loopzero-ai-first) — MCP server manifest generation (ADR-0040 § D2, home concern).
+ * M16 (loopzero-ai-first) — MCP server manifest generation (home concern).
  *
  * Exposes a LoopZero agent's tools to external MCP clients as `tools/list` descriptors, so the app
  * can advertise its agents over its OWN HTTP routes. Pure data transform — no LLM, no runtime, and

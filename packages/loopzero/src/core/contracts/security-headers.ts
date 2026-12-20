@@ -7,8 +7,7 @@
  * `ServerResponse` (`server/security/security-headers.ts`); the six Web deploy
  * adapters write it onto a `Response` (`adapters/security-headers.ts`). Putting
  * it under `server/` made the second group import across a boundary the
- * dependency graph forbids — `adapters → server` is not a declared edge in
- * ADR-0001 v3 — and the fix is not to widen the rule but to notice that this
+ * dependency graph forbids — `adapters → server` is not a declared edge, and the fix is not to widen the rule but to notice that this
  * code was never server code.
  *
  * `core/contracts/<file>.ts` is the declared exception to the deep-import rule,

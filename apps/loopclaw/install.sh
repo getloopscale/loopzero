@@ -106,7 +106,7 @@ fi
 
 cd "$ROOT"
 pnpm install --frozen-lockfile --filter 'loopclaw...'
-node scripts/live-model-build.mjs loopclaw
+node .github/actions/live-model/live-model-build.mjs loopclaw
 chmod +x "$APP_DIR/dist/cli.js"
 
 mkdir -p "$BIN_DIR"

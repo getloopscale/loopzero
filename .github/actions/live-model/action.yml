@@ -1,0 +1,21 @@
+# One turn on the live model before a live suite runs (live-model-preflight.mjs). It fails with the
+# reason written out: no login, an expired one, a refused one or a model that is not available.
+#
+# The other files here are run by the live workflows directly: live-model-build.mjs builds what a
+# live suite needs, loopclaw-live-shards.mjs plans LoopClaw's live shards, and every live suite's
+# output is piped through redact-key-shapes.mjs so no key or access token reaches the log.
+#
+# Needs the workspace installed: the preflight imports loopzero-sdk.
+name: Live model preflight
+description: Reach the live model once and fail with the reason when it cannot answer
+inputs:
+  auth-home:
+    description: The LOOPZERO_AUTH_HOME directory holding the login (the chatgpt-login output)
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        LOOPZERO_AUTH_HOME: ${{ inputs.auth-home }}
+      run: node "$GITHUB_ACTION_PATH/live-model-preflight.mjs"

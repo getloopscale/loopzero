@@ -7,19 +7,19 @@ import tseslint from 'typescript-eslint'
  * The app's lint. The root config ignores `apps/**` (each app owns its lint), so this file is the
  * only analyzer that reads LoopClaw. Until B-664 it ignored `src/**` and `tests/**` too, and
  * `eslint tests/<file>` exited 0 having analysed nothing: "zero problems" and "nothing was checked"
- * print the same. `tests/eslint-reads-sources.test.ts` keeps both directories read.
+ * print the same.
  */
 export default [
   { ignores: ['dist/**', 'node_modules/**', 'coverage/**'] },
   {
-    files: ['tools/**/*.mjs'],
+    files: ['install-browser.mjs'],
     ...js.configs.recommended,
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
   },
-  { files: ['tools/**/*.mjs'], ...sonarjs.configs.recommended },
+  { files: ['install-browser.mjs'], ...sonarjs.configs.recommended },
   // Off for the reason the root config gives: it fires on the word, and the checker names the
   // vitest `.todo` modifier it refuses, which is not a task left undone.
-  { files: ['tools/**/*.mjs'], rules: { 'sonarjs/todo-tag': 'off' } },
+  { files: ['install-browser.mjs'], rules: { 'sonarjs/todo-tag': 'off' } },
   // TypeScript sources and tests: the recommended sets, without type information, which measured
   // 16 errors on the tree when this block was added and none after they were fixed. A `_` prefix
   // marks a binding as deliberately unused, the convention the tree already follows (rest

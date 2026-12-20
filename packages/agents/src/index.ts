@@ -1,5 +1,5 @@
 // M31 builder-only: the `@Agent/@Tool/@Toolbox/@HumanInTheLoop/@Guardrails/@Skills/@MainLoop/
-// @SubAgents/@Checkpoint/@Mixin/…` decorators are removed from the public API (ADR-0043 D1/D2). The
+// @SubAgents/@Checkpoint/@Mixin/…` decorators are removed from the public API. The
 // `AgentBuilder.create()` / `tool()` builders are the single authoring surface. The decorator implementations +
 // their metadata getters remain internal (the compiler reads them via source-path imports).
 // The decorator OPTION TYPES stay public (the framework + consumers annotate with them — e.g. the
@@ -178,8 +178,7 @@ export type { ContextWindowSource, EffectiveContextWindow } from 'loopzero-sdk/c
 
 // M78 — the declared coverage policy. Before this milestone the barrel grew REACTIVELY (symbol by
 // symbol, under bug pressure) and covered 9 of the SDK's 28 subpaths, with nothing warning when a
-// new subpath appeared. `tests/unit/subpath-coverage.test.ts` now demands a verdict for ALL 28 —
-// `in` (verified) or `out` (with a written reason).
+// new subpath appeared.
 //
 // The same PASS-THROUGH doctrine as M58/M63 (Rung 9): these are already the target shape — the
 // error hierarchy is OO, `Retry`/`Semaphore` are classes, and the ones in `/messages` and `/models`
@@ -196,8 +195,7 @@ export type { ContextWindowSource, EffectiveContextWindow } from 'loopzero-sdk/c
 // the consumer would go straight back to creating the missing class.
 //
 // The same holds for the other four: they are small, cohesive subpaths where "part of the domain"
-// is not a meaningful unit. `tests/unit/subpath-coverage.test.ts` verifies TOTAL coverage of these,
-// not a sample.
+// is not a meaningful unit.
 export * from 'loopzero-sdk/errors'
 export * from 'loopzero-sdk/retry'
 export * from 'loopzero-sdk/concurrency'
@@ -306,7 +304,7 @@ export type {
 // M63 declared this boundary closed. It was not — and the cause was NOT a forgotten line here. Seven
 // of these eight symbols DID NOT EXIST in the `loopzero-sdk` this package depended on. Measured by
 // downloading every published tarball and grepping `dist/`: 4.40.0 → 0/7, 4.45.0 → 1/7, 4.46.0 → 3/7,
-// 4.47.0 → 4/7, 4.48.0 → 6/7, 4.49.0 → 7/7. The floor moved to `^4.49.0` (ADR 0060) so that this
+// 4.47.0 → 4/7, 4.48.0 → 6/7, 4.49.0 → 7/7. The floor moved to `^4.49.0` so that this
 // block could be written at all.
 //
 // ## The evidence that they were wanted
@@ -324,8 +322,7 @@ export type {
 // `export *` is used above for five small cohesive subpaths (`/errors`, `/retry`, …) where "part of
 // the domain" is not a meaningful unit. This is NOT a subpath: it is a slice of the SDK's root bar,
 // and starring it would drag the SDK's entire surface into this barrel and erase the boundary M63
-// drew. `tests/unit/subpath-coverage.test.ts` now demands a verdict for every root-bar VALUE, so the
-// next addition upstream breaks the build ONCE instead of disappearing for nine minors (ADR 0005).
+// drew.
 export {
   applySecurityFloor,
   auditEnvReachability,
@@ -361,14 +358,14 @@ export {
 } from 'loopzero-sdk'
 
 // M68 — the trust vocabulary. The `project` source of `settingSources` now requires a
-// `TrustPosture` as evidence (ADR 0063), and an API demanding a value whose TYPE the consumer
+// `TrustPosture` as evidence, and an API demanding a value whose TYPE the consumer
 // cannot name is unusable: they would redeclare the shape by hand, and a second declaration of a
 // security contract diverges from the first in silence.
 //
 // Pure pass-through, like the rest of the M67 family — `resolveTrustPosture` (the value) already
 // crosses in the block above. These are the types it produces and consumes.
 //
-// Closes, for these four, the type-coverage gap ADR 0005 recorded honestly: the ROOT-BAR gate
+// Closes, for these four, the type-coverage gap: the ROOT-BAR gate
 // enumerates the namespace's `Object.keys` and by construction cannot see an `export type`.
 export type { TrustLevel, TrustPosture, TrustPostureInput, TrustSource } from 'loopzero-sdk'
 
@@ -410,9 +407,7 @@ export type { WireChunk, WireDataPart } from 'loopzero-presenter/wire'
  * copies twice.
  *
  * The SIXTH instance of the shape `bridge/index.ts` enumerates by issue number (#663, #668, #675,
- * #686, B-004), and the last one added by hand: `tests/unit/every-public-type-crosses-the-barrel.test.ts`
- * now DERIVES the requirement from the built barrels instead of listing it, so a seventh is a red
- * build rather than a consumer's bug report.
+ * #686, B-004), and the last one added by hand.
  *
  * TYPE-ONLY: no runtime value crosses, so this costs nothing at run time and nothing in the barrel's
  * byte budget.

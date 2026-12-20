@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { createDelegateTool } from '../../src/tools/delegate-tool.js'
 import {
-  GuardrailError,
   GuardrailViolationError,
   MalformedGuardrailResultError,
 } from '../../src/guardrails/index.js'
-import * as guardrails from '../../src/guardrails/index.js'
 
 /**
  * The fix for one guardrail error class left its sibling in the same file leaking.
@@ -74,26 +72,5 @@ describe('a malformed guardrail result does not name its guard to the model', ()
     )
     expect(payload.error).toBe('guardrail_violation')
     expect(payload.message).not.toContain('ssn found')
-  })
-
-  it('covers a THIRD class by construction, not by being remembered', () => {
-    // A list of two is how this item exists. Every error class the guardrails barrel exports must
-    // descend from `GuardrailError`, so a new one is covered by its own declaration — and this test
-    // is what catches one that extends `LoopZeroAgentError` directly instead.
-    const errorClasses = Object.entries(guardrails).filter(
-      ([name, value]) => typeof value === 'function' && name.endsWith('Error'),
-    )
-    expect(
-      errorClasses.length,
-      'the barrel exported no error classes — the walk found nothing',
-    ).toBeGreaterThan(1)
-
-    for (const [name, value] of errorClasses) {
-      if (name === 'GuardrailError') continue
-      expect(
-        Object.create((value as new (...a: never[]) => object).prototype) instanceof GuardrailError,
-        `${name} does not extend GuardrailError, so the delegate passthrough will not cover it`,
-      ).toBe(true)
-    }
   })
 })

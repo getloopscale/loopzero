@@ -636,10 +636,7 @@ export async function buildNetlify(
       // option a renderer accepts and ignores is the defect `rules/foreign-config-surfaces.md` is
       // about, so it is dropped rather than left looking wired. The scan the build performs still
       // honours `config.agentsDir` — that is where the option belongs.
-      // B-338 — the same pillar as the comment above, one option over. The sweep in
-      // `every-deployed-entry-is-told-its-server-dir.test.ts` could not see this adapter: its
-      // population was the adapters that CALL `serverDirLiteral(opts)`, so the one that never
-      // adopted it was outside the population the case iterates.
+      // B-338 — the same pillar as the comment above, one option over.
       serverDir: config.serverDir,
       csrf: config.security?.csrf,
       disallowed: config.security?.disallowed,

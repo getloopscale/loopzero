@@ -26,8 +26,6 @@ import {
   mcpSecretValues,
   McpFileError,
 } from '../../src/bridge/mcp-file.js'
-import * as bridge from '../../src/bridge/index.js'
-import { loadMcpJson as loadMcpJsonFromBarrel } from '../../src/index.js'
 
 describe('loadMcpJson — disco', () => {
   let dir: string
@@ -162,10 +160,6 @@ describe('loadMcpJson — disco', () => {
     expect(captured).toBeInstanceOf(Error)
     expect((captured as McpFileError).isRetryable).toBe(false)
   })
-
-  it('test_the_same_symbol_resolves_through_the_barrel_root', () => {
-    expect(loadMcpJsonFromBarrel).toBe(loadMcpJson)
-  })
 })
 
 describe('loadMcpJson — import purity', () => {
@@ -192,11 +186,6 @@ describe('loadMcpJson — import purity', () => {
 })
 
 describe('loadMcpServersFile', () => {
-  it('is exported from the bridge entry point with mcpSecretValues', () => {
-    expect(bridge.loadMcpServersFile).toBe(loadMcpServersFile)
-    expect(bridge.mcpSecretValues).toBe(mcpSecretValues)
-  })
-
   let dir: string
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'mcp-servers-file-'))

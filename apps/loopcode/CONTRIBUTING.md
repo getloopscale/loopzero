@@ -71,9 +71,7 @@ reproducible:
 git ls-files | grep -vE '^(BACKLOG|CHANGELOG)\.md$' | xargs grep -oE '(rules/[a-z-]+\.md)' | sort | uniq -c
 ```
 
-Nothing detects it when one rots. `tools/check-doc-references.mjs` validates the paths cited by
-`README.md` and nothing else, and widening it on its current rule — *the path resolves* — would fail
-every one of these permanently, since the files genuinely do not ship.
+Nothing detects it when one rots.
 
 **A citation asserts more than it credits, and that part IS checkable.** `rules/error-handling.md
 § 5` claims that section says something particular. Two such section numbers were wrong when this
@@ -168,14 +166,10 @@ A guard test has two halves and both carry load:
   reject, and asserts the rejection. Without it, a guard that has quietly become a no-op — a
   mis-glob, an early return, a zero-length match set — passes its own suite and exits 0 in the lint
   chain. That is worse than having no guard, because a green build is read as evidence.
-  `tools/check-english-only.mjs` reported clean over 144 Portuguese identifiers while its every fix
-  was "verified" by running it once and reading the output.
 - **Carry a floor asserting the guard does NOT fire on the clean case.** Without it, a guard that
   flags everything satisfies the first half. Only the pair pins the behaviour between *rejects
   nothing* and *rejects everything* — each half alone is satisfied by one of the two degenerate
   guards, and those are the two failure modes a checker actually has.
-
-`tools/check-doc-references.test.mjs` and `tools/check-english-only.test.mjs` are written this way and say so in their headers.
 
 **It is not only for checkers**, and the case that bought the convention was not one.
 `packages/agent/tests/aggregate-cut-wiring.test.ts` asserts that an oversized rule corpus gets cut —
@@ -194,10 +188,6 @@ review, which is the reason it is written here instead of assumed.
 `AgentBuilder.build()` returns a definition carrying the raw declaration; `compileAgentDefinition`
 returns the compiled options carrying the resolved decision. Both are real, both are inspectable,
 and reading the first while the runtime uses the second produced a second wrong report the same day.
-
-`tools/check-sdk-pin.mjs` has the same shape by design: it compares declarations across three
-manifests and reported "one pin, agreed" while the installed tree still held the previous version.
-It is doing its job — it cannot see an install that did not happen.
 
 So the question is not *"did I inspect an artifact?"* but **"which artifact does the system
 execute?"** Answer it by following the call path, or by instrumenting the real call site and
@@ -331,8 +321,7 @@ Measured on 2026-09-06, all three routes:
 The decisive objection is not ergonomics. **Under changesets the version field does not move until
 the release, so a local checkout's `package.json` lies about its own source.** Measured the same
 day: `loopzero-sdk` on disk said `5.1.0` while its `HEAD` carried the `effectiveToolNames` fix that
-shipped in `5.2.0`. Every gate that reads a version — `tools/check-sdk-pin.mjs`
-— would have reported confidently about the wrong artifact.
+shipped in `5.2.0`. Every gate that reads a version would have reported confidently about the wrong artifact.
 
 That failure has a name in this repository, and § *Ways a careful measurement still lies* is the
 list of times it already happened. A symlink makes it the permanent, invisible default. A snapshot
@@ -402,8 +391,7 @@ entry owes the reader is what became different for them.
 
 Measured into existence by the 2026-09-10 architecture review: each rule below was either being
 followed everywhere except one or two spots (which read as drift), or followed consistently but
-written down nowhere (which invites the first divergence). The structural decisions behind them
-are in `docs/adr/0002-feature-first-placement-and-naming.md`.
+written down nowhere (which invites the first divergence).
 
 - **Modules are kebab-case, including React hooks.** `use-backtrack.ts`, not `useBacktrack.ts` —
   the wider React ecosystem writes hooks camelCase, and this repository deliberately does not:
@@ -424,6 +412,3 @@ are in `docs/adr/0002-feature-first-placement-and-naming.md`.
   `packages/agent/src/session` is engine state (ops, history, GC, artifacts);
   `packages/tui/src/persistence` is what survives a restart;
   `packages/tui/src/agent-session` is the live bridge between the running agent and the UI.
-- **Package-local scripts live in `<package>/scripts/`.** The repository root owns `tools/` for
-  the build gates; a second unrelated `tools/` inside a package makes every `tools/` path
-  ambiguous.

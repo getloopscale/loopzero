@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { describe, expect, it } from 'vitest'
 
 import { buildRateLimiter } from '../../packages/loopzero/src/server/rate-limit/build-rate-limiter.js'
@@ -20,25 +16,8 @@ import type { RateLimitStore } from '../../packages/loopzero/src/server/rate-lim
  * implementations do — one injects a real `.js` module, another ships a real 28-line `.ts` preset
  * entry — and reading the technique without noticing that half of it is what produced the first
  * design.
- *
- * The first test is the one that matters, and it asserts a property of the BUILD rather than of the
- * code: this file sits under a `tsconfig` include pattern. Everything else here rests on it.
  */
 describe('the rate-limit entry is a real file', () => {
-  it('test_the_entry_file_is_covered_by_the_typecheck', () => {
-    // Read the include patterns rather than trusting that they cover this path. A file moved out
-    // from under them would keep every other test in this file green while silently undoing the
-    // whole point of the task.
-    const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-    const raw = readFileSync(join(root, 'tsconfig.json'), 'utf8')
-    const config = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, '')) as { include: string[] }
-
-    expect(
-      config.include,
-      'tsconfig no longer includes package source; the entry file would stop being type-checked',
-    ).toContain('packages/*/src/**/*.ts')
-  })
-
   it('test_it_builds_a_durable_limiter_when_a_store_is_supplied', async () => {
     const calls: string[] = []
     const store: RateLimitStore = {

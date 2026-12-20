@@ -124,7 +124,7 @@ process.exitCode = result.exitCode
 
 ## Stability tiers: experimental exports
 
-Every export without an `@experimental` tag on its own declaration is stable. `loopzero-agents/testing` is a utility subpath for your own tests (not a test-only seam), and its tier is stable except for the legacy snake_case mock stream listed below. The list below is checked against `public-surface-baseline.json` by `tests/unit/experimental-exports.test.ts`.
+Every export without an `@experimental` tag on its own declaration is stable. `loopzero-agents/testing` is a utility subpath for your own tests (not a test-only seam), and its tier is stable except for the legacy snake_case mock stream listed below.
 
 <!-- experimental-exports:start -->
 
@@ -1158,11 +1158,6 @@ change knows which of the two worlds they are in.
 The `Security` column is a decision per row, not a keyword match on the name. A name containing
 `AWS` can be a plain address, and a name matching nothing can disable a control — so each row was
 judged rather than classified.
-
-`node scripts/check-env-verdicts.mjs` fails the build in **both** directions: a variable this package
-reads and this table omits, and a variable this table lists that nothing reads any more. Without the
-second direction the table would keep advertising a variable after a refactor deleted its only read,
-which is a worse failure than never having documented it.
 
 ## Boundaries this package keeps
 

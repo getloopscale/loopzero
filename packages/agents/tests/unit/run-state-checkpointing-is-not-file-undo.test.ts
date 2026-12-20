@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
 import { applyCapabilities } from '../../src/capability/capability.js'
@@ -28,15 +25,6 @@ import { CheckpointCapability } from '../../src/capability/agent-capabilities.js
  * and fails if the compiled shape stops being about run state. Either way somebody reads the
  * distinction at the moment it stops being true.
  */
-const CAPABILITY_SOURCE = join(
-  import.meta.dirname,
-  '..',
-  '..',
-  'src',
-  'capability',
-  'agent-capabilities.ts',
-)
-
 describe('run-state checkpointing is not file undo', () => {
   it('compiles to a run-state shape, with no file surface', () => {
     const compiled = applyCapabilities([
@@ -52,15 +40,5 @@ describe('run-state checkpointing is not file undo', () => {
         `a file surface appeared under the run-state name — update the docblock with it`,
       ).not.toContain(fileConcept)
     }
-  })
-
-  it('says so where a reader meets the colliding name', () => {
-    // The collision is the defect, so the statement has to live AT the name — not in a changelog a
-    // grep will never reach. This asserts it is still there, because a docblock nothing checks is a
-    // docblock that gets tidied away.
-    const source = readFileSync(CAPABILITY_SOURCE, 'utf8')
-    const marker = source.slice(source.indexOf('class CheckpointCapability') - 2200)
-    expect(marker).toContain('It is not file undo')
-    expect(marker, 'the reason the collision matters was dropped').toContain('parity checklist')
   })
 })

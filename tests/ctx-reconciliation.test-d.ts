@@ -1,5 +1,5 @@
 /**
- * M33 Phase 1 — type-tests for the ctx reconciliation contract (ADR-0044 D4 / blueprint §5.2, §8.5).
+ * M33 Phase 1 — type-tests for the ctx reconciliation contract (blueprint §5.2, §8.5).
  *
  * Proves the typed `TCtx` a handler sees corresponds to the user `context.ts` factory ONLY, and that
  * the two non-middleware writers (`execute.ts:122-165` — plugin decorations + `ctx.queue`) are NOT

@@ -1,6 +1,6 @@
 // `loopzero-agents/sandbox-backends`: execution backends this layer adds to the SDK's
 // `SandboxBackend` contract. Its own subpath because `loopzero-agents/sandbox` is a pure re-export of
-// `loopzero-sdk/sandbox`, pinned symbol for symbol by `tests/unit/subpath-surface.test.ts`; a symbol
+// `loopzero-sdk/sandbox`; a symbol
 // of this layer there would be one the source lacks.
 //
 //   PodmanSandbox   the SDK's DockerSandbox run through rootless Podman (same mounts, network and limits)

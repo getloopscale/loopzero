@@ -1,5 +1,5 @@
 /**
- * M27 (ADR-0041) — channel webhook routes: `POST /api/agents/<name>/channels/<platform>/webhook`.
+ * M27 — channel webhook routes: `POST /api/agents/<name>/channels/<platform>/webhook`.
  *
  * Auto-generates a per-platform inbound webhook endpoint that VALIDATES the platform signature
  * (reusing the existing webhook `VerifyFn` providers — Slack/Telegram/Discord — never a hand-rolled

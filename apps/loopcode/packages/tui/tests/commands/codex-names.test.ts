@@ -121,7 +121,7 @@ describe("this build's own verbs are not shadowed", () => {
     // B-158 — these were the enum VARIANT names (`MultiAgents`, `ElevateSandbox`,
     // `SandboxReadRoot`), which Codex never exposes: each carries a `#[strum(...)]` override and
     // the user types the override. Answering `multi-agents` helped nobody and left `subagents`,
-    // which a Codex user actually types, unpointed. `tools/check-codex-parity.mjs` found all three.
+    // which a Codex user actually types, unpointed.
     const withEquivalent = ['subagents', 'setup-default-sandbox', 'sandbox-add-read-dir']
 
     const unanswered = withEquivalent.filter((n) => routeCommand(`/${n}`).kind === 'commandError')

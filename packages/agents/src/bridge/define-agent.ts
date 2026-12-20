@@ -116,7 +116,7 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
    */
   context?: Record<string, unknown>
   /**
-   * M9 — guardrails: input/output guards applied at the framework boundary (ADR-0040 § D2).
+   * M9 — guardrails: input/output guards applied at the framework boundary.
    * Input guards run on the user message before the SDK runtime; a `block` fails the run fast.
    * Built-ins live in `loopzero-agents` (`promptInjectionDetector`, `piiDetector`, `costGuard`,
    * `unicodeNormalizer`, `outputModeration`).
@@ -179,7 +179,7 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
    * attacker-controlled content.
    *
    * `user` stays a plain boolean — `~/.loopzero/` is the operator's own machine. Omitting a root is
-   * not enabling it. The SDK owns discovery + execution (G2 / ADR-0040); loopzero resolves the
+   * not enabling it. The SDK owns discovery + execution (G2); loopzero resolves the
    * selection through `resolveSettingSources` and wires the result into
    * `Agent.create({ local.settingSources })`.
    */

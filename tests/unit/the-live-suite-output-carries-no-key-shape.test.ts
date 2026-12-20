@@ -4,7 +4,7 @@ import { PassThrough } from 'node:stream'
 
 import { describe, expect, it } from 'vitest'
 
-import { redactStream } from '../../scripts/redact-key-shapes.mjs'
+import { redactStream } from '../../.github/actions/live-model/redact-key-shapes.mjs'
 
 /**
  * The live suite prints provider text cut at a fixed length (`live-loop-strategy.test.ts:89`
@@ -15,7 +15,7 @@ import { redactStream } from '../../scripts/redact-key-shapes.mjs'
  * suite's whole output through `redact-key-shapes.mjs`; these cases replay each logging line.
  */
 const SHAPE = /sk-or-v1-[0-9a-f]{16,}/i
-const FILTER = resolve(__dirname, '../../scripts/redact-key-shapes.mjs')
+const FILTER = resolve(__dirname, '../../.github/actions/live-model/redact-key-shapes.mjs')
 const KEY = 'sk-or-v1-' + '0123456789abcdef'.repeat(4)
 const ANSWER = 'x'.repeat(150) + KEY
 const TOKEN = [{ alg: 'RS256' }, { sub: 'under-test', exp: 4102444800 }, 'signature-under-test']

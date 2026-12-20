@@ -4,7 +4,7 @@
  * The web `mountAgent` renders `streamAgentUIMessages` to an HTTP `Response` and resolves HITL
  * approvals via the approve route. This is its terminal sibling: SAME `compileAgentModule` + SAME
  * `streamAgentUIMessages` + SAME in-process approval registry — only the render surface (stdout) and
- * the approval input (a readline prompt) differ (ADR 0039 D2). In a single-process CLI the stream's
+ * the approval input (a readline prompt) differ. In a single-process CLI the stream's
  * `awaitApproval` (→ `registry.register`) and the terminal prompt (→ `registry.resolve`) share the one
  * in-process registry — the M4 singleton's exact fit. No new runtime, no LLM call, no tool dispatch.
  */

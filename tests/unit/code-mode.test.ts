@@ -9,7 +9,7 @@ import { defineAgentTool } from '../../packages/loopzero/src/server/define/defin
 import { z } from 'zod'
 
 /**
- * M29 (ADR-0041) — createCodeMode: the agent composes tools in code run inside an ISOLATION
+ * M29 — createCodeMode: the agent composes tools in code run inside an ISOLATION
  * boundary. The boundary (`sandbox`) is INJECTED — LoopZero does NOT hand-roll a sandbox (Top-risk 1;
  * the app supplies a vetted one: isolated-vm / QuickJS-WASM / a worker). LoopZero owns the restricted
  * API assembly + the MANDATORY permission gate (no default-allow for any tool — mirrors M17).

@@ -9,7 +9,7 @@ import {
   isSubscriptionModel,
   liveCredentialNames,
   resolveLiveModel,
-} from '../../../../scripts/live-model.mjs'
+} from '../../../../.github/actions/live-model/live-model.mjs'
 import { KEYLESS_MODEL_KEY } from '../../src/auth/route-credential.js'
 
 import { LIVE_KEY_NAMES } from './require-provider-key.js'

@@ -33,11 +33,11 @@ import { currentOperatorPolicy } from '../config/operator-policy.js'
  *
  * `TrustPosture` is `loopzero-sdk`'s own trust primitive, and `recordWiring`'s doc says *"a posture
  * is the only thing in this package that retains a capability"*. A bespoke type would make two trust
- * grammars coexist and drift apart (ADR 0063).
+ * grammars coexist and drift apart.
  */
 
 /**
- * The framework's capability vocabulary — deliberately a single name (ADR 0065).
+ * The framework's capability vocabulary — deliberately a single name.
  *
  * `allows` is all-or-nothing in the SDK: every declared `K` gets the same boolean. A finer
  * vocabulary (`hooks`, `skills`, `subagents`, `mcp`) would promise the consumer it can gate one
@@ -149,7 +149,7 @@ export interface SettingSourcesSelection {
    * SDK documents every value as moving together with the level, so a `'foreignDialects'` capability
    * beside `'projectSettings'` would promise an operator they can grant one and withhold the other,
    * and `resolveTrustPosture` would hand back the same boolean for both. That is precisely the
-   * failure ADR 0065 exists to prevent, and inventing the second name would commit it while looking
+   * failure to prevent, and inventing the second name would commit it while looking
    * like rigour.
    *
    * The consent half is therefore carried by the declaration, which is a real and sufficient
@@ -273,7 +273,7 @@ export class UntrustedSettingSourceError extends LoopZeroAgentError {
  * Translate the declared selection into the `SettingSource`s the SDK accepts, refusing what the
  * posture does not authorize.
  *
- * Refuses rather than ignores (ADR 0064). Ignoring would leave the product running in the belief
+ * Refuses rather than ignores. Ignoring would leave the product running in the belief
  * that the repository's hooks are active — a silent failure mode, on the wrong side. The SDK already
  * picked that side for the same problem: `recordWiring` throws `UngatedCapabilityError` when
  * somebody registers a capability the posture does not gate.

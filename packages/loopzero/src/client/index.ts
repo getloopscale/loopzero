@@ -67,7 +67,7 @@ export type {
 export { agentHandle, isAgentHandle } from 'loopzero-agents/client'
 export type { AgentHandle } from 'loopzero-agents/client'
 
-// M41 (ADR-0050) — the unified agent-client transport seam (`ai`'s ChatTransport + optional approve),
+// M41 — the unified agent-client transport seam (`ai`'s ChatTransport + optional approve),
 // the two shipped transports, and the framework-agnostic store `useAgent` binds over.
 export type { AgentTransport, ApprovalDecision, RequestContext } from 'loopzero-agents/client'
 export { HttpTransport } from 'loopzero-agents/client'
@@ -80,7 +80,7 @@ export type {
   InProcessApprovalRequestLike,
   InProcessAwaitApproval,
 } from 'loopzero-agents/client'
-// M42 (ADR-0051) — Tauri desktop push transport over an injected Channel-shaped source.
+// M42 — Tauri desktop push transport over an injected Channel-shaped source.
 export { ChannelTransport } from 'loopzero-agents/client'
 export type {
   ChannelTransportOptions,
@@ -92,7 +92,7 @@ export type { AgentClientState } from 'loopzero-agents/client'
 // loopzero#384 — a run whose connection dropped settles `status: 'error'` carrying THIS error. It is
 // the only way to tell a resumable interruption from a real failure without matching message text.
 export { AgentStreamInterruptedError } from 'loopzero-agents/client'
-// M44 (ADR-0053) — the standalone (no-React) client is also re-exported here for convenience; a node
+// M44 — the standalone (no-React) client is also re-exported here for convenience; a node
 // consumer should import it from the React-free `loopzero/client/core` entry instead.
 export { createAgentClient } from './create-agent-client.js'
 export type { AgentClientHandle, CreateAgentClientOptions } from './create-agent-client.js'

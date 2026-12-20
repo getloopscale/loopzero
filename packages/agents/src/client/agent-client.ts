@@ -101,7 +101,7 @@ function buildUserMessage(input: unknown): UIMessage {
 }
 
 /**
- * M41 (ADR-0050 D6) — the framework-agnostic agent client store.
+ * M41 — the framework-agnostic agent client store.
  *
  * Holds `messages`/`status`/`error`, drives an {@link AgentTransport}, and notifies subscribers on
  * change. It is the SINGLE consolidation point: web (`HttpTransport`) and terminal/desktop

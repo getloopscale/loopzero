@@ -1,7 +1,7 @@
 /**
  * M11 (loopzero-ai-first) — {resource, thread} conversation scoping.
  *
- * ADR-0040 § D2: mapping a request's (resource, thread) to a conversation id is a HOME concern
+ * Mapping a request's (resource, thread) to a conversation id is a HOME concern
  * (auth/session → conversation), NOT the SDK's storage engine. `deriveConversationId` is a pure,
  * deterministic, collision-safe derivation so multi-tenant apps isolate history without hand-rolling
  * `user-${id}-thread-${id}` strings. Background compression stays SDK-side.

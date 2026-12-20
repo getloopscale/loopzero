@@ -1,10 +1,10 @@
 /**
  * Provider text the live suite logs is redacted on its whole length before it is cut, so a key the
  * model echoed cannot reach the CI log as a fragment that no longer looks like a key (B-415,
- * delivery audit L1). The CI step also pipes the output through `scripts/redact-key-shapes.mjs`;
+ * delivery audit L1). The CI step also pipes the output through `.github/actions/live-model/redact-key-shapes.mjs`;
  * this is the half that runs before the truncation.
  */
-import { redact } from '../../../../scripts/redact-provider-keys.mjs'
+import { redact } from '../../../../.github/actions/live-model/redact-provider-keys.mjs'
 
 import { LIVE_KEY_NAMES } from './require-provider-key.js'
 

@@ -9,7 +9,7 @@ A Template is an agent package someone else can install: a directory with `agent
 
 1. **Start in chat, then take the inventory.** Say "I'm drafting the Template now. I'll check what goes with it." Then run one command:
 
-   `node ${CLAUDE_SKILL_DIR}/scripts/inventory.mjs <absolute agent workspace> --agent <this agent's id> --json`
+   `node ${CLAUDE_SKILL_DIR}/inventory.mjs <absolute agent workspace> --agent <this agent's id> --json`
 
    Keep its `draftId`, `draftPath` and `packagePath`; never reuse another request's draft. Add `--draft <draftId>` only to revise the draft this conversation started. It reports the persona files a Template may carry, the private ones that never travel (`USER.md`, `MEMORY.md`), the workspace skills and the avatar. If it warns, say what could not be checked rather than treating it as empty.
 
@@ -46,6 +46,6 @@ A Template is an agent package someone else can install: a directory with `agent
 
 4. **Build the package for review.** Run:
 
-   `node ${CLAUDE_SKILL_DIR}/scripts/build-template.mjs <draftPath> --workspace <absolute agent workspace> --out <packagePath> --json`
+   `node ${CLAUDE_SKILL_DIR}/build-template.mjs <draftPath> --workspace <absolute agent workspace> --out <packagePath> --json`
 
    It refuses unsafe paths, reserved names and anything shaped like a credential, and says which field to fix. Fix the proposal and build again into a new `--out` directory. When it succeeds, tell the person where the package is and that only they can install or share it with their product's own command. Do not install it, upload it or invent a review link.

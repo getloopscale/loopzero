@@ -8,7 +8,7 @@ export default defineConfig([
       'boot/index': 'src/server/boot.ts',
       'testing/index': 'src/testing/index.ts',
       'server/index': 'src/server/index.ts',
-      // T4.4 (architecture-cleanup) — subpath entrypoints per ADR-0001 v3.
+      // T4.4 (architecture-cleanup) — subpath entrypoints.
       // Consumers should migrate to these; `loopzero/server` keeps re-exporting
       // them for backwards compat until 1.0.
       // server/agent re-introduced (T2.5): a lean barrel over the PUBLIC agent-seam survivors
@@ -38,7 +38,7 @@ export default defineConfig([
       'server/webhook/index': 'src/server/webhook/index.ts',
       'vite-plugin/index': 'src/vite-plugin/index.ts',
       'client/index': 'src/client/index.ts',
-      // M44 (ADR-0053) — React-FREE agent-client entry (node; no React in the bundle).
+      // M44 — React-FREE agent-client entry (node; no React in the bundle).
       'client/core': 'src/client/core.ts',
       // Encoder module ships as its own file so its zod-free import graph is checkable in dist.
       'client/object-to-form-data': 'src/client/object-to-form-data.ts',
@@ -58,7 +58,7 @@ export default defineConfig([
       // because consumers resolve `loopzero` via package.json#exports → dist/,
       // not src/. Without this entry the alias resolves to a missing file
       // and `pnpm dev` in any consumer crashes with a vite:import-analysis
-      // error (regression from 2026-05-22; see tests/unit/devtools-entry-dist.test.ts).
+      // error (regression from 2026-05-22).
       'devtools/entry': 'src/devtools/dom/entry.tsx',
     },
     format: ['esm'],

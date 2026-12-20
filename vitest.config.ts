@@ -150,9 +150,7 @@ export default defineConfig({
             name: 'root',
             // Everything under `tests/` EXCEPT integration and smoke, which the sibling project below
             // serializes. Stated as an exclusion rather than a list of directories on purpose: a list
-            // fails by omission — add a directory and it silently never runs. The floor that proves
-            // this reaches every file is `tests/unit/vitest-projects-cover-every-test.test.ts`, which
-            // caught exactly that gap (plus a double-claim) on this split's first attempt.
+            // fails by omission — add a directory and it silently never runs.
             include: ['tests/**/*.test.ts', 'tests/**/*.test-d.ts'],
             exclude: [
               '**/node_modules/**',
@@ -170,12 +168,6 @@ export default defineConfig({
             // The files that genuinely contend: they bind ports (`loopzero dev`), run the real build,
             // or drive a scaffolded app end to end. Serialized among THEMSELVES — which is the
             // guarantee the original setting was written for.
-            // `tests/integration/typecheck-clean-gate.test.ts` is one of them: it runs
-            // `pnpm typecheck`, which is `pnpm build:packages && tsc --noEmit`, and every package's
-            // tsup config cleans its dist before writing it. Serialized here, no other file of this
-            // group reads dist while it rebuilds (B-700). This removes contention within the group
-            // only: files of the parallel `root` project and the package projects run beside it and
-            // can still read a dist it is rebuilding.
             include: ['tests/integration/**/*.test.ts', 'tests/smoke/**/*.test.ts'],
             // The type-test suite belongs to `root` alone. Without this, both projects inherit the
             // top-level `typecheck.include` and 22 `.test-d.ts` files are checked TWICE — measured,
@@ -187,8 +179,7 @@ export default defineConfig({
         // Every package that owns tests is listed. A package whose config exists but
         // is missing here runs nowhere and reports nothing — which is how 18 files
         // in `loopzero`, `create-loopzero` and `tauri` typechecked without ever executing
-        // (getloopscale/loopzero#357). `tests/unit/vitest-projects-cover-every-test.test.ts`
-        // is what keeps this list honest; it sweeps `packages/*/tests` too.
+        // (getloopscale/loopzero#357).
         './packages/agents/vitest.config.ts',
         './packages/agents-pty/vitest.config.ts',
         './packages/agent-store/vitest.config.ts',

@@ -1,5 +1,5 @@
 /**
- * `loopzero/server/agent` — the agent-seam sub-path (ADR-0001 v3 subpath entrypoints, T2.5).
+ * `loopzero/server/agent` — the agent-seam sub-path (T2.5).
  *
  * The public agent-domain surface, addressable directly instead of through the deprecated umbrella
  * `loopzero/server`. It gathers: the in-process turn seam (M35 — an Ink TUI / Tauri drives one agent turn in
@@ -90,7 +90,7 @@ export { createPostgresFeedbackStore } from './feedback-store-postgres.js'
 export type { PostgresFeedbackStoreOptions } from './feedback-store-postgres.js'
 
 /**
- * M79 / ADR 0041 — the provider resolver becomes REACHABLE.
+ * M79 — the provider resolver becomes REACHABLE.
  *
  * It was complete and marked `@public` in its own JSDoc, and exported by nothing: the note in
  * `../index.ts` listed it among the "internal survivors". A second resolver nobody can reach is
@@ -98,7 +98,7 @@ export type { PostgresFeedbackStoreOptions } from './feedback-store-postgres.js'
  *
  * Deleting it instead was the other option the milestone offered, and it was measured and rejected:
  * the SDK does not own provider base URLs, so the three vendor endpoints would have had to move into
- * every app's config, breaking zero-config `loopzero dev`. See ADR 0041.
+ * every app's config, breaking zero-config `loopzero dev`.
  */
 export {
   listProviders,

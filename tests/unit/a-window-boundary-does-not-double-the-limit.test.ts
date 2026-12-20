@@ -25,8 +25,7 @@ import type { RateLimitStore } from '../../packages/loopzero/src/server/rate-lim
  * ## Why `previousCount` is optional
  *
  * A third-party store that has not been updated returns `{ count, resetAt }` and nothing else. It
- * keeps working, with the burst it already had, rather than breaking. `RateLimitState` is a type and
- * `docs/api/rate-limit-subpath-surface.md` excludes types from its verdicts by design, so the field
+ * keeps working, with the burst it already had, rather than breaking. `RateLimitState` is a type, so the field
  * is additive with no surface decision to make.
  */
 describe('a window boundary does not double the limit', () => {

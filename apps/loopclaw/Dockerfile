@@ -7,12 +7,12 @@
 
 FROM node:22-bookworm-slim AS builder
 WORKDIR /repo
-# Root may write Node's global bin, and scripts/live-model-build.mjs spawns a bare `pnpm`.
+# Root may write Node's global bin, and .github/actions/live-model/live-model-build.mjs spawns a bare `pnpm`.
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable pnpm
 COPY . /repo
 RUN pnpm install --frozen-lockfile --filter 'loopclaw...' \
-  && node scripts/live-model-build.mjs loopclaw
+  && node .github/actions/live-model/live-model-build.mjs loopclaw
 
 # The whole built workspace moves. The package manager's deploy command refuses this workspace
 # (ERR_PNPM_DEPLOY_NONINJECTED_WORKSPACE), and the node_modules links are relative, so they

@@ -30,7 +30,7 @@ Peers (`loopzero-sdk` and `zod`) are optional. What each entry needs:
 - `loopzero-presenter/wire`: `zod`.
 - The `.d.ts` files reference types from both packages, so a TypeScript consumer without them needs `skipLibCheck` (or installs them as devDependencies).
 
-New root exports must stay free of runtime imports of either peer; `tests/root-entry-has-no-runtime-peers.test.ts` pins it.
+New root exports must stay free of runtime imports of either peer.
 
 ## The canonical event
 

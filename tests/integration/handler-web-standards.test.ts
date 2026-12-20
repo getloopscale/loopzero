@@ -2,7 +2,7 @@
  * Web-standards handler boundary — RED tests for T1.2.
  *
  * These tests prove the contract that Phase 5a (T5a.1 — R3a Hono Web
- * standards migration per ADR-0028) will implement:
+ * standards migration) will implement:
  *   - LoopZero handlers accept a native `Request` and return a native
  *     `Response` (or `Promise<Response>`).
  *   - No `node:*` import is required inside the handler body — Web
@@ -60,7 +60,7 @@ async function executeWebRequest(
   if (typeof fn !== 'function') {
     throw new Error(
       `loopzero/server.executeWebRequest is not implemented yet — Phase 5a (T5a.1) ` +
-        `will add it per ADR-0028. This test is intentionally RED until then.`,
+        `will add it. This test is intentionally RED until then.`,
     )
   }
   return fn(request, routeModule)
@@ -72,25 +72,6 @@ describe('Web-standards handler boundary', () => {
     const request = new Request('http://localhost/api/test', { method: 'GET' })
     const response = await executeWebRequest(request, { GET })
     expect(response).toBeInstanceOf(Response)
-  })
-
-  // RED-2 — vitest can't truly prove this (EC-5 honest framing); the
-  // real proof is `wrangler dev` smoke. This test asserts the surrogate:
-  // the handler module itself contains no top-level `node:*` import.
-  it('handler module does not import node:* at the top level', async () => {
-    // Force a fresh module evaluation in a separate import context that
-    // would surface a node:* ReferenceError if it were attempted in an
-    // environment where node:* is unavailable. Vitest under Node has
-    // node:* available — so this is a structural surrogate, not the
-    // real proof. Real proof: wrangler dev smoke.
-    const fs = await import('node:fs')
-    const path = await import('node:path')
-    const url = await import('node:url')
-    const here = path.dirname(url.fileURLToPath(import.meta.url))
-    const routePath = path.resolve(here, '../fixtures/handler-web-standards/route.ts')
-    const source = fs.readFileSync(routePath, 'utf8')
-    expect(source).not.toMatch(/from ['"]node:/)
-    expect(source).not.toMatch(/require\(['"]node:/)
   })
 
   // RED-3

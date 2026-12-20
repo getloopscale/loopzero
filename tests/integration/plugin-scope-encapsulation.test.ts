@@ -140,8 +140,7 @@ describe('Plugin scope encapsulation', () => {
     const parent = r.getParentApp()
 
     // Post-T3.1: child scope MUST NOT be the same identity as the parent
-    // AND its prototype MUST be the parent (Fastify Object.create pattern,
-    // ADR-0028 blueprint D1).
+    // AND its prototype MUST be the parent (Fastify Object.create pattern).
     expect(scopeA).not.toBe(parent)
     expect(Object.getPrototypeOf(scopeA)).toBe(parent)
   })

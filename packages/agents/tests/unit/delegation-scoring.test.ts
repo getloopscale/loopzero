@@ -8,7 +8,7 @@ import type { DelegationResult } from '../../src/bridge/delegation-types.js'
 
 /**
  * M25 — background delegation + task-completion scoring. Both are THIN wrappers over the existing
- * M12 `delegate` (ADR 0038/0040): no new orchestration engine, no second loop, no new store. A
+ * M12 `delegate`: no new orchestration engine, no second loop, no new store. A
  * fake `delegateFn` is injected so the tests need no SubAgent class or LLM.
  */
 

@@ -1,5 +1,5 @@
 /**
- * M41 (ADR-0050 D4) — InProcessTransport: `ChatTransport` over the in-process seam
+ * M41 — InProcessTransport: `ChatTransport` over the in-process seam
  * (`streamAgentTurnInProcess`), for the terminal/desktop surfaces. Bridges the generator to a
  * ReadableStream, `reconnectToStream` → null (mirrors ai's DirectChatTransport), and owns the inline
  * HITL pending-map so `approve(id, decision)` resolves a parked approval.

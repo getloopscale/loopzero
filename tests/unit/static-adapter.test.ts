@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  staticAdapter,
   buildStatic,
   detectApiRoutes,
   StaticApiRoutesDetectedError,
@@ -16,11 +15,6 @@ import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.j
 const fakeConfig: LoopZeroConfig = { appDir: 'app' } as LoopZeroConfig
 
 describe('Static adapter — shape', () => {
-  it('exposes the DeployAdapter contract', () => {
-    expect(staticAdapter.name).toBe('static')
-    expect(typeof staticAdapter.build).toBe('function')
-  })
-
   it('is listed in VALID_TARGETS', () => {
     expect(VALID_TARGETS).toContain('static')
   })

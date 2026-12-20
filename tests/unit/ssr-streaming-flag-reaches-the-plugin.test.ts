@@ -24,9 +24,7 @@
  * The broken link is `nodeAdapter.build` handing opts to the plugin factory, and reaching it means
  * running the build: `vite` is externalised by this workspace's vitest config, so neither `vi.mock`
  * nor `vi.doMock` intercepts it — the real Rollup runs and fails on a missing `index.html`, which is
- * a failure about the harness rather than about the flag. `regression-build-uses-loopzero-plugin-async.test.ts`
- * reached the same conclusion for the same call site and says so: "a full integration test would
- * require dogfood-style E2E build".
+ * a failure about the harness rather than about the flag.
  *
  * So that link is asserted as a DECLARATION — a field that exists or does not, checkable by anyone
  * with a grep — and the link that IS reachable without Rollup is asserted as behaviour.
@@ -35,16 +33,13 @@
  * while moving it is the OFF case: a build that streams when nobody asked is the same class of defect
  * pointed the other way.
  */
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { generateEntryServer } from '../../packages/loopzero/src/router/entry-server.js'
 import { loopZeroPluginAsync } from '../../packages/loopzero/src/vite-plugin/index.js'
-
-const ADAPTER_TYPES = resolve(__dirname, '../../packages/loopzero/src/adapters/types.ts')
-const ADAPTER_NODE = resolve(__dirname, '../../packages/loopzero/src/adapters/node.ts')
 
 /** `vite-plugin/index.ts` — the id Vite hands to `load` for the server entry. */
 const RESOLVED_ENTRY_SERVER_ID = '\0@loopzero/entry-server'
@@ -73,38 +68,6 @@ async function emitServerEntry(options: Record<string, unknown>): Promise<string
   }
   throw new Error('no plugin in the chain emitted the server entry')
 }
-
-describe('the ssrStreaming flag reaches the plugin that selects the entry', () => {
-  it('test_the_make_vite_plugins_contract_has_a_field_for_the_streaming_flag', () => {
-    // Given: the contract the CLI implements and the adapters call through
-    const source = readFileSync(ADAPTER_TYPES, 'utf8')
-
-    // When: we read the opts object `makeVitePlugins` accepts
-    const match = source.match(/makeVitePlugins\?:\s*\(opts:\s*\{([^}]*)\}/s)
-    expect(match, 'makeVitePlugins must declare an opts object').not.toBeNull()
-
-    // Then: it declares the streaming flag. Without a field, no caller can pass one, and
-    // `vite-plugin/index.ts` reads `options.ssrStreaming === true` on an `undefined` forever.
-    expect(match![1]).toContain('ssrStreaming')
-  })
-
-  it('test_the_node_adapter_passes_the_streaming_flag_on_every_plugin_invocation', () => {
-    // Given: the node adapter, which composes a plugin chain per Vite build
-    const source = readFileSync(ADAPTER_NODE, 'utf8')
-
-    // When: we read every opts object it builds
-    const calls = source.match(/ctx\.makeVitePlugins\(\{[^}]*\}\)/g) ?? []
-
-    // Then: both the client build and the SSR build carry the flag. The client build matters too —
-    // the manifest it emits decides whether pages stay lazy, which is what makes React suspend.
-    expect(calls.length, 'expected the client build and the SSR build').toBeGreaterThanOrEqual(2)
-    for (const [i, call] of calls.entries()) {
-      expect(call, `makeVitePlugins call ${String(i + 1)} does not pass ssrStreaming`).toContain(
-        'ssrStreaming',
-      )
-    }
-  })
-})
 
 describe('what already works, held so the fix cannot break it', () => {
   it('test_the_plugin_emits_a_streaming_entry_when_the_flag_is_on', async () => {

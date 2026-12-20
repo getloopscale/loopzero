@@ -4,7 +4,7 @@ import { resolveMcpServers, mcpRegistry, mcpToolApprovals } from '../../src/brid
 import type { McpServerConfig, McpStdioServerConfig } from '../../src/types.js'
 
 /**
- * M24 (ADR-0041) — MCP follow-ups, framework-side layer over the `@MCP` config:
+ * M24 — MCP follow-ups, framework-side layer over the `@MCP` config:
  *  - per-request resolver (multi-tenant creds), mirroring the M13 skills resolver;
  *  - a registry helper (Composio / mcp.run) that builds a server config;
  *  - `requireToolApproval` → M14 HITL approval entries for gated MCP tools.

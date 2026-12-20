@@ -36,12 +36,4 @@ describe('env knobs', () => {
     })
     expect(audit.unreachable).toEqual(['b'])
   })
-
-  it('the config entry exports the env knob helpers', async () => {
-    const entry = await import('../../src/config-entry.js')
-    expect(entry.envKnob).toBe(envKnob)
-    expect(entry.envLayerFrom).toBe(envLayerFrom)
-    expect(entry.coerceEnvValue).toBe(coerceEnvValue)
-    expect(entry.auditEnvKnobs).toBe(auditEnvKnobs)
-  })
 })

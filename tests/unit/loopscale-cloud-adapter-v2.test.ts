@@ -18,7 +18,7 @@
  * adapter built nothing: it read the manifest, logged, and returned. It now delegates to the node
  * build — because `.loopzero/` afterwards held four manifests and no application, while two documents
  * in this repository declared that it "hands over a bundle" — and `nodeAdapter.build` refuses without
- * `ctx.makeVitePlugins`, a framework-internal invariant the CLI satisfies (ADR-0001 v3).
+ * `ctx.makeVitePlugins`, a framework-internal invariant the CLI satisfies.
  *
  * So each case now drives `buildLoopScaleCloud` with the node build stubbed. Every assertion below is the
  * one that was there: no `.loopzero/loopscale-cloud/`, no YAML, and the log's two invariant phrases. What

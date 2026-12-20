@@ -8,7 +8,7 @@
  * synchronously (D4), not at the first `next()`. A `maxCostUsd` of 0 or below leaves nothing to
  * spend: it stops the run with `DelegationBudgetExceededError` before any round, so a ceiling meant
  * to forbid spend is not charged one round. `Infinity`, like `null` and an absent `budget`, means
- * no ceiling (docs/adr/0023).
+ * no ceiling.
  */
 import 'reflect-metadata'
 import { describe, expect, it } from 'vitest'

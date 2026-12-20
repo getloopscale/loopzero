@@ -7,7 +7,7 @@
 # best practice: https://v2.tauri.app/distribute/pipelines/github/
 #
 # ⚠️ PREREQUISITE — the sidecar must be a real binary, not the dev shim.
-#    `tauri build` runs `scripts/build-sidecar.mjs`, which in DEV writes a POSIX shell shim
+#    `tauri build` runs `build-sidecar.mjs`, which in DEV writes a POSIX shell shim
 #    that execs this repo's local `tsx` (absolute build-time paths, requires Node on the user's
 #    machine). That shim is NOT portable to end users, and `build-sidecar.mjs` intentionally
 #    FAILS on Windows (Tauri needs a `.exe`). Before this workflow can ship a working app you

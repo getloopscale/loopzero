@@ -353,8 +353,8 @@ export default tseslint.config(
       'sonarjs/prefer-regexp-exec': 'off',
       'sonarjs/deprecation': 'off',
       // A test that exercises a deprecated symbol is doing what it exists to do: a symbol that
-      // still SHIPS must still have its behaviour pinned. `docs/adr/0007` keeps
-      // `renderCssResource` and `createServerInsertedHTML` deprecated AND published, so their
+      // still SHIPS must still have its behaviour pinned. `renderCssResource` and
+      // `createServerInsertedHTML` stay deprecated AND published, so their
       // tests are correct and the rule fires on them for being correct (B-205).
       //
       // `sonarjs/deprecation` above is the SAME concern under a second name, and it is NOT
@@ -437,18 +437,7 @@ export default tseslint.config(
 
   // Scripts / config files (Node-only, less strict typing).
   {
-    files: [
-      '**/*.config.{ts,mts,cts,js,mjs,cjs}',
-      // `packages/*/scripts/**` for `generate-reexports.mts`, and the ROOT `scripts/**` because
-      // that directory came back and this comment did not notice: it said the entry "was dropped
-      // along with the directory itself" while `scripts/` holds 21 files, `.mjs` and `.ts` alike.
-      // Restored 2026-09-11, when adding `scripts/ensure-loopzero-dist.ts` made the pre-commit hook
-      // refuse a file the project service could not parse — a stale claim caught by the gate it
-      // had quietly stopped covering.
-      'packages/*/scripts/**/*.{ts,mts,js,mjs}',
-      'scripts/**/*.{ts,mts,js,mjs}',
-      '**/tsup.config.ts',
-    ],
+    files: ['**/*.config.{ts,mts,cts,js,mjs,cjs}', '**/tsup.config.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',

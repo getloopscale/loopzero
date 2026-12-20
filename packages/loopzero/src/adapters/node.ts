@@ -50,15 +50,15 @@ export const nodeAdapter: DeployAdapter = {
     // T1.1 (architecture-cleanup) — Vite plugin composition is INJECTED via `ctx.makeVitePlugins`.
     // The CLI (which already imports both `adapters/*` and `vite-plugin/*`) composes the
     // Plugin[] and passes it in, eliminating the previous `adapters → vite-plugin` edge
-    // (CRITICAL layering inversion per ADR-0001 v2; fixed by ADR-0001 v3).
+    // (CRITICAL layering inversion).
     if (!ctx?.makeVitePlugins) {
       throw new Error(
         '[adapter-node] build requires ctx.makeVitePlugins (CLI must inject the Vite plugin factory). ' +
-          'This is a framework-internal invariant — see ADR-0001 v3.',
+          'This is a framework-internal invariant.',
       )
     }
 
-    // Client build — `await` per ADR-0001 v3.1: makeVitePlugins may return
+    // Client build — `await`: makeVitePlugins may return
     // a Promise (loopzero build uses loopZeroPluginAsync to wire the full chain
     // including @loopzero/actions virtual module).
     await viteBuild({

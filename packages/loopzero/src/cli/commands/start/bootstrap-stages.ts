@@ -1,5 +1,5 @@
 /**
- * Bootstrap stages extracted from `start.ts` per T4.2 (architecture-cleanup, ADR-0017).
+ * Bootstrap stages extracted from `start.ts` per T4.2 (architecture-cleanup).
  *
  * The full goal of T4.2 is a ≤30-LOC `startCommand` spine + 6-8 stage files. This
  * file ships the first batch: the configure-from-config bootstrap helpers + the
@@ -56,7 +56,7 @@ export async function configureAgentRegistryFromConfig(
 }
 
 /**
- * Configure the StorageManager from `loopzero.config.ts > storage` (ADR-0007).
+ * Configure the StorageManager from `loopzero.config.ts > storage`.
  * Manager enforces configure-once internally (D3); this helper bridges the
  * config to the singleton with actionable error handling.
  */

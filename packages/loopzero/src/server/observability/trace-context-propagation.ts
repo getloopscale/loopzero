@@ -1,6 +1,6 @@
 // T5a.1a — Web Standards migration (leaf-first slice). Web Crypto's
 // `crypto.getRandomValues()` is available on globalThis in every supported
-// runtime per ADR-0028 (Node 22+, CF Workers, Bun, Deno, browsers). No
+// runtime (Node 22+, CF Workers, Bun, Deno, browsers). No
 // node:crypto import needed — Web Crypto returns a typed array filled with
 // CSPRNG bytes, which we hex-encode locally instead of relying on Buffer.
 

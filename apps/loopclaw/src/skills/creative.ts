@@ -7,8 +7,7 @@ import { LoopClawConfigError } from '../control-plane/errors.js'
  * skills, `create-blobster`, `create-template` and `creative-project`, after the workspace and user
  * skills, so a skill folder of the same name still wins. Their scripts run through the agent's shell,
  * so only an agent that holds `shell_exec` (`LOOPCLAW_HOST_TOOLS=on`) can carry one out. Unset or
- * `off`: none. The folder ships inside `loopzero-agents`, so the single executable (`build:sea`)
- * cannot offer them.
+ * `off`: none.
  */
 export function creativeSkillDirs(env: Readonly<Record<string, string | undefined>>): string[] {
   const value = env.LOOPCLAW_CREATIVE_SKILLS?.trim().toLowerCase() ?? ''

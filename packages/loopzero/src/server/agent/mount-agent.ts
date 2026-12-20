@@ -105,8 +105,8 @@ interface MountAgentOptions {
    */
   agentName?: string
   /**
-   * Who may run this agent, and against which conversation (ADR 0001,
-   * getloopscale/loopzero#365).
+   * Who may run this agent, and against which conversation
+   * (getloopscale/loopzero#365).
    *
    * NORMALLY ABSENT, and that is the fix rather than an omission: the policy is read from the
    * agent module's own `export const policy`, so it travels with the agent instead of depending
@@ -340,7 +340,7 @@ export async function mountAgent(
     agentName,
   )
 
-  // M37 (ADR-0046) — mint a transport runId + stream through the durable layer:
+  // M37 — mint a transport runId + stream through the durable layer:
   // each SSE frame is cached + `id:`-tagged so a dropped client can reconnect
   // (or a second client observe) via `GET /api/agents/<name>/runs/<runId>/stream`.
   // The runId is surfaced in the `x-loopzero-run-id` response header.

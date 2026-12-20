@@ -1,0 +1,7 @@
+{
+  // The tsconfig the two tsup bundles (tsup.npm.config.ts, tsup.web.config.ts) read. It does not
+  // extend the root one: `emitDecoratorMetadata` there makes tsup run every bundled module through
+  // swc, which rejects the octal escapes of some CommonJS dependencies. Both bundles start from code
+  // already compiled or set their JSX options themselves, so they need nothing from it.
+  "compilerOptions": {}
+}

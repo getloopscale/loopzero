@@ -4,7 +4,7 @@
  * The `skills.enabled` filter already works (compile-skills maps `include` → SDK `enabled`). The
  * gap this closes: choosing the enabled skill set PER REQUEST (multi-tenant — different users see
  * different skills). `resolveEnabledSkills` accepts either a static list or a resolver function that
- * receives the request context (M7 run-context). Home/boundary concern (ADR-0040 § D2).
+ * receives the request context (M7 run-context). Home/boundary concern.
  *
  * TDD RED-first.
  */

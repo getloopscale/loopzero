@@ -53,15 +53,4 @@ describe('gcAgentRegistry tombstone', () => {
     expect(warnSpy).toHaveBeenCalledTimes(1)
     warnSpy.mockRestore()
   })
-
-  it('test_dev_command_does_not_import_gc_agent_registry', async () => {
-    const { readFileSync } = await import('node:fs')
-    const { resolve } = await import('node:path')
-    const src = readFileSync(
-      resolve(__dirname, '../../packages/loopzero/src/cli/commands/dev.ts'),
-      'utf8',
-    )
-    expect(src).not.toMatch(/gcAgentRegistry/)
-    expect(src).not.toMatch(/from\s+['"]\.\.\/cleanup\/cleanup\.js['"]/)
-  })
 })

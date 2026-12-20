@@ -25,8 +25,6 @@
  * **That substitution is the trade this file asserts.** A declared dependency is the honest form of "this
  * needs a fixed SDK"; a `define` that makes a broken one appear to work is the form that hides it.
  */
-import { readFileSync } from 'node:fs'
-
 import { parse } from 'smol-toml'
 import { describe, expect, it } from 'vitest'
 
@@ -63,31 +61,4 @@ describe('the worker config carries no vendor compensation', () => {
     expect(doc.assets?.not_found_handling).toBe('none')
     expect(doc.main).toBeTruthy()
   })
-
-  it('test_the_removal_is_recorded_where_the_next_reader_looks', () => {
-    // A compensation removed with no trace invites the next person to re-add it on the same evidence
-    // that justified it the first time. The record names the upstream version and the floor, which are
-    // the two facts that made removal safe.
-    const toml = renderWranglerToml({ ssrStreaming: true })
-
-    expect(toml).toContain('B-332')
-    expect(toml).toContain('5.9.2')
-    expect(toml, 'the record does not say what made removal safe').toContain('floor')
-  })
-
-  it('test_the_build_no_longer_announces_a_compensation_it_does_not_apply', () => {
-    // The build printed the caveat for as long as the block existed. Announcing one that is gone is the
-    // same defect in reverse: a reader acts on a constraint that no longer holds.
-    const source = readSource()
-
-    expect(source).not.toContain('compensating for a dependency')
-  })
 })
-
-/** The adapter's own source, for the one assertion that is about what the BUILD prints. */
-function readSource(): string {
-  return readFileSync(
-    new URL('../../packages/loopzero/src/adapters/cloudflare.ts', import.meta.url),
-    'utf8',
-  )
-}

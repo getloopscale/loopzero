@@ -138,7 +138,7 @@ describe('the builder from the README runs in server/middleware/', () => {
     // which `README.md:39` names — `next` was `undefined` and a middleware that called it silently
     // did nothing. `define-middleware.ts` recorded that in its own docblock and named this item.
     //
-    // ADR 0003's ruling was amended the same day it was written, because a PLAN panel refuted the
+    // The ruling was amended the same day it was written, because a PLAN panel refuted the
     // premise that the fold is cheap: the route in `execute.ts` is 194 inline statements capturing
     // eight outer variables, the runner is two `if` branches rather than one list, and the context
     // is assembled AFTER the chain. So this closes the item by its DoD's SECOND branch — the type

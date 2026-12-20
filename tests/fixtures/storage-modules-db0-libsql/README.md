@@ -2,9 +2,6 @@
 
 End-to-end proof of `useDatabase(name, connector)` with `better-sqlite3` connector (T4.2).
 
-<!-- #832 — the ADR reference here resolved to nothing; see the note in
-     `storage-manager-recipe/README.md`. -->
-
 ## What this shows
 
 A minimal LoopZero app using `useDatabase` with a SQLite `:memory:` connector. The fixture mirrors how production code would use libSQL/Turso/D1 (same API, swap connector).

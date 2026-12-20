@@ -1,5 +1,5 @@
 /**
- * M15 (loopzero-ai-first) — A2A agent card generation (ADR-0040 § D2, home/discovery concern).
+ * M15 (loopzero-ai-first) — A2A agent card generation (home/discovery concern).
  *
  * Produces an [A2A](https://github.com/google/A2A)-spec Agent Card from the framework's
  * `AgentManifestEntry`, so other systems can discover a LoopZero agent's capabilities over HTTP at

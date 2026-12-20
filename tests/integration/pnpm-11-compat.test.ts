@@ -4,8 +4,6 @@ import { mkdtempSync, rmSync, existsSync, lstatSync, readFileSync } from 'node:f
 import { join } from 'node:path'
 import { tmpdir as osTmpdir } from 'node:os'
 
-import { unpublishedPins } from '../../scripts/unpublished-pins.js'
-import { describeInstallOutcome } from '../../scripts/describe-install-outcome.js'
 import { localUrl, LOOPBACK_HOSTS, rememberHost } from './helpers/local-url.js'
 
 /**
@@ -45,8 +43,7 @@ const LOCAL_CLI = join(import.meta.dirname, '../../packages/create-loopzero/dist
 /**
  * The first-party pins the registry does not have, or an empty list.
  *
- * The decision lives in `scripts/unpublished-pins.ts` so it can be tested without a network; this
- * reads the manifest and probes npm for it.
+ * Reads the manifest and probes npm for each first-party pin (`x.y.z` or `^x.y.z`).
  */
 function unpublishedPinsOf(appDir: string): string[] {
   let deps: Record<string, string> | undefined
@@ -59,15 +56,35 @@ function unpublishedPinsOf(appDir: string): string[] {
   } catch {
     return []
   }
-  return unpublishedPins(deps, (spec) => {
+  const missing: string[] = []
+  for (const [name, range] of Object.entries(deps ?? {})) {
+    if (!name.startsWith('loopzero')) continue
+    const version = /^\^?(\d+\.\d+\.\d+)$/.exec(range)?.[1]
+    if (version === undefined) continue
     try {
       // eslint-disable-next-line sonarjs/no-os-command-from-path -- integration test probes the registry
-      execFileSync('npm', ['view', spec, 'version'], { stdio: 'pipe' })
-      return true
+      execFileSync('npm', ['view', `${name}@${version}`, 'version'], { stdio: 'pipe' })
     } catch {
-      return false
+      missing.push(`${name}@${version}`)
     }
-  })
+  }
+  return missing
+}
+
+/** Why an install left no `node_modules/loopzero`, with the tail of both streams. */
+function describeInstallOutcome(outcome: {
+  threw: boolean
+  stdout: string
+  stderr: string
+  linkPresent: boolean
+}): string {
+  const { threw, stdout, stderr, linkPresent } = outcome
+  let cause = 'pnpm install failed'
+  if (!threw && linkPresent) cause = 'pnpm install exited 0 and left a dangling symlink'
+  else if (!threw) cause = 'pnpm install exited 0 and installed nothing'
+  const tail = (name: string, text: string): string =>
+    text.trim() === '' ? `${name}: (empty)` : `${name}:\n${text.slice(-2000)}`
+  return `${cause}.\n${tail('stderr', stderr)}\n${tail('stdout', stdout)}`
 }
 
 function hasCorepack(): boolean {

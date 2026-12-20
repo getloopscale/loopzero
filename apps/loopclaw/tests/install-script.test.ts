@@ -149,9 +149,9 @@ describe('install.sh', () => {
       ['install', '--frozen-lockfile', '--filter', 'loopclaw...'],
       ['install', '--frozen-lockfile', '--filter', 'loopclaw...'],
     ])
-    expect(calls(m, 'node').filter((argv) => argv[0] === 'scripts/live-model-build.mjs')).toEqual([
-      ['scripts/live-model-build.mjs', 'loopclaw'],
-      ['scripts/live-model-build.mjs', 'loopclaw'],
+    expect(calls(m, 'node').filter((argv) => argv[0] === '.github/actions/live-model/live-model-build.mjs')).toEqual([
+      ['.github/actions/live-model/live-model-build.mjs', 'loopclaw'],
+      ['.github/actions/live-model/live-model-build.mjs', 'loopclaw'],
     ])
     expect(readFileSync(launcher(m), 'utf8')).toBe(
       `#!/bin/sh\nexec node "${join(m.checkout, 'apps', 'loopclaw', 'dist', 'cli.js')}" "$@"\n`,

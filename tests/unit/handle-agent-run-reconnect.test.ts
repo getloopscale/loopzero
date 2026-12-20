@@ -7,7 +7,7 @@ import {
 import { createInMemoryRunEventCache } from '../../packages/loopzero/src/server/agent/run-event-cache.js'
 
 /**
- * M37 (ADR-0046 D5) — the reconnect / observe endpoint: replay missed frames
+ * M37 — the reconnect / observe endpoint: replay missed frames
  * after `Last-Event-ID`, then follow the live tail; a second client observes a
  * run a first started; unknown run ⇒ 404.
  */

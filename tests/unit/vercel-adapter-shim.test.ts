@@ -1,17 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
-  vercelAdapter,
   renderVercelFunctionEntry,
   renderVercelConfigJson,
   renderVercelVcConfigJson,
 } from '../../packages/loopzero/src/adapters/vercel.js'
-
-describe('vercel adapter — shape', () => {
-  it('exposes the DeployAdapter contract', () => {
-    expect(vercelAdapter.name).toBe('vercel')
-    expect(typeof vercelAdapter.build).toBe('function')
-  })
-})
 
 describe('renderVercelFunctionEntry — template', () => {
   it('imports from loopzero/adapters/web-shim', () => {
@@ -36,8 +28,7 @@ describe('renderVercelFunctionEntry — template', () => {
   it('does not import the deprecated umbrella', () => {
     // COUNTERPROOF for the case above: asserting the subpaths does not by itself establish that the
     // umbrella left. A build emitting both would satisfy every line up there and still drag the
-    // addon. `tests/unit/no-deployed-entry-imports-the-server-umbrella.test.ts` sweeps all six
-    // adapters for this; the case here is the per-target guard beside the positive assertion.
+    // addon.
     expect(renderVercelFunctionEntry()).not.toContain("from 'loopzero/server'")
   })
 

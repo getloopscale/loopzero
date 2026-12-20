@@ -11,8 +11,7 @@ import type { Plugin } from 'vite'
  * ## Optional and detected, not a hard dependency
  *
  * The issue proposed `dependencies += "loopzero-studio"`. This mounts it the way the repo already
- * mounts `loopzero-ui` instead — optional peer, dynamic import, absence is a no-op (ADR-0018 /
- * ADR-0020 established that shape). A hard dependency would make every deployed app download a
+ * mounts `loopzero-ui` instead — optional peer, dynamic import, absence is a no-op. A hard dependency would make every deployed app download a
  * development UI it never runs, to serve a route that only exists in dev.
  *
  * The cost of the softer wiring is that `/_studio` silently does not exist when the package is not

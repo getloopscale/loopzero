@@ -52,7 +52,7 @@ describe('generateAgentsDts', () => {
   })
 
   it('test_M41_emits_both_name_and_transport_overloads', () => {
-    // M41 (ADR-0050 D6) — the codegen keeps the name-typed overload AND adds a transport overload,
+    // M41 — the codegen keeps the name-typed overload AND adds a transport overload,
     // so the SAME generated `useAgent` binds web (by name) and terminal/desktop (by AgentTransport).
     const dts = generateAgentsDts({
       manifest: manifestWith([

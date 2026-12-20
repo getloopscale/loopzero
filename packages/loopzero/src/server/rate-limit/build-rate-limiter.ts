@@ -50,7 +50,7 @@ export function buildRateLimiter(
   // Nullish rather than `=== undefined`, and the difference is a self-inflicted denial of service.
   // The signature says `RateLimitStore | undefined` and the type is erased before this runs, so a
   // `null` reaches here from any untyped caller. Measured with `=== undefined`: the null fell to the
-  // durable branch, `store.incr` threw, ADR 0019's fail-closed caught it, and every caller was
+  // durable branch, `store.incr` threw, the fail-closed path caught it, and every caller was
   // refused with a header naming a store outage that had not happened. Failing closed is right for
   // an unreachable store and wrong for an argument that was never a store.
   // `== null` is the one comparison that answers both, and it is deliberate: `no-unnecessary-condition`

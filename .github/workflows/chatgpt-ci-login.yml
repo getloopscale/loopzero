@@ -38,12 +38,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # This job handles a login, so ADR-0021 pins the action by commit, as live-model.yml does.
+      # This job handles a login, so the action is pinned by commit, as live-model.yml does.
       - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
         with:
           node-version: '22'
       - name: Build the OAuth client config (loopzero-agents)
-        run: node scripts/live-model-build.mjs agents
+        run: node .github/actions/live-model/live-model-build.mjs agents
       - name: Write the stored login, refresh token included
         id: chatgpt
         uses: ./.github/actions/chatgpt-login

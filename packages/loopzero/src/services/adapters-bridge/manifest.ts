@@ -4,7 +4,7 @@
  * Emitted by `loopzero build` at `<cwd>/node_modules/.loopzero/services.json` (schemaVersion 1).
  * Consumed by EVERY deploy adapter (Vercel, Node, Cloudflare, future LoopScaleCloud).
  *
- * Shape is INTENTIONALLY platform-neutral (ADR-0015 invariant + D5). No
+ * Shape is INTENTIONALLY platform-neutral. No
  * `vercel`/`cloudflare`/`loopScaleCloud` keys — platform-specific tuning lives in
  * `loopzero.config.ts` and is read by each adapter's own code, NOT serialized
  * into this manifest.
@@ -73,7 +73,7 @@ export type ServicesManifest = ServicesManifestV1 | ServicesManifestV2
 
 /**
  * The build output directory and the one an earlier version used. Restated rather than imported
- * from `config/build-output.ts` because `services/` depends on no other module (ADR-0001 v3);
+ * from `config/build-output.ts` because `services/` depends on no other module;
  * `tests/unit/services-manifest.test.ts` pins where the file lands.
  */
 const SERVICES_MANIFEST_DIR = 'node_modules/.loopzero'

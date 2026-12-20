@@ -23,21 +23,7 @@ CHANGELOG.md
 # CHANGELOG: history is not rewritten by a machine.
 .claude/
 
-# B-073 — the BACKLOG is a PARSED record, not prose, and this file already knew the lesson for the
-# CHANGELOG two entries up without anyone extending it here.
-#
-# `tools/check-backlog-crossval.py` reads `^fixed_in: (.+)$` — anchored at column 0, at `FIXED_IN`
-# — and skips an item whose value names no local commit. (Cited by line number until 2026-09-10;
-# the refactor that gave that file its first tests moved both, and a `path:line` pointer survives a
-# relocation by pointing at the wrong thing. The symbol does not move.) Running `prettier --write .`
-# reflowed 6,982
-# lines of this file and left THREE `fixed_in:` lines no longer starting a line: 128 became 125, and
-# crossval went from `0 problems / 42 skipped` to `3 problems / 39 skipped`.
-#
-# Nothing about the content changed. The gate broke because a formatter rewrapped a file whose
-# contract is that certain strings begin a line — the tool answered "make this pretty" while the
-# file's contract was "these lines are parsed". Measured, restored from the pre-format commit, and
-# verified back to 128 and 0 problems.
+# The BACKLOG is a parsed record: some lines must begin at column 0, and reflowing breaks that.
 BACKLOG.md
 
 # #38 — the lockfile, which is generated, parsed, and the largest thing `npm run format` would

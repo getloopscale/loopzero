@@ -36,7 +36,7 @@ jobs:
           # The container clones this checkout and fast-forwards it: a depth-1 checkout has no
           # history for either (EC-3).
           fetch-depth: 0
-      # This job handles the ChatGPT login, so ADR-0021 pins the action by commit.
+      # This job handles the ChatGPT login, so the action is pinned by commit.
       - uses: getloopscale/shared-workflows/actions/setup@265cd54b1cc630a5e422bbe08fabe595fb5684e4 # v1
         with:
           # The newest Node 22, which is what a person who installs LoopClaw gets.
@@ -55,4 +55,4 @@ jobs:
           LOOPCLAW_CONTAINER: '1'
         # bash -eo pipefail: the suite's exit code survives the pipe
         shell: bash
-        run: LOOPCLAW_CONTAINER=1 pnpm --filter loopclaw exec vitest run tests/container --reporter=verbose 2>&1 | node scripts/redact-key-shapes.mjs
+        run: LOOPCLAW_CONTAINER=1 pnpm --filter loopclaw exec vitest run tests/container --reporter=verbose 2>&1 | node .github/actions/live-model/redact-key-shapes.mjs

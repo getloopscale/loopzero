@@ -1,11 +1,8 @@
 /**
  * CF Workers entry — Web-standards-shaped handler smoke (Phase 5a / R3a).
  *
- * Per ADR-0028 R3a: LoopZero's server/ surface is pure Web Standards
- * (Request / Response / Headers / Web Crypto). The Phase 5a invariant
- * guard (`tests/unit/r3a-web-crypto-migration-leaf.test.ts`) proves
- * source-level `node:*` count = 0 outside the Category B allowlist
- * (which contains adapter shims that CF Workers never loads).
+ * LoopZero's server/ surface is pure Web Standards
+ * (Request / Response / Headers / Web Crypto).
  *
  * This worker is the executable proof of that invariant: the same
  * `executeWebRequest` that runs under Node bundles cleanly for CF

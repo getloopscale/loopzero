@@ -1,7 +1,7 @@
 /**
  * M12 (loopzero-ai-first) — delegation observability hooks on `delegate()`.
  *
- * ADR-0040 § D2: these are HOME/BOUNDARY observability hooks over the EXISTING delegation
+ * These are HOME/BOUNDARY observability hooks over the EXISTING delegation
  * primitive — they do not add a new orchestration engine (the SDK owns the loop). A supervisor
  * uses `onDelegationStart` to rewrite the sub-agent's input, and `onDelegationComplete` to
  * inspect / transform / veto the result. `abortSignal` propagation already exists (`opts.signal`).

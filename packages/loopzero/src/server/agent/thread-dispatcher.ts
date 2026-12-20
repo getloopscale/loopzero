@@ -1,5 +1,5 @@
 /**
- * M39 (ADR-0048) — the thread follow-up dispatcher.
+ * M39 — the thread follow-up dispatcher.
  *
  * Drives a run over the M37 durable cache HEADLESS — it iterates the SDK chunk
  * generator and `cache.append`s directly, NOT via a `Response` `ReadableStream`
@@ -13,7 +13,7 @@
  *   the conversation via its `ConversationStorageAdapter`).
  *
  * This adds NO agent loop — it reuses the SDK run (`startRun`) + the M37 cache.
- * Single-process (ADR-0048 D2).
+ * Single-process.
  */
 
 import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'

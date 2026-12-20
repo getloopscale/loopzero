@@ -17,7 +17,7 @@ import { handleListApprovals } from '../../src/server/agent/list-approvals-handl
  * `approve-agent.ts` closed the settle half (B-016 — `refuseIfNotOwner` reads `registry.ownerOf`).
  *
  * The listing itself was never scoped. `handleListApprovals(registry)` returned `registry.list()`,
- * and that list is process-wide by contract (ADR 0038): one admitted tenant of one agent saw every
+ * and that list is process-wide by contract: one admitted tenant of one agent saw every
  * pending approval in the process, including other tenants' and other agents', with the `approvalId`
  * each one needs. The gate on the door was fixed while the window stayed open.
  *

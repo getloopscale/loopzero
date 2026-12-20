@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
 // T2.2 (architecture-cleanup) — RouteConfig type moved to core/contracts/
-// (canonical home per ADR-0001 v3). Re-export preserves the public path
+// (canonical home). Re-export preserves the public path
 // `import { type RouteConfig } from 'loopzero/server'`.
 export type { RouteConfig } from '../../core/contracts/route-config.js'
 

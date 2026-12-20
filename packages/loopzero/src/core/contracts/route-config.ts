@@ -53,7 +53,7 @@ export interface RouteConfig<
    */
   csrf?: false
   /**
-   * Who may perform this operation (ADR 0001).
+   * Who may perform this operation.
    *
    * Evaluated by the Node executor, the Web executor AND `callProcedure`, from
    * one implementation — which is what makes "the same route gives the same

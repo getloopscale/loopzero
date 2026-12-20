@@ -12,7 +12,7 @@ import {
 import { MissingAgentPolicyError } from '../../packages/loopzero/src/server/scan/errors.js'
 
 /**
- * ADR 0001, Decision point 5 — "absence stops meaning open" — extended from routes to the agent
+ * "Absence stops meaning open" — extended from routes to the agent
  * surface (getloopscale/loopzero#365).
  *
  * ## Why absence had to be refused at the SCANNER and not at the endpoint

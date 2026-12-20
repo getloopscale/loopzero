@@ -13,8 +13,7 @@
  * ## Why this exists rather than an export from `loopzero/server`
  *
  * `mount-agent` is deliberately NOT part of the public server surface — `server/index.ts` says so
- * out loud, and ADR 0041 decided it: *"`mount-agent` and `configure-agent-registry` remain
- * internal."* That decision is about what an APPLICATION may import, and it is a good one.
+ * out loud. That decision is about what an APPLICATION may import, and it is a good one.
  *
  * A generated entry is not an application. It is this framework's own code, written by this
  * framework's own build, and it needs exactly the same two functions `loopzero start` uses to serve
@@ -48,7 +47,7 @@ export { scanAgents } from './scan/agent-scan.js'
 // `dist/adapters/agent-mount.js` (`tsup.config.ts:46`), and a reachability walk over that entry's
 // import graph does not reach `handleListApprovals` today — which is the defect B-185 measured.
 export { matchAgentAuxRoute, serveMatchedAuxRoute } from './agent/serve-aux-routes.js'
-// B-185 — identity, in the two shapes ADR 0014 decides. A host WITH a filesystem locates its own
+// B-185 — identity, in two shapes. A host WITH a filesystem locates its own
 // `context.ts` and uses the first; a Worker has the module baked as a static import and hands the
 // factory to the second. Both are here because both are reached only from a generated fragment.
 export {

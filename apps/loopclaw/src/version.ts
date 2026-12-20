@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** The standalone and npm builds inline the version (tools/build-sea.mjs, tools/build-npm.mjs). */
+/** The npm build inlines the version (tsup.npm.config.ts). */
 declare const __LOOPCLAW_VERSION__: string | undefined
 
 /**

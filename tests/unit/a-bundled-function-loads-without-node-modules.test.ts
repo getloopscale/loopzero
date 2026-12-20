@@ -9,8 +9,7 @@
  *     node -e "import('./index.mjs')"
  *     -> ERR_MODULE_NOT_FOUND: Cannot find package 'loopzero'
  *
- * `bundleDeployedFunction` is the step that closes it, and ADR 0020 is the decision — including why
- * vite rather than esbuild, and the two alternatives that cannot work.
+ * `bundleDeployedFunction` is the step that closes it.
  *
  * ## The fixture, and why it is shaped like this
  *
@@ -99,7 +98,7 @@ describe('a bundled function loads without node_modules', () => {
   })
 
   it('test_the_entry_is_staged_inside_the_project', () => {
-    // Not a style choice. Measured while establishing ADR 0020: an entry staged in `/tmp` makes
+    // Not a style choice. Measured: an entry staged in `/tmp` makes
     // rollup resolve the specifier from `/tmp` and the build fails, because a specifier resolves
     // relative to the importing FILE.
     expect(existsSync(join(project, '.loopzero', 'probe', 'entry.mjs'))).toBe(true)

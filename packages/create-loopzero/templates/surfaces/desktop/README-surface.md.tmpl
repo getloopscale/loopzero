@@ -26,7 +26,7 @@ npm install
 npm run dev                        # tauri dev
 ```
 
-`tauri dev` runs `beforeDevCommand` (`node scripts/build-sidecar.mjs && vite frontend`) first, so the
+`tauri dev` runs `beforeDevCommand` (`node build-sidecar.mjs && vite frontend`) first, so the
 sidecar launcher and the webview are ready before the Rust shell spawns them — no manual step. The
 sidecar launcher (`src-tauri/binaries/loopzero-sidecar-<target-triple>`) is a shim that runs
 `sidecar/sidecar.ts` via the app's own `tsx` (Node runtime — the ai-sdk streams correctly there); it is

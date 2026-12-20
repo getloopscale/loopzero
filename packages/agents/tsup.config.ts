@@ -10,9 +10,9 @@ export default defineConfig({
     'mcp-health': 'src/mcp-health-entry.ts',
     // B-407 (F-arch-5) — the A2A client: remote delegation most agents never import.
     a2a: 'src/a2a-entry.ts',
-    // The turn-failure classifier, off the root bundle (ADR 0033).
+    // The turn-failure classifier, off the root bundle.
     errors: 'src/errors-entry.ts',
-    // Capability presets for a whole kind of agent, off the root bundle (ADR 0033).
+    // Capability presets for a whole kind of agent, off the root bundle.
     presets: 'src/presets-entry.ts',
     // B-413 — run cases against an agent and read a verdict per case; development-time tooling.
     evals: 'src/evals-entry.ts',

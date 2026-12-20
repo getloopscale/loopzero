@@ -3,16 +3,16 @@ import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 import type { RunEventCache } from './run-event-cache.js'
 
 /**
- * M37 (ADR-0046) — the DURABLE variant of `uiMessageStreamResponse`. Same
+ * M37 — the DURABLE variant of `uiMessageStreamResponse`. Same
  * `UIMessageStream` wire (`useChat` still consumes it), plus three additions so
  * a dropped client can reconnect without missing chunks:
  *
  * 1. each SSE frame gains a monotonic `id: <seq>\n` line (SSE-native — the
- *    browser echoes it as `Last-Event-ID` on reconnect, ADR-0046 D3);
+ *    browser echoes it as `Last-Event-ID` on reconnect);
  * 2. every frame is `append`ed to the {@link RunEventCache} keyed by `runId`
  *    so the reconnect endpoint can replay it;
  * 3. the response carries `x-loopzero-run-id: <runId>` so the client learns the
- *    reconnect key (ADR-0046 D2).
+ *    reconnect key.
  *
  * Fail-clear (error-handling.md): if the source aborts mid-stream, the run is
  * still `end`ed in the cache and `[DONE]` is flushed — never left hanging.

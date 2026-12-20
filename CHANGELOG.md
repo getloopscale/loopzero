@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `create-loopzero`: the shared Ink CLI build moves from `tools/build-ink-cli.mjs` to `ink-cli.mjs`, and new TUI and desktop apps keep `build-bin.mjs` and `build-sidecar.mjs` at their root. A new app pins `loopzero` and `loopzero-agents` to the versions released with the scaffolder.
+- `loopzero`: policy errors and generated code no longer cite unpublished decision records.
+- `lpzcode`: the version comes from its own `package.json`.
+
+### Removed
+
+- `loopzero-agents`: `docs/capability-map.md` is no longer in the package.
+
 ## [loopzero-agents 0.11.0, create-loopzero 0.5.2, loopzero 0.14.1] - 2026-12-19
 
 ### Added

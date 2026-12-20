@@ -327,7 +327,7 @@ async function executeActionWithOptions(opts: ExecuteActionOptions): Promise<voi
     jobBackend,
   } = opts
 
-  // ADR-0028 R3a / #119 — plugin hooks see a Web `Request` in every runtime (built once, shared across
+  // #119 — plugin hooks see a Web `Request` in every runtime (built once, shared across
   // buildPluginCtx calls). Actions have no request body on the handler ctx; hooks read headers/URL/method.
   const webRequest = incomingMessageToHandlerRequest(req, res)
   const buildPluginCtx = (ctxObj: Record<string, unknown>): PluginContext => ({

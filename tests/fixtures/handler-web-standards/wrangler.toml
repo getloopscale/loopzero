@@ -1,4 +1,4 @@
-# CF Workers smoke harness for ADR-0028 R3a (Phase 5a).
+# CF Workers smoke harness for R3a (Phase 5a).
 #
 # Real Cloudflare deploy NOT required: wrangler v3+ defaults to Miniflare
 # (local backend) which runs the worker without a Cloudflare account.

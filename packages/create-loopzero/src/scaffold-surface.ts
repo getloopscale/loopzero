@@ -18,13 +18,13 @@ import { writeScaffoldFile } from './write-file.js'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 /**
- * M45 (ADR-0054) — `create-loopzero --surface web|tui|desktop|cli`.
+ * M45 — `create-loopzero --surface web|tui|desktop|cli`.
  *
  * A FLAG-driven additive scaffold (mirrors `--backend` / `scaffoldServices`), NOT a new top-level
- * template (ADR-0023 default-only respected). `web` is the default (the existing web app — no-op).
+ * template. `web` is the default (the existing web app — no-op).
  * `tui` / `desktop` copy a template fragment (`templates/surfaces/<kind>/`) onto the scaffolded default,
  * mutate `package.json` (drop web-only deps, add surface deps + scripts), and remove the web UI. Each
- * scaffolded surface consumes the agent via the M41/M42/M44 UNIFIED client (ADR-0054 D2), not the raw
+ * scaffolded surface consumes the agent via the M41/M42/M44 UNIFIED client, not the raw
  * seam. All Tauri/Ink boilerplate lives HERE in the scaffolder templates — framework core stays agnostic.
  */
 export type SurfaceKind = 'web' | 'tui' | 'desktop' | 'cli'
@@ -90,8 +90,8 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
       // script whose first act is to demand a directory this scaffold just deleted
       // (getloopscale/loopzero#374).
       build: 'tsc --noEmit',
-      // Optional: one runnable ESM file at dist/<app>.mjs (see scripts/build-bin.mjs).
-      'build:bin': 'node scripts/build-bin.mjs',
+      // Optional: one runnable ESM file at dist/<app>.mjs (see build-bin.mjs).
+      'build:bin': 'node build-bin.mjs',
     },
     tsconfigInclude: [
       'tui/**/*.ts',
@@ -149,7 +149,7 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
       'build:frontend': 'vite build frontend',
       // Generates the Tauri externalBin launcher (src-tauri/binaries/loopzero-sidecar-<triple>) the Rust
       // shell spawns. Wired into tauri.conf.json beforeDev/BuildCommand — regenerated each launch.
-      'build:sidecar': 'node scripts/build-sidecar.mjs',
+      'build:sidecar': 'node build-sidecar.mjs',
     },
     tsconfigInclude: [
       'sidecar/**/*.ts',

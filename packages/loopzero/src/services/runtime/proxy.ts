@@ -129,7 +129,7 @@ export async function proxyFetch(request: Request, options: ProxyOptions): Promi
     //
     // `core/contracts/client-safe-error.ts` states the same rule for the rest of the framework,
     // and this deliberately does NOT import it: `services/` is declared a leaf with zero intra-
-    // package dependencies (ADR-0001 v3, enforced by `services-depends-on-nothing-intra`).
+    // package dependencies (enforced by `services-depends-on-nothing-intra`).
     // Restating two lines is the price of that boundary; reaching across it would be a real
     // architectural regression traded for a cosmetic one. Keep the wording in step by hand.
     const reason = err instanceof Error ? err.message : String(err)

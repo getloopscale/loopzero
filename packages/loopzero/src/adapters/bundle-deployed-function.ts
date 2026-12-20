@@ -12,7 +12,7 @@ export interface BundleDeployedFunctionOptions {
   /**
    * Where the staged entry is written, relative to `projectRoot`.
    *
-   * Inside the root is not a preference. Measured while establishing ADR 0020: an entry staged in
+   * Inside the root is not a preference. Measured: an entry staged in
    * `/tmp` makes rollup resolve `loopzero/server/scan` from `/tmp` and the build fails with an
    * unresolved import, because a specifier resolves relative to the importing FILE.
    */
@@ -44,9 +44,8 @@ export interface BundleDeployedFunctionOptions {
  *     node -e "import('./index.mjs')"
  *     -> ERR_MODULE_NOT_FOUND: Cannot find package 'loopzero'
  *
- * So the adapter bundles when the platform will not. The decision, the rejected alternatives and the
- * measurements are ADR 0020; this is its one implementation, shared rather than copied per target
- * because B-315 is what five copies of one call look like after a while.
+ * So the adapter bundles when the platform will not. This is its one implementation, shared rather
+ * than copied per target because B-315 is what five copies of one call look like after a while.
  *
  * ## Why vite
  *

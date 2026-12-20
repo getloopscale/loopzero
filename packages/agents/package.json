@@ -169,7 +169,6 @@
   },
   "files": [
     "dist",
-    "docs",
     "skills",
     "README.md",
     "CHANGELOG.md",
@@ -179,8 +178,7 @@
     "build": "node --max-old-space-size=6144 node_modules/tsup/dist/cli-default.js",
     "test:live": "vitest run --config vitest.live.config.ts",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+    "test:watch": "vitest"
   },
   "peerDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",

@@ -52,7 +52,7 @@ describe('a broken identity resolution is not an anonymous caller', () => {
   })
 
   it('test_the_filesystem_mechanism_makes_the_same_promise', async () => {
-    // ADR 0014 decides TWO mechanisms, and a guarantee that held on only one of them would be the
+    // There are TWO mechanisms, and a guarantee that held on only one of them would be the
     // gap SI-017 exists to refuse.
     //
     // The context file must EXIST: `middleware-runner.ts:221` returns `{}` when it does not, and

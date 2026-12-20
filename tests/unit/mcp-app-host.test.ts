@@ -8,7 +8,7 @@ import {
 } from '../../packages/loopzero/src/client/mcp-app-host.js'
 
 /**
- * M30 (ADR-0041) — the client host for MCP App `ui://` resources. The security-critical parts: the
+ * M30 — the client host for MCP App `ui://` resources. The security-critical parts: the
  * iframe is sandboxed (scripts only, NEVER same-origin) and the guest API is a capability-scoped
  * message vocabulary.
  */

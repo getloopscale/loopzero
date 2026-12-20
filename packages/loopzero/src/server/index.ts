@@ -86,7 +86,7 @@ export { injectModulePreloads } from '../core/contracts/module-preloads.js'
 
 // Subdomain sub-barrels (consumers can also import direct: loopzero/server/<sub>)
 // (server/agent had only the proprietary surface — removed in the M3 clean break.
-// M79 / ADR 0041: `provider-resolver` is no longer among the internal survivors — it is published
+// M79: `provider-resolver` is no longer among the internal survivors — it is published
 // through `./agent/index.js` below. `createLoopZeroHandler`, which an app mounts in a server of its
 // own, comes through `./handler/index.js`. `mount-agent` and `configure-agent-registry` remain
 // internal.)
@@ -123,7 +123,7 @@ export type { SerializedResponse } from './serialization.js'
 export { superjsonTransformer, jsonTransformer, resolveTransformer } from './transformer.js'
 export type { LoopZeroTransformer } from './transformer.js'
 
-// T5a.2 Phase A — Web-Standards entry-point (R3a per ADR-0028). Accepts
+// T5a.2 Phase A — Web-Standards entry-point (R3a). Accepts
 // a native Web Request and returns a native Web Response. Narrow scope:
 // method dispatch + Zod validation + envelope-shaped errors. Plugin
 // runner / CSRF / CORS / middleware integration deferred to Phase B-G

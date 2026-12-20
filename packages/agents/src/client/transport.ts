@@ -1,7 +1,7 @@
 import type { WireTransport as ChatTransport } from 'loopzero-presenter/wire'
 
 /**
- * M41 (ADR-0050 D2) — a HITL approval decision sent to settle a paused gated-tool call. Mirrors the
+ * M41 — a HITL approval decision sent to settle a paused gated-tool call. Mirrors the
  * `POST /api/agents/<name>/approve/<id>` wire body (`approve-agent.ts` `parseApprovalBody`). Defined
  * on the client side (not imported from `server/`) as the client's view of the boundary contract.
  */
@@ -15,7 +15,7 @@ export interface ApprovalDecision {
 }
 
 /**
- * M43 (ADR-0052) — per-request context attached uniformly across every transport.
+ * M43 — per-request context attached uniformly across every transport.
  *
  * `headers` is the serializable, HTTP-native half (an auth token → request headers on `HttpTransport`);
  * `metadata` is the structured, same-process half forwarded to the in-process runner
@@ -30,7 +30,7 @@ export interface RequestContext {
 }
 
 /**
- * M41 (ADR-0050 D1/D2) — the client transport seam.
+ * M41 — the client transport seam.
  *
  * It IS `ai`'s `ChatTransport<UIMessage>` (the adopted SOTA interface — we do NOT invent a parallel
  * one) plus ONE optional method, `approve`, for LoopZero's OUT-OF-BAND HITL (the server pauses the run;

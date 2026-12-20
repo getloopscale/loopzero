@@ -56,7 +56,7 @@ export interface RouteBuilder<
   /** Opt out of CSRF enforcement for this route (webhooks / OAuth callbacks). */
   csrf(disabled: false): RouteBuilder<TQuery, TBody, TParams, TCtx, TResponse, THandlerSet>
   /**
-   * Declare who may call this route (ADR 0001). Required — the scanner refuses a
+   * Declare who may call this route. Required — the scanner refuses a
    * route file whose HTTP export declares no policy, and `'public'` is a
    * declaration rather than a default.
    *

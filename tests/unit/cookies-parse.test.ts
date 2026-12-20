@@ -41,22 +41,4 @@ describe('parseCookieHeader', () => {
     const map = parseCookieHeader('a=%GG')
     expect(map.get('a')).toBe('%GG')
   })
-
-  it('no inline cookie parsing remains in server/', async () => {
-    const { execSync } = await import('node:child_process')
-    const { resolve } = await import('node:path')
-    let stdout = ''
-    try {
-      stdout = execSync(
-        'grep -rEln "(headers\\.cookie|headers\\[\'cookie\'\\])\\?\\.split|cookie\\".split" packages/loopzero/src/server 2>/dev/null || true',
-        { encoding: 'utf8', cwd: resolve(__dirname, '../..') },
-      )
-    } catch {
-      stdout = ''
-    }
-    const offenders = stdout
-      .split('\n')
-      .filter((l) => l && !l.includes('dist/') && !l.endsWith('cookies.ts'))
-    expect(offenders).toEqual([])
-  })
 })

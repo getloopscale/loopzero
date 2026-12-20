@@ -22,7 +22,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { AgentBuilder } from '../../src/bridge/agent-builder.js'
 import { Scorers, runAgentEvals } from '../../src/evals-entry.js'
 
-import { resolveSdkLiveModel } from '../../../../scripts/live-model.mjs'
+import { resolveSdkLiveModel } from '../../../../.github/actions/live-model/live-model.mjs'
 
 import { hasLiveCredential, liveApiKey, liveCredentialName } from './live-credential.js'
 import { redactThenCut } from './provider-text.js'

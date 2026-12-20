@@ -55,8 +55,8 @@ const DEFAULT_MAX_FIELD_SIZE = 1 * 1024 * 1024 // 1MB
  *
  * A Node `IncomingMessage` is a single-use stream. Once something drains it, `'end'` has fired and
  * cannot fire again, so a parser that attaches its listeners afterwards waits for an event that
- * will never come: the request hangs with no status, no error, and no timeout — the failure family
- * of `docs/adr/0002`, in its least readable form, since nothing terminates at all.
+ * will never come: the request hangs with no status, no error, and no timeout, since nothing
+ * terminates at all.
  *
  * That is a framework bug wherever it happens (a dispatcher converting the request before deciding
  * it owns the path, a middleware reading the stream and not passing the value on), so this reports

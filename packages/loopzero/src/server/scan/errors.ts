@@ -83,7 +83,7 @@ interface MissingRoutePolicyErrorOptions {
 
 /**
  * Thrown by `scanServerRoutes` when a route file exports an HTTP method that
- * declares no access policy (ADR 0001, Decision point 5).
+ * declares no access policy.
  *
  * Absence used to mean "not declared", which every reader and every transport
  * had to interpret as open. The interpretation was the bug: a route nobody
@@ -106,7 +106,7 @@ export class MissingRoutePolicyError extends Error {
     const migrationUrl = opts.migrationUrl ?? ROUTE_POLICY_MIGRATION_GUIDE_URL
     const methods = [...opts.methods].sort(compareByCodeUnit)
     const message = [
-      `Route policy not declared: every route says who may call it (ADR 0001).`,
+      `Route policy not declared: every route says who may call it.`,
       ``,
       `  File:    ${opts.file}`,
       `  Route:   ${opts.routePath}`,
@@ -162,7 +162,7 @@ interface MissingAgentPolicyErrorOptions {
 
 /**
  * Thrown by `scanAgents` when an agent file declares no access policy
- * (ADR 0001 Decision point 5, extended to the agent surface by getloopscale/loopzero#365).
+ * (getloopscale/loopzero#365).
  *
  * ## Why absence had to stop meaning open HERE and not at runtime
  *
@@ -178,7 +178,7 @@ interface MissingAgentPolicyErrorOptions {
  * ## What it costs
  *
  * Every existing application with an agent fails its next build until it adds one line. That is the
- * half of ADR 0001 the ADR itself called breaking, and the trade it names: a build error that
+ * breaking half of the decision, and the trade it names: a build error that
  * points at a file beats a silent 200 that hands over somebody else's conversation.
  */
 export class MissingAgentPolicyError extends Error {
@@ -190,7 +190,7 @@ export class MissingAgentPolicyError extends Error {
   constructor(opts: MissingAgentPolicyErrorOptions) {
     const migrationUrl = opts.migrationUrl ?? AGENT_POLICY_MIGRATION_GUIDE_URL
     const message = [
-      `Agent policy not declared: every agent says who may run it (ADR 0001).`,
+      `Agent policy not declared: every agent says who may run it.`,
       ``,
       `  File:  ${opts.file}`,
       `  Agent: ${opts.agentPath}`,

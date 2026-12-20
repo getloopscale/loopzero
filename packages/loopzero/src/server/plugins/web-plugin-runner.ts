@@ -3,7 +3,7 @@
  *
  * Mirror of `PluginRunner` for the Web Request shape. Same C1 plugin
  * scope encapsulation invariant (Fastify `Object.create(parent)`
- * pattern per T3.1 + ADR-0028 blueprint D1): each plugin gets a CHILD
+ * pattern per T3.1): each plugin gets a CHILD
  * `WebLoopZeroApp` whose `decorateRequest` writes into a per-plugin scope
  * Map; cross-plugin decoration-key collisions PERMITTED (sibling
  * isolation via the JS prototype chain).

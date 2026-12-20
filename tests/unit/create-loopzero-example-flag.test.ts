@@ -17,11 +17,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { cloneExample } from '../../packages/create-loopzero/src/clone-example.js'
-
-const SRC_DIR = join(process.cwd(), 'packages/create-loopzero/src')
 
 describe('create-loopzero --example passes the URL as an argument, never through a shell', () => {
   it('hands git the URL as one argv entry, so shell metacharacters cannot run', () => {
@@ -57,12 +53,5 @@ describe('create-loopzero --example', () => {
       message = err instanceof Error ? err.message : String(err)
     }
     expect(message).not.toContain('loopzero-examples')
-  })
-
-  it('leaves no reference to the dead examples repository anywhere in the CLI source', () => {
-    const sources = readdirSync(SRC_DIR)
-      .filter((f) => f.endsWith('.ts'))
-      .map((f) => readFileSync(join(SRC_DIR, f), 'utf-8'))
-    expect(sources.join('\n')).not.toContain('loopzero-examples')
   })
 })

@@ -7,7 +7,7 @@
  *
  * Output format: base64url(iv || ciphertext)
  *
- * Every export here is deprecated; see the notice on each one, and `docs/adr/0015`.
+ * Every export here is deprecated; see the notice on each one.
  */
 
 const ALGORITHM = 'AES-GCM'
@@ -56,7 +56,7 @@ function legacySalt(encoder: TextEncoder, secret: string): Uint8Array<ArrayBuffe
  *
  * Still the right tool when you encrypt an action payload EXPLICITLY, in your own code. It keeps
  * working: no removal in 2.x, and removal only as a 3.0 change with this notice published ahead
- * of it (`docs/adr/0015`, on `docs/adr/0007`'s terms).
+ * of it.
  */
 export async function deriveActionKey(secret: string, salt?: BufferSource): Promise<CryptoKey> {
   const encoder = new TextEncoder()
@@ -108,7 +108,7 @@ export async function deriveActionKey(secret: string, salt?: BufferSource): Prom
  *
  * Still the right tool when you encrypt an action payload EXPLICITLY, in your own code. It keeps
  * working: no removal in 2.x, and removal only as a 3.0 change with this notice published ahead
- * of it (`docs/adr/0015`, on `docs/adr/0007`'s terms).
+ * of it.
  */
 export async function encryptActionArgs(key: CryptoKey, data: string): Promise<string> {
   const encoder = new TextEncoder()
@@ -138,7 +138,7 @@ export async function encryptActionArgs(key: CryptoKey, data: string): Promise<s
  *
  * Still the right tool when you encrypt an action payload EXPLICITLY, in your own code. It keeps
  * working: no removal in 2.x, and removal only as a 3.0 change with this notice published ahead
- * of it (`docs/adr/0015`, on `docs/adr/0007`'s terms).
+ * of it.
  */
 export async function decryptActionArgs(key: CryptoKey, encrypted: string): Promise<string> {
   const combined = fromBase64Url(encrypted)

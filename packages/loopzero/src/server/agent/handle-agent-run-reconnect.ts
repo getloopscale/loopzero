@@ -10,7 +10,7 @@ import type { RunEventCache } from './run-event-cache.js'
 import { getRunEventStore, type RunEventStore } from './run-event-store.js'
 
 /**
- * M37 (ADR-0046 D5) — the reconnect / observe endpoint handler for
+ * M37 — the reconnect / observe endpoint handler for
  * `GET /api/agents/<name>/runs/<runId>/stream`.
  *
  * Replays the frames the client missed (`seq > Last-Event-ID`, SSE-native), then

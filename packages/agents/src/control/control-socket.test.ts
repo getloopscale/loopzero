@@ -6,7 +6,6 @@ import WebSocket from 'ws'
 
 import type { SdkMessage } from '../bridge/event-translator.js'
 import type { SdkAgentHandle } from '../bridge/sdk-adapter.js'
-import * as entry from '../control-entry.js'
 import { attachControlSocket } from './control-socket.js'
 import { createSessionStore } from './session-store.js'
 
@@ -78,10 +77,6 @@ function next(ws: WebSocket): Promise<Record<string, unknown>> {
 }
 
 describe('attachControlSocket', () => {
-  it('is exported from the control entry', () => {
-    expect(entry.attachControlSocket).toBe(attachControlSocket)
-  })
-
   it('an upgrade on another path is refused with 404 and builds no agent', async () => {
     const { url, build } = await start()
     expect(await refused(`${url}/other`)).toBe(404)

@@ -7,7 +7,7 @@ import { handleAgentRunReconnect } from '../../packages/loopzero/src/server/agen
 import { createInMemoryRunEventCache } from '../../packages/loopzero/src/server/agent/run-event-cache.js'
 
 /**
- * M38 (ADR-0047 D2) — the untested COMBINATION at the TRANSPORT layer: a
+ * M38 — the untested COMBINATION at the TRANSPORT layer: a
  * HITL-gated run pauses (a blocked await on the approval Promise — the shape
  * `hitl-plugin.ts:101` produces), the M37 durable stream stays open and caches
  * the real `tool-approval-request` frame, a client disconnects + reconnects

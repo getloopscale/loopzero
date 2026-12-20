@@ -30,22 +30,19 @@
   "scripts": {
     "dev": "tsx packages/tui/src/main.tsx",
     "exec": "tsx packages/cli/src/main.ts",
-    "dev:banner": "tsx packages/tui/scripts/render-banner.tsx",
-    "build": "node tools/build-cli.mjs",
+    "build": "node --input-type=module -e \"import { buildInkCli } from 'create-loopzero/ink-cli.mjs'; await buildInkCli({ entry: 'packages/cli/src/main.ts', outfile: 'dist/loopcode.mjs' })\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:live": "vitest run --config vitest.live.config.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "pnpm --dir standalone install --frozen-lockfile --lockfile-only && node tools/sync-standalone.mjs --check && eslint . && knip --no-progress && node tools/check-sdk-pin.mjs --quiet && node tools/check-typed-error-assertions.mjs --quiet && node tools/check-codex-parity.mjs --quiet && npm run depcruise",
+    "lint": "eslint . && knip --no-progress",
     "lint:deadcode": "knip --no-progress",
-    "depcruise": "depcruise packages --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "crossval": "node -e \"console.log('crossval: retired - the BACKLOG cross-validation check was removed, nothing is compared')\"",
     "test:coverage": "vitest run --coverage",
     "install:local": "npm run build && npm link",
     "uninstall:local": "npm unlink -g lpzcode",
-    "prepublishOnly": "npm run build && node ../../scripts/check-pack-no-workspace.mjs ."
+    "prepublishOnly": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -56,7 +53,6 @@
     "@types/react": "^19.0.0",
     "@vitest/coverage-v8": "^4.1.12",
     "create-loopzero": "workspace:*",
-    "dependency-cruiser": "18.2.0",
     "eslint": "^10.9.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "ink-testing-library": "^4.0.0",

@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -137,13 +137,6 @@ describe('the browser server over stdio', () => {
     expect([...names].sort()).toEqual(OFFERED_TOOLS)
     expect(names).not.toContain('browser_run_code_unsafe')
   }, DEADLINE_MS + 5_000)
-
-  it('defines browser:install as the bundled Playwright install', () => {
-    const manifest = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8')) as {
-      scripts: Record<string, string>
-    }
-    expect(manifest.scripts['browser:install']).toBe('node tools/install-browser.mjs')
-  })
 
   it('fails naming the stderr when the server exits before answering', async () => {
     const dying = { command: process.execPath, args: ['-e', "process.stderr.write('dying'); process.exit(3)"] }

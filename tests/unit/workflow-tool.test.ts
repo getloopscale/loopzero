@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { createWorkflowTool } from '../../packages/loopzero/src/server/agent/workflow-tool.js'
 
 /**
- * M26 (ADR-0041) — createWorkflowTool: wrap an SDK `Workflow` as a `CustomTool`. THIN adapter —
+ * M26 — createWorkflowTool: wrap an SDK `Workflow` as a `CustomTool`. THIN adapter —
  * `packages/workflows/` stays G13-forbidden; the workflow ENGINE is the SDK's (`Workflow.run`).
  * This only exposes an already-built `Workflow` to an agent as one callable tool. It calls no LLM,
  * runs no orchestration of its own — it delegates to `workflow.run(input)`.

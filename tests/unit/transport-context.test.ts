@@ -1,5 +1,5 @@
 /**
- * M43 (ADR-0052) — request-context / auth parity across every transport. A `context` on `AgentClient`
+ * M43 — request-context / auth parity across every transport. A `context` on `AgentClient`
  * threads `headers` → HTTP request headers and `metadata` → the in-process runner arg / the channel
  * `start` arg, resolved per request (never stale). Back-compat: no context → today's behavior.
  */

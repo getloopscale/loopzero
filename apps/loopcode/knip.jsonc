@@ -35,7 +35,7 @@
   //                                                            absent -> dead export reported
   //
   // Which is exactly this tree: `"dev": "tsx packages/tui/src/main.tsx"`, `"exec": "tsx
-  // packages/cli/src/main.ts"`, and `tools/build-cli.mjs`'s `entryPoints`. The workspace blocks below
+  // packages/cli/src/main.ts"`, and the `build` script's entry. The workspace blocks below
   // declare `entry` as the TEST globs, so nothing else makes those files entries. knip also emits
   // `Remove redundant entry pattern` for the declaration that would have covered them, which is how
   // this stays invisible.
@@ -80,27 +80,16 @@
   "workspaces": {
     // Only the test globs are listed. The other ten patterns this block used to carry were reported
     // by knip itself as `Remove redundant entry pattern` — it already reaches each of them without
-    // being told: the four `tools/*.mjs` scripts and `.dependency-cruiser.cjs` through the
-    // `package.json` scripts that run them, `vitest.config.ts` and `eslint.config.mjs` as tool
+    // being told: `vitest.config.ts` and `eslint.config.mjs` as tool
     // configs, and `src/main.ts` / `src/main.tsx` / `src/chat-acp.ts` through its default entry
     // patterns and the `build:acp` script. Verified by deleting them and re-running: still 0 issues,
     // and the same four files still resolve as entries. The `build:acp` script is gone since
     // `loopcode acp` became a mode of the CLI bundle; `chat-acp.ts` is now reached through the
     // CLI's import of `loopcode-agent/chat-acp`.
     ".": {
-      "entry": ["tools/**/*.test.mjs"],
-      "project": ["tools/**/*.mjs", "*.ts", "*.mjs"],
-      // B-136 — `loopzero-sdk` IS used, by `tools/build-cli.mjs`, and knip cannot see it: the
-      // reference is `createRequire(import.meta.url).resolve('loopzero-sdk/package.json')`, which is
-      // the runtime-computed specifier the note at the top of this file warns about. The build copies
-      // `provider-catalog.json` out of that package, and without the copy auto-compaction is silently
-      // disabled in every model mode.
-      //
-      // It is declared at the root because the root is what uses it. Nothing in `packages/*/src`
-      // imports the SDK — it arrives under `loopzero-agents` as the pinned override — and the build
-      // tool relying on that hoisting is what left `npm run build` unable to resolve it at all.
-      // Recorded here rather than left as a standing warning, because a gate that always prints
-      // something is a gate people stop reading.
+      "project": ["*.ts", "*.mjs"],
+      // `loopzero-sdk` is declared at the root as the pinned override; nothing in `packages/*/src`
+      // imports it, it arrives under `loopzero-agents`.
       //
       // `loopzero-agents` and `loopzero-agents-pty` are declared for a different reason, and knip is
       // right that this workspace imports neither: `packages/agent` and `packages/cli` do. They are
@@ -117,7 +106,10 @@
       // A build-ordering edge is not an import, so it can never satisfy knip. Listing it here is the
       // honest resolution — the alternative is a gate that prints two lines on every run, which is a
       // gate people stop reading.
-      "ignoreDependencies": ["loopzero-sdk", "loopzero-agents", "loopzero-agents-pty"],
+      //
+      // `create-loopzero` provides `ink-cli.mjs`, which the `build` script imports inside a
+      // `node -e` string that knip does not parse.
+      "ignoreDependencies": ["loopzero-sdk", "loopzero-agents", "loopzero-agents-pty", "create-loopzero"],
     },
     "packages/agent": {
       "entry": ["tests/**/*.test.ts"],

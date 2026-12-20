@@ -10,9 +10,7 @@ import { scaffold } from '../../src/index.js'
 /**
  * A generated project must pass the `format:check` it ships with, on the files it did not write.
  *
- * The sibling check in `tests/unit/scaffold-ignores-what-the-framework-writes.test.ts` reads the
- * TEMPLATE and only its `**\/*.md`. That is not the artifact a user receives, and the gap let two
- * real defects reach a generated app — both found by scaffolding one and running its own script:
+ * Two real defects reached a generated app — both found by scaffolding one and running its own script:
  *
  *   - `README.md.tmpl` was never formatted, because `.tmpl` does not match `*.md`. It becomes
  *     `README.md`, so it IS checked in the user's project and failed there.

@@ -12,7 +12,7 @@ import { HttpTransport } from './http-transport.js'
 import type { AgentTransport, ApprovalDecision, RequestContext } from './transport.js'
 
 /**
- * M2 (loopzero-ai-first) / M41 (ADR-0050) — `useAgent`, the ONE typed client hook for the
+ * M2 (loopzero-ai-first) / M41 — `useAgent`, the ONE typed client hook for the
  * `agents/*.ts` convention, unified across surfaces.
  *
  * Pass an endpoint path (web) OR an {@link AgentTransport} (terminal/desktop). A string is wrapped in

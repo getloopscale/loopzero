@@ -2,7 +2,7 @@
 node_modules/
 .pnpm-store/
 
-# loopzero-ui link mode backup (ADR 0020) — never commit a backup workspace file
+# loopzero-ui link mode backup — never commit a backup workspace file
 pnpm-workspace.yaml.bak
 
 # SWC loader temp files (loopzero-http-decorators)
@@ -97,8 +97,7 @@ ONDAS.md
 my-test/
 
 # Read-only study zone: third-party clones, study-only and heavy. Ignored so a fresh checkout of
-# one stays untracked. BOTH halves are listed: reference-zone-not-tracked.test.ts asserts the rule
-# over both prefixes, and for months only the first was actually excluded — so `git add -A` after a
+# one stays untracked. BOTH halves are listed: for months only the first was actually excluded — so `git add -A` after a
 # clone into the second would have staged every file of a third-party tree, licence included.
 knowledge-base/references/
 knowledge-base/tools/
@@ -115,16 +114,13 @@ architecture-output/
 __pycache__/
 *.pyc
 
-# Generated typecheck pre-flight records (gate lives in tests/integration/typecheck-clean-gate.test.ts)
+# Generated typecheck pre-flight records
 .audit/
 
 # Agent tooling scratch output — analysis databases and reports, never project source.
 halt-loop-prompts/
 clear-project-output/
 code-review-output/
-
-# Written by `pnpm release`; read by verify-release-published.mjs within the same job.
-.release-publish.log
 
 # Personal maintenance registry — not project documentation (see ~/.claude/CLAUDE.md).
 BACKLOG.md

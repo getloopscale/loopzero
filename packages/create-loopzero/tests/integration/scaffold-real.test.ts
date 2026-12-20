@@ -162,7 +162,7 @@ describe('scaffold (integration — real template)', () => {
     expect(pkg.dependencies).toBeDefined()
     expect(pkg.devDependencies).toBeDefined()
     expect(pkg.dependencies.zod).toBeDefined()
-    // Chat-surface default (ADR 0026): loopzero-sdk runtime + loopzero-ui components
+    // Chat-surface default: loopzero-sdk runtime + loopzero-ui components
     expect(pkg.dependencies['loopzero-sdk']).toBeDefined()
     expect(pkg.dependencies['loopzero-ui']).toBeDefined()
     expect(pkg.devDependencies.tailwindcss).toBeDefined()
@@ -251,7 +251,7 @@ describe('scaffold (integration — real template)', () => {
     expect(existsSync(join(targetDir, 'src/server/store.ts'))).toBe(false)
   })
 
-  it('should include chat + health routes and no database layer (chat-surface default, ADR 0026)', () => {
+  it('should include chat + health routes and no database layer (chat-surface default)', () => {
     const targetDir = createTargetDir()
 
     scaffold(targetDir, 'clean-template-test')
@@ -263,12 +263,12 @@ describe('scaffold (integration — real template)', () => {
     expect(existsSync(join(targetDir, 'src/server/routes/tasks'))).toBe(false)
     // No bundled database layer — the chat surface is db-agnostic (consumers
     // wire their own persistence). Drizzle/SQLite were removed with the
-    // default-only (ADR 0023) + chat-surface (ADR 0026) reshape.
+    // default-only + chat-surface reshape.
     expect(existsSync(join(targetDir, 'src/server/db'))).toBe(false)
     expect(existsSync(join(targetDir, 'drizzle.config.ts'))).toBe(false)
   })
 
-  it('should NOT ship Drizzle deps, scripts, or eslint rules (db removed, ADR 0023/0026)', () => {
+  it('should NOT ship Drizzle deps, scripts, or eslint rules (db removed)', () => {
     const targetDir = createTargetDir()
 
     scaffold(targetDir, 'no-drizzle-test')

@@ -3,11 +3,11 @@
  *
  * The fluent builders (`route/action/websocket/middleware/tool/plugin` + `config`/`agent` elsewhere)
  * are the ONLY public authoring surface. The legacy `define*` FUNCTIONS are intentionally NOT
- * re-exported here (removed from the public API per ADR-0043 D1) — they remain as internal
+ * re-exported here (removed from the public API) — they remain as internal
  * implementation that each builder's `.build()` delegates to (imported by source path, not this
  * barrel). Their TYPES are still public (consumers annotate with `RouteConfig`, `CustomTool`, …).
  *
- * Scope boundary (ADR-0043): the 8 planned surfaces are builder-only. `defineChannel` /
+ * Scope boundary: the 8 planned surfaces are builder-only. `defineChannel` /
  * `defineWebChannel` (M27 channels) are OUTSIDE M31's 8-surface scope and have no builder yet, so
  * they remain exported until a `channel()` builder ships (tracked as an M31 follow-up).
  */

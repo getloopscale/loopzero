@@ -29,8 +29,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { skillsOnDisk } from '../src/skills-on-disk.js'
 
-// Every temporary directory is removed. `no-leaked-temp-dirs.test.ts` enforces it across the repo
-// and caught this file on its first run — a fixture that leaks is a fixture that fills a disk on CI.
+// Every temporary directory is removed: a fixture that leaks is a fixture that fills a disk on CI.
 const made: string[] = []
 afterEach(() => {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true })

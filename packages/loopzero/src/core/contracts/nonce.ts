@@ -6,7 +6,7 @@
  * (`cli/commands/start/request-handler.ts`) and so does the streamed Cloudflare
  * worker, which is the one deploy path that renders HTML at request time and can
  * put the same value on the script tags it emits. `adapters → server` is not an
- * edge in the module DAG (ADR-0001 v3), and a Web-Crypto call that returns a
+ * edge in the module DAG, and a Web-Crypto call that returns a
  * base64 string was never server code.
  *
  * T4.1 — Per-request CSP nonce generation.

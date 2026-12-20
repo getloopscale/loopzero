@@ -1,7 +1,7 @@
 /**
  * M16 (loopzero-ai-first) — MCP server manifest generation.
  *
- * ADR-0040 § D2: exposing a LoopZero agent's tools to external MCP clients over the app's HTTP
+ * Exposing a LoopZero agent's tools to external MCP clients over the app's HTTP
  * routes is a HOME concern (the app advertising itself). `buildMcpToolDescriptors` is a pure data
  * transform from the framework's `AgentManifestEntry` tools to MCP `tools/list` descriptors.
  * No LLM, no runtime, no stdio transport (that stays SDK-side).

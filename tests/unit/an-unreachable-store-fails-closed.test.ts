@@ -4,11 +4,10 @@ import { createDurableRateLimiterWeb } from 'loopzero/server/rate-limit'
 import type { RateLimitStore } from 'loopzero/server/rate-limit'
 
 /**
- * B-257 / T3.1 — EC-5 of the edge review, decided by
- * [ADR 0019](../../docs/adr/0019-an-unreachable-rate-limit-store-answers-503.md).
+ * B-257 / T3.1 — EC-5 of the edge review.
  *
- * A durable store is a network dependency and a network dependency fails. ADR 0018 built the path
- * and left this open in its own words: *"fail open and the limit is not a limit; fail closed and a
+ * A durable store is a network dependency and a network dependency fails. The durable path
+ * left this open in its own words: *"fail open and the limit is not a limit; fail closed and a
  * store outage is an app outage."*
  *
  * It fails CLOSED, and the precedent is this repository's own: when a runtime cannot NAME a caller,
@@ -26,7 +25,7 @@ const unreachable: RateLimitStore = {
   reset: () => Promise.reject(new Error('ECONNREFUSED')),
 }
 
-describe('an unreachable store fails closed (ADR 0019)', () => {
+describe('an unreachable store fails closed', () => {
   it('test_a_rejected_store_refuses_the_request_rather_than_serving_it', async () => {
     const check = createDurableRateLimiterWeb({ windowMs: 60_000, max: 10 }, { store: unreachable })
 

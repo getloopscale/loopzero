@@ -6,7 +6,7 @@ import { createInProcessThreadRunRegistry } from '../../packages/loopzero/src/se
 import { postThreadFollowUp } from '../../packages/loopzero/src/server/agent/thread-dispatcher.js'
 
 /**
- * M39 (ADR-0048) — the thread follow-up dispatcher. Drives the SDK `startRun`
+ * M39 — the thread follow-up dispatcher. Drives the SDK `startRun`
  * over the M37 cache HEADLESS (no HTTP reader): idle ⇒ start + pump; active ⇒
  * queue; on terminal ⇒ dispatch the next FIFO follow-up as a continuation (same
  * sessionId ⇒ the SDK continues the conversation). Deterministic — `startRun` is

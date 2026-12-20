@@ -46,7 +46,7 @@ describe('resolveCompatSources — a foreign root needs the same evidence as our
   })
 
   it('refuses rather than ignores when the posture does not grant it', () => {
-    // Refuses rather than ignores (ADR 0064). Ignoring would leave the product running in the
+    // Refuses rather than ignores. Ignoring would leave the product running in the
     // belief that the repository's hooks are active — a silent failure on the wrong side.
     expect(() => resolveCompatSources({ claudeCode: { trustedBy: untrusted } })).toThrow(
       UntrustedSettingSourceError,

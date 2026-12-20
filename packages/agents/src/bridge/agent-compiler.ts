@@ -396,7 +396,7 @@ export interface CompiledAgentOptions {
    */
   checkpoint?: CheckpointOptions
   /**
-   * M9 — guardrails: input/output guards applied at the framework boundary (ADR-0040 § D2).
+   * M9 — guardrails: input/output guards applied at the framework boundary.
    * Input guards run on the user message BEFORE the SDK runtime sees it (fail-fast on `block`).
    * They REUSE the runtime; they never reimplement it. Absent/empty ⇒ no guards.
    */

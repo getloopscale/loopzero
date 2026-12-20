@@ -1,7 +1,7 @@
 /**
  * Which model the A2A live test runs: `LIVE_MODEL` trimmed, or the default when it is unset, empty
  * or whitespace (B-407, B-415). The live-model CI job sets one `LIVE_MODEL` for every step, and the
- * framework's preflight and live suite resolve it through `scripts/live-model.mjs`. LoopCode reaches
+ * framework's preflight and live suite resolve it through `.github/actions/live-model/live-model.mjs`. LoopCode reaches
  * loopzero only through published entry points, so the rule is restated here; a root loopzero test
  * (`tests/unit/every-live-step-resolves-the-same-model.test.ts`) pins the two equal, case for case.
  *

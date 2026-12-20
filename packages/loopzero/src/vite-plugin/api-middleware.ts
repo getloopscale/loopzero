@@ -226,7 +226,7 @@ async function runPluginsBeforeRouteMatch(
   const { req, res, requestId, start, url } = reqCtx
   try {
     const hookResult = await pluginRunner.runOnRequest({
-      // #119 — plugin hooks see a Web `Request` in every runtime (ADR-0028 R3a).
+      // #119 — plugin hooks see a Web `Request` in every runtime.
       request: incomingMessageToHandlerRequest(req),
       response: res,
       ctx: {},
@@ -476,7 +476,7 @@ export function createApiMiddleware(
       }
 
       const method = (req.method ?? 'GET').toUpperCase()
-      // T3.1 (ADR-0016) — context object replaces 12 positional args
+      // T3.1 — context object replaces 12 positional args
       await executeRoute({
         route: match.route,
         method,

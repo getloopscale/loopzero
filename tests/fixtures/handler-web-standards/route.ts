@@ -2,7 +2,7 @@
 //
 // Used by tests/integration/handler-web-standards.test.ts to assert
 // that LoopZero handlers can be invoked with a native `Request` and
-// return a native `Response` (Phase 5a / R3a per ADR-0028).
+// return a native `Response` (Phase 5a / R3a).
 //
 // Today: `defineRoute` produces a route module that the framework's
 // executeRoute consumes through Node's IncomingMessage/ServerResponse.

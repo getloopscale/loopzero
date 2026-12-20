@@ -1,5 +1,5 @@
 /**
- * M15 (loopzero-ai-first) — A2A client: call a remote A2A agent as a tool (ADR-0040 § D2).
+ * M15 (loopzero-ai-first) — A2A client: call a remote A2A agent as a tool.
  *
  * `createA2ATool` returns a `CustomTool` whose handler POSTs the input message to a remote agent's
  * HTTP endpoint and returns the text of the event stream it answers with — cross-network delegation. Uses `fetch` (Web

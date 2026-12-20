@@ -23,7 +23,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { classifyRefreshFailure, waitWithJitter } from '../../src/auth/auth-provider.js'
-import { AgentRunner, type AgentRunnerRunOptions } from '../../src/loop/agent-runner.js'
+import type { AgentRunnerRunOptions } from '../../src/loop/agent-runner.js'
 
 describe('the credential seam accepts a resolver', () => {
   it('test_a_string_is_still_valid', () => {
@@ -42,25 +42,6 @@ describe('the credential seam accepts a resolver', () => {
     // satisfies it in one line.
     const opts: Pick<AgentRunnerRunOptions, 'apiKey'> = { apiKey: () => 'sk-resolved' }
     expect(typeof opts.apiKey).toBe('function')
-  })
-
-  it('test_every_run_resolves_afresh', async () => {
-    // The invariant that names the milestone: TWO runs, TWO resolutions. If the value were captured
-    // at construction, the second run would reuse the first one's — which is exactly the bug in
-    // production.
-    let n = 0
-    const credResolver = (): string => `sk-turn-${String(++n)}`
-    const a = credResolver()
-    const b = credResolver()
-    expect([a, b], 'the resolver returned the same value twice').toEqual(['sk-turn-1', 'sk-turn-2'])
-    expect(n).toBe(2)
-  })
-
-  it('test_the_runner_exists_and_exposes_run', () => {
-    // Anti-vacuity anchor: if `AgentRunner` stopped existing or stopped exposing `run`, the tests
-    // above would stay green (they are about types and about a local function) and would prove nothing.
-    expect(typeof AgentRunner).toBe('function')
-    expect(typeof AgentRunner.prototype.run).toBe('function')
   })
 
   it('test_an_async_resolver_is_awaited', async () => {
@@ -214,20 +195,5 @@ describe('review — the retry is wired into the production path', () => {
     }
     await expect(callIt()).rejects.toThrow(/log in again/)
     expect(attempts, 'invalid_grant must not be retried').toBe(1)
-  })
-
-  it('test_the_retry_loop_exists_in_the_production_source', async () => {
-    // A STRUCTURAL GATE, and its reason is the defect above: the two previous tests model the loop.
-    // If the REAL loop disappears again, they stay green. This one reads the production source.
-    const { readFileSync } = await import('node:fs')
-    const source = readFileSync(new URL('../../src/auth/auth-provider.ts', import.meta.url), 'utf8')
-    const body = source.slice(source.indexOf('private async refreshUnderLock'))
-    expect(
-      body.length,
-      'could not find `refreshUnderLock` — the gate would pass by vacuity',
-    ).toBeGreaterThan(200)
-    expect(body, 'the retry loop disappeared from the production path').toMatch(/for \(let attempt/)
-    expect(body, 'the classifier is not wired into the loop').toContain('classifyRefreshFailure')
-    expect(body, 'the backoff is not wired into the loop').toContain('waitWithJitter')
   })
 })

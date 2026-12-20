@@ -9,7 +9,7 @@ import type { WebRequestSource } from '../../packages/loopzero/src/server/http/n
 import { dispatchAuxRoute, sourceOf } from '../lib/web-request-source.js'
 
 /**
- * M37 (ADR-0046) — end-to-end wiring through the REAL aux-route dispatcher +
+ * M37 — end-to-end wiring through the REAL aux-route dispatcher +
  * the REAL `getRunEventCache()` singleton (the same one `mountAgent` writes to).
  * Proves a durable stream's frames are reconnectable via
  * `GET /api/agents/<name>/runs/<runId>/stream`.

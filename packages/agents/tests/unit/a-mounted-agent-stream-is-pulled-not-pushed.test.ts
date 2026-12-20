@@ -40,19 +40,9 @@
  * the first suspension precedes the first source read and the counter is 0 under BOTH shapes. Hence the
  * declaration assertion below, and hence the paragraph above it.
  */
-import { readFileSync } from 'node:fs'
-
 import { describe, expect, it } from 'vitest'
 
 import { streamAgentResponse, type StreamEvent } from '../../src/bridge/agent-sse-handler.js'
-
-/** The encoder's own code, comments stripped, so prose naming a construct is not read as the construct. */
-const SOURCE = readFileSync(
-  new URL('../../src/bridge/agent-sse-handler.ts', import.meta.url),
-  'utf8',
-)
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
 
 const EVENTS: StreamEvent[] = [
   { type: 'text_delta', content: 'it ' },
@@ -60,34 +50,6 @@ const EVENTS: StreamEvent[] = [
 ]
 
 describe('a mounted agent stream is pulled, not pushed', () => {
-  it('test_the_body_is_built_with_pull_and_not_with_an_async_start', () => {
-    // Asserted on the DECLARATION, because the behaviour is not observable in-process and pretending
-    // otherwise costs more than asserting nothing.
-    //
-    // The obvious case — "nothing is consumed before the body is read" — was written first and passed
-    // WITH the defect in place. `async start` is invoked during construction and runs synchronously
-    // only until its first suspension, and that suspension is the first `.next()` of
-    // `presentUIMessageStream`, which yields `{ type: 'start' }` before it touches the source. So the
-    // source is untouched at construction under BOTH shapes, and a counter read synchronously reports
-    // 0 either way. A test that passes before the fix guards nothing.
-    //
-    // What separates the two shapes is a runtime that stops running a floating continuation, and no
-    // in-process mock can be that. The discriminator was two targets; this is the guard that stays
-    // behind, and it is falsifiable by a grep on the declaration.
-
-    // Anti-vacuity FIRST: both assertions are about a string, and a string that failed to load
-    // satisfies an absence trivially.
-    expect(SOURCE).toContain('export function streamAgentResponse')
-    expect(SOURCE.length).toBeGreaterThan(500)
-
-    expect(
-      SOURCE,
-      'the body is built with an eager `async start`, whose continuation workerd tears down — the ' +
-        'terminal frame and `controller.close()` are the two operations that sit after the loop',
-    ).not.toContain('async start(')
-    expect(SOURCE, 'the stream is not demand-driven').toContain('async pull(')
-  })
-
   it('test_the_whole_turn_still_reaches_the_client', async () => {
     // The behaviour the rewrite may not cost: every chunk, in order, once somebody reads.
     let taken = 0

@@ -1,5 +1,5 @@
 /**
- * M41 (ADR-0050 D3) — integration: HttpTransport ↔ the REAL M37 durable-reconnect machinery
+ * M41 — integration: HttpTransport ↔ the REAL M37 durable-reconnect machinery
  * (`handleAgentRunReconnect` + `RunEventCache`). Proves the wire contract end-to-end: the transport
  * captures the server-minted `x-loopzero-run-id` from the POST, then `reconnectToStream` GETs
  * `/runs/<runId>/stream`, which the real handler serves by replaying the cached frames.

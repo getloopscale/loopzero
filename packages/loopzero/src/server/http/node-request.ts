@@ -3,7 +3,7 @@
  *
  * Kept free of any dependency on `web-handler.js` / `execute*.js` so the
  * executor (`execute.ts`) can build the handler-facing Web `Request` without
- * pulling the Web dispatch pipeline into its import graph (ADR-0028 R3a — the
+ * pulling the Web dispatch pipeline into its import graph (the
  * Node adapter is the ONLY place IncomingMessage ↔ Request conversion lives;
  * these are the primitive converters it and the executor share).
  */
@@ -122,7 +122,7 @@ export function createWebRequestSource(req: IncomingMessage): WebRequestSource {
  *
  * Pass `res` and `request.signal` aborts when the client disconnects before the response finished.
  *
- * Per ADR-0028 R3a, handlers see a Web `Request` in every runtime — this closes
+ * Handlers see a Web `Request` in every runtime — this closes
  * the gap where the Node path leaked the raw `IncomingMessage` (whose `.headers`
  * is a plain object, so `.headers.get(...)` threw for Web-standard consumers).
  */

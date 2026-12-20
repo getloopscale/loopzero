@@ -3,7 +3,7 @@
  *
  * Integration proof (not just a unit): a blocking guard must stop the run BEFORE the SDK stream
  * factory is ever invoked (fail-fast at the boundary), and a redacting guard must rewrite the
- * message the factory receives. This is the wiring seam ADR-0040 § D2 authorizes in core.
+ * message the factory receives. This is the wiring seam in core.
  */
 import { describe, expect, it } from 'vitest'
 

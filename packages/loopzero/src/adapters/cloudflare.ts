@@ -253,7 +253,7 @@ export function renderCloudflareWorkerEntry(
     opts.agents === undefined
       ? undefined
       : // B-185 — a Worker has no filesystem, so its identity module is baked exactly like its
-        // agents and its routes (ADR 0014). `contextModule` is `undefined` for an app that
+        // agents and its routes. `contextModule` is `undefined` for an app that
         // declares none, and the generator then emits no import for it.
         { kind: 'baked', agents: opts.agents, contextModule: opts.contextModule },
     {
@@ -654,7 +654,7 @@ export function renderWranglerToml(opts?: {
 }
 
 export const cloudflareAdapter: DeployAdapter = {
-  // #367 / #369 and `docs/adr/0020`. Wrangler runs esbuild at deploy time, so bundling here
+  // #367 / #369. Wrangler runs esbuild at deploy time, so bundling here
   // twice would be work with no observable effect — validated live 2026-09-26
   // (`records/acceptance/evidence/b263-cloudflare-deploy.txt`). There is still no source tree in
   // a Worker, which is why it bakes.
@@ -707,7 +707,7 @@ export const cloudflareAdapter: DeployAdapter = {
     // run the scan itself against a directory that does not exist there.
     //
     // The scanner is INJECTED rather than imported: importing it would add an `adapters → server`
-    // edge, which is the layering inversion ADR-0001 v3 removed for `vite-plugin` and which
+    // edge, which is the layering inversion removed for `vite-plugin` and which
     // `adapters-may-only-depend-on-core-router-services` refuses. An absent scanner emits a worker
     // with no routes rather than falling back to a runtime scan — the fallback IS the defect.
     const scanned = ctx?.scanRoutes?.(config.serverDir) ?? {

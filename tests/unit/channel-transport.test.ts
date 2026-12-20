@@ -1,5 +1,5 @@
 /**
- * M42 (ADR-0051) — ChannelTransport: `ChatTransport` over a Tauri-`Channel`-shaped INJECTED push
+ * M42 — ChannelTransport: `ChatTransport` over a Tauri-`Channel`-shaped INJECTED push
  * source. Bridges pushed JSONL `UIMessageChunk` lines → ReadableStream; skips malformed lines; honors
  * abort; `reconnectToStream` → null (single-process parity); `approve` routes to the injected settle.
  */
@@ -95,7 +95,7 @@ describe('ChannelTransport', () => {
 
   it('test_wellformed_but_non_chunk_payload_is_skipped', async () => {
     // Structurally valid JSON that is NOT a UIMessageChunk (no string `type`) is dropped by the
-    // discriminant guard — it never reaches readUIMessageStream (ADR-0051 D4).
+    // discriminant guard — it never reaches readUIMessageStream.
     const source = scriptedSource([
       chunk({ type: 'start' }),
       chunk({ foo: 'bar' }), // valid JSON, not a chunk

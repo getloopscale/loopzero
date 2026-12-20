@@ -5,7 +5,7 @@
  * (closing V4-A's metadata-only gap), `simple-chat` stays single-shot (EC-2),
  * and the cumulative budget clamp survives across rounds (EC-4). The SDK
  * boundary (`createSdkAgentStream`) is mocked per-file so no LLM is called —
- * the model call still belongs to the SDK in production (ADR 0031).
+ * the model call still belongs to the SDK in production.
  */
 import 'reflect-metadata'
 import { describe, expect, it, vi } from 'vitest'

@@ -3,7 +3,7 @@ import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 /**
  * M9 (loopzero-ai-first) — guardrail contract + typed errors.
  *
- * ADR-0040 § D2: guardrails are a HOME/BOUNDARY concern (filter user input before the SDK,
+ * Guardrails are a HOME/BOUNDARY concern (filter user input before the SDK,
  * filter model output before the client). They REUSE the SDK runtime — this module makes zero
  * LLM calls. A guard reports one of three actions; the pipeline (`pipeline.ts`) enforces them.
  */

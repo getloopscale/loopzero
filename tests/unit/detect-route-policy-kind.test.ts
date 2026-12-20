@@ -1,6 +1,6 @@
 /**
  * The scanner knows WHICH methods declare a policy. It did not know WHAT they declared, and the
- * difference is the whole of ADR 0001's second half: `policy('public')` and `policy(requireOwner)`
+ * difference is the whole of the second half: `policy('public')` and `policy(requireOwner)`
  * are both declarations, and only one of them protects anything.
  *
  * Nothing could ask "is this route open?" without loading the module, so nothing did — which is why

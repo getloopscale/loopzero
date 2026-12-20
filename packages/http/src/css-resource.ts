@@ -64,8 +64,7 @@ function escapeStyleText(value: string): string {
  * @deprecated Under React 19 this is redundant: React hoists
  * `<link rel="stylesheet" precedence>` natively. Retained for the React 18 half
  * of this package's declared peer range (`react >=18.0.0`), where no such
- * hoisting exists. Zero consumers measured 2026-09-19 — `docs/adr/0007` records
- * why a published subpath with no visible importer is deprecated, not deleted.
+ * hoisting exists. Zero consumers measured 2026-09-19.
  */
 export function renderCssResource(resource: CssResource, isDev?: boolean): string {
   const precedenceAttr = resource.precedence

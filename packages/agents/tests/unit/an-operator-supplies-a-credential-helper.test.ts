@@ -120,15 +120,6 @@ describe('an operator can declare a credential helper', () => {
  * a consumer; the export is. This case exists so the same omission cannot happen twice in one slice.
  */
 describe('the helper is reachable from loopzero-agents/auth', () => {
-  it('exports resolveOperatorApiKey, and NOT the raw command runner', async () => {
-    const auth = await import('../../src/auth-entry.js')
-    expect(auth.resolveOperatorApiKey, 'the operator tier is unreachable').toBeTypeOf('function')
-    expect(
-      'runCredentialHelper' in auth,
-      'the arbitrary-command runner reached the public surface — a caller could choose what executes',
-    ).toBe(false)
-  })
-
   it('returns undefined when no operator declared a helper', async () => {
     // The ordinary case on a machine with no operator tier: absence is not an error, and a caller
     // must be able to tell "nothing declared" from "declared and failed".

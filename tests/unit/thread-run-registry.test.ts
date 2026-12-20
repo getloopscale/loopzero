@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createInProcessThreadRunRegistry } from '../../packages/loopzero/src/server/agent/thread-run-registry.js'
 
 /**
- * M39 (ADR-0048) — the in-process thread→run registry. Pure state over the M37
+ * M39 — the in-process thread→run registry. Pure state over the M37
  * durable transport: one active run per thread (sessionId), FIFO follow-up queue,
  * and next-run waiters (for subscribe-then-post). No transport, no LLM — unit.
  */

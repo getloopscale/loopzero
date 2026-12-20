@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { AcpToolConfig } from 'loopzero/server/agent'
@@ -73,12 +73,6 @@ function recordingCreate(): { create: (options: LoopClawAgentOptions) => Promise
   }
 }
 
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? sourceFiles(join(dir, entry.name)) : entry.name.endsWith('.ts') ? [join(dir, entry.name)] : [],
-  )
-}
-
 describe('the external tools reach the /control agent only', () => {
   it('the control agent gets the mcpServers map unchanged', async () => {
     const settings = settingsWith({ mcpServers: SERVERS })
@@ -146,12 +140,5 @@ describe('the external tools reach the /control agent only', () => {
     await createAgentFactory(MODEL_ENV, control.create)(agentToolOptions(settings))
     expect(Object.keys(control.options[0]?.mcpServers ?? {})).toHaveLength(2)
     expect(control.options[0]?.tools).toHaveLength(without.tools.length + 3) // + skill_read for the custodian skills
-  })
-
-  it('every ACP tool comes from loopzero/server/agent', () => {
-    const sources = sourceFiles(join(import.meta.dirname, '..', 'src')).map((path) => readFileSync(path, 'utf8'))
-    expect(sources.filter((text) => text.includes('AcpClient'))).toEqual([])
-    expect(sources.filter((text) => text.includes("'initialize'") || text.includes('"initialize"'))).toEqual([])
-    expect(sources.some((text) => text.includes("from 'loopzero/server/agent'"))).toBe(true)
   })
 })

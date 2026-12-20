@@ -1,5 +1,4 @@
-// Wire constants, kept free of `zod` so the root entry can import them (see
-// tests/root-entry-has-no-runtime-peers.test.ts).
+// Wire constants, kept free of `zod` so the root entry can import them.
 
 /**
  * The literal discriminators this package speaks, in declaration order.

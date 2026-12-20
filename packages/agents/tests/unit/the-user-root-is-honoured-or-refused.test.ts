@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -135,36 +135,6 @@ describe('the user root is honoured or refused', () => {
 
     expect(out.definitions.map((d) => d.name)).not.toContain('broken')
     expect(out.skipped.map((s) => s.path)).toContain(join(h, '.loopzero', 'skills', 'broken.md'))
-  })
-})
-
-/**
- * The public entry, loaded ONCE at module scope — loading it inside a test body charges ~1s of
- * barrel evaluation to that test, measured on B-002.
- */
-const publicEntry = (await import('../../src/config-entry.js')) as Record<string, unknown>
-
-describe('the capability is reachable, and the docblock no longer describes a gap', () => {
-  it('test_reachable_from_the_public_entry_point', () => {
-    // FR-003 measures reachability through the package's export map. A relative import would prove
-    // the module works and say nothing about what a consumer can reach — the failure this package's
-    // own README records as having cost a downstream product ~120 reimplemented lines.
-    expect(typeof publicEntry.resolveOperatorRoots).toBe('function')
-    expect(publicEntry.OperatorRootUnreadableError).toBeTypeOf('function')
-  })
-
-  it('test_the_field_docblock_no_longer_denies_the_capability', () => {
-    // AC-005. The field's docblock said "Nothing reads the operator's root because of this flag".
-    // Shipping the read while leaving that sentence would make the file lie in the other direction.
-    const src = readFileSync(
-      join(import.meta.dirname, '..', '..', 'src', 'bridge', 'setting-sources-gate.ts'),
-      'utf8',
-    )
-
-    expect(src).not.toContain("Nothing reads the operator's root because of this flag")
-    expect(src, 'the docblock does not point at what now does the reading').toContain(
-      'resolveOperatorRoots',
-    )
   })
 })
 

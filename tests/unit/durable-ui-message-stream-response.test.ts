@@ -8,7 +8,7 @@ import {
 import { createInMemoryRunEventCache } from '../../packages/loopzero/src/server/agent/run-event-cache.js'
 
 /**
- * M37 (ADR-0046 D2/D3) — the durable SSE encoder: same UIMessageStream wire plus
+ * M37 — the durable SSE encoder: same UIMessageStream wire plus
  * a monotonic `id:` per frame, a per-run cache tee, and the `x-loopzero-run-id`
  * header so the client learns its reconnect key.
  */

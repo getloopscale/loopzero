@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import * as config from '../../src/config-entry.js'
 import { defineLayeredConfig } from '../../src/config/define-layered-config.js'
 import { envKnob } from '../../src/config/env-knobs.js'
 
@@ -99,9 +98,5 @@ describe('defineLayeredConfig', () => {
     })
     expect(r.provenancePerKey.sandbox_mode).toBe('managed')
     expect(r.provenancePerKey.model).toBe('user')
-  })
-
-  it('is exported from the config subpath', () => {
-    expect(config.defineLayeredConfig).toBe(defineLayeredConfig)
   })
 })

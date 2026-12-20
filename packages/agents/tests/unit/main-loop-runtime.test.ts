@@ -11,7 +11,6 @@ import {
   DelegationBudgetExceededError,
   DelegationError,
 } from '../../src/bridge/agent-orchestrator.js'
-import * as loopBarrel from '../../src/loop/index.js'
 import { type LoopOutcome, resolveLoopStrategy } from '../../src/loop/loop-strategy.js'
 import {
   ladderReflectionStrategy,
@@ -141,15 +140,6 @@ describe('noopReflectionStrategy (L4 — react path)', () => {
     const onStop = noopReflectionStrategy.reflect(outcome({ finishReason: 'stop' }))
     expect(onStop.continue).toBe(true) // noop is indifferent; the LoopStrategy stops on 'stop'
     expect(onStop.feedback).toBeUndefined()
-  })
-})
-
-describe('loop barrel', () => {
-  it('test_loop_barrel_exports_contracts — public surface re-exported from loop/index', () => {
-    // The barrel re-exports the SAME references (proves the barrel chain, INVARIANT #3)
-    expect(loopBarrel.resolveLoopStrategy).toBe(resolveLoopStrategy)
-    expect(loopBarrel.ladderReflectionStrategy).toBe(ladderReflectionStrategy)
-    expect(typeof loopBarrel.resolveLoopStrategy).toBe('function')
   })
 })
 

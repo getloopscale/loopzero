@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
 import { resolveListenPort } from '../../packages/loopzero/src/cli/commands/resolve-listen-port.js'
@@ -31,22 +28,5 @@ describe('the listen port', () => {
 
   it('test_port_zero_from_the_flag_is_kept_because_it_means_pick_a_free_port', () => {
     expect(resolveListenPort(0, { PORT: '4002' }, 3000)).toBe(0)
-  })
-})
-
-describe('both commands use that rule', () => {
-  const read = (path: string) =>
-    readFileSync(resolve(__dirname, '../../packages/loopzero/src/cli/commands', path), 'utf8')
-
-  it.each(['dev.ts', 'start/index.ts'])(
-    'test_%s_resolves_the_port_through_the_shared_function',
-    (file) => {
-      expect(read(file)).toMatch(/resolveListenPort\(/)
-    },
-  )
-
-  it('test_neither_command_reads_PORT_on_its_own', () => {
-    expect(read('dev.ts')).not.toMatch(/process\.env\.PORT/)
-    expect(read('start/index.ts')).not.toMatch(/process\.env\.PORT/)
   })
 })

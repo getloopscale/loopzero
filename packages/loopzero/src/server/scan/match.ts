@@ -8,7 +8,7 @@ export interface ServerRouteNode {
    * file has no HTTP exports (util-only); undefined means "not detected". */
   methods?: string[]
   /**
-   * The subset of `methods` whose policy is the literal `'public'` (ADR 0001).
+   * The subset of `methods` whose policy is the literal `'public'`.
    *
    * `undefined` means "not detected" — a manifest built before the field existed — and is NOT the
    * same as `[]`, which means "detected, and nothing is public". `public-exposure-gate.ts` depends

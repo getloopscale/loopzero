@@ -1,5 +1,5 @@
 /**
- * `loopzero-agents/pty` — a stub that exists to explain where it went (#460, ADR 0004).
+ * `loopzero-agents/pty` — a stub that exists to explain where it went (#460).
  *
  * The PTY backend moved to `loopzero-agents-pty`, because carrying `loopzero-sdk-pty` here made
  * every web application run a native install step for a terminal it would never open (6.7 s against

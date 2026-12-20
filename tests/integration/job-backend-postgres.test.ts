@@ -61,7 +61,7 @@ describe('PostgresJobBackend', () => {
   // Real Postgres serializes properly. Here we verify the SEQUENTIAL
   // contract: after one dequeue locks a row, the next dequeue sees it
   // as locked and skips it. Real concurrent safety is covered by the
-  // CI integration test against a live Postgres (deferred per ADR-0002 / T3.1).
+  // CI integration test against a live Postgres (deferred per T3.1).
   it('sequential dequeue respects locked_until (real Postgres adds SKIP LOCKED safety)', async () => {
     await backend.enqueue({ name: 'test', input: {} })
     const a = await backend.dequeue({ batchSize: 1, lockSeconds: 30 })

@@ -7,7 +7,7 @@
  * Wave 3 deliverables — this module provides the read/validate gate so the
  * manifest format is locked NOW.
  *
- * Per ADR-0012 invariant #4, the same `.loopzero/services.json` consumed by
+ * The same `.loopzero/services.json` consumed by
  * the `node` adapter (docker-compose generator) is the same shape consumed
  * here. No platform-specific fields. The contract is global.
  */

@@ -1,5 +1,5 @@
 /**
- * M11 (loopzero-ai-first) — {resource, thread} conversation scoping (ADR-0040 § D2, home concern).
+ * M11 (loopzero-ai-first) — {resource, thread} conversation scoping (home concern).
  *
  * Maps a request's (resource, thread) pair to a deterministic, collision-safe conversation id so
  * multi-tenant apps isolate history without hand-building `user-${id}-thread-${id}` strings. This

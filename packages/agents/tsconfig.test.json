@@ -13,5 +13,5 @@
       "loopzero-presenter": ["../presenter/src/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.test.ts", "scripts/**/*.mts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.test.ts"]
 }

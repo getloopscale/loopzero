@@ -6,9 +6,8 @@
  * could only grow. Adding a single field to the composer bundle put the root past two lint budgets
  * at once, which is what blocked B-075.
  *
- * Both move here, together. Extracting `composerDeps` ALONE is what would have created the cycle
- * `depcruise` refuses — measured, not assumed: with both moved, the graph stays acyclic and nothing
- * imports back into the root.
+ * Both move here, together. Extracting `composerDeps` ALONE would have created an import cycle;
+ * with both moved, the graph stays acyclic and nothing imports back into the root.
  */
 import { useApp, useStdout } from 'ink'
 import { useCallback, useRef, useState } from 'react'

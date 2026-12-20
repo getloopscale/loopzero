@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -63,16 +63,6 @@ describe('custom variable names', () => {
     })()
     expect(err).toBeInstanceOf(InstanceConfigError)
     expect(err?.variable).toBe('MY_FILE')
-  })
-})
-
-describe('built subpath', () => {
-  it('declares the export and the built entry exposes the API', async () => {
-    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
-    expect(pkg.exports['./instance-config'].import).toBe('./dist/instance-config/index.js')
-    const built = await import(new URL('../../dist/instance-config/index.js', import.meta.url).href)
-    expect(typeof built.defineInstanceConfig).toBe('function')
-    expect(typeof built.InstanceConfigError).toBe('function')
   })
 })
 

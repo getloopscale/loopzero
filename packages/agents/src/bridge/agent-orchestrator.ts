@@ -136,7 +136,7 @@ export interface DelegateOptions {
   reflection?: ReflectionStrategy
   /** Per-run loop-ceiling override (`?? SubAgent @MainLoop maxIterations`). */
   maxIterations?: number
-  // M12 — delegation observability hooks (ADR-0040 § D2). Observability over the EXISTING
+  // M12 — delegation observability hooks. Observability over the EXISTING
   // primitive; no new orchestration engine. `abortSignal` propagation already lives in `signal`.
   /**
    * Called BEFORE the sub-agent runs. Returns the input the sub-agent will receive — return
@@ -289,7 +289,7 @@ async function delegateIn(
   const apiKey = requireApiKey(opts, spec.name)
   // Both ceilings are checked on the terms `AgentRunner` applies (B-409, review #67), before any
   // hook or round: `Math.min` with `NaN` is `NaN`, which every later budget check reads as unset.
-  // A spent parent (`parentBudgetRemaining <= 0`) ends as budget exceeded (docs/adr/0023).
+  // A spent parent (`parentBudgetRemaining <= 0`) ends as budget exceeded.
   const budget = effectiveBudget(opts, spec.name)
 
   // M12 — onDelegationStart: let the supervisor rewrite the input before the sub-agent runs.
@@ -323,7 +323,7 @@ async function delegateIn(
   // see — and `inheritHooks` hardens it to fail closed on the way.
   const compiledForMember = withInheritedHooks(compiled, opts.parentHooks)
 
-  // 3. Build the stream factory (the model call stays in the SDK — ADR 0031) + session.
+  // 3. Build the stream factory (the model call stays in the SDK) + session.
   // V4-T: forward the per-run config (parity with AgentRunner.stream); model opt wins over the
   // decorator; absent fields ⇒ no key (byte-identical to the pre-V4-T `{ model }`-only override).
   // M12 — an injected factory (tests / custom transport) wins; absent ⇒ the SDK adapter.

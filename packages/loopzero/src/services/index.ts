@@ -1,9 +1,8 @@
 /**
  * Wave 2 — Polyglot Services Orchestration: public barrel.
  *
- * ADR-0001 v3 invariant #3: cross-module imports MUST flow through this barrel.
- * Deep imports (`from '../services/<file>.js'`) from other modules are forbidden
- * and caught by `.dependency-cruiser.cjs` (`no-cross-module-deep-import` rule).
+ * Cross-module imports MUST flow through this barrel.
+ * Deep imports (`from '../services/<file>.js'`) from other modules are forbidden.
  *
  * T4.1 (architecture-cleanup): files re-organized into 4 sub-domains:
  *   - schema/         — Zod schema + types

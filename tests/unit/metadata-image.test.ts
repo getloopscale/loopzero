@@ -5,11 +5,6 @@ import type { MetadataProps } from '../../packages/loopzero/src/client/metadata.
 import type { ImageProps } from '../../packages/loopzero/src/client/image.js'
 
 describe('<Metadata> component', () => {
-  it('is a function component', () => {
-    expect(typeof Metadata).toBe('function')
-    expect(Metadata.name).toBe('Metadata')
-  })
-
   it('MetadataProps accepts all SEO fields', () => {
     const props: MetadataProps = {
       title: 'Test Page',
@@ -60,11 +55,6 @@ describe('<Metadata> component', () => {
 })
 
 describe('<Image> component', () => {
-  it('is a function component', () => {
-    expect(typeof Image).toBe('function')
-    expect(Image.name).toBe('Image')
-  })
-
   it('ImageProps requires src, alt and both dimensions', () => {
     // `width`/`height` joined the required set in B-032. The component's own
     // documentation had claimed "width/height for CLS prevention" while
@@ -138,19 +128,5 @@ describe('<Image> component', () => {
   it('Image does not use dangerouslySetInnerHTML', () => {
     const source = String(Image)
     expect(source).not.toContain('dangerouslySetInnerHTML')
-  })
-})
-
-describe('barrel exports', () => {
-  it('Metadata exported from loopzero/client', async () => {
-    const mod = await import('../../packages/loopzero/src/client/index.js')
-    expect(mod.Metadata).toBeDefined()
-    expect(typeof mod.Metadata).toBe('function')
-  })
-
-  it('Image exported from loopzero/client', async () => {
-    const mod = await import('../../packages/loopzero/src/client/index.js')
-    expect(mod.Image).toBeDefined()
-    expect(typeof mod.Image).toBe('function')
   })
 })

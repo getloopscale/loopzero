@@ -1,7 +1,7 @@
 /**
  * Fixture (T2.2) — Postgres + Redis factories for `StorageManager`.
  *
- * Factories are user-owned (D2 in ADR-0007): LoopZero never hard-imports
+ * Factories are user-owned: LoopZero never hard-imports
  * `pg` or `ioredis`. Apps that use these adapters install the driver and
  * provide the factory; apps that don't pay nothing.
  *

@@ -49,8 +49,7 @@ export async function resolveAdapter(target: BuildTarget): Promise<DeployAdapter
  * The targets whose adapters declare that they stream, asked of the registry rather than written down.
  *
  * Lives HERE and not beside `assertStreamingSupported`: resolving an adapter from `config-support.ts`
- * closed `aws-lambda -> config-support -> registry -> aws-lambda`, which `dependency-cruiser` refuses as
- * `no-circular`. This module already imports every adapter, so deriving the list adds no edge.
+ * closed the import cycle `aws-lambda -> config-support -> registry -> aws-lambda`. This module already imports every adapter, so deriving the list adds no edge.
  *
  * A hardcoded list was correct when it was written and nothing kept it correct.
  */

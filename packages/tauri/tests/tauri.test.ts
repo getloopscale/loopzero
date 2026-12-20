@@ -1,5 +1,5 @@
 /**
- * loopzero-tauri (ADR-0055) — the desktop transport glue. `createTauriChannelSource` bridges the Tauri
+ * loopzero-tauri — the desktop transport glue. `createTauriChannelSource` bridges the Tauri
  * `Channel`/`invoke` into a `ChannelPushSource` (M42); `createTauriAgentClient` wires it to the M44 no-React
  * client. The Tauri primitives are injected (a fake `{ invoke, Channel }` — no `@tauri-apps` dep needed).
  */

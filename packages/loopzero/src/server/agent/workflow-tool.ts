@@ -1,5 +1,5 @@
 /**
- * M26 (ADR-0041) — `createWorkflowTool`: wrap an SDK `Workflow` as a `CustomTool`.
+ * M26 — `createWorkflowTool`: wrap an SDK `Workflow` as a `CustomTool`.
  *
  * THIN adapter. `packages/workflows/` stays G13-forbidden — the workflow ENGINE is the SDK's
  * (`Workflow.create(...).run(input)`). This exposes an already-built `Workflow` to an agent as one

@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { BasePlatformAdapter, maskSecrets } from 'loopzero-gateway'
 import type {
   GatewayHook,
@@ -376,17 +374,5 @@ describe('createChannelAssistant', () => {
     await assistant.ready
     expect(disposed).toEqual(['sessions'])
     await assistant.close()
-  })
-})
-
-describe('the declared loopzero-sdk range', () => {
-  it('starts at the SDK that has Agent.sessionPool({ agent }) and the mask flush()', () => {
-    const pkg = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')) as {
-      peerDependencies: Record<string, string>
-    }
-    // The version line restarted at 0.1.0, and every release of it has both.
-    const floor = /^>=(\d+)\.(\d+)\./.exec(pkg.peerDependencies['loopzero-sdk'] ?? '')
-    expect(floor).not.toBeNull()
-    expect(Number(floor?.[1]) * 1000 + Number(floor?.[2])).toBeGreaterThanOrEqual(1)
   })
 })

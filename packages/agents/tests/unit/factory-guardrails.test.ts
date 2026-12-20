@@ -23,7 +23,7 @@
  *                            return value is discarded.
  *
  * Neither can reject or redact, which is the whole job of a guard. So enforcement goes where the
- * framework already owns the boundary (ADR-0040 § D2: guards at the boundary are framework core):
+ * framework already owns the boundary (guards at the boundary are framework core):
  * the handle this factory returns. `send` runs the input guards before the SDK sees the prompt, and
  * `wait` runs the output guards over the reply — the SAME `runInputGuards`/`runOutputGuards` the
  * runner uses, so the two paths cannot drift into two policies.

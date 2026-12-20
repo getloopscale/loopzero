@@ -5,7 +5,7 @@ description: Design, render and preview a custom Blobster (a small lobster masco
 
 # Create a Blobster
 
-Use this skill when the person asks for a Blobster avatar or icon, or to change one. You never write `<svg>` markup by hand: you write a design file, and the renderer at `${CLAUDE_SKILL_DIR}/scripts/render-blobster.mjs` checks it and draws the fixed lobster around it. Designing or previewing a Blobster is not permission to change the agent's saved identity; apply it only when the person asks.
+Use this skill when the person asks for a Blobster avatar or icon, or to change one. You never write `<svg>` markup by hand: you write a design file, and the renderer at `${CLAUDE_SKILL_DIR}/render-blobster.mjs` checks it and draws the fixed lobster around it. Designing or previewing a Blobster is not permission to change the agent's saved identity; apply it only when the person asks.
 
 1. **Choose a concept that reads at 24 pixels.** Take the agent's role and tone from `IDENTITY.md` or `SOUL.md` when they exist, and pick one or two bold cues: one outfit shape in a color that contrasts with the shell, and at most one held or worn prop. Ask one focused question only when the direction is truly unclear. Done when the palette (`shell`, `claw`, `glint`), the outfit and the prop are clear.
 
@@ -13,7 +13,7 @@ Use this skill when the person asks for a Blobster avatar or icon, or to change 
 
 3. **Render the candidate.** Run:
 
-   `node ${CLAUDE_SKILL_DIR}/scripts/render-blobster.mjs <design.json> --out <candidate.svg> --json`
+   `node ${CLAUDE_SKILL_DIR}/render-blobster.mjs <design.json> --out <candidate.svg> --json`
 
    Exit code 0 means the design is valid, and the same design always renders to the same bytes. A non-zero exit prints which field, element or attribute is wrong: fix the design and render again. Never edit the SVG output to get around the renderer.
 

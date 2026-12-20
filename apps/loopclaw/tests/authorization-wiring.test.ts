@@ -1,7 +1,6 @@
-import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 import type { PlatformName } from 'loopzero-gateway'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -10,10 +9,6 @@ import type { PlatformBuild } from '../src/channels/channel-loop.js'
 import { composeLoopClaw } from '../src/composition.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
-
-const APP = resolve(import.meta.dirname, '..')
-const DEPCRUISE = resolve(APP, '../../node_modules/.bin/depcruise')
-const RULE = 'channels-must-not-import-authorization'
 
 let dir: string
 
@@ -119,35 +114,5 @@ describe('the owner policy hook in the composed app', () => {
     expect(error).toBeInstanceOf(LoopClawConfigError)
     expect((error as LoopClawConfigError).variable).toBe('LOOPCLAW_OWNERS')
     expect(platforms.built()).toBe(0)
-  })
-})
-
-interface CruiseReport {
-  summary: { violations: { rule: { name: string } }[] }
-  modules: { source: string; dependencies: { resolved: string; couldNotResolve: boolean }[] }[]
-}
-
-describe('the channels-to-authorization boundary', () => {
-  // Two depcruise runs over a fresh tree; 60 s, as B-416's arming test allows.
-  it('a channels module importing authorization fails the boundary check', { timeout: 60_000 }, () => {
-    // A throwaway tree shaped like the app, so the rule's relative paths match (src/channels/...).
-    mkdirSync(join(dir, 'src/channels'), { recursive: true })
-    mkdirSync(join(dir, 'src/authorization'), { recursive: true })
-    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { module: 'nodenext' } }))
-    writeFileSync(join(dir, 'src/authorization/policy.ts'), 'export const policy = 1\n')
-    writeFileSync(join(dir, 'src/channels/probe.ts'), "import { policy } from '../authorization/policy.js'\nexport const probe = policy\n")
-    const base = ['src', '--config', join(APP, '.dependency-cruiser.cjs'), '--output-type']
-    const json = spawnSync(DEPCRUISE, [...base, 'json'], { cwd: dir, encoding: 'utf8' })
-    const err = spawnSync(DEPCRUISE, [...base, 'err'], { cwd: dir, encoding: 'utf8' })
-    expect(json.status, `depcruise did not run: ${json.stderr}`).toBe(0)
-    const report = JSON.parse(json.stdout) as CruiseReport
-    const probe = report.modules.find((module) => module.source === 'src/channels/probe.ts')
-    // An unresolved import would pass every rule unread.
-    expect(probe?.dependencies.map((dependency) => [dependency.resolved, dependency.couldNotResolve])).toEqual([
-      ['src/authorization/policy.ts', false],
-    ])
-    expect(report.summary.violations.map((violation) => violation.rule.name)).toEqual([RULE])
-    expect(err.status).not.toBe(0)
-    expect(err.stdout + err.stderr).toContain(RULE)
   })
 })

@@ -17,8 +17,7 @@ const baseRateLimitSchema = z.object({
  * there rather than here, because the refusal must name the TARGET being built.
  *
  * The framework ships no store. `server/rate-limit/rate-limit-store.ts:5-7` names Redis and
- * Cloudflare KV as what a deployment opts into, and `docs/adr/0017` states why the framework picks
- * none for anybody.
+ * Cloudflare KV as what a deployment opts into.
  */
 const rateLimitStoreSchema = z.object({
   /** The specifier the generated entry imports from, e.g. `@upstash/redis`. */

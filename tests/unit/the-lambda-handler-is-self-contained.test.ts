@@ -16,17 +16,17 @@
  *
  * The 404 is the second cause: the entry resolves its routes with a runtime `scanServerRoutes`, which
  * is a `readdirSync` over `serverDir`, and an uploaded function has no source tree. It is the same 404
- * `docs/adr/0020` records for Vercel before B-319 baked its routes, and the same pair B-338 and B-339
+ * Vercel had before B-319 baked its routes, and the same pair B-338 and B-339
  * fixed for Netlify.
  *
  * ## Why this is now a repair rather than a claim
  *
- * `docs/adr/0020` named `netlify` and `aws-lambda` as the two targets it did not change, because
+ * `netlify` and `aws-lambda` were the two targets left unchanged, because
  * "neither has been exercised against its platform and a fix nobody can verify is a claim rather than
  * a repair". Netlify was exercised on its emulator (B-339/B-343). This target needs no emulator: the
  * handler is a plain function, so loading it standalone and calling it IS the exercise — a strictly
- * stronger check than the "the directory loads standalone" property that same ADR accepted as
- * sufficient for Vercel, which it changed without a deployment.
+ * stronger check than the "the directory loads standalone" property accepted as
+ * sufficient for Vercel, which was changed without a deployment.
  *
  * What is still NOT established: that AWS itself invokes it. That needs a deployment, and B-263 holds
  * the credential as a retained `access` impediment.

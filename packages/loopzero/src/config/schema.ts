@@ -367,7 +367,7 @@ export const loopZeroConfigSchema = z
       })
       .optional(),
     /**
-     * StorageManager configuration (T1.1 / ADR-0007).
+     * StorageManager configuration (T1.1).
      *
      * Declares Postgres servers + databases + Redis servers. Consumed by
      * `getStorageManager().configure()` at boot via `start.ts`.
@@ -400,7 +400,7 @@ export const loopZeroConfigSchema = z
       })
       .optional(),
     /**
-     * Wave 2 — Polyglot services orchestration (T1.1 / ADR-0012/0013/0014/0015).
+     * Wave 2 — Polyglot services orchestration (T1.1).
      *
      * Declarative external sidecar processes (Python FastAPI / Node Hono)
      * that boot alongside the LoopZero TS app. Empty `services: {}` is the

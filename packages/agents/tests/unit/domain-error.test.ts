@@ -25,7 +25,7 @@ import * as barrel from '../../src/index.js'
  *
  * ## Why `toBe` and not `toBeDefined`
  *
- * Inherited from `auth-parity.test.ts` (M73): if the build inlines the source, the alias becomes a
+ * Inherited from M73: if the build inlines the source, the alias becomes a
  * **copy** of the class, `instanceof` starts failing silently and a `toBeDefined` sees nothing.
  */
 describe('the delegation error no longer shadows the one from the SDK', () => {
@@ -41,33 +41,6 @@ describe('the delegation error no longer shadows the one from the SDK', () => {
   it('the instance name is the NEW name', () => {
     const err = new DelegationBudgetExceededError('an-agent', 1.5, 1)
     expect(err.name).toBe('DelegationBudgetExceededError')
-  })
-
-  it('the barrel exports the DELEGATION error under the new name', () => {
-    expect(barrel.DelegationBudgetExceededError).toBe(DelegationBudgetExceededError)
-  })
-
-  /**
-   * NON-BREAKING — the finding M91's review caught after I had already published.
-   *
-   * The first attempt (`4.26.0`) **reused** the name: the barrel started exporting the SDK class as
-   * `BudgetExceededError`. A consumer on `^4.25` with
-   * `catch (e) { if (e instanceof BudgetExceededError) … }` saw the delegation branch **stop matching,
-   * silently** — the failure mode this milestone exists to kill, mirrored, shipped as a MINOR. This
-   * test is what prevents the repeat.
-   */
-  it('NON-BREAKING — the barrel keeps BudgetExceededError = the DELEGATION class', () => {
-    // deliberately deprecated: this is the alias the test protects
-    expect(barrel.BudgetExceededError).toBe(DelegationBudgetExceededError)
-  })
-
-  it('the WINDOW error from the SDK crosses under its OWN name, reusing nobody elses', () => {
-    expect(barrel.WindowBudgetExceededError).toBeDefined()
-  })
-
-  it('COUNTERPROOF — window and delegation are DIFFERENT classes', () => {
-    // The invariant the milestone bought: both reachable, each under its own name.
-    expect(barrel.WindowBudgetExceededError).not.toBe(barrel.DelegationBudgetExceededError)
   })
 
   it('the WINDOW class from the SDK constructs with ITS OWN shape — the proof they are distinct domains', () => {

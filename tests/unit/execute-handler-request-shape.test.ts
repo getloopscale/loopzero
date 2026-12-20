@@ -1,7 +1,7 @@
 /**
  * Regression — the Node route executor (`executeRoute`, used by the dev server
  * and `loopzero start`) MUST hand the handler a Web `Request` as `ctx.request`,
- * per ADR-0028 R3a and the public `request: Request` handler type.
+ * per the public `request: Request` handler type.
  *
  * Before the fix it leaked the raw Node `IncomingMessage`, whose `.headers` is a
  * plain object — so `ctx.request.headers.get('cookie')` threw

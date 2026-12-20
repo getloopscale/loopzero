@@ -9,7 +9,7 @@
  * A hook that wrote `ctx.subject` had that write discarded, so the policy saw `subject: null` and
  * denied a request the plugin had just authenticated.
  *
- * This is the failure mode ADR 0001 rejects by name, inverted: not a route that looks protected and
+ * This is the failure mode rejected by name, inverted: not a route that looks protected and
  * is not, but a plugin that authenticates and is not believed. Both end with the access decision
  * being made on something other than what the code appears to say.
  */

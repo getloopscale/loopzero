@@ -27,8 +27,7 @@ import type { SdkAgentHandle } from '../../src/bridge/sdk-adapter.js'
  * the session store one item earlier: the capability existed, the door did not.
  *
  * The type half is what this file pins. A handle that forwards the method while the type omits it is
- * reachable at runtime and unwriteable in a consumer's source — the failure
- * `every-public-type-crosses-the-barrel.test.ts` now derives.
+ * reachable at runtime and unwriteable in a consumer's source.
  */
 describe('the served handle offers a schema-validated, tool-using run', () => {
   it('declares generate alongside send', () => {

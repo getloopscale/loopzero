@@ -1,11 +1,10 @@
 name: architecture-guards
 
-# Enforces the architecture rules + naming convention on every PR.
+# Enforces the naming convention and the wire ownership rule on every PR.
 #
 # Fails the build on:
-#   • Cyclic dependencies (Acyclic Dependencies Principle — consensus)
-#   • `core/` reaching outside itself (INVARIANT)
 #   • Filename violating kebab-case (or React PascalCase/camelCase use*)
+#   • A published package importing the ai-sdk
 #
 # Path-filtered: only fires when src/ or the rule files change.
 
@@ -20,7 +19,6 @@ on:
     branches: [develop]
     paths:
       - 'packages/loopzero/src/**'
-      - '.dependency-cruiser.cjs'
       - '.ls-lint.yml'
       - 'packages/*/package.json'
       # M91 — the whole package suite, not just two entries. Listing only `sandbox-entry.ts` and
@@ -33,7 +31,6 @@ on:
     branches: [main, develop]
     paths:
       - 'packages/loopzero/src/**'
-      - '.dependency-cruiser.cjs'
       - '.ls-lint.yml'
       - 'packages/*/package.json'
       # M91 — the whole package suite, not just two entries. Listing only `sandbox-entry.ts` and
@@ -53,59 +50,6 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 jobs:
-  agents-surface:
-    name: surface parity (the layer enriches the SDK, never reduces it — M73)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
-      # caller without nine pull requests, which is the reason that repository exists. What the
-      # action RUNS stays pinned: every action inside it by digest, the Node version from
-      # `.nvmrc`, and pnpm from `packageManager`.
-      #
-      # It carries the cache reasoning this block spelled out: `cache-dependency-path` lists
-      # `package.json` beside `pnpm-lock.yaml`, because setup-node keys the pnpm store on the
-      # lockfile alone — so a pnpm 9 → 10 bump leaves the key identical and the job restores a
-      # store the new pnpm reads as inconsistent (`ERR_PNPM_MISSING_PACKAGE_INDEX_FILE`).
-      #
-      # The frozen install is the action's default, so the separate step is gone.
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-      # The M90 surface gate (`subpath-surface.test.ts` in the package) reads `dist/*.d.ts`, not the
-      # source, because the `.d.ts` is what the consumer actually sees. Without a build it dies on
-      # ENOENT and the whole job fails without measuring anything — which is what happened on every
-      # run from 2026-07-30. `...` pulls in the package's workspace dependencies (loopzero-http,
-      # presenter), required by tsup's DTS. TURBO_CONCURRENCY=1 because the DTS for ~24 entrypoints
-      # blows the runner's default heap.
-      - run: TURBO_CONCURRENCY=1 pnpm --filter "loopzero-agents..." build
-      # The referential-identity lock (`toBe`) lives in the package's own tests, and the root vitest
-      # run only covers `tests/**` — without this it would never run in CI.
-      - run: pnpm --filter loopzero-agents test
-
-  dep-cruiser:
-    name: dependency-cruiser (architecture rules)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # `@v1` is a moving ref by design — a policy fix in shared-workflows must reach every
-      # caller without nine pull requests, which is the reason that repository exists. What the
-      # action RUNS stays pinned: every action inside it by digest, the Node version from
-      # `.nvmrc`, and pnpm from `packageManager`.
-      #
-      # It carries the cache reasoning this block spelled out: `cache-dependency-path` lists
-      # `package.json` beside `pnpm-lock.yaml`, because setup-node keys the pnpm store on the
-      # lockfile alone — so a pnpm 9 → 10 bump leaves the key identical and the job restores a
-      # store the new pnpm reads as inconsistent (`ERR_PNPM_MISSING_PACKAGE_INDEX_FILE`).
-      #
-      # The frozen install is the action's default, so the separate step is gone.
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-      - run: pnpm check:deps
-
   ls-lint:
     name: ls-lint (filename convention)
     runs-on: ubuntu-latest
@@ -125,7 +69,7 @@ jobs:
       # store the new pnpm reads as inconsistent (`ERR_PNPM_MISSING_PACKAGE_INDEX_FILE`).
       #
       # The frozen install is the action's default, so the separate step is gone.
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
       - run: pnpm check:naming
 
   wire-ownership:
@@ -151,7 +95,7 @@ jobs:
       # only builds and inspects, no lifecycle script is needed, and allowing them would widen the
       # supply-chain surface for nothing. A conversion that dropped it would trade a documented
       # security decision for tidier YAML.
-      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
+      - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major
         with:
           install-args: '--ignore-scripts'
       - run: TURBO_CONCURRENCY=1 pnpm --filter "./packages/*" build

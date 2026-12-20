@@ -2,11 +2,8 @@ import { describe, it, expect } from 'vitest'
 import {
   stableQueryKey,
   buildUseLoopZeroQueryConfig,
-  buildUseLoopZeroQueryInternals,
   type Fetcher,
-  type FetcherFn,
   type UseLoopZeroQueryConfig,
-  type UseLoopZeroQueryInternals,
 } from '../../packages/loopzero/src/client/react-query.js'
 
 /**
@@ -48,24 +45,5 @@ describe('loopzero/react-query subpath — canonical exports', () => {
     expect(calledWith!.path).toBe('/api/x')
     expect(calledWith!.opts).toEqual({ query: { z: 1 } })
     expect(result).toEqual({ data: 'ok' })
-  })
-})
-
-describe('loopzero/react-query subpath — back-compat aliases', () => {
-  it('buildUseLoopZeroQueryInternals is the same function as buildUseLoopZeroQueryConfig', () => {
-    expect(buildUseLoopZeroQueryInternals).toBe(buildUseLoopZeroQueryConfig)
-  })
-
-  it('FetcherFn alias works structurally', () => {
-    const fn: FetcherFn<string> = async (path, _opts) => `done:${path}`
-    expect(typeof fn).toBe('function')
-  })
-
-  it('UseLoopZeroQueryInternals alias works structurally', () => {
-    const cfg: UseLoopZeroQueryInternals<number> = {
-      queryKey: ['/x'],
-      queryFn: async () => 42,
-    }
-    expect(cfg.queryKey).toEqual(['/x'])
   })
 })

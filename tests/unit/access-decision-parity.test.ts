@@ -14,7 +14,7 @@ import type { RoutePolicyInput } from '../../packages/loopzero/src/core/contract
 import type { RouteConfig } from '../../packages/loopzero/src/core/contracts/route-config.js'
 
 /**
- * ADR 0001 names this test as its own verification:
+ * This test is its own verification:
  *
  *   "A test that reaches the same route over HTTP and through `callProcedure`
  *    and asserts an identical access decision for the same subject. That test IS
@@ -92,7 +92,7 @@ async function decideInProcess(subjectId: string | null, ownerId: string) {
   }
 }
 
-describe('one access decision, every transport (ADR 0001)', () => {
+describe('one access decision, every transport', () => {
   it('test_the_owner_is_allowed_on_both_paths', async () => {
     const http = await decideOverHttp(OWNER, OWNER)
     const inProcess = await decideInProcess(OWNER, OWNER)
@@ -154,8 +154,8 @@ describe('one access decision, every transport (ADR 0001)', () => {
 /**
  * The Node executor is the third path and the one production actually serves.
  * Covering only the two Web-shaped paths would have let the parity claim stand
- * while `loopzero start` enforced nothing - the looks-protected failure ADR 0001
- * rejects by name as alternative C.
+ * while `loopzero start` enforced nothing - the looks-protected failure
+ * rejected by name as alternative C.
  *
  * Note on `ctx`: the Node executor's handler context is NOT the object passed to
  * `executeRoute`. It is a separate run context built from middleware and plugin
@@ -236,7 +236,7 @@ async function decideOverNode(subjectId: string | null, ownerId: string) {
   return { status: res._status(), body: res._body() }
 }
 
-describe('the Node executor consults the same policy (ADR 0001)', () => {
+describe('the Node executor consults the same policy', () => {
   it('test_the_owner_is_allowed', async () => {
     expect((await decideOverNode(OWNER, OWNER)).status).toBe(200)
   })

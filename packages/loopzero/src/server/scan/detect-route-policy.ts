@@ -6,7 +6,7 @@
  * comment and `` `policy` `` in a doc string are both things a route file
  * legitimately contains, and neither declares anything.
  *
- * ADR 0001 decides that a route says who may call it, `'public'` included, and
+ * A route says who may call it, `'public'` included, and
  * that absence stops meaning open. This is the half of that decision the
  * scanner can answer: which exports said something. `scanServerRoutes` turns
  * the silence into a build error.
@@ -100,7 +100,7 @@ function propertyNameIsPolicy(name: TS.PropertyName | undefined): boolean {
 /**
  * What a route said about who may call it.
  *
- * `'public'` is the string literal ADR 0001 gives a meaning to; everything else is a function this
+ * `'public'` is the string literal that has a meaning; everything else is a function this
  * pass cannot evaluate, and is reported `'guarded'`. That asymmetry is deliberate — see
  * `policyKindOfArgument`.
  */
@@ -238,7 +238,7 @@ function collectFromStatement(
 /**
  * What each HTTP-method export of this file declared — `'public'` or `'guarded'`.
  *
- * The KEYS answer the question ADR 0001 asks at build time: which methods declared a policy at all.
+ * The KEYS answer the question asked at build time: which methods declared a policy at all.
  * The VALUES answer the half it left open until now: whether the declaration protects anything.
  * One map, so the build gate and the exposure gate cannot disagree about which methods declared.
  *

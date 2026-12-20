@@ -148,7 +148,7 @@ export {
  * without adding a second dependency on a package they may not have imported — so the door opened
  * onto a value nobody could store in a typed variable.
  *
- * `every-public-type-crosses-the-barrel.test.ts` caught it, which is the fifth time this package has
+ * This is the fifth time this package has
  * paid for the same shape: a type crosses an exported signature and the name behind it does not.
  */
 export type { DeclaredLayer, LayerValues } from 'loopzero-sdk'

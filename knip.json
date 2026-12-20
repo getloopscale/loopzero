@@ -4,7 +4,7 @@
   "ignoreWorkspaces": ["apps/**", "my-test*"],
   "workspaces": {
     ".": {
-      "ignore": ["tests/**", "**/*.d.mts", "tooling/depcruise/**", "vendor/**"]
+      "ignore": ["tests/**", "**/*.d.mts", "vendor/**"]
     },
     "packages/loopzero": {
       "entry": [
@@ -37,8 +37,8 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/create-loopzero": {
-      "entry": ["tools/build-ink-cli.mjs"],
-      "project": ["src/**/*.{ts,tsx}", "tools/**/*.mjs"]
+      "entry": ["ink-cli.mjs"],
+      "project": ["src/**/*.{ts,tsx}"]
     }
   },
   "ignoreBinaries": ["op"],

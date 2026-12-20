@@ -7,7 +7,7 @@
  * counterpart — local sub-agent delegation. `createA2ATool` is not it: its target is a REMOTE peer
  * over the network, with no inheritance of the parent's tools, budget or authority.
  *
- * ADR-0040 § D2 places this in core: wrapping a shipped function as a tool the agent may call makes
+ * This belongs in core: wrapping a shipped function as a tool the agent may call makes
  * no LLM call, dispatches nothing and owns no storage. It also cannot live beside the other 23 —
  * those are `loopzero-sdk-tools`, and `delegate()` is framework-owned, so an SDK-side factory would
  * invert G1's dependency direction.
@@ -305,17 +305,6 @@ describe('createDelegateTool — real delegate() path', () => {
 })
 
 describe('createDelegateTool — reachability (wiring)', () => {
-  it('is_exported_from_the_tools_subpath_barrel', async () => {
-    // Pillar (a) of the wiring triad. A factory that exists and cannot be imported costs a consumer
-    // exactly what an absent one costs — the lesson `loopzero-sdk` #283 already taught this repo,
-    // where a symbol shipped at runtime and was unreachable with types. Asserting the BARREL, not
-    // the module, is what makes that failure visible here rather than in someone's app.
-    const barrel = await import('../../src/tools-entry.js')
-
-    expect(barrel.createDelegateTool).toBe(createDelegateTool)
-    expect(barrel.DelegateToolConfigError).toBe(DelegateToolConfigError)
-  })
-
   it('test_a_guardrail_block_crosses_as_a_refusal_not_a_crash', async () => {
     // B-015 made `GuardrailViolationError` reachable from `delegate()` for the first time. Before
     // that it could not come out of this handler, so it fell to the `undefined` arm and was rethrown

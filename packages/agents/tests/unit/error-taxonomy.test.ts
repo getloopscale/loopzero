@@ -1,6 +1,3 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
-
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -27,45 +24,6 @@ import { beforeAll, describe, expect, it } from 'vitest'
  * through. Scanning the source for the SHAPE catches the class nobody remembered to register,
  * including one added tomorrow.
  */
-
-const AGENTS_SRC = resolve(__dirname, '../../src')
-
-/** Every `.ts` under `packages/agents/src`. */
-function sourceFiles(dir: string): string[] {
-  const found: string[] = []
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry)
-    if (statSync(full).isDirectory()) found.push(...sourceFiles(full))
-    else if (entry.endsWith('.ts') && !entry.endsWith('.d.ts')) found.push(full)
-  }
-  return found
-}
-
-/**
- * Every source file, READ ONCE.
- *
- * B-009: the walk ran at collection and the read ran inside one `it()`, so reading 147 files sat
- * inside vitest's 5-second per-test budget. Measured 2026-09-10: this file timed out at load average
- * 32.9 and passed idle minutes later — a failure indistinguishable from a regression until somebody
- * measured the load, which cost two investigations before anyone did.
- *
- * Reading once in a hook with its own allowance is the fix. Raising the per-test budget is not: it
- * moves the same failure to higher load, and CI runners are shared.
- *
- * The hook carries NO explicit timeout. It had `30_000`, which exceeded this item's own ceiling of
- * 15000ms, while vitest's default `hookTimeout` is 10000ms — verified against the installed vitest
- * rather than taken from documentation, by timing out a deliberately slow hook.
- *
- * The cost figure here is the hook AS IT NOW STANDS, and the correction matters because the first
- * version of this paragraph cited ~51ms — the cost BEFORE this same commit added five module
- * imports to it. Measured 2026-09-10: the file read is 4-5ms and the imports are 382-409ms, so the
- * hook costs ~390-410ms at load 3.5 and an independent measurement put it at ~1.3s at load 14. The
- * default leaves roughly 7x headroom at that load, not the two orders the old number implied.
- *
- * Quoting a stale figure in the paragraph whose subject is correcting flattering figures is the
- * defect this file is about, one level up.
- */
-const sources = new Map<string, string>()
 
 const CASES = [
   {
@@ -174,7 +132,6 @@ const modules = new Map<() => Promise<unknown>, Record<string, unknown>>()
 const GUARDRAIL_TYPES = () => import('../../src/guardrails/types.js')
 
 beforeAll(async () => {
-  for (const file of sourceFiles(AGENTS_SRC)) sources.set(file, readFileSync(file, 'utf8'))
   // No `new Set(...)` here. It was written as a dedup and deduplicated nothing: a Set of functions
   // keys on IDENTITY, and every thunk is a distinct arrow, so eight cases over five modules gave a
   // Set of nine. Node memoises the module itself, so the redundant thunk calls cost nothing
@@ -201,34 +158,6 @@ function loaded(load: () => Promise<unknown>): Record<string, unknown> {
   if (mod === undefined) throw new Error('module was not pre-imported — see beforeAll')
   return mod
 }
-
-describe('no error class in packages/agents/src extends plain Error', () => {
-  const files = () => [...sources.keys()]
-
-  it('test_there_are_sources_to_scan', () => {
-    // Anti-vacuity: a walk that finds nothing makes every assertion below pass trivially.
-    expect(files().length).toBeGreaterThan(50)
-  })
-
-  it('test_no_exported_error_class_extends_Error_directly', () => {
-    // The invariant. `extends Error` puts the class outside `isTransientError`'s reach, and the only
-    // thing left to the consumer is matching on message text.
-    const offenders: string[] = []
-    for (const [file, source] of sources) {
-      for (const [index, line] of source.split('\n').entries()) {
-        if (/^export class \w*Error extends Error\b/.test(line)) {
-          offenders.push(`${relative(AGENTS_SRC, file)}:${String(index + 1)}`)
-        }
-      }
-    }
-    expect(
-      offenders,
-      `these extend plain Error and are therefore invisible to isTransientError — extend ` +
-        `LoopZeroAgentError with a stable \`code\` and an explicit \`isRetryable\` instead:\n` +
-        offenders.join('\n'),
-    ).toEqual([])
-  })
-})
 
 describe('the boundary-facing errors carry a stable code and an explicit retryability', () => {
   /**

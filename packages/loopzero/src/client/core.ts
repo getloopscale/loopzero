@@ -1,5 +1,5 @@
 /**
- * M44 (ADR-0053) — `loopzero/client/core`: the React-FREE agent-client entry.
+ * M44 — `loopzero/client/core`: the React-FREE agent-client entry.
  *
  * Everything needed to consume an agent from a node script, a CLI, a test, or a non-React UI — the
  * framework-agnostic {@link AgentClient} store, the three transports, and {@link createAgentClient} —

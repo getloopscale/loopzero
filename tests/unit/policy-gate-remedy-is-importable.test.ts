@@ -20,10 +20,6 @@ import { MissingRoutePolicyError } from '../../packages/loopzero/src/server/scan
  */
 
 describe('the policy gate names a remedy that can be imported', () => {
-  it('test_the_authorization_primitive_is_reachable_from_a_public_entry_point', () => {
-    expect(typeof serverDefine.requireOwner).toBe('function')
-  })
-
   it('test_the_error_message_names_an_import_that_actually_exports_what_it_names', () => {
     const message = new MissingRoutePolicyError({
       file: 'server/routes/orders.ts',

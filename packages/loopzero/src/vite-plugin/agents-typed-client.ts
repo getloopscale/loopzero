@@ -127,7 +127,7 @@ ${importBlock}
   export function useAgent<TInput, TTools extends string>(
     handle: AgentHandle<TInput, TTools>,
   ): UseAgentReturn<TInput, TTools>
-  // M41 (ADR-0050) — terminal/desktop (and advanced): bind by an explicit AgentTransport
+  // M41 — terminal/desktop (and advanced): bind by an explicit AgentTransport
   // (e.g. InProcessTransport). The SAME hook, one consumption shape across every surface.
   export function useAgent<TInput = unknown>(
     transport: AgentTransport,

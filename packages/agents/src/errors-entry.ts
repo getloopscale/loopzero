@@ -3,7 +3,7 @@
  * next step.
  *
  * A subpath rather than a member of the root barrel. The classifier and its default hints came to 4 684 bytes
- * of `dist/index.js`, which put the root bundle at 46 332 bytes against its 42 000-byte cap (ADR 0033). It was
+ * of `dist/index.js`, which put the root bundle at 46 332 bytes against its 42 000-byte cap. It was
  * never published from the root, and an app that does not render turn failures does not pay for it here.
  */
 export {

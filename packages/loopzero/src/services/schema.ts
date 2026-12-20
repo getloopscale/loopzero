@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 
-/** Wave 2 runtime kinds. Go/Rust/Java/Ruby/PHP archived; deferred per ADR-0012 invariant #2/#3. */
+/** Wave 2 runtime kinds. Go/Rust/Java/Ruby/PHP archived. */
 const ServiceRuntimeSchema = z.enum(['python', 'node'])
 
 /**

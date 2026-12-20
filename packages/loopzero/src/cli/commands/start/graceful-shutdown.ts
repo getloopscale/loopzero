@@ -1,6 +1,6 @@
 /**
- * Graceful shutdown stage for `loopzero start` (T4.2 architecture-cleanup,
- * ADR-0007 D6 — SIGTERM evicts agents + drains StorageManager).
+ * Graceful shutdown stage for `loopzero start` (T4.2 architecture-cleanup:
+ * SIGTERM evicts agents + drains StorageManager).
  *
  * EC-13: SIGTERM evicts agents IMMEDIATELY (no per-request drain). In-flight
  * requests get aborted mid-stream — acceptable because the platform LB

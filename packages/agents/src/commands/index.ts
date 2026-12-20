@@ -7,12 +7,12 @@
  *
  * ## What is here, and what is deliberately not
  *
- * Here: the registry (aliases, hidden names, a palette list, handlers — ADR 0036), longest-prefix
+ * Here: the registry (aliases, hidden names, a palette list, handlers), longest-prefix
  * routing, the interpreter shape, and the shutdown watchdog.
  *
  * NOT here (Top-risk 1 of the milestone): help rendering and completions — each a mini CLI
- * framework growing inside the agents package. Nor argument PARSING, which ADR 0042 puts out of
- * scope with its reasons: a terminal router reads a line a human typed mid-session; an `argv` parser
+ * framework growing inside the agents package. Nor argument PARSING, which is out of
+ * scope: a terminal router reads a line a human typed mid-session; an `argv` parser
  * reads the process's launch, and that domain already has `node:util`'s `parseArgs`.
  */
 export { defineCommand, routeCommand } from './command-router.js'

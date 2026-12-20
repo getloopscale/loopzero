@@ -67,8 +67,7 @@ import { fileURLToPath } from 'node:url'
  *
  * vitest injects `__dirname` into the modules it transforms, so this file worked inside the runner
  * and threw `ReferenceError: __dirname is not defined in ES module scope` the moment anything else
- * imported it — which is what `scripts/ensure-loopzero-dist.ts` does, and the reason that script exists.
- * A helper that only runs under one loader is a helper the build gate cannot reuse.
+ * imported it.
  */
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../../..')

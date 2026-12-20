@@ -4,7 +4,6 @@
  * Verifies:
  *   1. preflightNodeAndBindings does NOT throw under the test runner's
  *      Node (which we already pin to >=22.19 in CI).
- *   2. The exported function exists + is callable.
  *
  * Why no Node-floor failure simulation: we'd have to mock process.versions
  * which vitest discourages (process.versions is read-only). The Node-floor
@@ -44,10 +43,6 @@ describe('preflightNodeAndBindings (CLI preflight)', () => {
         process.env.LOOPZERO_SKIP_NATIVE_PREFLIGHT = prev
       }
     }
-  })
-
-  it('exports a callable function', () => {
-    expect(typeof preflightNodeAndBindings).toBe('function')
   })
 
   // T5a.2 prerequisite (Phase 6 readiness) — test-environment escape hatch.

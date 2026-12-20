@@ -59,7 +59,7 @@ const CLIENT_ENV_KEYS = ['HOME', 'PATH', 'USER', 'LOGNAME', 'SSH_AUTH_SOCK'] as 
  * Every variable a local client may be started with: `CLIENT_ENV_KEYS`, then the ones the
  * `openshell` CLI (and its `ssh-proxy`) reads to find its gateway registration and mTLS files. A
  * caller asks for the extra ones by name, and a name outside this list does not type-check, so the
- * closed environment list in the README (checked by `scripts/check-env-verdicts.mjs`) can account
+ * closed environment list in the README can account
  * for every read.
  */
 const FORWARDABLE_ENV_KEYS = [

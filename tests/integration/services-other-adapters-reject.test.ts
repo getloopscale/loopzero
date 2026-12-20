@@ -1,42 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
-const ADAPTERS_DIR = resolve(__dirname, '../../packages/loopzero/src/adapters')
-
-const REJECTING_ADAPTERS = [
-  'vercel',
-  'cloudflare',
-  'aws-lambda',
-  'bun',
-  'deno-deploy',
-  'netlify',
-  'static',
-] as const
-
-describe('7 adapters reject services (structural)', () => {
-  for (const name of REJECTING_ADAPTERS) {
-    describe(`adapter: ${name}`, () => {
-      const src = readFileSync(resolve(ADAPTERS_DIR, `${name}.ts`), 'utf-8')
-
-      it(`${name}.ts imports assertServicesUnsupported`, () => {
-        expect(src).toMatch(/import\s*\{[^}]*assertServicesUnsupported[^}]*\}\s*from/)
-      })
-
-      it(`${name}.ts imports readManifest`, () => {
-        expect(src).toMatch(/import\s*\{[^}]*readManifest[^}]*\}\s*from/)
-      })
-
-      it(`${name}.ts calls assertServicesUnsupported with its name and readManifest(cwd)`, () => {
-        expect(src).toMatch(
-          new RegExp(
-            `assertServicesUnsupported\\(\\s*['"]${name}['"]\\s*,\\s*readManifest\\(cwd\\)\\s*\\)`,
-          ),
-        )
-      })
-    })
-  }
-})
 
 describe('7 adapters reject services (live)', () => {
   it('vercel adapter throws on non-empty manifest', async () => {

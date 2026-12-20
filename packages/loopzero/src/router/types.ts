@@ -1,5 +1,5 @@
 // T2.2 (architecture-cleanup) — RouteNode moved to core/contracts/route-node.ts
-// (canonical home per ADR-0001 v3). Re-export keeps the local path stable.
+// (canonical home). Re-export keeps the local path stable.
 export type { RouteNode } from '../core/contracts/route-node.js'
 
 export const ROUTE_FILE_NAMES = ['page', 'layout', 'error', 'loading', 'not-found'] as const

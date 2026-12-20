@@ -243,7 +243,7 @@ function codexDialect(): Parameters<typeof foldTurnLifecycle<unknown>>[0] {
  * kept them from doing it twice — right until someone edited one path.
  *
  * What stays is this product's VOCABULARY, which is why the framework does not ship it: the event
- * names, the item shapes, the Codex usage block. ADR 0007 records the reasoning.
+ * names, the item shapes, the Codex usage block.
  */
 export function createJsonlProcessor(io: ExecIo, threadId: string): ExecProcessor {
   const emit = (obj: unknown): void => {

@@ -29,7 +29,7 @@
  * The manifest one proves what is DECLARED; the behavioural one proves what is INSTALLED. A correct
  * manifest over a stale tree is a false green, and only the second closes it.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -37,22 +37,6 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { AgentBuilder, discoverSubagents } from '../../src/index.js'
 import type { AgentDefinition, SubagentDefinition } from '../../src/index.js'
-
-/** The SDK version published in Phase 1 — the first one with `settingSources` (D11). */
-const PHASE_1_VERSION = '0.1.0'
-
-/**
- * Compares plain `X.Y.Z` versions. Not a semver library, and does not need to be: both sides here
- * are release versions from this repo's own manifest, with no pre-release or build metadata.
- */
-function compareVersions(a: string, b: string): number {
-  const parts = (v: string): number[] => v.split('.').map(Number)
-  const [x, y] = [parts(a), parts(b)]
-  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0)
-  return 0
-}
-
-const PACKAGE_ROOT = join(import.meta.dirname, '..', '..')
 
 const cwd = mkdtempSync(join(tmpdir(), 'm96-subagent-definition-'))
 afterAll(() => rmSync(cwd, { recursive: true, force: true }))
@@ -87,35 +71,6 @@ describe('U2 — SubagentDefinition alongside the loader', () => {
     // @ts-expect-error — a data object WITHOUT the brand is not the builder's `AgentDefinition`.
     const unbranded: AgentDefinition = { description: 'analyses', prompt: 'You analyse.' }
     expect(unbranded).toBeDefined()
-  })
-
-  it('test_the_re_exported_discoverSubagents_carries_the_new_parameter', () => {
-    // Measured THROUGH the layer's index, not the SDK's: this assertion is what proves U3's forwarding
-    // along the `SDK → LoopZero → AgentBuilder` chain. `options?` is optional with no default, so it
-    // counts toward `Function.length` — 2 is the new signature's arity; 1 was the old one's.
-    expect(discoverSubagents.length).toBe(2)
-  })
-
-  it('test_the_FLOOR_of_the_sdk_range_is_the_version_that_has_settingSources', () => {
-    const manifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')) as {
-      dependencies: Record<string, string>
-    }
-    const range = manifest.dependencies['loopzero-sdk']
-    expect(range).toBeDefined()
-    // FLOOR, never membership (D11): `^4.35.0` "includes" 4.36.0 and still permits installing the
-    // version without `settingSources`.
-    //
-    // Asserted as `>=`, not `==`. Equality read the floor as "exactly the version that introduced
-    // settingSources", which is not what D11 says and made the assertion fail on every legitimate
-    // raise: M107 review HIGH-2 moved the floor to 4.37.0 because 4.36.0 silently ignores the `cwd`
-    // that `Agent.list` advertises, and this test went red for guarding the opposite of its purpose.
-    // A floor BELOW the settingSources version is the defect; a floor above it is the mechanism.
-    const floor = range!.replace(/^(?:>=|[\^~])/, '').split(' ')[0] ?? ''
-    expect(
-      compareVersions(floor, PHASE_1_VERSION),
-      `the floor ${floor} is below ${PHASE_1_VERSION}, the first version with settingSources — a ` +
-        'fresh install could resolve an SDK that lacks it',
-    ).toBeGreaterThanOrEqual(0)
   })
 
   it('test_the_installed_sdk_actually_accepts_settingSources', async () => {

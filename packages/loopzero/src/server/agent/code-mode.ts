@@ -1,5 +1,5 @@
 /**
- * M29 (ADR-0041) — `createCodeMode` and its types. A pass-through, not a copy (B-386): the module
+ * M29 — `createCodeMode` and its types. A pass-through, not a copy (B-386): the module
  * lives in `loopzero-agents/code-mode`, where an app that depends on `loopzero-agents` alone reaches
  * it, and every name `loopzero/server/agent` exported is still exported from here.
  *

@@ -3,7 +3,7 @@
  *
  * Combines stdout/stderr from multiple polyglot services into LoopZero's
  * dev terminal, prefixed with `[service-name]`. Parses JSON-line logs
- * (ADR-0015 invariant #5) for pretty-printing; falls back to raw line on
+ * for pretty-printing; falls back to raw line on
  * non-JSON.
  *
  * Pure / synchronous. The Vite plugin (T2.1) wires this as the `onLog`

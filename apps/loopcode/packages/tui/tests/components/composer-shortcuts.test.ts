@@ -46,7 +46,7 @@ describe('the help lists what this build wires', () => {
     //
     //   onHelpToggle={() => setShowHelp(...)}          -> help: true
     //   commands={composerCommands(customCommands)}    -> commands: true (always comes from the registry palette)
-    //   no onShellCommand                              -> shell absent (ADR 0001)
+    //   no onShellCommand                              -> shell absent
     //   no fileSearch                                  -> mentions TRUE, not absent
     //
     // The last line is the one that reads wrong and is right. `ChatComposer` declares

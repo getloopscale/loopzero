@@ -5,7 +5,7 @@
  * whether that address should be bound at all, given what is behind it. The two are deliberately
  * separate: one is about reachability, this one is about consequence.
  *
- * The gap it closes has a shape worth naming. ADR 0001 made every route declare who may call it and
+ * The gap it closes has a shape worth naming. The build makes every route declare who may call it and
  * stopped absence from meaning open — a real improvement, and an incomplete one, because `'public'`
  * is a declaration too. A route table where every entry says `policy('public')` passes the build
  * gate perfectly and is, in substance, a table nobody protected. Nothing downstream could tell the

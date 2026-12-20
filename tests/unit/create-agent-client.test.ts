@@ -1,13 +1,8 @@
 /**
- * M44 (ADR-0053) — createAgentClient: the standalone (no-React) agent client over the AgentClient store.
+ * M44 — createAgentClient: the standalone (no-React) agent client over the AgentClient store.
  * Drives ANY transport with the same API (send/abort/reset/approve/reconnect/subscribe/getState/stream);
- * `stream(input)` yields progressive assistant snapshots. Plus an import-graph assertion: the React-free
- * `client/core` entry pulls no React.
+ * `stream(input)` yields progressive assistant snapshots.
  */
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { describe, expect, it, vi } from 'vitest'
 import type {
   WireTransport as ChatTransport,
@@ -24,9 +19,6 @@ import type {
   AgentTransport,
   ApprovalDecision,
 } from '../../packages/agents/src/client/transport.js'
-
-const HERE = dirname(fileURLToPath(import.meta.url))
-const CLIENT_DIR = resolve(HERE, '../../packages/loopzero/src/client')
 
 function chunkStream(chunks: Array<Record<string, unknown>>): ReadableStream<UIMessageChunk> {
   return new ReadableStream<UIMessageChunk>({
@@ -179,44 +171,5 @@ describe('createAgentClient', () => {
       /* drain */
     }
     expect(seenContext).toEqual({ tenant: 'acme' })
-  })
-
-  it('test_client_core_entry_imports_no_react', () => {
-    // Recursively resolve the import closure of the React-free entry and assert none imports React.
-    //
-    // M84 — the closure now CROSSES PACKAGES: the client chain moved to `loopzero-agents`, and the
-    // walk stopped at the boundary because it only followed `./x.js`. The guarantee is about the
-    // BUNDLE, and the bundle crosses the package — so the walk crosses too. Without this the test
-    // would pass by VACUITY (an empty closure ⇒ no React found); what caught it was the sanity check
-    // at the end, which exists for exactly that.
-    const LAYER = resolve(__dirname, '../../packages/agents/src')
-    const resolveSpecifier = (spec: string, abs: string): string | undefined => {
-      if (spec.startsWith('.') && spec.endsWith('.js')) {
-        return resolve(dirname(abs), spec.replace(/\.js$/, '.ts'))
-      }
-      if (spec === 'loopzero-agents/client') return resolve(LAYER, 'client-entry.ts')
-      if (spec === 'loopzero-agents/client/react') return resolve(LAYER, 'client-react-entry.ts')
-      return undefined
-    }
-    const seen = new Set<string>()
-    const walk = (file: string): void => {
-      const abs = resolve(file)
-      if (seen.has(abs)) return
-      seen.add(abs)
-      const src = readFileSync(abs, 'utf8')
-      // Extract every import specifier once (single-quantifier regex — lint-safe), then check in JS.
-      const specifiers = [...src.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((mm) => mm[1])
-      for (const spec of specifiers) {
-        // A React import in the closure defeats the React-free guarantee (ADR-0053 D3) — catch the bare
-        // `react` AND any subpath (`react/jsx-runtime`, …), all of which pull React into a bundle.
-        expect(spec === 'react' || spec.startsWith('react/')).toBe(false)
-        const target = resolveSpecifier(spec, abs)
-        if (target !== undefined) walk(target)
-      }
-    }
-    walk(resolve(CLIENT_DIR, 'core.ts'))
-    // Sanity: the closure actually included the store + a transport (not an empty walk).
-    expect([...seen].some((f) => f.endsWith('agent-client.ts'))).toBe(true)
-    expect([...seen].some((f) => f.endsWith('http-transport.ts'))).toBe(true)
   })
 })

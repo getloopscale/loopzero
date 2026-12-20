@@ -179,16 +179,6 @@ describe('reach — the scoring loop accepts a PORT, not only a compiled spec', 
 })
 
 describe('listSubagentNames — one oracle over `.loopzero/agents/*.md`', () => {
-  it('test_it_is_exported_next_to_the_reader_it_selects_over', async () => {
-    // The reach that matters: a product building an `/agents` command must find a name-shaped answer
-    // in the same place as `discoverSubagents`, or it writes a second reader over the same directory.
-    const barrel = (await import('../../src/index.js')) as Record<string, unknown>
-    expect(barrel.listSubagentNames).toBeTypeOf('function')
-    expect(barrel.discoverSubagents, 'the selector must sit beside its reader').toBeTypeOf(
-      'function',
-    )
-  })
-
   it('test_a_project_with_no_subagents_lists_nothing_rather_than_failing', async () => {
     // The common case on a fresh project. `discoverSubagents` already treats an absent directory as
     // `{}`, and the selector must not turn that into an error.

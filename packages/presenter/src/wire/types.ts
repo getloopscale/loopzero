@@ -58,8 +58,7 @@ export interface WireMessage<METADATA = unknown> {
 }
 
 /**
- * The transport seam. Supersedes the use of `ai`'s `ChatTransport` as our published interface
- * (ADR-0050 D1 said "do NOT invent a parallel interface" — this plan reverses that deliberately).
+ * The transport seam. Supersedes the use of `ai`'s `ChatTransport` as our published interface.
  */
 export interface WireTransport<M extends WireMessage = WireMessage> {
   sendMessages(options: WireSendOptions<M>): Promise<ReadableStream<WireChunk>>
@@ -72,7 +71,7 @@ export interface WireTransport<M extends WireMessage = WireMessage> {
  * The catch-all `[key: string]: unknown` widens every named field to `unknown` for a consumer that
  * spreads it, which broke `HttpTransport`'s header merge at compile time. Naming the fields the
  * transports actually read keeps them typed; the index signature stays for the per-request extras
- * the request-context work (ADR-0052) passes through.
+ * the request-context work passes through.
  */
 export type WireHeaders = Record<string, string> | Headers
 

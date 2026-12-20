@@ -3,7 +3,7 @@
  * discovery (`loopzero-sdk/skills`).
  *
  * A subpath rather than a member of the root barrel: it reads the filesystem and, for skills written
- * for another harness, parses YAML, which an agent without folder skills should not load (ADR 0033).
+ * for another harness, parses YAML, which an agent without folder skills should not load.
  */
 export { discoverSkillsInOrder } from './skill-layers/discover-in-order.js'
 export { isSkillDisclosed, type SkillDisclosureFlags } from './skill-layers/skill-disclosure.js'

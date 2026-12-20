@@ -68,7 +68,7 @@ describe('a plugin-supplied identity reaches the agent policy', () => {
   })
 
   it('test_a_scanned_target_reads_a_subject_the_plugin_decorated', async () => {
-    // The other half of ADR 0014, and the same line serves it. A host WITH a filesystem loads its
+    // The other half, and the same line serves it. A host WITH a filesystem loads its
     // own `context.js`; the decoration is applied on top of whatever that produced.
     const runner = runnerThatDecorates((ctx) => {
       ctx.subject = { id: 'plugin-user' }

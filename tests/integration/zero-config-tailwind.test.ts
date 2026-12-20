@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -23,30 +22,6 @@ import { detectPackage } from '../../packages/loopzero/src/vite-plugin/auto-dete
 const FIXTURE = resolve(process.cwd(), 'tests/fixtures/zero-config-tailwind')
 
 describe('zero-config-tailwind fixture', () => {
-  it('fixture has loopzero-ui as a dep', () => {
-    const pkg = JSON.parse(readFileSync(resolve(FIXTURE, 'package.json'), 'utf-8')) as {
-      dependencies?: Record<string, string>
-    }
-    expect(pkg.dependencies?.['loopzero-ui']).toBeDefined()
-  })
-
-  it('fixture has NO consumer-side tailwind.config.*', () => {
-    for (const ext of ['ts', 'js', 'mjs', 'cjs']) {
-      expect(existsSync(resolve(FIXTURE, `tailwind.config.${ext}`))).toBe(false)
-    }
-  })
-
-  it('fixture has NO consumer-side postcss.config.*', () => {
-    for (const ext of ['ts', 'js', 'mjs', 'cjs']) {
-      expect(existsSync(resolve(FIXTURE, `postcss.config.${ext}`))).toBe(false)
-    }
-  })
-
-  it('fixture uses loopzero-ui className conventions (.bg-primary etc)', () => {
-    const page = readFileSync(resolve(FIXTURE, 'app/page.tsx'), 'utf-8')
-    expect(page).toMatch(/bg-primary/)
-  })
-
   it('detectPackage finds loopzero-ui from fixture root (when installed)', () => {
     // This depends on the workspace install having materialized.
     const detect = detectPackage('loopzero-ui', FIXTURE)

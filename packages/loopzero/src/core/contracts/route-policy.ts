@@ -3,8 +3,7 @@
  * a transport.
  *
  * A cookie is one way to establish this and a terminal has no cookies, so the
- * contract takes the resolved subject rather than the mechanism that resolved it
- * (ADR 0001 section Decision, point 4).
+ * contract takes the resolved subject rather than the mechanism that resolved it.
  */
 export interface RouteSubject {
   id: string
@@ -27,7 +26,7 @@ export interface RoutePolicyInput<TQuery = unknown, TBody = unknown, TParams = u
  *
  * `'public'` is a declaration, not a default. The point of writing it is that
  * openness becomes greppable — today a route that enforces nothing looks exactly
- * like a route nobody thought about (ADR 0001 section Consequences, Risks).
+ * like a route nobody thought about.
  */
 export type RoutePolicy<TQuery = unknown, TBody = unknown, TParams = unknown> =
   | 'public'
@@ -85,7 +84,7 @@ export function subjectFromContext(context: unknown): RouteSubject | null {
  *
  * The shape mirrors `validateRouteInput`, which is already described in-source as
  * "the SINGLE shared pipeline ... One pipeline, no drift". Access control had no
- * such pipeline; that absence is what ADR 0001 exists to close.
+ * such pipeline; that absence is what this closes.
  *
  * An undeclared policy returns `allowed` and is NOT the same thing as `'public'`.
  * Absence is refused where an application DECLARES its routes — the file-system

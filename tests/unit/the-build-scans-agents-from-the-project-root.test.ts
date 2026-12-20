@@ -50,7 +50,7 @@ function agentNames(result: { agents?: readonly { name: string }[] }): readonly 
 
 /**
  * A real agent file. `policy` is not decoration here: `scanAgents` calls
- * `assertAgentDeclaresPolicy` and THROWS `MissingAgentPolicyError` without it (ADR 0001), so an
+ * `assertAgentDeclaresPolicy` and THROWS `MissingAgentPolicyError` without it, so an
  * agent fixture missing it fails every case in this file for a reason that has nothing to do with
  * the root being scanned. Measured while writing it — the flat-layout counterproof, which must pass
  * on the fixed module, failed on exactly that.

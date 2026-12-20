@@ -1,7 +1,7 @@
 /**
  * LoopScaleCloud deploy adapter — builds the application, validates the service manifest, hands over.
  *
- * Per ADR-0012 (mission expansion) + the 2026-06-05 owner architectural decision, LoopZero OSS does
+ * Per the 2026-06-05 owner architectural decision, LoopZero OSS does
  * NOT emit K8s manifests. That decision is unchanged and it is well argued: an OSS framework must
  * emit formats consumed by public or neutral systems, not a proprietary platform's internal shape.
  * K8s emission lives entirely inside LoopScaleCloud, on receiving the upload.

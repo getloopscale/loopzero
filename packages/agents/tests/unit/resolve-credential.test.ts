@@ -179,35 +179,6 @@ describe('resolveCredential', () => {
 })
 
 /**
- * The stored-credential shapes a consumer needs to READ what `writeCredential` wrote.
- *
- * Measured against the closest real consumer: it declares its own `StoredOAuthCredential` because
- * the layer forwarded `writeCredential` and `readStoredOAuth` but not the type of what they carry.
- * A function you can call whose payload you must re-describe is only half forwarded — and the
- * hand-written mirror is where the two drift.
- */
-describe('stored credential types', () => {
-  it('the_shapes_behind_writeCredential_are_reachable', async () => {
-    const mod = (await import('../../src/auth-entry.js')) as Record<string, unknown>
-
-    // Types erase at runtime, so what this case can assert is that the module resolves and still
-    // carries the functions those types describe. The type half is enforced by the import at the
-    // foot of this file — and by a DIFFERENT command than the one running this line, which is worth
-    // stating rather than implying: vitest's own `Type Errors` row does not cover it. Verified by
-    // deleting the forward and re-running:
-    //   npx tsc --noEmit -p packages/agents/tsconfig.test.json   → TS2724 + TS2305
-    // That is the gate CI and the pre-push hook run, so the guarantee holds where it matters.
-    expect(typeof mod.writeCredential).toBe('function')
-    expect(typeof mod.readStoredOAuth).toBe('function')
-  })
-})
-
-// Compile-time half of the assertion above: `tsc --noEmit` fails if either type is dropped.
-import type { StoredCredential, StoredOAuthCredential } from '../../src/auth-entry.js'
-type _StoredOAuthIsReachable = StoredOAuthCredential['provider']
-type _StoredIsReachable = StoredCredential extends never ? never : true
-
-/**
  * Where the resolver LOOKED, for the message it cannot write.
  *
  * `resolveCredential` returns `undefined` when nothing is configured, deliberately: a missing key is

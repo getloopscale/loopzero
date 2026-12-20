@@ -30,7 +30,7 @@
  * already imports from this module). A middleware's contract belongs with the
  * definition of a middleware; the runner consumes it.
  *
- * `docs/adr/0006` clause 3 is what this parameter buys: code AFTER the
+ * This parameter buys code AFTER the
  * downstream, which the short-circuit shape cannot express.
  */
 export type MiddlewareNext = () => Promise<Response | undefined>
@@ -42,8 +42,8 @@ export type MiddlewareHandler = (
   //
   // A function of two parameters is assignable to a type of three, so every middleware written
   // against the two-parameter shape keeps compiling unchanged — measured, not assumed:
-  // `(r, c) => {}` assigns, and `mw(request, context)` raises TS2554. `docs/adr/0006` clause 5
-  // wanted the first guarantee; OPTIONAL bought it at the price of the second.
+  // `(r, c) => {}` assigns, and `mw(request, context)` raises TS2554.
+  // OPTIONAL bought the first guarantee at the price of the second.
   //
   // The price was the whole defect. `next?` taught authors to write `next?.()`, which is a SILENT
   // continue when the runner supplies nothing, and it let `http/middleware-runner.ts` invoke this
@@ -53,8 +53,8 @@ export type MiddlewareHandler = (
   // What each runner supplies still DIFFERS, and `README.md` says so. `http/web-middleware-runner.ts`
   // passes a real continuation that reaches the route. The Node file-scan path runs BEFORE routing
   // and has no downstream to offer, so it supplies one that refuses by name. Which of the two large
-  // options closes that gap — folding the Node path, or retiring this contract — is left open by
-  // `docs/adr/0003`'s amendment of 2026-09-21, and this change deliberately does not pre-empt it.
+  // options closes that gap — folding the Node path, or retiring this contract — is left open, and
+  // this change deliberately does not pre-empt it.
   next: MiddlewareNext,
   // `void` is deliberate: returning nothing is how a middleware says "continue". The runner only
   // inspects `instanceof Response`, so there is nothing to distinguish from `undefined`.

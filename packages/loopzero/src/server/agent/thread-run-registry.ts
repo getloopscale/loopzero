@@ -1,5 +1,5 @@
 /**
- * M39 (ADR-0048) — the in-process thread→run registry.
+ * M39 — the in-process thread→run registry.
  *
  * A thread is the existing `sessionId` (the SDK conversation key). This registry
  * tracks, per thread, the single ACTIVE run, a FIFO queue of follow-ups to
@@ -10,7 +10,7 @@
  * layer owns dispatch: on `endRun` it receives the next queued follow-up (if any)
  * and starts the continuation over the M37 durable transport.
  *
- * Single-process contract (ADR-0048 D2). With `setThreadRunStore`, the registry
+ * Single-process contract. With `setThreadRunStore`, the registry
  * also writes each thread's active run into a shared store, so a subscriber on
  * another instance finds the run (`thread-run-store.ts`). Queues and waiters stay
  * in the instance that runs the thread.

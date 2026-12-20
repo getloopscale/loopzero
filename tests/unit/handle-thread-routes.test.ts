@@ -16,7 +16,7 @@ import { getRunEventCache } from '../../packages/loopzero/src/server/agent/run-e
 import { dispatchAuxRoute, sourceOf } from '../lib/web-request-source.js'
 
 /**
- * M39 (ADR-0048) — the thread HTTP routes. Deterministic: the message route is
+ * M39 — the thread HTTP routes. Deterministic: the message route is
  * exercised only on its non-LLM paths (queue / 400 / CSRF); the idle-START path
  * (which drives the SDK) is covered by the dispatcher unit test. The stream route
  * is exercised with injected fakes.

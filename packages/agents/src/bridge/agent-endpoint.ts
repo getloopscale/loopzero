@@ -291,7 +291,7 @@ interface StreamAgentOptions {
  * Run a compiled agent and yield the M0/M1 `UIMessageStream` chunks. `apiKey` is resolved by the
  * caller (`resolveProvider`). One `textId` per run (G8: `crypto.randomUUID`). When `hitl` is
  * supplied (M4), a HITL `pre_tool_call` plugin pauses the run for gated tools — the pause is the
- * SDK's own awaited hook, never a second loop (ADR 0038).
+ * SDK's own awaited hook, never a second loop.
  */
 export function streamAgentUIMessages(
   compiled: CompiledAgentOptions,

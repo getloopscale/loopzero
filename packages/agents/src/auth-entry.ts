@@ -17,14 +17,14 @@ export { AuthProvider, RefreshFailure, type AuthProviderOptions } from './auth/a
 // enriches where there is orchestration — which is what `AuthProvider` does with the `config`+`store`
 // pair. Wrapping this would add indirection with nothing inside, and would **break `instanceof`**:
 // the consumer writes `err instanceof CredentialError`, which only holds while the class is the SAME
-// reference as the SDK's. `tests/unit/auth-parity.test.ts` pins that identity with `toBe`.
+// reference as the SDK's.
 //
 // `resolveCredential` does NOT cross, on purpose: the SDK and agent-builder have DIFFERENT functions
 // under that name (sync vs async, throws vs `undefined`, reads env vs does not, infers the provider
 // vs refuses), and the SDK itself declares that env precedence, prefix inference and the declared
 // provider are the consumer's app policy (`internal/auth/credential-store.ts`). Exposing both in the
 // same scope would be an invitation to import the wrong one, failing silently.
-// M67 — `assertSecureModes` arrived with the `^4.49.0` floor (ADR 0060). It encodes a security rule
+// M67 — `assertSecureModes` arrived with the `^4.49.0` floor. It encodes a security rule
 // over auth modes, and the doctrine above forbids withholding exactly this kind of symbol: the
 // consumer's only legal way out would be to restate the rule, and a second copy of a security rule
 // diverges from the first in silence.
@@ -80,8 +80,7 @@ export type { DeviceCodeGrant, DeviceOAuthConfig } from 'loopzero-sdk/auth'
 // is the third re-enactment of the sentence M73 wrote — *"the gap was ours, not their indiscipline"*.
 //
 // PURE, not a wrapper, by the criterion M73 fixed: these are stateless I/O functions; what holds the
-// `config`+`store` pair is `AuthProvider`. `tests/unit/auth-parity.test.ts` locks referential
-// identity with `toBe`, so a future wrapper turns red.
+// `config`+`store` pair is `AuthProvider`.
 //
 // `resolveCredential` stays OUT, and now with a test proving it: see the M73 paragraph above — two
 // functions share that name with divergent semantics, and exposing both in one scope invites
@@ -258,8 +257,7 @@ export {
  * It appeared in an exported signature and crossed nothing: a consumer could read the shape in the
  * emitted `.d.ts` and could only name it by importing the upstream package directly. The sixth
  * instance of the shape `bridge/index.ts` enumerates by issue number, and the first caught by a
- * guard that DERIVES the requirement from the built barrels rather than listing it
- * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
+ * guard that DERIVES the requirement from the built barrels rather than listing it.
  */
 export type { PermissionMode } from 'loopzero-sdk'
 

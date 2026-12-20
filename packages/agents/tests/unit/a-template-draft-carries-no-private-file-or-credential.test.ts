@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { creativeSkillsDir } from '../../src/creative/creative-skills.js'
 
-const scripts = join(creativeSkillsDir(), 'create-template', 'scripts')
+const skillDir = join(creativeSkillsDir(), 'create-template')
 const roots: string[] = []
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
@@ -41,7 +41,7 @@ function node(
   script: string,
   args: string[],
 ): { status: number | null; stdout: string; stderr: string } {
-  const run = spawnSync(process.execPath, [join(scripts, script), ...args], { encoding: 'utf8' })
+  const run = spawnSync(process.execPath, [join(skillDir, script), ...args], { encoding: 'utf8' })
   return { status: run.status, stdout: run.stdout, stderr: run.stderr }
 }
 

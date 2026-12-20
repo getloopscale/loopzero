@@ -8,7 +8,7 @@
  * This is the entry-point T1.2 RED tests expect:
  *   `executeWebRequest(request: Request, routeModule: { GET?, POST?, ... }): Promise<Response>`
  *
- * Architecture per ADR-0028 (R3a) — this function accepts a native Web
+ * Architecture (R3a): this function accepts a native Web
  * `Request` and returns a native Web `Response`. No `node:*` is required in
  * the implementation (Zod + native Headers/URL/Response cover the surface).
  *
@@ -89,7 +89,7 @@ interface WebRouteHandlerConfig {
    */
   csrf?: false
   /**
-   * Who may perform this operation (ADR 0001). Mirrors `RouteConfig.policy` and is
+   * Who may perform this operation. Mirrors `RouteConfig.policy` and is
    * evaluated by the same function, so a route reached through this executor gets
    * the decision it would get through the Node executor or `callProcedure`.
    */
@@ -258,7 +258,7 @@ async function runHandler(
   }
   const { query, body, params } = validated
 
-  // ADR 0001 — the same evaluator `callProcedure` and the Node executor call.
+  // The same evaluator `callProcedure` and the Node executor call.
   // Placed here for the same reason `validateRouteInput` is here: one pipeline,
   // no drift. Identity arrives on `context`, put there by whatever established it
   // for this transport, so the policy never sees a header or a cookie.
@@ -524,7 +524,7 @@ function shouldEnforceCsrf(
   return config?.csrf !== false
 }
 
-/** Build a 403 envelope Response for a policy refusal (ADR 0001). */
+/** Build a 403 envelope Response for a policy refusal. */
 function accessDeniedResponse(reason: string): Response {
   const envelope: LoopZeroErrorEnvelope = {
     code: 'FORBIDDEN',
@@ -574,7 +574,7 @@ export async function executeWebRequest(
       const context: Record<string, unknown> = {}
       // B-003 — the route IS the downstream, so a middleware that awaits `next`
       // observes the real response. Running it after the runner returned is what
-      // made `next` unsupplyable (`docs/adr/0006`).
+      // made `next` unsupplyable.
       const runRoute = async (): Promise<Response> => {
         const outcome = await runHandler(
           config,
