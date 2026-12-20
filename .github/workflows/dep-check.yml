@@ -81,7 +81,11 @@ jobs:
       # The floors are a claim about the packages under `packages/*`, the only ones dep-check reads
       # ranges from. `build` also compiles `apps/loopclaw`, which pins `loopzero-sdk` exactly and uses
       # APIs the shared floor lacks, so the leg failed on the application instead of on a range (#2768).
-      build-command: pnpm build:packages
+      # Three builds at once, in dependency order: the build sat on every shard's critical path, and
+      # one at a time (as build:packages does, to spare a laptop's memory) queued three ~30 s type
+      # builds that only partly depend on each other. A runner has the memory for it. No quotes, as
+      # below: an unmatched glob reaches pnpm as written.
+      build-command: pnpm --filter=./packages/* --workspace-concurrency=3 build
       # The suite follows the build for the same reason: LoopClaw's project tests an application
       # whose SDK pin is exact, so at the floor it failed on the app or ran out the clock, never on a
       # range. The assistant preset's integration test is left out for the same reason: it runs the
