@@ -1,12 +1,13 @@
-import type { AgentOutputEvent } from '../agent-output-event.js'
+import type { AgentOutputEvent, ToolRefusal } from '../agent-output-event.js'
 import type { WireChunk } from '../wire/chunk-schema.js'
-import { WIRE_ERROR_CODE_PART } from '../wire/constants.js'
+import { WIRE_ERROR_CODE_PART, WIRE_TOOL_REFUSAL_PART } from '../wire/constants.js'
+import { readToolRefusalPart } from '../wire/read-message-stream.js'
 
 import { fromWireChunk } from './from-wire-chunk.js'
 
 /** A stateful reader of the wire: carries what `fromWireChunk` asks its caller to thread. */
 export interface WireReader {
-  /** Translate one frame. Carries tool names and a pending error code across frames. */
+  /** Translate one frame. Carries tool names, refusals and a pending error code across frames. */
   read(chunk: WireChunk): AgentOutputEvent[]
 }
 
@@ -17,12 +18,29 @@ function codeOf(chunk: WireChunk): string | undefined {
   return typeof code === 'string' ? code : undefined
 }
 
+/** Put the refusal announced for this call on its failed result (getloopscale/loopzero#163). */
+function withRefusal(
+  events: AgentOutputEvent[],
+  refusals: Map<string, ToolRefusal>,
+): AgentOutputEvent[] {
+  return events.map((e) => {
+    if (e.type !== 'tool-result' || e.isError !== true) return e
+    const refusal = refusals.get(e.callId)
+    if (refusal === undefined) return e
+    refusals.delete(e.callId)
+    return { ...e, refusal }
+  })
+}
+
 /**
- * Create a reader that remembers `callId → toolName` and the `code` of a `data-error-code` frame,
- * attaching that code to the next `error` event and then clearing it.
+ * Create a reader that remembers `callId → toolName`, the refusal a `data-tool-refusal` frame
+ * announces for a call (attached to that call's failed result, as `readMessageStream` does), and the
+ * `code` of a `data-error-code` frame, attaching that code to the next `error` event and then
+ * clearing it.
  */
 export function createWireReader(): WireReader {
   const toolNames = new Map<string, string>()
+  const refusals = new Map<string, ToolRefusal>()
   let pendingCode: string | undefined
 
   return {
@@ -32,7 +50,12 @@ export function createWireReader(): WireReader {
         pendingCode = codeOf(chunk)
         return []
       }
-      const events = fromWireChunk(chunk, toolNames)
+      if (chunk.type === WIRE_TOOL_REFUSAL_PART) {
+        const part = readToolRefusalPart(chunk)
+        if (part !== undefined) refusals.set(part.toolCallId, part.refusal)
+        return []
+      }
+      const events = withRefusal(fromWireChunk(chunk, toolNames), refusals)
       if (chunk.type !== 'error') return events
       const code = pendingCode
       pendingCode = undefined

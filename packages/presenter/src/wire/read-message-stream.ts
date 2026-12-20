@@ -186,16 +186,33 @@ function rememberApprovalDetail(state: OpenState, chunk: WireChunk): void {
   })
 }
 
-/** Stash a `data-tool-refusal` part for the `tool-output-error` that follows it. Malformed ones are dropped. */
-function rememberRefusal(state: OpenState, chunk: WireChunk): void {
+const REFUSERS: ReadonlySet<string> = new Set(['human', 'timeout', 'policy', 'hook', 'plugin'])
+
+/**
+ * The call id and refusal a `data-tool-refusal` part carries, or `undefined` for a malformed one.
+ * Shared by every reader of the wire, so none of them can drop the refusal another one keeps.
+ */
+export function readToolRefusalPart(
+  chunk: WireChunk,
+): { toolCallId: string; refusal: WireToolRefusal } | undefined {
   const data = (chunk as { data?: Record<string, unknown> }).data
   const by = data?.by
-  if (typeof data?.toolCallId !== 'string' || typeof by !== 'string') return
-  if (!['human', 'timeout', 'policy', 'hook', 'plugin'].includes(by)) return
-  state.refusals.set(data.toolCallId, {
-    by: by as WireToolRefusal['by'],
-    ...(typeof data.reason === 'string' ? { reason: data.reason } : {}),
-  })
+  if (typeof data?.toolCallId !== 'string' || typeof by !== 'string' || !REFUSERS.has(by)) {
+    return undefined
+  }
+  return {
+    toolCallId: data.toolCallId,
+    refusal: {
+      by: by as WireToolRefusal['by'],
+      ...(typeof data.reason === 'string' ? { reason: data.reason } : {}),
+    },
+  }
+}
+
+/** Stash a `data-tool-refusal` part for the `tool-output-error` that follows it. Malformed ones are dropped. */
+function rememberRefusal(state: OpenState, chunk: WireChunk): void {
+  const part = readToolRefusalPart(chunk)
+  if (part !== undefined) state.refusals.set(part.toolCallId, part.refusal)
 }
 
 /** Text and reasoning runs: `*-start` opens a part, `*-delta` appends, `*-end` seals it. */
