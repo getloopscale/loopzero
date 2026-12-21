@@ -432,13 +432,17 @@ async function serveAgentTurn(
   // span of every run on this route carried the module's absolute path
   // (getloopscale/loopzero#406).
   return durableUiMessageStreamResponse(
-    scoreServedRun(observeServedRun(stream, { agentName: identity, request }), {
-      // A continuation carries no question, and a score of an answer alone would mislead.
-      feedback: continuation === undefined ? feedback : undefined,
-      agentName: identity,
-      input: input.message,
-      traceId,
-    }),
+    scoreServedRun(
+      observeServedRun(stream, { agentName: identity, sessionId: input.sessionId, request }),
+      {
+        // A continuation carries no question, and a score of an answer alone would mislead.
+        feedback: continuation === undefined ? feedback : undefined,
+        agentName: identity,
+        input: input.message,
+        traceId,
+        keepRun: continuation === undefined,
+      },
+    ),
     { runId, traceId, cache: getRunEventCache() },
   )
 }

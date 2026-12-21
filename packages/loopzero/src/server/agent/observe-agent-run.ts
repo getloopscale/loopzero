@@ -187,6 +187,11 @@ function recordTokenUsage(span: SpanHandle, metadata: unknown): void {
 /** Spans open for one run, plus the names needed to label a pause. */
 interface RunSpans {
   run: SpanHandle
+  /**
+   * The time the run waits on the model: open from the start until the first tool, and again from
+   * the moment the last open tool answers. The stream does not mark the model's own steps.
+   */
+  model: SpanHandle | undefined
   tools: Map<string, SpanHandle>
   /** toolCallId → approvalId. The span itself lives in `hitl-pause-spans.ts` (B-028). */
   pauses: Map<string, string>
@@ -207,9 +212,20 @@ function childOf(state: RunSpans): { traceId: string; parentSpanId: string } {
   return { traceId: state.traceId, parentSpanId: state.runSpanId }
 }
 
+function openModelSpan(state: RunSpans, adapter: ObservabilityAdapter): void {
+  state.model = adapter.startSpan('agent.model', { agent: state.agent }, childOf(state))
+}
+
+function closeModelSpan(state: RunSpans, status: 'ok' | 'error', message?: string): void {
+  state.model?.setStatus(status, message)
+  state.model?.end()
+  state.model = undefined
+}
+
 function openToolSpan(state: RunSpans, adapter: ObservabilityAdapter, chunk: ObservedChunk): void {
   const id = chunk.toolCallId
   if (id === undefined) return
+  closeModelSpan(state, 'ok')
   const tool = chunk.toolName ?? 'unknown'
   state.toolNames.set(id, tool)
   state.tools.set(
@@ -238,7 +254,7 @@ function openPauseSpan(state: RunSpans, adapter: ObservabilityAdapter, chunk: Ob
   registerPauseSpan(approvalId, pauseSpan)
 }
 
-function closeToolSpan(state: RunSpans, chunk: ObservedChunk): void {
+function closeToolSpan(state: RunSpans, adapter: ObservabilityAdapter, chunk: ObservedChunk): void {
   const id = chunk.toolCallId
   if (id === undefined) return
 
@@ -260,6 +276,7 @@ function closeToolSpan(state: RunSpans, chunk: ObservedChunk): void {
   else span.setStatus('ok')
   span.end()
   state.tools.delete(id)
+  if (state.tools.size === 0 && state.model === undefined) openModelSpan(state, adapter)
 }
 
 export async function* observeAgentRun<T>(
@@ -281,6 +298,7 @@ export async function* observeAgentRun<T>(
 
   const state: RunSpans = {
     run: adapter.startSpan('agent.run', runAttributes, runContext),
+    model: undefined,
     tools: new Map(),
     pauses: new Map(),
     toolNames: new Map(),
@@ -288,6 +306,7 @@ export async function* observeAgentRun<T>(
     traceId,
     runSpanId,
   }
+  openModelSpan(state, adapter)
   let settled = false
 
   /**
@@ -321,6 +340,7 @@ export async function* observeAgentRun<T>(
     }
     state.pauses.clear()
     state.tools.clear()
+    closeModelSpan(state, status, message)
     state.run.setStatus(status, message)
     state.run.end()
   }
@@ -332,7 +352,7 @@ export async function* observeAgentRun<T>(
       if (observed.type === 'tool-input-available') openToolSpan(state, adapter, observed)
       else if (observed.type === 'tool-approval-request') openPauseSpan(state, adapter, observed)
       else if (observed.type === 'tool-output-available' || observed.type === 'tool-output-error')
-        closeToolSpan(state, observed)
+        closeToolSpan(state, adapter, observed)
       else if (observed.type === 'finish') {
         recordTokenUsage(state.run, observed.messageMetadata)
         recordStopReason(state.run, observed.messageMetadata)

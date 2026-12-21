@@ -82,6 +82,7 @@ import {
 } from './mcp-oauth-resource.js'
 import { handleMcpServerCard, isMcpServerCardPath, readMcpServerCard } from './mcp-server-card.js'
 import { getRunEventCache } from './run-event-cache.js'
+import { handleTraces, matchTracePath, type TracePath } from './traces.js'
 
 /** JSON error envelope (mirrors mount-agent.ts:37 — the parity source for the MCP CSRF gate). */
 function jsonError(status: number, code: string, message: string): Response {
@@ -148,6 +149,12 @@ export type AgentAuxRoute =
       readonly agent: AgentNode
       readonly feedback: AgentFeedback
       readonly feedbackId?: string
+    }
+  | {
+      readonly kind: 'traces'
+      readonly agent: AgentNode
+      readonly feedback: AgentFeedback
+      readonly path: TracePath
     }
   | { readonly kind: 'mcp-server-card'; readonly agent: AgentNode; readonly card: unknown }
   | { readonly kind: 'mcp-oauth-metadata'; readonly agent: AgentNode; readonly declared: unknown }
@@ -298,6 +305,19 @@ async function matchFeedbackRoute(
   return { kind: 'feedback', agent, feedback, ...(feedbackId === undefined ? {} : { feedbackId }) }
 }
 
+/** The trace routes, owned only when the agent exports `feedback`, like the feedback routes. */
+async function matchTracesRoute(
+  verb: string,
+  urlPath: string,
+  deps: AuxRouteDeps,
+): Promise<AgentAuxRoute | null> {
+  const path = matchTracePath(verb, urlPath)
+  const agent = routeFor(deps, path?.name ?? null, (found) => found)
+  if (path === null || agent === null) return null
+  const feedback = readAgentFeedback(await deps.loadModule(agent.filePath))
+  return feedback === undefined ? null : { kind: 'traces', agent, feedback, path }
+}
+
 /**
  * Does this dispatcher own `urlPath`? Returns the matched route, or `null` to fall through (not an
  * aux path, wrong method, unknown agent, or an agent that did not opt into MCP).
@@ -324,6 +344,7 @@ export async function matchAgentAuxRoute(
     (await matchServerCardRoute(verb, urlPath, deps)) ??
     (await matchMcpOAuthMetadataRoute(verb, urlPath, deps)) ??
     (await matchFeedbackRoute(verb, urlPath, deps)) ??
+    (await matchTracesRoute(verb, urlPath, deps)) ??
     (await matchPostAuxRoute(verb, urlPath, deps))
   )
 }
@@ -434,6 +455,7 @@ export async function serveMatchedAuxRoute(
   if (route.kind === 'mcp') return serveMcpRoute(route, request, deps)
   if (route.kind === 'a2a') return serveA2ARoute(route, request, deps)
   if (route.kind === 'feedback') return serveFeedbackRoute(route, request, deps)
+  if (route.kind === 'traces') return serveTracesRoute(route, request, deps)
 
   // Public on purpose: the extension requires any origin to read it, and the agent asked for it by
   // declaring `mcpServerCard`. It carries no tools and reaches nothing; the MCP route keeps the policy.
@@ -691,6 +713,27 @@ async function serveFeedbackRoute(
       feedback,
       ...(feedbackId === undefined ? {} : { feedbackId }),
       // Asked again here because an agent with no policy admits without resolving anybody.
+      subject: (await resolveSubject?.()) ?? null,
+      csrfMode: deps.csrfMode ?? 'strict',
+    }),
+  )
+}
+
+async function serveTracesRoute(
+  { agent, feedback, path }: Extract<AgentAuxRoute, { kind: 'traces' }>,
+  request: Request,
+  deps: AuxRouteDeps,
+): Promise<Response> {
+  // The agent's policy admits the caller as it does on the feedback endpoint; canReadAll then decides.
+  const params = { agent: agent.name, endpoint: 'feedback' as const }
+  const resolveSubject = answeringSubjectResolver(deps.resolveSubject, params)
+  const { refusal } = await admitAux({ ...deps, resolveSubject }, agent, params)
+  if (refusal !== null) return refusal
+  return answerUnresolvedCaller(async () =>
+    handleTraces(request, {
+      ...path,
+      agentName: agent.name,
+      feedback,
       subject: (await resolveSubject?.()) ?? null,
       csrfMode: deps.csrfMode ?? 'strict',
     }),

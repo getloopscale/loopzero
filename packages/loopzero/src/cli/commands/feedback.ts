@@ -12,7 +12,7 @@ export interface FeedbackCommandOptions {
   readonly json?: boolean
 }
 
-function headersOf(header: FeedbackCommandOptions['header']): Record<string, string> {
+export function headersOf(header: FeedbackCommandOptions['header']): Record<string, string> {
   const lines = typeof header === 'string' ? [header] : (header ?? [])
   return Object.fromEntries(
     lines.map((line) => {

@@ -3,6 +3,7 @@ import cac from 'cac'
 import { VALID_TARGETS } from '../adapters/types.js'
 
 import type { FeedbackCommandOptions } from './commands/feedback.js'
+import type { TracesCommandOptions } from './commands/traces.js'
 import { useToolchain } from './require-toolchain.js'
 import { cliVersion } from './version.js'
 
@@ -195,6 +196,44 @@ cli
       process.exit(1)
     }
   })
+
+cli
+  .command(
+    'traces <action> <agent> [trace]',
+    'List the stored runs of an agent, or show one by its trace id',
+  )
+  .option('--url <url>', 'Where the app answers', { default: 'http://localhost:3000' })
+  .option('--limit <n>', 'How many to list, the latest first')
+  .option('--session <id>', 'Only the runs of one session')
+  .option('--status <status>', 'Only the runs that ended "ok" or "error"')
+  .option('--header <header>', 'A "Name: value" header, to pass the policy of the agent')
+  .option('--json', 'Print the result as one JSON line')
+  .action(
+    async (
+      action: string,
+      agent: string,
+      trace: string | number | undefined,
+      options: Omit<TracesCommandOptions, 'agent' | 'action' | 'trace'>,
+    ) => {
+      try {
+        if (action !== 'list' && action !== 'show') {
+          throw new Error(`loopzero traces takes "list" or "show", got "${action}"`)
+        }
+        const { tracesCommand } = await import('./commands/traces.js')
+        const lines = await tracesCommand({
+          ...options,
+          action,
+          agent,
+          ...(trace === undefined ? {} : { trace: String(trace) }),
+        })
+        for (const line of lines) console.log(line)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        console.error(`\n  ✗ ${msg}\n`)
+        process.exit(1)
+      }
+    },
+  )
 
 cli
   .command('mcp <agent>', 'Serve an agent as an MCP server over stdio (for desktop MCP clients)')

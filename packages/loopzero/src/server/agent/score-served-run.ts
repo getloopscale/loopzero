@@ -3,6 +3,7 @@
 import { createLogger } from '../observability/logger.js'
 
 import { type AgentFeedback, recordFeedback, type RunScorer, type ScoredRun } from './feedback.js'
+import { getTraceStore, type TraceStore } from './trace-store.js'
 
 interface ServedChunk {
   readonly type?: string
@@ -20,6 +21,11 @@ export interface ServedRunToScore {
   /** The message that started the run. */
   readonly input: string
   readonly traceId: string
+  /**
+   * Whether the trace store keeps the question and answer of this run for a later score. False for
+   * a continuation, which carries no question.
+   */
+  readonly keepRun?: boolean
 }
 
 const log = createLogger({ context: { scope: 'loopzero:run-scorer' } })
@@ -68,10 +74,11 @@ class RunTranscript {
   }
 }
 
-async function storeScore(
+/** Scores `run` with `scorer` and stores the score as feedback of the run's trace. */
+export async function storeScore(
   scorer: RunScorer,
-  { agentName, input, traceId }: ServedRunToScore,
-  run: { readonly answer: string; readonly toolCalls: Call[] },
+  { agentName, input, traceId }: Pick<ServedRunToScore, 'agentName' | 'input' | 'traceId'>,
+  run: { readonly answer: string; readonly toolCalls: readonly Call[] },
 ): Promise<void> {
   const { score, reason } = await scorer.score(run.answer, undefined, {
     input,
@@ -101,6 +108,7 @@ async function* observed<T>(
   chunks: AsyncIterable<T>,
   scorers: readonly RunScorer[],
   run: ServedRunToScore,
+  store: TraceStore | undefined,
 ): AsyncIterable<T> {
   const transcript = new RunTranscript()
   for await (const chunk of chunks) {
@@ -110,6 +118,18 @@ async function* observed<T>(
   const answer = transcript.answer()
   if (answer === undefined) return
   const toolCalls = transcript.toolCalls()
+  if (store !== undefined) {
+    const { agentName, input, traceId } = run
+    void store
+      .recordRun(traceId, { agentName, input, answer, toolCalls })
+      .catch((error: unknown) => {
+        log.error('the trace store refused a run, so it cannot be scored later', {
+          agent: agentName,
+          traceId,
+          reason: error instanceof Error ? error.message : String(error),
+        })
+      })
+  }
   for (const scorer of scorers) {
     // Not awaited: the person has the answer, and the stream ends without waiting for a judge.
     void storeScore(scorer, run, { answer, toolCalls }).catch((error: unknown) => {
@@ -135,5 +155,6 @@ export function scoreServedRun<T>(
     // eslint-disable-next-line sonarjs/pseudo-random -- a sampling draw, not a secret
     .filter(({ sampleRate }) => Math.random() < sampleRate)
     .map(({ scorer }) => scorer)
-  return drawn.length === 0 ? chunks : observed(chunks, drawn, run)
+  const store = run.keepRun === false ? undefined : getTraceStore()
+  return drawn.length === 0 && store === undefined ? chunks : observed(chunks, drawn, run, store)
 }

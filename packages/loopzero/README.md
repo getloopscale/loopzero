@@ -583,7 +583,7 @@ Every file in a published folder can be read by whoever reaches the route, scrip
 
 ## Feedback on the runs of an agent
 
-`export const feedback = {}` in an agent lets a person rate its runs and scores them in production. The server exports spans and keeps none, so each rating names the trace of its run, which the run returns in `x-loopzero-trace-id`.
+`export const feedback = {}` in an agent lets a person rate its runs and scores them in production. Each rating names the trace of its run, which the run returns in `x-loopzero-trace-id`.
 
 ```ts
 import { Scorers } from 'loopzero-sdk/eval'
@@ -619,6 +619,33 @@ Feedback lives in the memory of the process until a store is set at startup. Eac
 import { createPostgresFeedbackStore, setFeedbackStore } from 'loopzero/server/agent'
 
 setFeedbackStore(createPostgresFeedbackStore({ pool }))
+```
+
+## Traces of the runs of an agent
+
+The server can keep the spans of every served run, so a past run can be listed, opened and scored again without a tracing backend. In development it keeps them in the memory of the process; anywhere else, set a store at startup:
+
+```ts
+import { createPostgresTraceStore, setTraceStore } from 'loopzero/server/agent'
+
+setTraceStore(createPostgresTraceStore({ pool, retention: { maxAgeMs: 7 * 86_400_000, maxSpans: 100_000 } }))
+```
+
+`createSqliteTraceStore({ path })` keeps them in one file for a single process, and `createInMemoryTraceStore()` until the process stops. A store drops spans older than `maxAgeMs` and, past `maxSpans`, the oldest ones; the defaults are seven days and 100,000 spans (one day and 10,000 in memory). Spans still go to the configured exporter as before.
+
+A run is kept as its `agent.run` span with the model, tokens and cost, an `agent.model` span for each stretch of time it waits on the model, an `agent.tool` span for each tool call and an `agent.hitl` span for each approval it paused on. Beside them the store keeps the question, the answer and the tool calls, which a scorer reads and the exporter never receives.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/agents/<name>/traces` | Lists the runs, the latest first; `sessionId`, `status` (`ok` or `error`), `from`, `to` (epoch milliseconds) and `limit` filter them |
+| `GET /api/agents/<name>/traces/<traceId>` | Returns one run as its spans and what its scorers read |
+| `POST /api/agents/<name>/traces/<traceId>/score` | Runs the agent's `feedback.scorers` on a stored run and keeps each score as feedback of that trace |
+
+The routes exist for an agent that exports `feedback`, and answer only a caller that `feedback.canReadAll` accepts. From a terminal:
+
+```bash
+loopzero traces list support --url https://app.example --header "Authorization: Bearer $TOKEN"
+loopzero traces show support <traceId> --url https://app.example --header "Authorization: Bearer $TOKEN"
 ```
 
 ## Durable human-in-the-loop approvals

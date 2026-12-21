@@ -41,6 +41,8 @@ import { requestTrace } from '../observability/request-trace.js'
 import { getObservabilityAdapter } from '../observability-bootstrap.js'
 
 import { observeAgentRun, type AgentRunSpanContext } from './observe-agent-run.js'
+import { recordingAdapter } from './trace-recording.js'
+import { getTraceStore } from './trace-store.js'
 
 export interface ServedRunObservation {
   /**
@@ -81,7 +83,10 @@ export function observeServedRun<T>(
   stream: AsyncIterable<T>,
   options: ServedRunObservation,
 ): AsyncIterable<T> {
-  const adapter = getObservabilityAdapter()
+  const exporter = getObservabilityAdapter()
+  const store = getTraceStore()
+  if (exporter === undefined && store === undefined) return stream
+  const adapter = store === undefined ? exporter : recordingAdapter(exporter, store)
   if (adapter === undefined) return stream
 
   // The request's trace, resolved once for the whole request rather than re-read from the header

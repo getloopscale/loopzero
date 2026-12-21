@@ -244,7 +244,10 @@ describe('the http.request span joins the caller trace', () => {
     const spans = await probe.exported()
     // Before the fix this returned two distinct ids for one request.
     expect(new Set(spans.map((s) => s.traceId))).toEqual(new Set([SENT_TRACE]))
+    // The model's time before the tool and after it, beside the tool, under the run.
     expect(spans.map((s) => s.name).sort((a, b) => a.localeCompare(b))).toEqual([
+      'agent.model',
+      'agent.model',
       'agent.run',
       'agent.tool',
       'http.request',
@@ -295,7 +298,10 @@ describe('a request nobody traced upstream is still ONE trace', () => {
     const spans = await probe.exported()
     // The defect, in one assertion: this was a set of TWO minted ids for one request.
     expect(new Set(spans.map((s) => s.traceId)).size).toBe(1)
+    // The model's time before the tool and after it, beside the tool, under the run.
     expect(spans.map((s) => s.name).sort((a, b) => a.localeCompare(b))).toEqual([
+      'agent.model',
+      'agent.model',
       'agent.run',
       'agent.tool',
       'http.request',

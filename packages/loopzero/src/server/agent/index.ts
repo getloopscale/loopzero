@@ -88,6 +88,21 @@ export { createInMemoryFeedbackStore, setFeedbackStore } from './feedback-store.
 export type { Feedback, FeedbackChange, FeedbackQuery, FeedbackStore } from './feedback-store.js'
 export { createPostgresFeedbackStore } from './feedback-store-postgres.js'
 export type { PostgresFeedbackStoreOptions } from './feedback-store-postgres.js'
+export { createInMemoryTraceStore, getTraceStore, setTraceStore } from './trace-store.js'
+export type {
+  InMemoryTraceStoreOptions,
+  StoredRunRecord,
+  StoredSpan,
+  StoredTrace,
+  TraceQuery,
+  TraceRetention,
+  TraceStore,
+  TraceSummary,
+} from './trace-store.js'
+export { createSqliteTraceStore } from './trace-store-sqlite.js'
+export type { SqliteTraceStoreOptions } from './trace-store-sqlite.js'
+export { createPostgresTraceStore } from './trace-store-postgres.js'
+export type { PostgresTraceStoreOptions } from './trace-store-postgres.js'
 
 /**
  * M79 — the provider resolver becomes REACHABLE.
