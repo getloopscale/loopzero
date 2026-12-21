@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.15.1
+
+### Patch Changes
+
+- 2f5d845: Need `loopzero-sdk` 0.22.1 or later. 0.22.1 makes a recovery worker wait for a lock another recoverer holds instead of failing on it. (#176)
+
 ## 0.15.0
 
 ### Minor Changes

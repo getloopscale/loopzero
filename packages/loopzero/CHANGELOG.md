@@ -1,5 +1,14 @@
 # loopzero
 
+## 0.18.1
+
+### Patch Changes
+
+- d9843aa: When two processes recover the same stopped turn at once, the one that finds its session already held reports it as `taken`, not `continued`, and a recovered turn whose stream ends in an error is reported as `failed` with the error. (#176)
+- 2f5d845: Need `loopzero-sdk` 0.22.1 or later. 0.22.1 makes a recovery worker wait for a lock another recoverer holds instead of failing on it. (#176)
+- Updated dependencies [2f5d845]
+  - loopzero-agents@0.15.1
+
 ## 0.18.0
 
 ### Minor Changes
@@ -1209,8 +1218,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                          were found and every /api/agents/* route will 404.
+                                                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                            were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
