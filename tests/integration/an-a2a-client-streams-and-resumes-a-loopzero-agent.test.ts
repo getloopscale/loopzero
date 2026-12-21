@@ -61,6 +61,9 @@ function callTool(name: string, args: object): string {
   return chunk({ role: 'assistant', tool_calls: [call] }, null) + chunk({}, 'tool_calls')
 }
 
+/** What the model was sent, one entry per request, newest last. */
+const modelInputs: string[] = []
+
 /** Calls the tool the user names, then answers with what the tool returned. */
 function modelStub(): Server {
   return createServer((req, res) => {
@@ -68,6 +71,7 @@ function modelStub(): Server {
     req.on('data', (data: Buffer) => (raw += data.toString()))
     req.on('end', () => {
       const body = JSON.parse(raw) as { messages: { role: string; content: unknown }[] }
+      modelInputs.push(JSON.stringify(body.messages))
       const last = body.messages.at(-1)
       const asked = JSON.stringify(body.messages.filter((m) => m.role === 'user'))
       res.writeHead(200, { 'content-type': 'text/event-stream' })
@@ -374,6 +378,42 @@ describe('an A2A client from another framework, against a LoopZero agent', () =>
     const asAlice = await rpc('alice', 'GetTask', { id: taskId })
 
     expect([asBob.error !== undefined, asAlice.result !== undefined]).toEqual([true, true])
+  })
+
+  it('keeps the conversation of a context to the caller who started it', async () => {
+    const send = async (user: string, words: string, contextId: string) => {
+      const res = await fetch(`${baseUrl}/api/agents/chat/a2a`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'a2a-version': '1.0', 'x-test-user': user },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'SendMessage',
+          params: {
+            message: {
+              messageId: crypto.randomUUID(),
+              contextId,
+              role: 'ROLE_USER',
+              parts: [{ text: words }],
+            },
+          },
+        }),
+      })
+      await res.text()
+      return modelInputs.at(-1) ?? ''
+    }
+    const contextId = `shared-${crypto.randomUUID()}`
+    await send('alice', 'my pin is 4711', contextId)
+
+    const bobSees = await send('bob', 'what was said before?', contextId)
+    const aliceSees = await send('alice', 'and now?', contextId)
+
+    // Bob gets a conversation of his own; Alice keeps hers, without Bob's words in it.
+    expect([
+      bobSees.includes('4711'),
+      aliceSees.includes('4711'),
+      aliceSees.includes('said before'),
+    ]).toEqual([false, true, false])
   })
 
   it('refuses a cross-site browser request that lacks the CSRF header', async () => {

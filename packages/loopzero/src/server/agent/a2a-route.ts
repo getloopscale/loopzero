@@ -11,6 +11,8 @@
  * `POST .../approve/<id>` does: the owner check, the single consumption of a durable record, and the
  * continuation turn are that handler's.
  */
+import { createHash } from 'node:crypto'
+
 import {
   a2aCardResponse,
   createA2AServer,
@@ -118,12 +120,24 @@ function turnRequest(original: Request, url: string, body: unknown, signal: Abor
   return new Request(url, { method: 'POST', headers, body: JSON.stringify(body), signal })
 }
 
+/**
+ * The session a context's turns run in, which belongs to the caller as its tasks do. A client
+ * chooses its `contextId`, so two callers can send the same one; keyed by the context alone, the
+ * second would read and write the first one's conversation. Hashing also keeps a client's value
+ * out of session file names. Anonymous callers share one scope, as they share their tasks.
+ */
+function a2aSessionId(subjectId: string | undefined, contextId: string): string {
+  const caller = subjectId === undefined ? 'anonymous' : 'subject:' + subjectId
+  const key = `${caller}\0${contextId}`
+  return `a2a-${createHash('sha256').update(key).digest('hex').slice(0, 40)}`
+}
+
 /** Turns for one agent, run through the same handlers as its HTTP routes. */
 function turnSource(
   agent: AgentNode,
   mod: unknown,
   request: Request,
-  deps: A2ARouteDeps,
+  deps: A2ARouteDeps & { readonly subjectId?: string },
 ): A2ATurnSource {
   const keyResolver = deps.resolveApiKey
   if (!keyResolver) {
@@ -145,7 +159,7 @@ function turnSource(
         turnRequest(
           request,
           `${origin}${agent.agentPath}`,
-          { message: text, sessionId: contextId },
+          { message: text, sessionId: a2aSessionId(deps.subjectId, contextId) },
           signal,
         ),
         keyResolver,

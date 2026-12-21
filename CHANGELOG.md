@@ -39,6 +39,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`: a resume that `loopzero-sdk` refuses at the send, such as no `payload` for a tool with a `resumeSchema` or a bad answer for a paused subagent's child, answers 400 with the SDK's code and leaves the approval pending. Before, it answered 200 and deleted the approval. (#174)
 - `loopzero`: the approve route accepts any JSON value as `payload`, so a `resumeSchema` can ask for a string or a number. (#175)
 
+### Security
+
+- `loopzero`: on the A2A route, two callers that sent the same `contextId` shared one conversation: the second read the first one's history, tool results included, and wrote into it. A context's turns now run in a session derived from the caller and the context, and the client's `contextId` no longer reaches session storage as it is. Callers the app does not identify still share one scope, as the README now says. (#185)
+
 ## [loopzero-agents 0.11.0, create-loopzero 0.5.2, loopzero 0.14.1] - 2026-12-19
 
 ### Added
