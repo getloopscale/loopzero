@@ -53,6 +53,8 @@ const model = {
   held: undefined as ServerResponse | undefined,
   onHeld: (): void => undefined,
   finalAnswers: 0,
+  /** Answer every request with a 400, as a provider that refuses the call does. */
+  refuse: false,
 }
 
 function modelStub(): Server {
@@ -62,6 +64,11 @@ function modelStub(): Server {
     req.on('end', () => {
       const body = JSON.parse(raw) as { messages: { role: string }[] }
       const step = body.messages.filter((m) => m.role === 'tool').length + 1
+      if (model.refuse) {
+        res.writeHead(400, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ error: { message: 'the stub refuses this call' } }))
+        return
+      }
       res.writeHead(200, { 'content-type': 'text/event-stream' })
       if (step === 2 && model.holdStepTwo) {
         model.held = res
@@ -170,6 +177,17 @@ interface Served {
   readonly child: ChildProcess
 }
 
+/** The environment of a child process: the model stub, the app's state, and no real key. */
+function childEnv(dir: string): NodeJS.ProcessEnv {
+  const hidden = new Set(['OPENROUTER_API_KEY', 'LOOPZERO_API_KEY', 'ANTHROPIC_API_KEY'])
+  return {
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !hidden.has(key))),
+    OPENAI_API_KEY: API_KEY,
+    OPENAI_API_BASE_URL: stubUrl,
+    LOOPZERO_STATE_DIR: join(dir, 'state'),
+  }
+}
+
 /** Start the served process and resolve once its turn is waiting on step 2 of the model. */
 async function serveUntilStepTwo(drainTimeoutMs: number): Promise<Served> {
   const dir = mkdtempSync(join(tmpdir(), 'served-turn-'))
@@ -180,13 +198,7 @@ async function serveUntilStepTwo(drainTimeoutMs: number): Promise<Served> {
   const held = new Promise<void>((done) => {
     model.onHeld = done
   })
-  const hidden = new Set(['OPENROUTER_API_KEY', 'LOOPZERO_API_KEY', 'ANTHROPIC_API_KEY'])
-  const env: NodeJS.ProcessEnv = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !hidden.has(key))),
-    OPENAI_API_KEY: API_KEY,
-    OPENAI_API_BASE_URL: stubUrl,
-    LOOPZERO_STATE_DIR: join(dir, 'state'),
-  }
+  const env = childEnv(dir)
   const child = spawn(
     process.execPath,
     ['--import', source('node_modules/tsx/dist/loader.mjs'), join(dir, 'served.mts')],
@@ -200,6 +212,38 @@ async function serveUntilStepTwo(drainTimeoutMs: number): Promise<Served> {
     }),
   ])
   return { dir, exited, child }
+}
+
+/** Two processes' recovery passes over the same stopped turn, as two hosts woken together run them. */
+async function recoverTwice(dir: string): Promise<string[]> {
+  const pass = async (): Promise<string[]> => {
+    const script = `
+      import ${JSON.stringify(source('packages/loopzero/node_modules/reflect-metadata/Reflect.js'))}
+      import { recoverAgentTurns, resolveDurableTurns } from ${JSON.stringify(source('packages/loopzero/src/server/agent/agent-run-recovery.ts'))}
+      import { app } from ${JSON.stringify(pathToFileURL(join(dir, 'app.mts')).href)}
+      const durableTurns = await resolveDurableTurns({ leaseMs: 1000 }, ${JSON.stringify(dir)})
+      const turns = await recoverAgentTurns({
+        agents: [{ name: 'chat', filePath: 'app.mts', agentPath: '/api/agents/chat' }],
+        loadModule: () => Promise.resolve(app()),
+        projectRoot: ${JSON.stringify(dir)},
+        durableTurns,
+      })
+      process.stdout.write(JSON.stringify(turns.map((t) => t.outcome + (t.error ? ': ' + t.error : ''))))
+    `
+    const file = join(dir, `recover-${String(Math.random()).slice(2)}.mts`)
+    writeFileSync(file, script)
+    const child = spawn(
+      process.execPath,
+      ['--import', source('node_modules/tsx/dist/loader.mjs'), file],
+      { cwd: dir, env: childEnv(dir), stdio: ['ignore', 'pipe', 'inherit'] },
+    )
+    let out = ''
+    child.stdout.on('data', (d: Buffer) => (out += d.toString()))
+    await new Promise((done) => child.once('exit', done))
+    return JSON.parse(out || '[]') as string[]
+  }
+  const [a, b] = await Promise.all([pass(), pass()])
+  return [...a, ...b].sort((x, y) => x.localeCompare(y))
 }
 
 describe('a served agent turn when the process gets SIGTERM', () => {
@@ -250,6 +294,58 @@ describe('a served agent turn when the process gets SIGTERM', () => {
       expect(readFileSync(join(served.dir, 'ran.log'), 'utf8')).toBe('ran 1\nran 2\n')
       expect(await durableTurns.leasesFor('chat').expired()).toEqual([])
     } finally {
+      process.chdir(previousCwd)
+      vi.stubEnv('LOOPZERO_STATE_DIR', '')
+    }
+  }, 60_000)
+
+  it('is continued by one of two processes that recover it at once', async () => {
+    const served = await serveUntilStepTwo(500)
+    served.child.kill('SIGTERM')
+    expect(await served.exited).toBe(0)
+    model.holdStepTwo = false
+    model.held?.destroy()
+    await new Promise((r) => setTimeout(r, 1_500))
+    const finalsBefore = model.finalAnswers
+
+    const outcomes = await recoverTwice(served.dir)
+
+    // The second either finds the lease taken already (nothing to report) or loses the takeover.
+    expect(outcomes.filter((o) => o === 'continued')).toHaveLength(1)
+    expect(outcomes.filter((o) => o !== 'continued' && o !== 'taken')).toEqual([])
+    expect(model.finalAnswers).toBe(finalsBefore + 1)
+    expect(readFileSync(join(served.dir, 'ran.log'), 'utf8')).toBe('ran 1\nran 2\n')
+  }, 60_000)
+
+  it('reports a recovered turn that failed midway as failed', async () => {
+    const served = await serveUntilStepTwo(500)
+    served.child.kill('SIGTERM')
+    expect(await served.exited).toBe(0)
+    model.holdStepTwo = false
+    model.held?.destroy()
+    await new Promise((r) => setTimeout(r, 1_500))
+    vi.stubEnv('LOOPZERO_STATE_DIR', join(served.dir, 'state'))
+    const previousCwd = process.cwd()
+    process.chdir(served.dir)
+    model.refuse = true
+    try {
+      const durableTurns = await resolveDurableTurns({ leaseMs: 1000 }, served.dir)
+      if (durableTurns === undefined) throw new Error('durable turns are on by default')
+
+      const recovered = await recoverAgentTurns({
+        agents: [
+          { name: 'chat', filePath: join(served.dir, 'app.mts'), agentPath: '/api/agents/chat' },
+        ],
+        loadModule: () => Promise.resolve({ default: countingAgent(served.dir) }),
+        projectRoot: served.dir,
+        durableTurns,
+      })
+
+      expect(recovered).toMatchObject([
+        { agentName: 'chat', sessionId: 'session-1', outcome: 'failed' },
+      ])
+    } finally {
+      model.refuse = false
       process.chdir(previousCwd)
       vi.stubEnv('LOOPZERO_STATE_DIR', '')
     }

@@ -111,6 +111,26 @@ export interface AgentRunRecoveryDeps {
   readonly durableTurns: DurableTurns
 }
 
+/** The text of the stream's error frame, with its code when the stream sent one. */
+function streamedError(body: string): string | undefined {
+  let code: string | undefined
+  let text: string | undefined
+  for (const line of body.split('\n')) {
+    if (!line.startsWith('data: {')) continue
+    const frame = JSON.parse(line.slice('data: '.length)) as {
+      type?: string
+      errorText?: string
+      data?: { code?: unknown }
+    }
+    if (frame.type === 'data-error-code' && typeof frame.data?.code === 'string') {
+      code = frame.data.code
+    }
+    if (frame.type === 'error') text = frame.errorText ?? 'the turn failed'
+  }
+  if (text === undefined) return undefined
+  return code === undefined ? text : `${code}: ${text}`
+}
+
 /** Continue the stopped turn of `sessionId`, through the route a request to `agent` takes. */
 async function continueTurn(
   agent: AgentNode,
@@ -133,15 +153,21 @@ async function continueTurn(
     },
   )
   if (response.ok) {
-    // The turn runs as the body streams, so read it to the end.
-    await response.arrayBuffer()
-    return { ...base, outcome: 'continued' }
+    // The turn runs as the body streams, so read it to the end. A turn that failed midway still
+    // answers 200: its stream carries the error.
+    const failure = streamedError(await response.text())
+    return failure === undefined
+      ? { ...base, outcome: 'continued' }
+      : { ...base, outcome: 'failed', error: failure }
   }
   const body = (await response.json().catch(() => ({}))) as {
     error?: { code?: string; message?: string }
   }
   const code = body.error?.code
-  if (code === 'AGENT_RUN_NOT_INTERRUPTED') return { ...base, outcome: 'taken' }
+  // Another process took the turn over first, or holds its session while it continues it.
+  if (code === 'AGENT_RUN_NOT_INTERRUPTED' || code === 'SESSION_BUSY') {
+    return { ...base, outcome: 'taken' }
+  }
   if (code === 'AGENT_RUN_DEFERRED') return { ...base, outcome: 'deferred' }
   return {
     ...base,

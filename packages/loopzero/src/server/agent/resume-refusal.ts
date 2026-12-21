@@ -24,6 +24,8 @@ const SEND_REFUSALS: ReadonlySet<string> = new Set([
   'agent_run_deferred',
   'agent_run_in_progress',
   'agent_runs_draining',
+  // Another process holds the session's writer: it is answering or continuing the same turn.
+  'session_busy',
 ])
 
 export type PeekedResume =

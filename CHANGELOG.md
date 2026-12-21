@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: when two processes recover the same stopped turn at once, the one that finds its session already held reports it as `taken`, not `continued`, and a recovered turn whose stream ends in an error is reported as `failed` with the error. (#176)
 - `loopzero`: a turn that paused several calls no longer locks after the SDK refuses its resume. Every call of the turn goes back to pending with no answer, and a new message to the session drops the approvals of the turn it abandons. (#177)
 - `loopzero`, `loopzero-agents`: a turn that deferred several calls now resumes once every approval of it is answered, with all the decisions. An earlier answer gets `202 { status: "waiting", pending }` and is kept. Before, each answer resumed alone, `loopzero-sdk` refused it, and the route deleted the approval. (#173)
 - `loopzero`: a resume that `loopzero-sdk` refuses at the send, such as no `payload` for a tool with a `resumeSchema` or a bad answer for a paused subagent's child, answers 400 with the SDK's code and leaves the approval pending. Before, it answered 200 and deleted the approval. (#174)
