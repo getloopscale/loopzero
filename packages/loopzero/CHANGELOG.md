@@ -1,5 +1,17 @@
 # loopzero
 
+## 0.18.0
+
+### Minor Changes
+
+- 771bde7: `loopzero start` keeps agent turns across a crash or a deploy. Each turn of a served agent is held under a lease and written step by step, and a worker continues the turns a stopped process left unfinished, at startup and then every 30 seconds. On SIGTERM the server refuses new turns, waits up to 30 seconds for the running ones, and leaves any still running to another process, which continues it from its last step. `agents.durableTurns` in `loopzero.config.ts` sets `leaseMs`, `recoverEveryMs`, `drainTimeoutMs` and the lease store of each agent (`leases`, a directory per agent by default), or turns it all off with `false`. `loopzero-agents` passes `runLeases`, `runLeaseMs` and `recoverInterruptedTurn` through to `loopzero-sdk`. Both packages now need `loopzero-sdk` 0.22.0 or later. (#176)
+
+### Patch Changes
+
+- 9925b27: A turn that paused several calls no longer locks when the SDK refuses its resume: every call of the turn goes back to pending with no answer, so each can be answered again. A new message to a session drops the pending approvals of the turn it abandons. (#177)
+- Updated dependencies [771bde7]
+  - loopzero-agents@0.15.0
+
 ## 0.17.1
 
 ### Patch Changes
@@ -1197,8 +1209,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                        were found and every /api/agents/* route will 404.
+                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
