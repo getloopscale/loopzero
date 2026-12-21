@@ -26,6 +26,8 @@ export interface ServedRunToScore {
    * a continuation, which carries no question.
    */
   readonly keepRun?: boolean
+  /** The run span, which the kept record belongs to; without it the store keeps no record. */
+  readonly runSpanId?: string
 }
 
 const log = createLogger({ context: { scope: 'loopzero:run-scorer' } })
@@ -77,7 +79,12 @@ class RunTranscript {
 /** Scores `run` with `scorer` and stores the score as feedback of the run's trace. */
 export async function storeScore(
   scorer: RunScorer,
-  { agentName, input, traceId }: Pick<ServedRunToScore, 'agentName' | 'input' | 'traceId'>,
+  {
+    agentName,
+    input,
+    traceId,
+    runSpanId,
+  }: Pick<ServedRunToScore, 'agentName' | 'input' | 'traceId' | 'runSpanId'>,
   run: { readonly answer: string; readonly toolCalls: readonly Call[] },
 ): Promise<void> {
   const { score, reason } = await scorer.score(run.answer, undefined, {
@@ -94,6 +101,8 @@ export async function storeScore(
     id: globalThis.crypto.randomUUID(),
     agentName,
     traceId,
+    // A score of a stored run hangs under that run's span, as the trace can hold several runs.
+    ...(runSpanId === undefined ? {} : { spanId: runSpanId }),
     name: scorer.name,
     value: score,
     ...(reason === undefined ? {} : { comment: reason }),
@@ -118,10 +127,12 @@ async function* observed<T>(
   const answer = transcript.answer()
   if (answer === undefined) return
   const toolCalls = transcript.toolCalls()
-  if (store !== undefined) {
-    const { agentName, input, traceId } = run
-    void store
-      .recordRun(traceId, { agentName, input, answer, toolCalls })
+  if (store !== undefined && run.runSpanId !== undefined) {
+    const { agentName, input, traceId, runSpanId } = run
+    const record = { runSpanId, agentName, input, answer, toolCalls }
+    // Called inside a promise, so a store that throws instead of rejecting cannot end the stream.
+    void Promise.resolve()
+      .then(() => store.recordRun(traceId, record))
       .catch((error: unknown) => {
         log.error('the trace store refused a run, so it cannot be scored later', {
           agent: agentName,

@@ -99,8 +99,10 @@ function queryOf(request: Request, agentName: string): TraceQuery {
 
 async function score(context: TracesRequest, traceId: string): Promise<Response> {
   const store = getTraceStore()
-  const run = (await store?.get(traceId))?.run
-  if (run?.agentName !== context.agentName) {
+  const runs = ((await store?.get(traceId))?.runs ?? []).filter(
+    (run) => run.agentName === context.agentName,
+  )
+  if (runs.length === 0) {
     return refuse(
       404,
       'NOT_FOUND',
@@ -111,21 +113,27 @@ async function score(context: TracesRequest, traceId: string): Promise<Response>
   if (scorers.length === 0) {
     return refuse(409, 'NO_SCORERS', `agent "${context.agentName}" declares no feedback.scorers`)
   }
-  const results = await Promise.allSettled(
-    scorers.map((scorer) =>
-      storeScore(scorer, { agentName: context.agentName, input: run.input, traceId }, run),
-    ),
+  const jobs = runs.flatMap((run) =>
+    scorers.map((scorer) => ({
+      scorer: scorer.name,
+      done: storeScore(
+        scorer,
+        { agentName: context.agentName, input: run.input, traceId, runSpanId: run.runSpanId },
+        run,
+      ),
+    })),
   )
+  const results = await Promise.allSettled(jobs.map((job) => job.done))
   const failed = results.flatMap((result, index) =>
     result.status === 'rejected'
-      ? [{ scorer: scorers[index]?.name ?? 'unknown', reason: String(result.reason) }]
+      ? [{ scorer: jobs[index]?.scorer ?? 'unknown', reason: String(result.reason) }]
       : [],
   )
   for (const failure of failed)
     log.error('a scorer failed on a stored run', { traceId, ...failure })
   return json(failed.length === 0 ? 200 : 502, {
     traceId,
-    scored: scorers.length - failed.length,
+    scored: jobs.length - failed.length,
     failed,
   })
 }
@@ -163,10 +171,12 @@ export async function handleTraces(request: Request, context: TracesRequest): Pr
   const { traceId } = context
   if (traceId === undefined) return list(request, context.agentName, store)
   if (context.score === true) return score(context, traceId)
+  // A trace can hold runs of several agents; this agent's readers see only its own.
   const trace = await store.get(traceId)
-  const run = trace?.spans.find((span) => span.name === 'agent.run')
-  if (trace === undefined || run?.attributes.agent !== context.agentName) {
+  const spans = (trace?.spans ?? []).filter((span) => span.attributes.agent === context.agentName)
+  if (!spans.some((span) => span.name === 'agent.run')) {
     return refuse(404, 'NOT_FOUND', `no stored trace ${traceId} for agent "${context.agentName}"`)
   }
-  return json(200, { traceId, ...trace })
+  const runs = (trace?.runs ?? []).filter((run) => run.agentName === context.agentName)
+  return json(200, { traceId, spans, runs })
 }

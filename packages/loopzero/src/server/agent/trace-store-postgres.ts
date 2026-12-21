@@ -2,7 +2,7 @@
 import type { PoolLike } from '../storage/storage-types.js'
 
 import { checkedPrefix, once } from './postgres-migration.js'
-import { spanOf, spanValues, summaryOf } from './trace-store-sqlite.js'
+import { listSql, listValues, spanOf, spanValues, summaryOf } from './trace-store-sqlite.js'
 import {
   DEFAULT_RETENTION,
   PRUNE_EVERY,
@@ -11,9 +11,12 @@ import {
   type TraceStore,
 } from './trace-store.js'
 
+/** The PostgreSQL types of the listing query's six parameters, in order. */
+const LIST_TYPES = ['text', 'text', 'text', 'bigint', 'bigint', 'int']
+
 export interface PostgresTraceStoreOptions {
   readonly pool: PoolLike
-  /** Default `loopzero`: the tables are `<prefix>_trace_spans` and `<prefix>_trace_runs`. */
+  /** Default `loopzero`: the tables are `<prefix>_trace_spans` and `<prefix>_trace_run_records`. */
   readonly tablePrefix?: string
   /** Default: seven days and 100,000 spans. */
   readonly retention?: TraceRetention
@@ -22,7 +25,7 @@ export interface PostgresTraceStoreOptions {
 export function createPostgresTraceStore(options: PostgresTraceStoreOptions): TraceStore {
   const prefix = checkedPrefix('trace store', options.tablePrefix ?? 'loopzero')
   const spans = `${prefix}_trace_spans`
-  const runs = `${prefix}_trace_runs`
+  const runs = `${prefix}_trace_run_records`
   const retention = { ...DEFAULT_RETENTION, ...options.retention }
   const { pool } = options
   let recorded = 0
@@ -34,7 +37,7 @@ export function createPostgresTraceStore(options: PostgresTraceStoreOptions): Tr
     await pool.query(`CREATE INDEX IF NOT EXISTS ${spans}_ended ON ${spans} (ended_at)`)
     await pool.query(`CREATE INDEX IF NOT EXISTS ${spans}_runs ON ${spans} (name, agent, ended_at)`)
     await pool.query(
-      `CREATE TABLE IF NOT EXISTS ${runs} (trace_id TEXT PRIMARY KEY, run TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS ${runs} (trace_id TEXT NOT NULL, run_span_id TEXT NOT NULL, run TEXT NOT NULL, PRIMARY KEY (trace_id, run_span_id))`,
     )
   })
 
@@ -69,31 +72,17 @@ export function createPostgresTraceStore(options: PostgresTraceStoreOptions): Tr
     async recordRun(traceId, run) {
       await ready()
       await pool.query(
-        `INSERT INTO ${runs} (trace_id, run) VALUES ($1, $2) ON CONFLICT (trace_id) DO UPDATE SET run = EXCLUDED.run`,
-        [traceId, JSON.stringify(run)],
+        `INSERT INTO ${runs} (trace_id, run_span_id, run) VALUES ($1, $2, $3) ON CONFLICT (trace_id, run_span_id) DO UPDATE SET run = EXCLUDED.run`,
+        [traceId, run.runSpanId, JSON.stringify(run)],
       )
     },
     async list(query) {
       await ready()
       const { rows } = await pool.query<Parameters<typeof summaryOf>[0]>(
-        `SELECT r.trace_id, r.agent, r.session_id, r.status, r.started_at, r.ended_at, r.attributes,
-           (SELECT COUNT(*) FROM ${spans} s WHERE s.trace_id = r.trace_id) AS span_count
-         FROM ${spans} r
-         WHERE r.name = 'agent.run' AND r.agent = $1
-           AND ($2::text IS NULL OR r.session_id = $2)
-           AND ($3::text IS NULL OR (CASE WHEN r.status = 'error' THEN 'error' ELSE 'ok' END) = $3)
-           AND ($4::bigint IS NULL OR r.ended_at >= $4) AND ($5::bigint IS NULL OR r.ended_at <= $5)
-         ORDER BY r.ended_at DESC LIMIT $6`,
-        [
-          query.agentName,
-          query.sessionId ?? null,
-          query.status ?? null,
-          query.from ?? null,
-          query.to ?? null,
-          query.limit,
-        ],
+        listSql(spans, (n) => `$${String(n)}::${LIST_TYPES[n - 1] ?? 'text'}`),
+        listValues(query),
       )
-      return rows.map(summaryOf)
+      return rows.flatMap(summaryOf)
     },
     async get(traceId) {
       await ready()
@@ -102,13 +91,13 @@ export function createPostgresTraceStore(options: PostgresTraceStoreOptions): Tr
         [traceId],
       )
       if (found.rows.length === 0) return undefined
-      const run = await pool.query<{ run: string }>(`SELECT run FROM ${runs} WHERE trace_id = $1`, [
-        traceId,
-      ])
-      const row = run.rows.at(0)
+      const records = await pool.query<{ run: string }>(
+        `SELECT run FROM ${runs} WHERE trace_id = $1`,
+        [traceId],
+      )
       return {
         spans: found.rows.map(spanOf),
-        ...(row === undefined ? {} : { run: JSON.parse(row.run) as StoredRunRecord }),
+        runs: records.rows.map((row) => JSON.parse(row.run) as StoredRunRecord),
       }
     },
     async countSpans() {

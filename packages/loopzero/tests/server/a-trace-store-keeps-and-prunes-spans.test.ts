@@ -77,7 +77,7 @@ const HOUR = 3_600_000
 function runSpans(traceId: string, endedAt: number, extra: Partial<StoredSpan> = {}): StoredSpan[] {
   const run: StoredSpan = {
     traceId,
-    spanId: `${traceId.slice(0, 12)}0001`,
+    spanId: RUN(traceId),
     name: 'agent.run',
     startedAt: endedAt - 1000,
     endedAt,
@@ -99,6 +99,8 @@ function runSpans(traceId: string, endedAt: number, extra: Partial<StoredSpan> =
 }
 
 const id = (n: number): string => n.toString(16).padStart(32, '0')
+/** The span id of the run span `runSpans` makes for `traceId`. */
+const RUN = (traceId: string): string => `${traceId.slice(0, 12)}0001`
 
 describe.each(stores)('a trace store %s', (_name, create) => {
   it('gives a trace back as the spans it was given', async () => {
@@ -176,12 +178,68 @@ describe.each(stores)('a trace store %s', (_name, create) => {
     const store = create({ maxAgeMs: HOUR })
     const now = Date.now()
     for (const span of runSpans(id(1), now - 2 * HOUR)) await store.recordSpan(span)
-    const run = { agentName: 'support', input: 'hi', answer: 'hello', toolCalls: [] }
+    const run = {
+      runSpanId: RUN(id(1)),
+      agentName: 'support',
+      input: 'hi',
+      answer: 'hello',
+      toolCalls: [],
+    }
     await store.recordRun(id(1), run)
-    const kept = (await store.get(id(1)))?.run
+    const kept = (await store.get(id(1)))?.runs
 
     await store.prune(now)
 
-    expect([kept, await store.get(id(1))]).toEqual([run, undefined])
+    expect([kept, await store.get(id(1))]).toEqual([[run], undefined])
+  })
+
+  it('keeps one record per run of a trace, and replaces only the record of the same run', async () => {
+    const store = create()
+    for (const span of runSpans(id(1), Date.now())) await store.recordSpan(span)
+    const record = (runSpanId: string, input: string) => ({
+      runSpanId,
+      agentName: 'support',
+      input,
+      answer: 'hello',
+      toolCalls: [],
+    })
+    await store.recordRun(id(1), record(RUN(id(1)), 'first'))
+    await store.recordRun(id(1), record('9'.repeat(16), 'another run'))
+    await store.recordRun(id(1), record(RUN(id(1)), 'first, again'))
+
+    const runs = (await store.get(id(1)))?.runs ?? []
+
+    expect(runs.map((r) => `${r.runSpanId} ${r.input}`).sort((a, b) => a.localeCompare(b))).toEqual(
+      [`${RUN(id(1))} first, again`, `${'9'.repeat(16)} another run`],
+    )
+  })
+})
+
+describe('a trace store on SQLite whose database is locked', () => {
+  it('rejects the write instead of throwing, so a caller that only catches keeps running', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'trace-store-'))
+    dirs.push(dir)
+    const path = join(dir, 'traces.db')
+    const store = createSqliteTraceStore({ path })
+    const { DatabaseSync } = (await import('node:sqlite' as string)) as {
+      DatabaseSync: new (p: string) => { exec(sql: string): void; close(): void }
+    }
+    const holder = new DatabaseSync(path)
+    holder.exec('BEGIN EXCLUSIVE')
+
+    let outcome: string
+    try {
+      outcome = await store.recordSpan(runSpans(id(7), Date.now())[0]).then(
+        () => 'stored',
+        (error: unknown) => `rejected: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    } catch (error) {
+      outcome = `threw: ${error instanceof Error ? error.message : String(error)}`
+    } finally {
+      holder.exec('ROLLBACK')
+      holder.close()
+    }
+
+    expect(outcome).toMatch(/^rejected: .*locked/)
   })
 })

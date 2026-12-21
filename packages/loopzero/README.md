@@ -631,15 +631,15 @@ import { createPostgresTraceStore, setTraceStore } from 'loopzero/server/agent'
 setTraceStore(createPostgresTraceStore({ pool, retention: { maxAgeMs: 7 * 86_400_000, maxSpans: 100_000 } }))
 ```
 
-`createSqliteTraceStore({ path })` keeps them in one file for a single process, and `createInMemoryTraceStore()` until the process stops. A store drops spans older than `maxAgeMs` and, past `maxSpans`, the oldest ones; the defaults are seven days and 100,000 spans (one day and 10,000 in memory). Spans still go to the configured exporter as before.
+`createSqliteTraceStore({ path })` keeps them in one file for a single process, and `createInMemoryTraceStore()` until the process stops. Give the `pg` pool an `error` listener, as `pg` asks of every pool: without one, a dropped database connection ends the process. A store that fails is logged and leaves the run's answer alone. A store drops spans older than `maxAgeMs` and, past `maxSpans`, the oldest ones; the defaults are seven days and 100,000 spans (one day and 10,000 in memory). Spans still go to the configured exporter as before.
 
-A run is kept as its `agent.run` span with the model, tokens and cost, an `agent.model` span for each stretch of time it waits on the model, an `agent.tool` span for each tool call and an `agent.hitl` span for each approval it paused on. Beside them the store keeps the question, the answer and the tool calls, which a scorer reads and the exporter never receives.
+A run is kept as its `agent.run` span with the model, tokens and cost, an `agent.model` span for each stretch of time it waits on the model, an `agent.tool` span for each tool call and an `agent.hitl` span for each approval it paused on. Beside them the store keeps the question, the answer and the tool calls, which a scorer reads and the exporter never receives. A run joins the trace of the `traceparent` its request carries, so one trace can hold several runs; each keeps its own record, listed by its run span.
 
 | Route | What it does |
 | --- | --- |
 | `GET /api/agents/<name>/traces` | Lists the runs, the latest first; `sessionId`, `status` (`ok` or `error`), `from`, `to` (epoch milliseconds) and `limit` filter them |
-| `GET /api/agents/<name>/traces/<traceId>` | Returns one run as its spans and what its scorers read |
-| `POST /api/agents/<name>/traces/<traceId>/score` | Runs the agent's `feedback.scorers` on a stored run and keeps each score as feedback of that trace |
+| `GET /api/agents/<name>/traces/<traceId>` | Returns the spans of this agent's runs in that trace, and what its scorers read of each run |
+| `POST /api/agents/<name>/traces/<traceId>/score` | Runs the agent's `feedback.scorers` on its stored runs in that trace and keeps each score as feedback of the trace, under the run's span |
 
 The routes exist for an agent that exports `feedback`, and answer only a caller that `feedback.canReadAll` accepts. From a terminal:
 

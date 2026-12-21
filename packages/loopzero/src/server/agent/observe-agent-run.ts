@@ -63,6 +63,11 @@ export interface AgentRunSpanContext {
    * did not (getloopscale/loopzero#385).
    */
   parentSpanId?: string
+  /**
+   * The id the run span takes. A caller that keeps something about the run beside its spans (the
+   * trace store's run record) names the span up front; absent, the run mints one.
+   */
+  runSpanId?: string
 }
 
 /** The chunk fields this reads. Deliberately structural: the wire schema is owned elsewhere. */
@@ -279,6 +284,25 @@ function closeToolSpan(state: RunSpans, adapter: ObservabilityAdapter, chunk: Ob
   if (state.tools.size === 0 && state.model === undefined) openModelSpan(state, adapter)
 }
 
+/** Opens and closes the spans `chunk` marks; answers the failure an `error` chunk reports. */
+function observeChunk(
+  state: RunSpans,
+  adapter: ObservabilityAdapter,
+  observed: ObservedChunk,
+): string | undefined {
+  if (observed.type === 'tool-input-available') openToolSpan(state, adapter, observed)
+  else if (observed.type === 'tool-approval-request') openPauseSpan(state, adapter, observed)
+  else if (observed.type === 'tool-output-available' || observed.type === 'tool-output-error')
+    closeToolSpan(state, adapter, observed)
+  else if (observed.type === 'error') return observed.errorText ?? 'the run reported an error'
+  else if (observed.type === 'finish') {
+    recordTokenUsage(state.run, observed.messageMetadata)
+    recordStopReason(state.run, observed.messageMetadata)
+    recordModel(state.run, observed.messageMetadata)
+  }
+  return undefined
+}
+
 export async function* observeAgentRun<T>(
   chunks: AsyncIterable<T>,
   adapter: ObservabilityAdapter,
@@ -290,7 +314,7 @@ export async function* observeAgentRun<T>(
   // Minted before the run span so the id can be pinned and then named as parent
   // by every tool and pause span below.
   const traceId = context.traceId ?? newTraceId()
-  const runSpanId = newSpanId()
+  const runSpanId = context.runSpanId ?? newSpanId()
   const runContext: SpanContextInput =
     context.traceId !== undefined && context.parentSpanId !== undefined
       ? { traceId, spanId: runSpanId, parentSpanId: context.parentSpanId }
@@ -308,6 +332,7 @@ export async function* observeAgentRun<T>(
   }
   openModelSpan(state, adapter)
   let settled = false
+  let failure: string | undefined
 
   /**
    * Close everything still open. Runs on success, on failure, and on a consumer
@@ -347,21 +372,12 @@ export async function* observeAgentRun<T>(
 
   try {
     for await (const chunk of chunks) {
-      const observed = chunk as ObservedChunk
-
-      if (observed.type === 'tool-input-available') openToolSpan(state, adapter, observed)
-      else if (observed.type === 'tool-approval-request') openPauseSpan(state, adapter, observed)
-      else if (observed.type === 'tool-output-available' || observed.type === 'tool-output-error')
-        closeToolSpan(state, adapter, observed)
-      else if (observed.type === 'finish') {
-        recordTokenUsage(state.run, observed.messageMetadata)
-        recordStopReason(state.run, observed.messageMetadata)
-        recordModel(state.run, observed.messageMetadata)
-      }
-
+      failure ??= observeChunk(state, adapter, chunk as ObservedChunk)
       yield chunk
     }
-    closeAll('ok')
+    // A run that reported an error in its stream ended there, even though the stream closed cleanly.
+    if (failure === undefined) closeAll('ok')
+    else closeAll('error', failure)
   } catch (error) {
     closeAll('error', error instanceof Error ? error.message : 'unknown error')
     throw error

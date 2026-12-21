@@ -17,6 +17,7 @@ import {
 import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 import { requestTrace } from '../observability/request-trace.js'
+import { newSpanId } from '../observability/trace-context-propagation.js'
 
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import { getApprovalRegistry } from './approval-registry.js'
@@ -198,11 +199,16 @@ export function makeThreadStartRun(
       // attribute took a second pass to converge (getloopscale/loopzero#406): it was
       // `source`, so this route labelled every span `agent "chat"` while the plain
       // route labelled its own with a file path.
-      yield* scoreServedRun(observeServedRun(stream, { agentName, sessionId, request }), {
-        feedback: readAgentFeedback(mod),
-        agentName,
-        input: message,
-        traceId: requestTrace(request).traceId,
-      })
+      const runSpanId = newSpanId()
+      yield* scoreServedRun(
+        observeServedRun(stream, { agentName, sessionId, request, runSpanId }),
+        {
+          feedback: readAgentFeedback(mod),
+          agentName,
+          input: message,
+          traceId: requestTrace(request).traceId,
+          runSpanId,
+        },
+      )
     })()
 }

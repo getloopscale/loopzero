@@ -10,6 +10,8 @@ import {
   PRUNE_EVERY,
   type StoredRunRecord,
   type StoredSpan,
+  summaryOfRun,
+  type TraceQuery,
   type TraceRetention,
   type TraceStore,
   type TraceSummary,
@@ -39,7 +41,12 @@ function openDatabase(path: string): SqliteDatabase {
         'Use Node 22.19 or newer, createInMemoryTraceStore, or createPostgresTraceStore.',
     )
   }
-  return new DatabaseSync(path)
+  try {
+    return new DatabaseSync(path)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(`createSqliteTraceStore could not open "${path}": ${reason}`, { cause: error })
+  }
 }
 
 export interface SqliteTraceStoreOptions {
@@ -62,16 +69,7 @@ interface SpanRow {
   attributes: string
 }
 
-interface SummaryRow {
-  trace_id: string
-  agent: string
-  session_id: string | null
-  status: string
-  started_at: number | string
-  ended_at: number | string
-  attributes: string
-  span_count: number | string
-}
+type SummaryRow = SpanRow & { span_count: number | string }
 
 export function spanOf(row: SpanRow): StoredSpan {
   return {
@@ -87,24 +85,35 @@ export function spanOf(row: SpanRow): StoredSpan {
   }
 }
 
-export function summaryOf(row: SummaryRow): TraceSummary {
-  const attributes = JSON.parse(row.attributes) as StoredSpan['attributes']
-  const model = attributes['gen_ai.request.model']
-  const cost = attributes['cost.usd']
-  const tokens = attributes['tokens.total']
-  return {
-    traceId: row.trace_id,
-    agentName: row.agent,
-    ...(row.session_id === null ? {} : { sessionId: row.session_id }),
-    status: row.status === 'error' ? 'error' : 'ok',
-    startedAt: Number(row.started_at),
-    endedAt: Number(row.ended_at),
-    durationMs: Number(row.ended_at) - Number(row.started_at),
-    spanCount: Number(row.span_count),
-    ...(typeof model === 'string' ? { model } : {}),
-    ...(typeof cost === 'number' ? { costUsd: cost } : {}),
-    ...(typeof tokens === 'number' ? { totalTokens: tokens } : {}),
-  }
+/** A run in a listing, from its run span row and the count of spans under it. */
+export function summaryOf(row: SummaryRow): TraceSummary[] {
+  const summary = summaryOfRun(spanOf(row), Number(row.span_count))
+  return summary === undefined ? [] : [summary]
+}
+
+/** The listing query, with `$n` placeholders; `spans` is the span table. */
+export function listSql(spans: string, placeholder: (n: number) => string): string {
+  const p = placeholder
+  return `SELECT r.*, (SELECT COUNT(*) FROM ${spans} s WHERE s.trace_id = r.trace_id
+       AND (s.span_id = r.span_id OR s.parent_span_id = r.span_id)) AS span_count
+     FROM ${spans} r
+     WHERE r.name = 'agent.run' AND r.agent = ${p(1)}
+       AND (${p(2)} IS NULL OR r.session_id = ${p(2)})
+       AND (${p(3)} IS NULL OR (CASE WHEN r.status = 'error' THEN 'error' ELSE 'ok' END) = ${p(3)})
+       AND (${p(4)} IS NULL OR r.ended_at >= ${p(4)}) AND (${p(5)} IS NULL OR r.ended_at <= ${p(5)})
+     ORDER BY r.ended_at DESC LIMIT ${p(6)}`
+}
+
+/** The values of a listing query, in placeholder order. */
+export function listValues(query: TraceQuery): unknown[] {
+  return [
+    query.agentName,
+    query.sessionId ?? null,
+    query.status ?? null,
+    query.from ?? null,
+    query.to ?? null,
+    query.limit,
+  ]
 }
 
 /** The column values of `span`, in the order the insert names them. */
@@ -141,12 +150,16 @@ export function createSqliteTraceStore(options: SqliteTraceStoreOptions): TraceS
     PRIMARY KEY (trace_id, span_id))`)
   db.exec('CREATE INDEX IF NOT EXISTS trace_spans_ended ON trace_spans (ended_at)')
   db.exec('CREATE INDEX IF NOT EXISTS trace_spans_runs ON trace_spans (name, agent, ended_at)')
-  db.exec('CREATE TABLE IF NOT EXISTS trace_runs (trace_id TEXT PRIMARY KEY, run TEXT NOT NULL)')
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS trace_run_records (trace_id TEXT NOT NULL, run_span_id TEXT NOT NULL, run TEXT NOT NULL, PRIMARY KEY (trace_id, run_span_id))',
+  )
 
   const insertSpan = db.prepare(
     `INSERT OR REPLACE INTO trace_spans (${SPAN_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
-  const insertRun = db.prepare('INSERT OR REPLACE INTO trace_runs (trace_id, run) VALUES (?, ?)')
+  const insertRun = db.prepare(
+    'INSERT OR REPLACE INTO trace_run_records (trace_id, run_span_id, run) VALUES (?, ?, ?)',
+  )
   let recorded = 0
 
   const prune = (now = Date.now()): number => {
@@ -162,67 +175,56 @@ export function createSqliteTraceStore(options: SqliteTraceStoreOptions): TraceS
         .run(retention.maxSpans).changes,
     )
     db.exec(
-      'DELETE FROM trace_runs WHERE trace_id NOT IN (SELECT DISTINCT trace_id FROM trace_spans)',
+      'DELETE FROM trace_run_records WHERE trace_id NOT IN (SELECT DISTINCT trace_id FROM trace_spans)',
     )
     return removed
   }
 
+  // Every method is async: `node:sqlite` throws (a locked file, a full disk), and a store must
+  // reject so a caller that catches the promise keeps serving the run.
   return {
-    recordSpan(span) {
+    async recordSpan(span) {
+      await Promise.resolve()
       insertSpan.run(...spanValues(span))
       recorded += 1
       if (recorded % PRUNE_EVERY === 0) prune()
-      return Promise.resolve()
     },
-    recordRun(traceId, run) {
-      insertRun.run(traceId, JSON.stringify(run))
-      return Promise.resolve()
+    async recordRun(traceId, run) {
+      await Promise.resolve()
+      insertRun.run(traceId, run.runSpanId, JSON.stringify(run))
     },
-    list(query) {
+    async list(query) {
+      await Promise.resolve()
       const rows = db
-        .prepare(
-          `SELECT r.trace_id, r.agent, r.session_id, r.status, r.started_at, r.ended_at, r.attributes,
-             (SELECT COUNT(*) FROM trace_spans s WHERE s.trace_id = r.trace_id) AS span_count
-           FROM trace_spans r
-           WHERE r.name = 'agent.run' AND r.agent = ?
-             AND (? IS NULL OR r.session_id = ?)
-             AND (? IS NULL OR (CASE WHEN r.status = 'error' THEN 'error' ELSE 'ok' END) = ?)
-             AND (? IS NULL OR r.ended_at >= ?) AND (? IS NULL OR r.ended_at <= ?)
-           ORDER BY r.ended_at DESC LIMIT ?`,
-        )
+        .prepare(listSql('trace_spans', () => '?'))
         .all(
-          query.agentName,
-          query.sessionId ?? null,
-          query.sessionId ?? null,
-          query.status ?? null,
-          query.status ?? null,
-          query.from ?? null,
-          query.from ?? null,
-          query.to ?? null,
-          query.to ?? null,
-          query.limit,
+          ...listValues(query).flatMap((value, index) =>
+            index === 0 || index === 5 ? [value] : [value, value],
+          ),
         ) as SummaryRow[]
-      return Promise.resolve(rows.map(summaryOf))
+      return rows.flatMap(summaryOf)
     },
-    get(traceId) {
+    async get(traceId) {
+      await Promise.resolve()
       const spans = (
         db
           .prepare('SELECT * FROM trace_spans WHERE trace_id = ? ORDER BY started_at')
           .all(traceId) as SpanRow[]
       ).map(spanOf)
-      if (spans.length === 0) return Promise.resolve(undefined)
-      const row = db.prepare('SELECT run FROM trace_runs WHERE trace_id = ?').get(traceId) as
-        | { run: string }
-        | undefined
-      return Promise.resolve({
-        spans,
-        ...(row === undefined ? {} : { run: JSON.parse(row.run) as StoredRunRecord }),
-      })
+      if (spans.length === 0) return undefined
+      const rows = db
+        .prepare('SELECT run FROM trace_run_records WHERE trace_id = ?')
+        .all(traceId) as { run: string }[]
+      return { spans, runs: rows.map((row) => JSON.parse(row.run) as StoredRunRecord) }
     },
-    countSpans() {
+    async countSpans() {
+      await Promise.resolve()
       const row = db.prepare('SELECT COUNT(*) AS n FROM trace_spans').get() as { n: number }
-      return Promise.resolve(row.n)
+      return row.n
     },
-    prune: (now) => Promise.resolve(prune(now)),
+    async prune(now) {
+      await Promise.resolve()
+      return prune(now)
+    },
   }
 }

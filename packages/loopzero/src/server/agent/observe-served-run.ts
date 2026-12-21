@@ -65,6 +65,8 @@ export interface ServedRunObservation {
   readonly agentName: string
   /** The thread/session id, when the route has one. */
   readonly sessionId?: string
+  /** The id the run span takes, when the route keeps something about the run under it. */
+  readonly runSpanId?: string
   /**
    * The request that started the run. Its `traceparent`, when it carries a valid
    * one, is what the run's spans join.
@@ -95,6 +97,7 @@ export function observeServedRun<T>(
   const trace = requestTrace(options.request)
   const context: AgentRunSpanContext = { agent: options.agentName, traceId: trace.traceId }
   if (options.sessionId !== undefined) context.sessionId = options.sessionId
+  if (options.runSpanId !== undefined) context.runSpanId = options.runSpanId
 
   // Under the span this process opened for the request when there is one; otherwise under the
   // caller's, which is the pre-existing behaviour for a traced request that reached a route with no

@@ -72,13 +72,16 @@ function recordedSpan(
         ...(statusMessage === undefined ? {} : { statusMessage }),
         attributes: { ...kept },
       }
-      store.recordSpan(span).catch((error: unknown) => {
-        log.error('the trace store refused a span, so this run is kept without it', {
-          traceId: span.traceId,
-          span: name,
-          reason: error instanceof Error ? error.message : String(error),
+      // Called inside a promise, so a store that throws instead of rejecting cannot end the run.
+      void Promise.resolve()
+        .then(() => store.recordSpan(span))
+        .catch((error: unknown) => {
+          log.error('the trace store refused a span, so this run is kept without it', {
+            traceId: span.traceId,
+            span: name,
+            reason: error instanceof Error ? error.message : String(error),
+          })
         })
-      })
     },
   }
 }

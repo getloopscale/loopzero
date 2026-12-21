@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: a run whose stream reported an error, such as a model that answered 500, ended its `agent.run` span `ok`, in the exporter and in the trace store. It now ends `error` with the error text. (#187)
+- `loopzero`: a trace store that threw instead of rejecting, as the SQLite store did on a locked file, cut the run's answer off with no log. The SQLite store now rejects, and the server calls every store inside a promise and logs its failures. (#188)
 - `loopzero`: the A2A route answers a client of another framework under the default CSRF mode. It asked every request for the `X-LoopZero-Action` header, which an A2A client does not send, so `loopzero start` refused the official `@a2a-js/sdk` client with 403. The check now applies to requests that carry an `Origin`, a `Sec-Fetch-Site` or a cookie, so a cross-site browser request without the header is still refused. (#180)
 - `loopzero`: every agent route answers a caller the app could not resolve instead of rejecting the handler's promise: `401 AUTH_REQUIRED` for a credential `server/context.ts` rejected, `500 IDENTITY_UNAVAILABLE` when it failed. This covers the approve route, the run route's outage case, and the feedback and MCP routes of an agent whose policy is `'public'`; a `node:http` host that did not catch the rejection stopped on such a request. (#179, #181)
 - `loopzero-agents`: an error thrown by a turn's event source, rather than sent as an `error` event, is logged on the server with its stack, and a refused send thrown that way is logged as one warning. (#178)
@@ -41,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- `loopzero`: a run sent under another run's `traceparent` replaced that run's stored question and answer in the trace store, and its spans were counted into the other run. A run record now belongs to its run span (`StoredTrace.runs`, `StoredRunRecord.runSpanId`, `TraceSummary.runSpanId`), and an agent's trace routes return only that agent's spans and records. (#186)
 - `loopzero`: on the A2A route, two callers that sent the same `contextId` shared one conversation: the second read the first one's history, tool results included, and wrote into it. A context's turns now run in a session derived from the caller and the context, and the client's `contextId` no longer reaches session storage as it is. Callers the app does not identify still share one scope, as the README now says. (#185)
 
 ## [loopzero-agents 0.11.0, create-loopzero 0.5.2, loopzero 0.14.1] - 2026-12-19

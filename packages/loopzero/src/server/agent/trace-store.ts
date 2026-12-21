@@ -21,8 +21,14 @@ export interface StoredSpan {
   readonly attributes: Readonly<Record<string, string | number | boolean>>
 }
 
-/** What a scorer reads about a run: the question, the answer and the tool calls. */
+/**
+ * What a scorer reads about a run: the question, the answer and the tool calls. A trace can hold
+ * several runs (a caller's `traceparent` puts every run it sends under one trace), so a record
+ * belongs to its run span, and a later run never replaces an earlier one's record.
+ */
 export interface StoredRunRecord {
+  /** The `agent.run` span of the run. */
+  readonly runSpanId: string
   readonly agentName: string
   readonly input: string
   readonly answer: string
@@ -37,12 +43,14 @@ export interface StoredRunRecord {
 /** One run in a listing, read from its `agent.run` span. */
 export interface TraceSummary {
   readonly traceId: string
+  readonly runSpanId: string
   readonly agentName: string
   readonly sessionId?: string
   readonly status: 'ok' | 'error'
   readonly startedAt: number
   readonly endedAt: number
   readonly durationMs: number
+  /** The run span and the spans directly under it. */
   readonly spanCount: number
   readonly model?: string
   readonly costUsd?: number
@@ -70,7 +78,8 @@ export interface TraceRetention {
 
 export interface StoredTrace {
   readonly spans: readonly StoredSpan[]
-  readonly run?: StoredRunRecord
+  /** The records of the runs in this trace that finished with an answer. */
+  readonly runs: readonly StoredRunRecord[]
 }
 
 export interface TraceStore {
@@ -93,11 +102,20 @@ export const DEFAULT_RETENTION: Required<TraceRetention> = {
 /** A store prunes itself once every this many spans it records. */
 export const PRUNE_EVERY = 64
 
-/** The summary of a trace from its spans, or `undefined` when it has no `agent.run` span. */
-function summarize(traceId: string, spans: readonly StoredSpan[]): TraceSummary | undefined {
-  const run = spans.find((span) => span.name === 'agent.run')
-  const agentName = run?.attributes.agent
-  if (run === undefined || typeof agentName !== 'string') return undefined
+/** One summary for each `agent.run` span of a trace. */
+function summarize(spans: readonly StoredSpan[]): TraceSummary[] {
+  return spans.flatMap((span) => {
+    if (span.name !== 'agent.run') return []
+    const children = spans.filter((child) => child.parentSpanId === span.spanId).length
+    const summary = summaryOfRun(span, 1 + children)
+    return summary === undefined ? [] : [summary]
+  })
+}
+
+/** A run in a listing, from its run span; `undefined` for a run span that names no agent. */
+export function summaryOfRun(run: StoredSpan, spanCount: number): TraceSummary | undefined {
+  const agentName = run.attributes.agent
+  if (typeof agentName !== 'string') return undefined
   const { attributes } = run
   const text = (key: string): string | undefined => {
     const value = attributes[key]
@@ -112,14 +130,15 @@ function summarize(traceId: string, spans: readonly StoredSpan[]): TraceSummary 
   const costUsd = count('cost.usd')
   const totalTokens = count('tokens.total')
   return {
-    traceId,
+    traceId: run.traceId,
+    runSpanId: run.spanId,
     agentName,
     ...(sessionId === undefined ? {} : { sessionId }),
     status: run.status === 'error' ? 'error' : 'ok',
     startedAt: run.startedAt,
     endedAt: run.endedAt,
     durationMs: run.endedAt - run.startedAt,
-    spanCount: spans.length,
+    spanCount,
     ...(model === undefined ? {} : { model }),
     ...(costUsd === undefined ? {} : { costUsd }),
     ...(totalTokens === undefined ? {} : { totalTokens }),
@@ -145,7 +164,12 @@ export interface InMemoryTraceStoreOptions {
 /** Traces in the memory of this process, gone with it. */
 export function createInMemoryTraceStore(options: InMemoryTraceStoreOptions = {}): TraceStore {
   const retention = { maxAgeMs: 24 * 3_600_000, maxSpans: 10_000, ...options.retention }
-  const traces = new Map<string, { spans: StoredSpan[]; run?: StoredRunRecord }>()
+  const traces = new Map<string, { spans: StoredSpan[]; runs: Map<string, StoredRunRecord> }>()
+  const traceOf = (traceId: string) => {
+    const trace = traces.get(traceId) ?? { spans: [], runs: new Map<string, StoredRunRecord>() }
+    traces.set(traceId, trace)
+    return trace
+  }
   let recorded = 0
   let size = 0
 
@@ -162,7 +186,7 @@ export function createInMemoryTraceStore(options: InMemoryTraceStoreOptions = {}
     for (const [traceId, trace] of traces) {
       const spans = trace.spans.filter((span) => kept.has(span))
       removed += trace.spans.length - spans.length
-      if (spans.length === 0) traces.delete(traceId)
+      if (spans.length === 0 && trace.spans.length > 0) traces.delete(traceId)
       else trace.spans = spans
     }
     size -= removed
@@ -171,25 +195,21 @@ export function createInMemoryTraceStore(options: InMemoryTraceStoreOptions = {}
 
   return {
     recordSpan(span) {
-      const trace = traces.get(span.traceId) ?? { spans: [] }
-      trace.spans.push(span)
-      traces.set(span.traceId, trace)
+      traceOf(span.traceId).spans.push(span)
       size += 1
       recorded += 1
       if (recorded % PRUNE_EVERY === 0) prune()
       return Promise.resolve()
     },
     recordRun(traceId, run) {
-      // The run may arrive before the last span of its trace; `get` answers only once a span is in.
-      traces.set(traceId, { ...(traces.get(traceId) ?? { spans: [] }), run })
+      // The record may arrive before the run's last span; `get` answers only once a span is in.
+      traceOf(traceId).runs.set(run.runSpanId, run)
       return Promise.resolve()
     },
     list(query) {
-      const found = [...traces.entries()]
-        .map(([traceId, trace]) => summarize(traceId, trace.spans))
-        .filter(
-          (summary): summary is TraceSummary => summary !== undefined && matches(summary, query),
-        )
+      const found = [...traces.values()]
+        .flatMap((trace) => summarize(trace.spans))
+        .filter((summary) => matches(summary, query))
         .sort((a, b) => b.endedAt - a.endedAt)
         .slice(0, query.limit)
       return Promise.resolve(found)
@@ -199,7 +219,7 @@ export function createInMemoryTraceStore(options: InMemoryTraceStoreOptions = {}
       return Promise.resolve(
         trace === undefined || trace.spans.length === 0
           ? undefined
-          : { spans: [...trace.spans], ...(trace.run === undefined ? {} : { run: trace.run }) },
+          : { spans: [...trace.spans], runs: [...trace.runs.values()] },
       )
     },
     countSpans: () => Promise.resolve(size),

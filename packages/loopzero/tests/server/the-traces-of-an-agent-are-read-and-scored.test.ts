@@ -63,7 +63,20 @@ beforeEach(async () => {
   await store.recordSpan(span('agent.model', '2'.repeat(16), 10, RUN))
   await store.recordSpan(span('agent.tool', '3'.repeat(16), 200, RUN))
   await store.recordSpan(span('agent.model', '4'.repeat(16), 400, RUN))
+  // Another agent's run under the same trace, as a shared traceparent produces.
+  await store.recordSpan({
+    ...span('agent.run', '5'.repeat(16), 600),
+    attributes: { agent: 'billing', sessionId: 's-9' },
+  })
   await store.recordRun(TRACE, {
+    runSpanId: '5'.repeat(16),
+    agentName: 'billing',
+    input: 'not yours',
+    answer: 'Your order shipped too.',
+    toolCalls: [],
+  })
+  await store.recordRun(TRACE, {
+    runSpanId: RUN,
     agentName: 'support',
     input: 'where is order 7?',
     answer: 'Your order shipped.',
@@ -129,12 +142,13 @@ describe('the trace routes of an agent', () => {
 
   it('open one trace as its spans and the run a scorer reads', async () => {
     const res = await call('lead', 'GET', `/traces/${TRACE}`)
-    const body = (await res.json()) as { spans: StoredSpan[]; run: { answer: string } }
+    const body = (await res.json()) as { spans: StoredSpan[]; runs: { answer: string }[] }
 
-    expect([res.status, body.spans.length, body.run.answer]).toEqual([
+    // Only this agent's run: the billing run under the same trace stays out.
+    expect([res.status, body.spans.length, body.runs.map((r) => r.answer)]).toEqual([
       200,
       4,
-      'Your order shipped.',
+      ['Your order shipped.'],
     ])
   })
 

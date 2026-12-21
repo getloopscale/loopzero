@@ -19,6 +19,7 @@ import type { AgentRunLeases } from 'loopzero-sdk'
 
 import type { RoutePolicy } from '../../core/contracts/route-policy.js'
 import { requestTrace } from '../observability/request-trace.js'
+import { newSpanId } from '../observability/trace-context-propagation.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
 import {
@@ -431,9 +432,16 @@ async function serveAgentTurn(
   // LABEL, which arrives from here: this call used to pass `source`, so every
   // span of every run on this route carried the module's absolute path
   // (getloopscale/loopzero#406).
+  // Named here so the run span and the run record the trace store keeps share one id.
+  const runSpanId = newSpanId()
   return durableUiMessageStreamResponse(
     scoreServedRun(
-      observeServedRun(stream, { agentName: identity, sessionId: input.sessionId, request }),
+      observeServedRun(stream, {
+        agentName: identity,
+        sessionId: input.sessionId,
+        request,
+        runSpanId,
+      }),
       {
         // A continuation carries no question, and a score of an answer alone would mislead.
         feedback: continuation === undefined ? feedback : undefined,
@@ -441,6 +449,7 @@ async function serveAgentTurn(
         input: input.message,
         traceId,
         keepRun: continuation === undefined,
+        runSpanId,
       },
     ),
     { runId, traceId, cache: getRunEventCache() },
