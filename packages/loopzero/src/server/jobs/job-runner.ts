@@ -30,8 +30,8 @@ import { createHandlerQueue } from './queue-client.js'
  *
  * `tick()` runs one dequeue+dispatch cycle and returns when all leases
  * have been ack'd or nack'd. `createJobWorker` (`job-worker.ts`) is the loop
- * around it, with idle polling and error backoff; `loopzero start` and
- * `loopzero dev` run one.
+ * around `lease()` and `run()`, with a bound on the runs in flight, idle
+ * polling and error backoff; `loopzero start` and `loopzero dev` run one.
  *
  * EC-6 (trace continuity edge): when a lease has no traceparent OR a
  * malformed one, the handler still gets a valid traceId (generated) —
@@ -253,12 +253,32 @@ async function settleFailure(
   }
 }
 
+/** What a dequeue asks for: how many leases at most, and for how long each holds its job. */
+export interface JobLeaseRequest {
+  batchSize?: number
+  lockSeconds?: number
+}
+
 export interface JobRunner {
   /**
-   * Run one dequeue+dispatch cycle. Once `stopping` aborts, a job with `handOffOnShutdown` is
-   * aborted and handed to another worker, and jobs leased and not started are given back.
+   * Run one dequeue+dispatch cycle: lease up to `batchSize` jobs and run them one after the other.
+   * Once `stopping` aborts, a job with `handOffOnShutdown` is aborted and handed to another
+   * worker, and jobs leased and not started are given back. A job late in the batch waits for the
+   * ones before it while its lease runs, so `createJobWorker` leases and runs through `lease` and
+   * `run` instead.
    */
-  tick(opts?: { batchSize?: number; lockSeconds?: number; stopping?: AbortSignal }): Promise<number>
+  tick(opts?: JobLeaseRequest & { stopping?: AbortSignal }): Promise<number>
+  /**
+   * Lease up to `batchSize` jobs and report the jobs whose lease expired on their last attempt.
+   * Each lease holds for `lockSeconds`, so lease only what is about to `run`.
+   */
+  lease(opts?: JobLeaseRequest): Promise<JobLease[]>
+  /**
+   * Run one leased job to its outcome (ack, nack or hand-back). Leases are independent: each has
+   * its own watch and renewal, so several may run at once. A lease taken once `stopping` aborted
+   * is given back unstarted. Rejects only when the outcome could not be written.
+   */
+  run(lease: JobLease, opts?: { lockSeconds?: number; stopping?: AbortSignal }): Promise<void>
 }
 
 export function createJobRunner(
@@ -346,33 +366,42 @@ export function createJobRunner(
     await settleFailure(backend, def, lease, failure)
   }
 
-  return {
-    async tick(opts) {
-      const lockSeconds = opts?.lockSeconds ?? 30
-      const expired: JobExpiredOnLastLease[] = []
-      const leases = await backend.dequeue({
-        batchSize: opts?.batchSize ?? 10,
-        lockSeconds,
-        maxAttemptsByName,
-        ...(batching ? { batchByName } : {}),
-        onExpiredLastLease: (job) => expired.push(job),
+  const lease = async (opts?: JobLeaseRequest): Promise<JobLease[]> => {
+    const expired: JobExpiredOnLastLease[] = []
+    const leases = await backend.dequeue({
+      batchSize: opts?.batchSize ?? 10,
+      lockSeconds: opts?.lockSeconds ?? 30,
+      maxAttemptsByName,
+      ...(batching ? { batchByName } : {}),
+      onExpiredLastLease: (job) => expired.push(job),
+    })
+    for (const job of expired) {
+      await reportFailure(byName.get(job.name), {
+        jobId: job.jobId,
+        name: job.name,
+        input: job.input,
+        attempt: job.attempts,
+        error: job.error,
+        reason: 'lease_expired',
       })
-      for (const job of expired) {
-        await reportFailure(byName.get(job.name), {
-          jobId: job.jobId,
-          name: job.name,
-          input: job.input,
-          attempt: job.attempts,
-          error: job.error,
-          reason: 'lease_expired',
-        })
-      }
-      // Process leases sequentially — caller controls concurrency via
-      // batchSize and tick frequency.
-      for (const lease of leases) {
-        if (opts?.stopping?.aborted) await handBack(backend, lease, byName.get(lease.name))
-        else await runOne(lease, lockSeconds, opts?.stopping)
-      }
+    }
+    return leases
+  }
+
+  const run: JobRunner['run'] = async (leased, opts) => {
+    if (opts?.stopping?.aborted) {
+      await handBack(backend, leased, byName.get(leased.name))
+      return
+    }
+    await runOne(leased, opts?.lockSeconds ?? 30, opts?.stopping)
+  }
+
+  return {
+    lease,
+    run,
+    async tick(opts) {
+      const leases = await lease(opts)
+      for (const leased of leases) await run(leased, opts)
       return leases.length
     },
   }

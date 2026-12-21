@@ -157,6 +157,7 @@ export function startJobWorker(
   const worker = createJobWorker(createJobRunner(backend, definitions), {
     pollIntervalMs: options?.pollIntervalMs,
     batchSize: options?.batchSize,
+    concurrency: options?.concurrency,
     lockSeconds: options?.lockSeconds,
   })
   worker.start()

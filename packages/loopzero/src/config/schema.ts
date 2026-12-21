@@ -351,12 +351,19 @@ export const loopZeroConfigSchema = z
             enabled: z.boolean().default(true),
             /** Wait after a poll that found no job. */
             pollIntervalMs: z.number().int().positive().default(1000),
-            /** Jobs leased per poll. */
+            /** Most jobs leased per poll, never more than the free slots of `concurrency`. */
             batchSize: z.number().int().positive().default(10),
+            /**
+             * How many jobs run at once in this process (getloopscale/loopzero#137). Default 1: one
+             * at a time, because a handler written for that may share in-process state or need the
+             * whole machine. Raise it so a short job does not wait behind a long one, once every
+             * handler is safe to run beside any other.
+             */
+            concurrency: z.number().int().positive().default(1),
             /** Lease duration per job; a job still running after it can be leased again. */
             lockSeconds: z.number().int().positive().default(30),
             /**
-             * How long SIGTERM waits for the job in progress to finish before `loopzero start`
+             * How long SIGTERM waits for the jobs in progress to finish before `loopzero start`
              * closes its storage and exits (getloopscale/loopzero#1292). Raise it for jobs that run
              * longer than 20 seconds, and give the process manager a longer grace period too
              * (systemd `TimeoutStopSec`, Kubernetes `terminationGracePeriodSeconds`).

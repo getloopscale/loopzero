@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { defineJob } from '../../packages/loopzero/src/server/jobs/define-job.js'
+import type { JobLease } from '../../packages/loopzero/src/server/jobs/job-backend.js'
 import { InMemoryJobBackend } from '../../packages/loopzero/src/server/jobs/job-backend-memory.js'
 import {
   createJobRunner,
@@ -55,24 +56,32 @@ describe('createJobWorker', () => {
     expect(ran).toEqual([{ n: 1 }])
   })
 
-  it('stop waits for the job in hand, then ticks no more', async () => {
+  it('stop waits for the job in hand, then leases no more', async () => {
     let release!: () => void
     const finished: string[] = []
-    const ticks = { count: 0 }
+    const polls = { count: 0 }
+    const lease: JobLease = {
+      jobId: 'job-1',
+      name: 'job',
+      input: {},
+      attempts: 1,
+      maxAttempts: 1,
+      lockExpiresAt: new Date(Date.now() + 30_000),
+    }
     const runner: JobRunner = {
-      tick: async () => {
-        ticks.count++
-        if (ticks.count === 1) {
-          await new Promise<void>((r) => (release = r))
-          finished.push('job')
-          return 1
-        }
-        return 0
+      tick: () => Promise.reject(new Error('the worker does not call tick')),
+      lease: () => {
+        polls.count++
+        return Promise.resolve(polls.count === 1 ? [lease] : [])
+      },
+      run: async () => {
+        await new Promise<void>((r) => (release = r))
+        finished.push('job')
       },
     }
     worker = createJobWorker(runner, { pollIntervalMs: 10 })
     worker.start()
-    await until(() => ticks.count === 1)
+    await until(() => finished.length === 0 && release !== undefined)
     const stopped = worker.stop()
     let resolved = false
     void stopped.then(() => (resolved = true))
@@ -81,19 +90,21 @@ describe('createJobWorker', () => {
     release()
     await stopped
     expect(finished).toEqual(['job'])
-    const after = ticks.count
+    const after = polls.count
     await new Promise((r) => setTimeout(r, 50))
-    expect(ticks.count).toBe(after)
+    expect(polls.count).toBe(after)
   })
 
-  it('a failing tick is logged and the loop keeps going', async () => {
+  it('a failing poll is logged and the loop keeps going', async () => {
     const error = vi.spyOn(console, 'log').mockImplementation(() => {})
     let calls = 0
     const runner: JobRunner = {
-      tick: () => {
+      tick: () => Promise.reject(new Error('the worker does not call tick')),
+      run: () => Promise.reject(new Error('nothing was leased')),
+      lease: () => {
         calls++
         if (calls === 1) return Promise.reject(new Error('connection refused'))
-        return Promise.resolve(0)
+        return Promise.resolve([])
       },
     }
     worker = createJobWorker(runner, { pollIntervalMs: 5, maxErrorBackoffMs: 20 })
