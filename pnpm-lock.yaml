@@ -775,8 +775,8 @@ importers:
         specifier: 0.18.0
         version: 0.18.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(sqlite-vec@0.1.9)(vitest@4.1.12)(ws@8.23.1)
       loopzero-sdk-tools:
-        specifier: '>=0.8.0 <1.0.0'
-        version: 0.8.0(loopzero-sdk@0.18.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(sqlite-vec@0.1.9)(vitest@4.1.12)(ws@8.23.1))(mammoth@1.13.0)(unpdf@2.2.3)(vitest@4.1.12)(zod@4.6.7)
+        specifier: '>=0.9.0 <1.0.0'
+        version: 0.9.0(loopzero-sdk@0.18.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(sqlite-vec@0.1.9)(vitest@4.1.12)(ws@8.23.1))(mammoth@1.13.0)(unpdf@2.2.3)(vitest@4.1.12)(zod@4.6.7)
       pg:
         specifier: '>=8'
         version: 8.23.0
@@ -7280,8 +7280,8 @@ packages:
       vitest:
         optional: true
 
-  loopzero-sdk-tools@0.8.0:
-    resolution: {integrity: sha512-6thj7fkowOAQc9yMYwJ2MODMfoDktjxDbP5TJuMVBw0wwjf3DGdpuPu9Ov8jqHVkxISVVSvqOHdoQISSUL5ziw==}
+  loopzero-sdk-tools@0.9.0:
+    resolution: {integrity: sha512-cvl97Ow9WSdFQL/d1UkYC+MWKTQdQHA6+tVUx50K6yFTX6Q8qNM3BNRpfcACBjJvppWK02oBYDtLLjeK83ZIlw==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@mozilla/readability': ^0.6.0
@@ -16137,7 +16137,7 @@ snapshots:
       unpdf: 2.2.3
       vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.3)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@25.0.1)(msw@2.14.6(@types/node@22.20.3)(typescript@5.9.3))(vite@7.3.8(@types/node@22.20.3)(jiti@2.7.0)(lightningcss@1.32.0)(tsx@4.22.4)(yaml@2.9.0))
 
-  loopzero-sdk-tools@0.8.0(loopzero-sdk@0.18.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(sqlite-vec@0.1.9)(vitest@4.1.12)(ws@8.23.1))(mammoth@1.13.0)(unpdf@2.2.3)(vitest@4.1.12)(zod@4.6.7):
+  loopzero-sdk-tools@0.9.0(loopzero-sdk@0.18.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(sqlite-vec@0.1.9)(vitest@4.1.12)(ws@8.23.1))(mammoth@1.13.0)(unpdf@2.2.3)(vitest@4.1.12)(zod@4.6.7):
     dependencies:
       loopzero-sdk: 0.18.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(sqlite-vec@0.1.9)(vitest@4.1.12)(ws@8.23.1)
       zod: 4.6.7

@@ -156,6 +156,20 @@ export {
   xwdToPng,
 } from 'loopzero-sdk-tools/computer'
 export type { CreateComputerToolOptions, XwdHeader } from 'loopzero-sdk-tools/computer'
+export {
+  createFirecrawlCrawlTool,
+  createFirecrawlScrapeTool,
+  FIRECRAWL_MAX_CRAWL_LIMIT,
+  FirecrawlApiError,
+  isFirecrawlApiError,
+} from 'loopzero-sdk-tools/firecrawl'
+export type {
+  CreateFirecrawlCrawlToolOptions,
+  CreateFirecrawlScrapeToolOptions,
+  FirecrawlErrorCode,
+} from 'loopzero-sdk-tools/firecrawl'
+export { createFirecrawlWebSearchAdapter } from 'loopzero-sdk-tools/web-search-adapters'
+export type { CreateFirecrawlWebSearchAdapterOptions } from 'loopzero-sdk-tools/web-search-adapters'
 
 // The 24th factory, and the only one implemented on this side of the seam.
 //
