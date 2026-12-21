@@ -20,6 +20,10 @@ import { resolveBuildOutputForRead } from '../../../config/legacy-build-output.j
 import { loadConfig } from '../../../config/load-config.js'
 import { loadEnv } from '../../../config/load-env.js'
 import { resolvePluginSpecifiers } from '../../../config/resolve-plugin-specifiers.js'
+import {
+  startDurableTurns,
+  type StartedDurableTurns,
+} from '../../../server/agent/agent-run-recovery.js'
 import { initCacheEngineFromConfig } from '../../../server/cache-bootstrap.js'
 import { createCorsHandler } from '../../../server/http/cors.js'
 import { jobBackendFromConfig } from '../../../server/jobs/job-backend-from-config.js'
@@ -146,6 +150,10 @@ export async function startCommand(options: StartOptions): Promise<void> {
     ssrStreamingConfig: config.ssrStreaming,
   })
 
+  // Durable turns are on unless the config says `false`; an app with no agent never loads the SDK.
+  const servedAgents = { agents: cachedAgents, loadModule, projectRoot: cwd }
+  const durable = await startDurableTurns(config.agents?.durableTurns, servedAgents)
+
   const server = createServer(
     createRequestHandler({
       buildCtx: (req, res, requestId, startTime): RequestHandlerCtx => ({
@@ -159,6 +167,7 @@ export async function startCommand(options: StartOptions): Promise<void> {
         cachedRoutes,
         cachedActions,
         cachedAgents,
+        durableTurns: durable?.turns,
         loadModule,
         serverDir,
         projectRoot: cwd,
@@ -244,9 +253,27 @@ export async function startCommand(options: StartOptions): Promise<void> {
     for (const line of background.summaries) console.log(`  ${line}\n`)
   })
 
-  installGracefulShutdown(server, () => background.stop(), {
-    backgroundStopTimeoutMs: config.jobs?.worker.shutdownTimeoutMs,
-  })
+  installShutdown(server, config, durable, background)
   // The drain above only runs if SIGTERM arrives; say so now if process 1 will keep it (#43).
   warnWhenSigtermCannotReachThisProcess()
+}
+
+/**
+ * On SIGTERM: stop the recovery worker, then the background work, while the turns in progress get
+ * up to `drainTimeoutMs` to end.
+ */
+function installShutdown(
+  server: ReturnType<typeof createServer>,
+  config: Awaited<ReturnType<typeof loadConfig>>,
+  durable: StartedDurableTurns | undefined,
+  background: { stop(): Promise<void> },
+): void {
+  const stopWork = async (): Promise<void> => {
+    await durable?.worker.stop()
+    await background.stop()
+  }
+  installGracefulShutdown(server, stopWork, {
+    backgroundStopTimeoutMs: config.jobs?.worker.shutdownTimeoutMs,
+    agentRunsDrainTimeoutMs: durable?.turns.drainTimeoutMs,
+  })
 }

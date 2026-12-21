@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 
 import { appVersionOf } from '../../../config/app-version.js'
 import type { RouteSubject } from '../../../core/contracts/route-policy.js'
+import { durableTurnsFor, type DurableTurns } from '../../../server/agent/agent-run-recovery.js'
 import { isApprovalPath } from '../../../server/agent/approve-agent.js'
 import { mountAgent } from '../../../server/agent/mount-agent.js'
 import { resolveProvider } from '../../../server/agent/provider-resolver.js'
@@ -65,6 +66,8 @@ export interface RequestHandlerCtx {
   cachedRoutes: ServerRouteNode[]
   cachedActions: ActionNode[]
   cachedAgents: AgentNode[]
+  /** Durable turns (`agents.durableTurns`); absent when the config turns them off. */
+  durableTurns: DurableTurns | undefined
   // Runtime infra
   loadModule: LoadModule
   serverDir: string
@@ -321,6 +324,7 @@ export async function tryServeAgent(c: RequestHandlerCtx): Promise<boolean> {
           csrfMode: c.csrfMode,
           projectRoot: c.projectRoot,
           resolveSubject: agentSubjectResolver(c),
+          ...(c.durableTurns !== undefined ? { durableTurns: c.durableTurns } : {}),
         })
         await writeWebResponseToServerResponse(response, c.res)
       },
@@ -412,6 +416,7 @@ async function serveAgentTurn(
         // same value the run's spans are labelled with, so `source` above never reaches telemetry.
         agentName: agent.name,
         resolveSubject,
+        ...durableTurnsFor(c.durableTurns, agent.name),
       })
       await writeWebResponseToServerResponse(response, c.res)
     },

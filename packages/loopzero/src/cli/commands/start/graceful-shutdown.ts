@@ -23,6 +23,30 @@ const DEFAULT_BACKGROUND_STOP_TIMEOUT_MS = 20_000
 export interface GracefulShutdownOptions {
   /** How long to wait for `stopBackgroundWork`. Default `DEFAULT_BACKGROUND_STOP_TIMEOUT_MS`. */
   readonly backgroundStopTimeoutMs?: number
+  /**
+   * With durable turns on: how long the agent turns in progress may run before the process leaves
+   * them to another one. New turns are refused from the signal on; a turn still running at the
+   * deadline keeps its lease unreleased, and the recovery worker of another process continues it
+   * from its last step. Absent ⇒ no wait, as before.
+   */
+  readonly agentRunsDrainTimeoutMs?: number
+}
+
+interface ShutdownSdk {
+  Agent?: { registry?: { evictAll?: () => Promise<void> } }
+  drainAgentRuns?: (options: {
+    timeoutMs: number
+  }) => Promise<{ finished: number; abandoned: number }>
+}
+
+/** Wait for the durable turns in progress, up to `timeoutMs` (see `agentRunsDrainTimeoutMs`). */
+async function drainAgentTurns(sdk: ShutdownSdk | null, timeoutMs: number | undefined) {
+  if (timeoutMs === undefined || sdk?.drainAgentRuns === undefined) return
+  const { finished, abandoned } = await sdk.drainAgentRuns({ timeoutMs })
+  if (finished + abandoned === 0) return
+  console.log(
+    `  [loopzero] agent turns: ${String(finished)} finished, ${String(abandoned)} left for another process`,
+  )
 }
 
 /**
@@ -33,7 +57,10 @@ export interface GracefulShutdownOptions {
 export function installGracefulShutdown(
   server: HttpServer,
   stopBackgroundWork: () => Promise<void> = () => Promise.resolve(),
-  { backgroundStopTimeoutMs = DEFAULT_BACKGROUND_STOP_TIMEOUT_MS }: GracefulShutdownOptions = {},
+  {
+    backgroundStopTimeoutMs = DEFAULT_BACKGROUND_STOP_TIMEOUT_MS,
+    agentRunsDrainTimeoutMs,
+  }: GracefulShutdownOptions = {},
 ): void {
   let shuttingDown = false
   const shutdown = (signal: NodeJS.Signals): void => {
@@ -41,6 +68,16 @@ export function installGracefulShutdown(
     shuttingDown = true
     console.log(`\n  [loopzero] ${signal} received — evicting agents`)
     void (async () => {
+      // Lazy-import SDK only at shutdown time to avoid forcing the dep on
+      // apps that don't use agents at all.
+      const sdk = (await import('loopzero-sdk').catch(() => null)) as ShutdownSdk | null
+      // The drain starts with the background stop, not after it: new turns are refused from now on.
+      const drained = drainAgentTurns(sdk, agentRunsDrainTimeoutMs).catch((err: unknown) => {
+        warnOnce('shutdown.drain_error', {
+          event: 'shutdown.drain_error',
+          message: err instanceof Error ? err.message : String(err),
+        })
+      })
       try {
         // Bounded: a job handler that never returns must not hold the process past the platform's
         // grace period. Its lease expires and another worker takes the job. An app whose jobs run
@@ -55,12 +92,10 @@ export function installGracefulShutdown(
           message: err instanceof Error ? err.message : String(err),
         })
       }
-      // Lazy-import SDK only at shutdown time to avoid forcing the dep on
-      // apps that don't use agents at all.
+      // Evicting aborts a turn, and an aborted turn gives its lease up: the drain ends first, so a
+      // turn past the deadline is left to another process instead of lost.
+      await drained
       try {
-        const sdk = (await import('loopzero-sdk').catch(() => null)) as {
-          Agent?: { registry?: { evictAll?: () => Promise<void> } }
-        } | null
         if (sdk?.Agent?.registry?.evictAll !== undefined) {
           await sdk.Agent.registry.evictAll()
         }

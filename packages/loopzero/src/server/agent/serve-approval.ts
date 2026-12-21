@@ -7,6 +7,7 @@ import type { AgentNode } from '../scan/agent-scan.js'
 import type { CsrfMode } from '../security/csrf.js'
 
 import { readAgentPolicy, type AgentSubjectResolver } from './agent-access.js'
+import { durableTurnsFor, type DurableTurns } from './agent-run-recovery.js'
 import { getApprovalRegistry } from './approval-registry.js'
 import { handleAgentApproval, parseApprovalAgentName } from './approve-agent.js'
 import { makeApprovalResume } from './mount-agent.js'
@@ -18,6 +19,8 @@ export interface ServeApprovalDeps {
   readonly csrfMode: CsrfMode
   readonly projectRoot: string
   readonly resolveSubject: AgentSubjectResolver
+  /** Durable turns: the continuation turn holds the session's lease like any other turn. */
+  readonly durableTurns?: DurableTurns
 }
 
 export async function serveApproval(
@@ -44,6 +47,7 @@ export async function serveApproval(
       projectRoot,
       agentName: agent.name,
       resolveSubject,
+      ...durableTurnsFor(deps.durableTurns, agent.name),
     }),
   })
 }

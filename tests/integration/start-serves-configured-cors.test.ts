@@ -70,6 +70,7 @@ beforeAll(async () => {
         disallowed: undefined,
         rateLimiter: null,
         jobBackend: undefined,
+        durableTurns: undefined,
       }),
       securityHeadersConfig: {},
       corsHandler: createCorsHandler({ origins: ALLOWED, credentials: false, maxAge: 600 }),

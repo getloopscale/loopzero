@@ -15,6 +15,7 @@ import {
   resolveSkillsSettings,
   streamAgentUIMessages,
 } from 'loopzero-agents'
+import type { AgentRunLeases } from 'loopzero-sdk'
 
 import type { RoutePolicy } from '../../core/contracts/route-policy.js'
 import { requestTrace } from '../observability/request-trace.js'
@@ -148,6 +149,20 @@ interface MountAgentOptions {
     }[]
     /** The tool the decisions answer, whose `resumeSchema` checks any `resumeData` first. */
     toolName?: string
+    /**
+     * Continue the turn a stopped process left unfinished in this session, from its last written
+     * step, instead of answering deferred calls. `toolDecisions` is then empty. Sent by the
+     * recovery worker of `loopzero start` (`agent-run-recovery.ts`).
+     */
+    recover?: true
+  }
+  /**
+   * Hold each turn under a lease and write it step by step, so a turn whose process stopped is
+   * continued by the recovery worker. Absent ⇒ a turn is written once, when it ends.
+   */
+  durableTurns?: {
+    readonly leases: AgentRunLeases
+    readonly leaseMs?: number
   }
 }
 
@@ -276,6 +291,7 @@ export async function mountAgent(
     policy,
     resolveSubject,
     continuation,
+    durableTurns,
   }: MountAgentOptions = {},
 ): Promise<Response> {
   // Enforce CSRF BEFORE any work — an agent run spends real LLM tokens, so a cross-origin
@@ -364,7 +380,13 @@ export async function mountAgent(
     ...input,
     hitl,
     ...(onToolSuspended !== undefined ? { onToolSuspended } : {}),
-    ...(continuation !== undefined ? { toolDecisions: continuation.toolDecisions } : {}),
+    ...continuationInput(continuation),
+    ...(durableTurns !== undefined
+      ? {
+          runLeases: durableTurns.leases,
+          ...(durableTurns.leaseMs !== undefined ? { runLeaseMs: durableTurns.leaseMs } : {}),
+        }
+      : {}),
     signal: request.signal,
     ...agentRunLocation(compiled, projectRoot),
   })
@@ -397,6 +419,17 @@ export async function mountAgent(
     }),
     { runId, traceId, cache: getRunEventCache() },
   )
+}
+
+/** What a continuation sends: the answers to deferred calls, or the recovery of a stopped turn. */
+function continuationInput(continuation: MountAgentOptions['continuation']): {
+  toolDecisions?: NonNullable<MountAgentOptions['continuation']>['toolDecisions']
+} & {
+  recoverInterruptedTurn?: true
+} {
+  if (continuation === undefined) return {}
+  if (continuation.recover === true) return { recoverInterruptedTurn: true }
+  return { toolDecisions: continuation.toolDecisions }
 }
 
 /**

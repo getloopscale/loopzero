@@ -18,6 +18,12 @@ const SEND_REFUSALS: ReadonlySet<string> = new Set([
   'tool_decision_unknown',
   'tool_decision_unsupported',
   'tool_resume_data_invalid',
+  // A recovery the SDK refuses (`SendOptions.recoverInterruptedTurn`): another process took the
+  // turn over or finished it, the turn waits for decisions, or this process is shutting down.
+  'agent_run_not_interrupted',
+  'agent_run_deferred',
+  'agent_run_in_progress',
+  'agent_runs_draining',
 ])
 
 export type PeekedResume =

@@ -638,3 +638,27 @@ configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore(
 A gated call is then written to the store and the run ends deferred; `GET /api/agents/<name>/approvals` lists from the store (`scope: 'shared'`), and `POST /api/agents/<name>/approve/<id>` resumes the same session with the decision. An expired record is settled by its `onTimeout`. Instances share approvals only when they share the store directory (and the agent's session storage); with several instances, use `createPostgresApprovalStore({ pool })` (call its `migrate()` at boot) or implement `ApprovalStore` over another database.
 
 The route is not the only way to answer. A chat button, which carries the approval id and reaches your own handler rather than the route, calls `settleApproval(store, approvalId, { approved: true }, resume)`: it takes the record, so a second tap resolves `not_pending`, resumes the session through `resume`, and puts the record back if the resume throws. `makeApprovalResume(mod, request, apiKey, options)` builds that `resume` over `mountAgent`; a continuation does not read the request, so an internal `new Request('http://internal/api/agents/<name>', { method: 'POST' })` with `csrfMode: 'off'` will do. An approval nobody answers stays pending until something settles it, so run `settleExpiredApprovals(store, resume)` from a cron: it settles every record past its `expiresAt` by its `onTimeout`, each once across instances when the store has `claimExpired` (the Postgres store does), and keeps a record whose resume failed for the next sweep.
+
+When a turn paused several calls, each answer waits for the others (`202`, `{ status: 'waiting' }`) and the turn resumes once, with all of them. If the SDK refuses that resume (`400`), every call of the turn goes back to pending with no answer, so each can be answered again. A new message to the session drops the approvals of the turn it leaves behind.
+
+## Agent turns across a crash or a deploy
+
+`loopzero start` holds each turn of a served agent under a lease and writes it step by step. A worker in every process looks for turns whose lease ended without the turn finishing (the process crashed or was killed) and continues them from their last written step, at startup and then every 30 seconds. A tool call that already returned is not run again; a model call that was in flight is made again.
+
+On `SIGTERM` the server refuses new turns and gives the running ones up to 30 seconds to end. A turn still running at that point keeps its lease until it runs out, and another process continues it. Give the process manager a longer grace period than that wait (see Jobs above).
+
+```ts
+// loopzero.config.ts
+export default {
+  agents: {
+    durableTurns: {
+      leaseMs: 30_000, // how long a lease lasts between renewals
+      recoverEveryMs: 30_000, // how often the worker looks for stopped turns
+      drainTimeoutMs: 30_000, // how long SIGTERM waits for running turns
+      // leases: (agentName) => new PostgresAgentRunLeases({ pool }), // shared across hosts
+    },
+  },
+}
+```
+
+The default lease store is a directory per agent under the project's state directory, which covers the processes of one host. Several hosts need a shared store, such as `PostgresAgentRunLeases` from `loopzero-storage-postgres`, and a session store they share. `durableTurns: false` turns all of this off. A recovered turn has no client listening: its answer lands in the session history, not in the stream that started it. `loopzero dev` and `createLoopZeroHandler` do not run the recovery worker.

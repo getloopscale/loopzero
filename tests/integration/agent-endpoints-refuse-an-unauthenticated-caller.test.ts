@@ -168,6 +168,7 @@ async function startProductionServer(): Promise<void> {
         disallowed: undefined,
         rateLimiter: null,
         jobBackend: undefined,
+        durableTurns: undefined,
       }),
       securityHeadersConfig: {},
       // #409 made this required rather than optional: the defect was that nobody wired

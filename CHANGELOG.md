@@ -8,10 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero`, `loopzero-agents`: `loopzero start` keeps agent turns across a crash or a deploy. Each served turn is held under a lease and written step by step, a worker continues the turns a stopped process left unfinished, and on SIGTERM the server waits up to 30 seconds for running turns before leaving them to another process. `agents.durableTurns` configures it, and `false` turns it off. (#176)
 - `loopzero`, `loopzero-agents`, `loopzero-presenter`: a served agent stores a call its tool paused with `ctx.suspend(payload)` as a durable approval, shows the payload to the client, and resumes the tool with the approval's `payload` as its resume data. A payload the tool's `resumeSchema` rejects answers 400 and leaves the approval pending. (#172)
 
 ### Changed
 
+- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.22.0 or later, for durable turns. (#176)
 - `create-loopzero`: the shared Ink CLI build moves from `tools/build-ink-cli.mjs` to `ink-cli.mjs`, and new TUI and desktop apps keep `build-bin.mjs` and `build-sidecar.mjs` at their root. A new app pins `loopzero` and `loopzero-agents` to the versions released with the scaffolder.
 - `loopzero`: policy errors and generated code no longer cite unpublished decision records.
 - `lpzcode`: the version comes from its own `package.json`.

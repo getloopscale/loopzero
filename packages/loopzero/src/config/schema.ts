@@ -1,3 +1,4 @@
+import type { AgentRunLeases } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import { THEME_NAME_PATTERN } from '../core/contracts/loopzero-ui-theme.js'
@@ -159,6 +160,30 @@ export const loopZeroConfigSchema = z
               .nonnegative()
               .default(30 * 60_000),
           })
+          .optional(),
+        /**
+         * Durable turns under `loopzero start`: each turn of a served agent is held under a lease and
+         * written step by step, and a worker continues the turns a stopped process left unfinished.
+         * On unless set to `false`. See `server/agent/agent-run-recovery.ts`.
+         */
+        durableTurns: z
+          .union([
+            z.literal(false),
+            z.object({
+              /** How long a turn's lease lasts between renewals. Default 30 seconds. */
+              leaseMs: z.number().int().positive().optional(),
+              /** How often the worker looks for stopped turns. Default 30 seconds. */
+              recoverEveryMs: z.number().int().positive().optional(),
+              /** How long SIGTERM waits for running turns. Default 30 seconds. */
+              drainTimeoutMs: z.number().int().nonnegative().optional(),
+              /** The lease store of each agent, by agent name. Default a directory per agent. */
+              leases: z
+                .custom<
+                  (agentName: string) => AgentRunLeases
+                >((value) => typeof value === 'function', 'durableTurns.leases must be a function')
+                .optional(),
+            }),
+          ])
           .optional(),
       })
       .optional(),

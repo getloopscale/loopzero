@@ -200,13 +200,22 @@ async function* appendCheckpointSaved(
   if (!emitted) yield checkpoint()
 }
 
-/** The answers a resumed turn sends, and where the calls its tools pause are recorded (#172). */
+/**
+ * The answers a resumed turn sends, where the calls its tools pause are recorded (#172), and the
+ * lease a durable turn is held under.
+ */
 function continuationOverrides(
   input: StreamAgentOptions,
-): Pick<RuntimeOverrides, 'toolDecisions' | 'onToolSuspended'> {
+): Pick<
+  RuntimeOverrides,
+  'toolDecisions' | 'onToolSuspended' | 'runLeases' | 'runLeaseMs' | 'recoverInterruptedTurn'
+> {
   return {
     ...(input.toolDecisions !== undefined ? { toolDecisions: input.toolDecisions } : {}),
     ...(input.onToolSuspended !== undefined ? { onToolSuspended: input.onToolSuspended } : {}),
+    ...(input.runLeases !== undefined ? { runLeases: input.runLeases } : {}),
+    ...(input.runLeaseMs !== undefined ? { runLeaseMs: input.runLeaseMs } : {}),
+    ...(input.recoverInterruptedTurn === true ? { recoverInterruptedTurn: true } : {}),
   }
 }
 
@@ -241,6 +250,15 @@ interface StreamAgentOptions {
   toolDecisions?: RuntimeOverrides['toolDecisions']
   /** Stores each call a tool paused with `ctx.suspend` once the run ended (#172). */
   onToolSuspended?: RuntimeOverrides['onToolSuspended']
+  /** Hold the turn under a lease and write it step by step (`Agent.create({ runLeases })`). */
+  runLeases?: RuntimeOverrides['runLeases']
+  /** How long the turn's lease lasts between renewals (`Agent.create({ runLeaseMs })`). */
+  runLeaseMs?: RuntimeOverrides['runLeaseMs']
+  /**
+   * Continue the turn a dead process left under an ended lease of `sessionId`; `message` is
+   * ignored. The turn streams like any other.
+   */
+  recoverInterruptedTurn?: RuntimeOverrides['recoverInterruptedTurn']
   /**
    * loopzero-file-based-config (EC-1) — the app root `cwd` the SDK resolves `.loopzero/` against when
    * `settingSources` is active. The framework boundary (`mountAgent`) threads its resolved
