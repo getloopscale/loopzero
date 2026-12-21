@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.20.0
+
+### Minor Changes
+
+- 2631763: The server keeps the traces of served agent runs in a trace store (memory, SQLite or PostgreSQL), reads them back on `/api/agents/<name>/traces` for a caller that `feedback.canReadAll` accepts, scores a stored run again, and prints them with `loopzero traces list|show`. A run now has `agent.model` spans for the time it waits on the model.
+
 ## 0.19.1
 
 ### Patch Changes
@@ -1246,8 +1252,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                  were found and every /api/agents/* route will 404.
+                                                                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                    were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
