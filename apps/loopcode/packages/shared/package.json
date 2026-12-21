@@ -1,6 +1,6 @@
 {
   "name": "loopcode-shared",
-  "version": "0.1.50",
+  "version": "0.1.51",
   "private": true,
   "type": "module",
   "description": "Code both surfaces need. Neither owns it.",

@@ -1,5 +1,13 @@
 # create-loopzero
 
+## 0.6.1
+
+### Patch Changes
+
+- 28b2326: A new project names the model the agent reports for the latest reply, read from the turn's `metadata.model`, on every surface: the chat page, the terminal banner and footer (`--surface tui`) and the desktop streaming indicator (`--surface desktop`). They showed the fixed label `gpt-4o-mini` from `shared/agent.ts`, so they named the wrong model whenever `LLM_MODEL` picked another one. Before the first reply the label is left out. `AGENT.model` is gone from `shared/agent.ts`; `shared/model-label.ts` reads the reported model. (#164)
+- b856467: A project made with `--surface desktop` passes `tsc --noEmit`. The webview handed the `useAgent` thread, whose messages have the open wire shape of `loopzero/client`, straight to `<ChatMessage>`, which takes `loopzero-ui`'s closed message type, and `tsc` failed with TS2322. The desktop surface now ships the web page's `renderable.ts` as `frontend/src/renderable.ts` and renders each message through `toRenderable`, as the web page does. (#168)
+- 8a63eec: A project made with `--surface desktop` installs with plain `npm install`. The surface set `vite@^6.0.0` and `@vitejs/plugin-react@^4.3.0` over the default template's versions, and `npm install` failed with ERESOLVE against the `vite@^7.3.8` peer of `loopzero`. The surface now keeps the default template's `vite` and `@vitejs/plugin-react`. (#167)
+
 ## 0.6.0
 
 ### Minor Changes
