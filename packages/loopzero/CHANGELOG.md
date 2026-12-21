@@ -1,5 +1,14 @@
 # loopzero
 
+## 0.18.2
+
+### Patch Changes
+
+- 5f72a91: An agent route answers 401 `AUTH_REQUIRED` when `server/context.ts` rejects the caller's credential with `AuthRequiredError`, as file routes and actions do. The run route answered 500 and the approvals, feedback, thread and MCP routes answered 500 `IDENTITY_UNAVAILABLE`. An MCP agent that declares `mcpOAuth` answers with its `WWW-Authenticate` challenge. (#179)
+- ff5117c: A send the SDK refuses before the turn starts (`session_busy`, a refused resume, a recovery another process took) is logged as one warning, `agent turn refused (<code>)`, and no longer as a failed turn with a stack. `loopzero-agents` exports the list of these codes as `SEND_REFUSAL_CODES`, which the agent route uses to answer them. (#178)
+- Updated dependencies [ff5117c]
+  - loopzero-agents@0.16.0
+
 ## 0.18.1
 
 ### Patch Changes
@@ -1218,8 +1227,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                            were found and every /api/agents/* route will 404.
+                                                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                              were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
