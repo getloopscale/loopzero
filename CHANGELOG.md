@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.22.0 or later, for durable turns. (#176)
+- `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.22.1 or later, for durable turns. 0.22.1 makes a recovery worker wait for a lock another recoverer holds instead of failing on it. (#176)
 - `create-loopzero`: the shared Ink CLI build moves from `tools/build-ink-cli.mjs` to `ink-cli.mjs`, and new TUI and desktop apps keep `build-bin.mjs` and `build-sidecar.mjs` at their root. A new app pins `loopzero` and `loopzero-agents` to the versions released with the scaffolder.
 - `loopzero`: policy errors and generated code no longer cite unpublished decision records.
 - `lpzcode`: the version comes from its own `package.json`.
