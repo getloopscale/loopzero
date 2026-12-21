@@ -1,5 +1,18 @@
 # loopzero
 
+## 0.19.0
+
+### Minor Changes
+
+- 0948328: Agents answer A2A protocol 1.0 at `POST /api/agents/<name>/a2a`, with tasks, streaming, resubscription, cancellation and push notifications, and resume a task that paused for an approval when the client sends `toolDecisions`. The well-known card describes that endpoint in 1.0. `configureA2A` keeps tasks on disk, turns push notifications on and signs the cards. `export const a2a = false` turns the route off. `loopzero-agents/a2a` exports the server pieces. (#180)
+
+### Patch Changes
+
+- a0d0394: Every agent route answers a caller the app could not resolve instead of rejecting the handler's promise: `401 AUTH_REQUIRED` when `server/context.ts` rejected the credential and `500 IDENTITY_UNAVAILABLE` when it failed. This covers the approve route, the run route's outage case, and the feedback and MCP routes of an agent whose policy is `'public'`. A `node:http` host that did not catch the rejection stopped on such a request. (#179, #181)
+- Updated dependencies [0948328]
+- Updated dependencies [47dbcb7]
+  - loopzero-agents@0.17.0
+
 ## 0.18.2
 
 ### Patch Changes
@@ -1227,8 +1240,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                              were found and every /api/agents/* route will 404.
+                                                                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

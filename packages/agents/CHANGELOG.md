@@ -1,5 +1,15 @@
 # loopzero-agents
 
+## 0.17.0
+
+### Minor Changes
+
+- 0948328: Agents answer A2A protocol 1.0 at `POST /api/agents/<name>/a2a`, with tasks, streaming, resubscription, cancellation and push notifications, and resume a task that paused for an approval when the client sends `toolDecisions`. The well-known card describes that endpoint in 1.0. `configureA2A` keeps tasks on disk, turns push notifications on and signs the cards. `export const a2a = false` turns the route off. `loopzero-agents/a2a` exports the server pieces. (#180)
+
+### Patch Changes
+
+- 47dbcb7: An error thrown by a turn's event source, rather than sent as an `error` event, is logged on the server with its stack, and a refused send thrown that way is logged as one warning. Before, only the client heard about it. (#178)
+
 ## 0.16.0
 
 ### Minor Changes
