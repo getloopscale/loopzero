@@ -1,5 +1,13 @@
 # loopzero
 
+## 0.17.1
+
+### Patch Changes
+
+- d084e90: A turn that deferred several calls now resumes once every approval of it is answered, with all the decisions: an earlier answer gets `202 { status: "waiting", pending }` and is kept, and two last answers arriving together resume the turn once. `ResumeDeferredCall` and `ResumeApproval` receive the turn's decisions as a third argument, and `MountAgentOptions.continuation` no longer takes `toolName`. A resume that `loopzero-sdk` refuses at the send answers 400 with the SDK's code and leaves the approval pending, and `settleApproval` treats a non-2xx `Response` as a refusal by default. The approve route accepts any JSON value as `payload`, and a paused call's approval keeps the question the client was shown. (#173, #174, #175)
+- Updated dependencies [d084e90]
+  - loopzero-agents@0.14.1
+
 ## 0.17.0
 
 ### Minor Changes
@@ -1189,8 +1197,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                      were found and every /api/agents/* route will 404.
+                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                        were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

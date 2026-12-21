@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.2
+
+### Patch Changes
+
+- d084e90: LoopCode runs on `loopzero-sdk` 0.21.1. (#174)
+
 ## 0.31.1
 
 ### Patch Changes
