@@ -165,7 +165,11 @@ function writerTools(
   off: OffTool[],
 ): CustomTool[] {
   const fs = filesystemOf(o)
-  const writers = [scope.bind(createWriteFileTool)(fs), scope.bind(createEditFileTool)(fs)]
+  // No `<file>.bak` beside an edited file in the user's tree (getloopscale/loopzero#162).
+  const writers = [
+    scope.bind(createWriteFileTool)(fs),
+    scope.bind(createEditFileTool)({ ...fs, backup: false }),
+  ]
   const missing =
     o.filesystem === undefined ? [] : missingOperations(o.filesystem, ['deleteFile', 'rename'])
   if (missing.length === 0) return [...writers, scope.bind(createApplyPatchTool)(fs)]
@@ -196,6 +200,48 @@ export function assistantWorkerTools(
   ]
   if (o.webSearch !== undefined) tools.push(o.webSearch)
   return tools
+}
+
+const WRITER_NAMES = ['write_file', 'edit_file', 'apply_patch']
+const INTERACTIVE_NAMES = ['interactive_shell', 'write_stdin']
+
+/**
+ * The tools that act on the host: the writers (when the sandbox grants writes), the shell, and the
+ * interactive pair (with a backend). Each one left out is reported in `off` with its reason.
+ */
+function hostToolsOf(
+  scope: ToolScope,
+  o: AssistantAgentPresetOptions,
+  off: OffTool[],
+): CustomTool[] {
+  if (!o.hostTools) {
+    const reason = 'host tools are off'
+    for (const name of ['shell_exec', ...WRITER_NAMES, ...INTERACTIVE_NAMES])
+      off.push({ name, reason })
+    return []
+  }
+  const tools: CustomTool[] = []
+  if (sandboxWritePolicy(o.sandboxMode, o.toolRoot).writes) {
+    tools.push(...writerTools(scope, o, off))
+  } else {
+    for (const name of WRITER_NAMES)
+      off.push({ name, reason: `the ${o.sandboxMode} sandbox grants no writes` })
+  }
+  // `sandbox` comes from the bound scope, so the shell cannot be assembled unconfined.
+  tools.push(scope.bind(createShellTool)())
+  if (o.interactive === undefined) {
+    for (const name of INTERACTIVE_NAMES)
+      off.push({ name, reason: 'no interactive backend was supplied' })
+    return tools
+  }
+  const backend = o.interactive
+  // A provider function, not the backend: the SDK tells the two apart by `instanceof`.
+  const interactive = () => backend
+  return [
+    ...tools,
+    createInteractiveShellTool({ interactive }),
+    createWriteStdinTool({ interactive }),
+  ]
 }
 
 /** The tool half of {@link assistantAgentPreset}, for a consumer that composes its own agent around the tools. */
@@ -231,36 +277,11 @@ export function assistantAgentTools(o: AssistantAgentPresetOptions): AssistantAg
           : 'it was not asked for',
     })
   }
-  const writes = sandboxWritePolicy(o.sandboxMode, o.toolRoot).writes
-  const writers = ['write_file', 'edit_file', 'apply_patch']
-  const interactiveNames = ['interactive_shell', 'write_stdin']
-  if (!o.hostTools) {
-    const reason = 'host tools are off'
-    for (const name of ['shell_exec', ...writers, ...interactiveNames]) off.push({ name, reason })
-  } else {
-    if (writes) {
-      tools.push(...writerTools(scope, o, off))
-    } else {
-      for (const name of writers)
-        off.push({ name, reason: `the ${o.sandboxMode} sandbox grants no writes` })
-    }
-    // `sandbox` comes from the bound scope, so the shell cannot be assembled unconfined.
-    tools.push(scope.bind(createShellTool)())
-    if (o.interactive === undefined) {
-      for (const name of interactiveNames)
-        off.push({ name, reason: 'no interactive backend was supplied' })
-    } else {
-      const backend = o.interactive
-      // A provider function, not the backend: the SDK tells the two apart by `instanceof`.
-      const interactive = () => backend
-      tools.push(createInteractiveShellTool({ interactive }), createWriteStdinTool({ interactive }))
-    }
-  }
-  tools.push(...(o.extra ?? []))
+  tools.push(...hostToolsOf(scope, o, off), ...(o.extra ?? []))
 
   const has = new Set(tools.map((tool) => tool.name))
   const only = (names: readonly string[]): string[] => names.filter((name) => has.has(name))
-  const coding = tools.map((tool) => tool.name).filter((name) => !interactiveNames.includes(name))
+  const coding = tools.map((tool) => tool.name).filter((name) => !INTERACTIVE_NAMES.includes(name))
   const toolset = Toolset.from(tools, {
     minimal: only(['read_file', 'list_dir']),
     messaging: only(['read_file', 'list_dir', 'web_fetch', 'web_search']),

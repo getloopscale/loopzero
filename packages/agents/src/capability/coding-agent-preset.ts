@@ -179,6 +179,35 @@ export function codingAgentTools(
   return { ...built, gates }
 }
 
+/** `Bash`, plus the interactive pair when a backend is supplied (reported as off otherwise). */
+function shellTools(
+  bound: ReturnType<typeof bindToolScope>,
+  options: Omit<CodingAgentPresetOptions, 'posture'>,
+  off: OffTool[],
+): CustomTool[] {
+  // `sandbox` comes from the bound scope, so the shell cannot be assembled unconfined.
+  const bash = withName(
+    bound.bind(createShellTool)(
+      options.defaultTimeoutMs !== undefined ? { defaultTimeoutMs: options.defaultTimeoutMs } : {},
+    ),
+    'Bash',
+  )
+  const tools = [
+    options.bashDescription !== undefined ? withDescription(bash, options.bashDescription) : bash,
+  ]
+  if (options.interactive === undefined) {
+    for (const name of ['interactive_shell', 'write_stdin']) {
+      off.push({ name, reason: 'no interactive backend was supplied' })
+    }
+    return tools
+  }
+  return [
+    ...tools,
+    createInteractiveShellTool({ interactive: options.interactive }),
+    createWriteStdinTool({ interactive: options.interactive }),
+  ]
+}
+
 function buildCodingTools(options: Omit<CodingAgentPresetOptions, 'posture'>): {
   tools: CustomTool[]
   off: OffTool[]
@@ -220,29 +249,12 @@ function buildCodingTools(options: Omit<CodingAgentPresetOptions, 'posture'>): {
   if (!readOnly) {
     tools.push(
       withName(bound.bind(createApplyPatchTool)(writeScope), 'ApplyPatch'),
-      withName(bound.bind(createEditFileTool)(writeScope), 'Edit'),
+      // No `<file>.bak`: the workspace is the user's tree, and git already keeps the old
+      // version (getloopscale/loopzero#162).
+      withName(bound.bind(createEditFileTool)({ ...writeScope, backup: false }), 'Edit'),
     )
   }
-  // `sandbox` comes from the bound scope, so the shell cannot be assembled unconfined.
-  const bash = withName(
-    bound.bind(createShellTool)(
-      options.defaultTimeoutMs !== undefined ? { defaultTimeoutMs: options.defaultTimeoutMs } : {},
-    ),
-    'Bash',
-  )
-  tools.push(
-    options.bashDescription !== undefined ? withDescription(bash, options.bashDescription) : bash,
-  )
-  if (options.interactive !== undefined) {
-    tools.push(
-      createInteractiveShellTool({ interactive: options.interactive }),
-      createWriteStdinTool({ interactive: options.interactive }),
-    )
-  } else {
-    for (const name of ['interactive_shell', 'write_stdin']) {
-      off.push({ name, reason: 'no interactive backend was supplied' })
-    }
-  }
+  tools.push(...shellTools(bound, options, off))
   if (readOnly) {
     off.push(...readOnlyOff(sandboxMode, options.delegateToTeam !== undefined, true))
     return { tools, off }

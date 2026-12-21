@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -188,6 +196,20 @@ describe('codingAgentPreset', () => {
       const refused = await run(d, 'ApplyPatch', { patch: add('/etc/loopzero-nope.txt') })
       expect(refused.ok).not.toBe(true)
       expect(existsSync('/etc/loopzero-nope.txt')).toBe(false)
+    })
+
+    it('Edit changes the file and leaves no .bak beside it in the workspace', async () => {
+      // getloopscale/loopzero#162: the SDK's edit tool writes `<file>.bak` by default, which
+      // turned up as an untracked file in the user's project after every edit.
+      writeFileSync(join(project, 'sum.js'), 'const a = 1\n')
+      const result = await run(build({}), 'Edit', {
+        path: 'sum.js',
+        old_string: 'const a = 1',
+        new_string: 'const a = 2',
+      })
+      expect(result).toMatchObject({ ok: true })
+      expect(readFileSync(join(project, 'sum.js'), 'utf8')).toBe('const a = 2\n')
+      expect(readdirSync(project)).toEqual(['sum.js'])
     })
 
     it('without writeRoot an absolute write outside cwd is refused', async () => {
