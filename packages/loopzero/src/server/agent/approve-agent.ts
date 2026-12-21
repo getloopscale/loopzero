@@ -12,7 +12,13 @@
 import type { RoutePolicy } from '../../core/contracts/route-policy.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
-import { admitAgentRequest, agentAccessDenied, type AgentSubjectResolver } from './agent-access.js'
+import {
+  admitAgentRequest,
+  agentAccessDenied,
+  answerUnresolvedCaller,
+  answeringSubjectResolver,
+  type AgentSubjectResolver,
+} from './agent-access.js'
 import type { ApprovalDecision, ApprovalRegistry } from './approval-registry.js'
 import { decisionOnTimeout, settleApproval, type ToolDecision } from './approval-settle.js'
 import type { StoredApproval } from './approval-store.js'
@@ -266,6 +272,24 @@ export async function handleAgentApproval(
     endpoint: 'approve' as const,
     approvalId,
   }
+  // #179 — a caller the app could not resolve is answered (401 or 500), on every read below.
+  const resolveSubject = answeringSubjectResolver(access.resolveSubject, params)
+  return answerUnresolvedCaller(() =>
+    decideApproval(request, approvalId, params, registry, { ...access, resolveSubject }),
+  )
+}
+
+async function decideApproval(
+  request: Request,
+  approvalId: string,
+  params: { agent: string; endpoint: 'approve'; approvalId: string },
+  registry: ApprovalRegistry,
+  access: {
+    policy?: RoutePolicy
+    resolveSubject?: AgentSubjectResolver
+    resume?: ResumeApproval
+  },
+): Promise<Response> {
   const decision = await admitAgentRequest(access.policy, access.resolveSubject, params)
   if (!decision.allowed) return agentAccessDenied(decision, params)
 

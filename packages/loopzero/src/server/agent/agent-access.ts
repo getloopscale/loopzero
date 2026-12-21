@@ -106,7 +106,7 @@ export type AgentSubjectResolver = () => RouteSubject | null | Promise<RouteSubj
  * `cause` is kept rather than flattened into the message: `rules/error-handling.md` § 2 asks for
  * enough context to reproduce without a debugger, and the app's own stack is that context.
  */
-export class AgentIdentityUnavailableError extends Error {
+class AgentIdentityUnavailableError extends Error {
   constructor(cause: unknown) {
     super(
       `The application's identity resolution threw, so this request has no caller to judge. ` +
@@ -216,10 +216,7 @@ export function agentAccessDenied(decision: AccessDecision, params: AgentAccessP
  *
  * Returns `null` when `error` is not that error, so a caller can rethrow it unchanged.
  */
-export function agentCredentialRejected(
-  error: unknown,
-  params: AgentAccessParams,
-): Response | null {
+function agentCredentialRejected(error: unknown, params: AgentAccessParams): Response | null {
   if (!isAuthRequiredError(error)) return null
   const message = (error as { message?: unknown }).message
   const text = typeof message === 'string' && message !== '' ? message : 'Authentication required'
@@ -250,4 +247,70 @@ export function memoizeSubject(
   // too, because a second call would be a second identity lookup in the same request.
   let resolved: ReturnType<AgentSubjectResolver> | undefined
   return () => (resolved ??= Promise.resolve().then(resolveSubject))
+}
+
+/**
+ * The caller could not be resolved, and {@link AgentCallerUnresolvedError.answer} is what the
+ * route says about it: 401 for a credential the app rejected, 500 `IDENTITY_UNAVAILABLE` for an
+ * app whose identity resolution failed. Caught by {@link answerUnresolvedCaller}.
+ */
+export class AgentCallerUnresolvedError extends Error {
+  constructor(
+    readonly answer: () => Response,
+    cause: unknown,
+  ) {
+    super('the caller of an agent route could not be resolved', { cause })
+    this.name = 'AgentCallerUnresolvedError'
+  }
+}
+
+/** The answer to a request whose caller the application could not resolve. */
+function identityUnavailable(): Response {
+  return new Response(
+    JSON.stringify({
+      error: {
+        code: 'IDENTITY_UNAVAILABLE',
+        message:
+          'The application could not resolve the caller. This is not a refusal: `createContext` in ' +
+          'server/context.ts threw, so there was no identity to judge. The server log carries the cause.',
+      },
+    }),
+    { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } },
+  )
+}
+
+/**
+ * The app's resolver, resolved at most once per request, whose failure carries the route's answer
+ * (getloopscale/loopzero#179, #181). A route that reads the caller after its policy admitted it
+ * (whose feedback, whose approval, whose tasks) needs the same answer as the policy's own read.
+ */
+export function answeringSubjectResolver(
+  resolveSubject: AgentSubjectResolver | undefined,
+  params: AgentAccessParams,
+): AgentSubjectResolver | undefined {
+  if (resolveSubject === undefined) return undefined
+  return memoizeSubject(async () => {
+    try {
+      return await resolveSubject()
+    } catch (cause) {
+      if (cause instanceof AgentCallerUnresolvedError) throw cause
+      const rejected = agentCredentialRejected(cause, params)
+      if (rejected !== null) {
+        throw new AgentCallerUnresolvedError(() => rejected.clone(), cause)
+      }
+      const unavailable = new AgentIdentityUnavailableError(cause)
+      console.error('[loopzero] agent identity resolution failed', unavailable)
+      throw new AgentCallerUnresolvedError(identityUnavailable, unavailable)
+    }
+  })
+}
+
+/** Run a route, answering a caller {@link answeringSubjectResolver} could not resolve. */
+export async function answerUnresolvedCaller(route: () => Promise<Response>): Promise<Response> {
+  try {
+    return await route()
+  } catch (err) {
+    if (err instanceof AgentCallerUnresolvedError) return err.answer()
+    throw err
+  }
 }

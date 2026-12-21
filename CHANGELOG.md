@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: every agent route answers a caller the app could not resolve instead of rejecting the handler's promise: `401 AUTH_REQUIRED` for a credential `server/context.ts` rejected, `500 IDENTITY_UNAVAILABLE` when it failed. This covers the approve route, the run route's outage case, and the feedback and MCP routes of an agent whose policy is `'public'`; a `node:http` host that did not catch the rejection stopped on such a request. (#179, #181)
 - `loopzero-agents`, `loopzero`: a send the SDK refuses before the turn starts (`session_busy`, a refused resume, a recovery another process took) is logged as one warning, `agent turn refused (<code>)`, and no longer as a failed turn with a stack. The list of these codes is exported as `SEND_REFUSAL_CODES`. (#178)
 - `loopzero`: an agent route answers 401 `AUTH_REQUIRED` when `server/context.ts` rejects the caller's credential with `AuthRequiredError`, as file routes and actions do. The run route answered 500 and the approvals, feedback, thread and MCP routes answered 500 `IDENTITY_UNAVAILABLE`. An MCP agent that declares `mcpOAuth` answers with its `WWW-Authenticate` challenge. (#179)
 - `loopzero`: when two processes recover the same stopped turn at once, the one that finds its session already held reports it as `taken`, not `continued`, and a recovered turn whose stream ends in an error is reported as `failed` with the error. (#176)

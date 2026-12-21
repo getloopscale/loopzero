@@ -36,11 +36,11 @@ import type { AgentNode } from '../scan/agent-scan.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
 import {
-  AgentIdentityUnavailableError,
+  AgentCallerUnresolvedError,
   admitAgentRequest,
   agentAccessDenied,
-  agentCredentialRejected,
-  memoizeSubject,
+  answerUnresolvedCaller,
+  answeringSubjectResolver,
   readAgentPolicy,
   type AgentAccessParams,
   type AgentSubjectResolver,
@@ -344,7 +344,10 @@ async function admitAux(
   // own docblock makes: the application's `createContext` must not run for a url this dispatcher
   // merely declines. Wrapping preserves that exactly — `seen` stays `undefined` in those cases —
   // while the approvals branch gets the id it needs to scope its answer.
-  const resolve = deps.resolveSubject
+  // #179 — the resolver answers a caller it could not resolve: 401 for a rejected credential,
+  // 500 IDENTITY_UNAVAILABLE for an app whose resolution failed. A policy that throws is a
+  // different failure with a different cause, and keeps escaping (B-254).
+  const resolve = answeringSubjectResolver(deps.resolveSubject, params)
   // A box rather than a `let`: the assignment happens inside a closure the compiler cannot see as
   // reachable before the read, so a plain binding narrows to `never` and `seen?.id` stops compiling.
   const admitted: { subject: RouteSubject | null } = { subject: null }
@@ -352,16 +355,7 @@ async function admitAux(
     resolve === undefined
       ? undefined
       : async () => {
-          // B-254 — the APP's resolution is wrapped, not the whole admission. A policy that throws
-          // is a different failure with a different cause, and tagging both the same way would hand
-          // an operator one code for two problems.
-          try {
-            admitted.subject = await resolve()
-          } catch (cause) {
-            // getloopscale/loopzero#179 — a rejected credential is an answer, not an outage.
-            if (agentCredentialRejected(cause, params) !== null) throw cause
-            throw new AgentIdentityUnavailableError(cause)
-          }
+          admitted.subject = await resolve()
           return admitted.subject
         }
   let decision
@@ -373,25 +367,9 @@ async function admitAux(
       body,
     )
   } catch (err) {
-    const rejected = agentCredentialRejected(err, params)
-    if (rejected !== null) return { refusal: rejected, subject: undefined }
-    // B-254 — only the identity failure is shaped here. Anything else keeps escaping exactly as it
-    // did, because turning every throw on this path into a 500 would swallow the ones a caller
-    // SHOULD see differently — `AgentPolicyTypeError` is a developer's mistake, not an outage.
-    if (!(err instanceof AgentIdentityUnavailableError)) throw err
-    console.error('[loopzero] agent identity resolution failed', err)
-    // Returned through `refusal`, which is this function's channel for "answer with this Response"
-    // — the caller writes it out and never looks at `subject`. `subject: undefined` is the honest
-    // value: nobody was identified, and it must not read as an anonymous caller who WAS.
-    return {
-      refusal: jsonError(
-        500,
-        'IDENTITY_UNAVAILABLE',
-        'The application could not resolve the caller. This is not a refusal: `createContext` in ' +
-          'server/context.ts threw, so there was no identity to judge. The server log carries the cause.',
-      ),
-      subject: undefined,
-    }
+    if (err instanceof AgentCallerUnresolvedError)
+      return { refusal: err.answer(), subject: undefined }
+    throw err
   }
   const refusal = decision.allowed ? null : agentAccessDenied(decision, params)
   return { refusal, subject: admitted.subject?.id }
@@ -568,9 +546,10 @@ async function admitMcpCaller(
       mcpParams,
     )
   } catch (err) {
-    const rejected = agentCredentialRejected(err, mcpParams)
-    if (rejected === null) throw err
-    return challenge() ?? rejected
+    if (!(err instanceof AgentCallerUnresolvedError)) throw err
+    const answer = err.answer()
+    // A rejected credential is told where to sign in; an outage keeps its 500.
+    return answer.status === 401 ? (challenge() ?? answer) : answer
   }
   if (decision.allowed) return null
   const anonymous = ((await deps.resolveSubject?.()) ?? null) === null
@@ -582,6 +561,25 @@ async function admitMcpCaller(
  * decides ownership), so what is left here is: default-DENY policy → CSRF → dispatch.
  */
 async function serveMcpRoute(
+  route: Extract<AgentAuxRoute, { kind: 'mcp' }>,
+  request: Request,
+  deps: AuxRouteDeps,
+): Promise<Response> {
+  const { agent } = route
+  // #179 — one resolver for the route, so the reads after the gate answer like the gate does.
+  const resolveSubject = answeringSubjectResolver(deps.resolveSubject, {
+    agent: agent.name,
+    endpoint: 'mcp',
+  })
+  return answerUnresolvedCaller(() =>
+    serveAdmittedMcp(route, request, {
+      ...deps,
+      ...(resolveSubject === undefined ? {} : { resolveSubject }),
+    }),
+  )
+}
+
+async function serveAdmittedMcp(
   route: Extract<AgentAuxRoute, { kind: 'mcp' }>,
   request: Request,
   deps: AuxRouteDeps,
@@ -620,20 +618,20 @@ async function serveFeedbackRoute(
   request: Request,
   deps: AuxRouteDeps,
 ): Promise<Response> {
-  const resolveSubject = memoizeSubject(deps.resolveSubject)
-  const { refusal } = await admitAux({ ...deps, resolveSubject }, agent, {
-    agent: agent.name,
-    endpoint: 'feedback',
-  })
+  const params = { agent: agent.name, endpoint: 'feedback' as const }
+  const resolveSubject = answeringSubjectResolver(deps.resolveSubject, params)
+  const { refusal } = await admitAux({ ...deps, resolveSubject }, agent, params)
   if (refusal !== null) return refusal
-  return handleFeedback(request, {
-    agentName: agent.name,
-    feedback,
-    ...(feedbackId === undefined ? {} : { feedbackId }),
-    // Asked again here because an agent with no policy admits without resolving anybody.
-    subject: (await resolveSubject?.()) ?? null,
-    csrfMode: deps.csrfMode ?? 'strict',
-  })
+  return answerUnresolvedCaller(async () =>
+    handleFeedback(request, {
+      agentName: agent.name,
+      feedback,
+      ...(feedbackId === undefined ? {} : { feedbackId }),
+      // Asked again here because an agent with no policy admits without resolving anybody.
+      subject: (await resolveSubject?.()) ?? null,
+      csrfMode: deps.csrfMode ?? 'strict',
+    }),
+  )
 }
 
 /**

@@ -24,7 +24,8 @@ import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 import {
   admitAgentRequest,
   agentAccessDenied,
-  agentCredentialRejected,
+  answerUnresolvedCaller,
+  answeringSubjectResolver,
   memoizeSubject,
   readAgentPolicy,
   type AgentSubjectResolver,
@@ -218,14 +219,7 @@ async function admitRequest(
   }
 
   const params = { agent: agentName, endpoint: 'run' as const, sessionId: input.sessionId }
-  let decision
-  try {
-    decision = await admitAgentRequest(policy, resolveSubject, params, input)
-  } catch (err) {
-    const rejected = agentCredentialRejected(err, params)
-    if (rejected === null) throw err
-    return rejected
-  }
+  const decision = await admitAgentRequest(policy, resolveSubject, params, input)
   if (!decision.allowed) return agentAccessDenied(decision, params)
 
   return input
@@ -286,8 +280,28 @@ function resolveKeyOrError(
  *
  * See {@link MountAgentOptions} for the labeling / CSRF / app-root knobs.
  */
+export function mountAgent(
+  mod: unknown,
+  request: Request,
+  apiKey: string | ApiKeyResolver,
+  options: MountAgentOptions = {},
+): Promise<Response> {
+  // #179, #181 — a caller the app could not resolve is answered (401 for a rejected credential,
+  // 500 IDENTITY_UNAVAILABLE for an outage) wherever the turn reads it, not thrown at the host.
+  const resolveSubject = answeringSubjectResolver(options.resolveSubject, {
+    agent: options.agentName ?? options.source ?? 'agent module',
+    endpoint: 'run',
+  })
+  return answerUnresolvedCaller(() =>
+    serveAgentTurn(mod, request, apiKey, {
+      ...options,
+      ...(resolveSubject === undefined ? {} : { resolveSubject }),
+    }),
+  )
+}
+
 // eslint-disable-next-line complexity -- the request's gates in order (CSRF, policy, input, credential), each an early response
-export async function mountAgent(
+async function serveAgentTurn(
   mod: unknown,
   request: Request,
   apiKey: string | ApiKeyResolver,
