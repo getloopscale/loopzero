@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.1
+
+### Patch Changes
+
+- e4db27e: LoopCode runs on `loopzero-sdk` 0.21.0 and `loopzero-acp` 0.1.22. (#172)
+
 ## 0.31.0
 
 ### Minor Changes
