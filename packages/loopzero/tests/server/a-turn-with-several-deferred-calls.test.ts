@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {
+  discardSessionApprovals,
   settleApproval,
   settleExpiredApprovals,
   type ToolDecision,
@@ -142,20 +143,55 @@ describe('a turn with several deferred calls', () => {
     })
   })
 
-  it('puts_the_turn_back_when_the_resume_is_refused_and_drops_only_the_last_answer', async () => {
+  it('puts_every_call_back_unanswered_when_the_resume_is_refused', async () => {
     const s = store()
     await s.put(record('a-1'))
     await s.put(record('a-2'))
-    await settleApproval(s, 'a-1', date('2027-01-15'), recorder().resume)
+    // The first answer is the bad one, and nothing can tell until the turn resumes.
+    await settleApproval(s, 'a-1', { approved: true }, recorder().resume)
 
-    const refused = await settleApproval(s, 'a-2', date('soon'), () =>
+    const refused = await settleApproval(s, 'a-2', date('2027-02-01'), () =>
       Response.json({ error: { code: 'TOOL_RESUME_DATA_INVALID' } }, { status: 400 }),
     )
 
     expect(refused.status).toBe('settled')
-    expect((await s.get('a-1'))?.answer).toEqual(date('2027-01-15'))
-    expect(await s.get('a-2')).toBeDefined()
+    expect((await s.get('a-1'))?.answer).toBeUndefined()
     expect((await s.get('a-2'))?.answer).toBeUndefined()
+  })
+
+  it('resumes_a_refused_turn_once_it_is_answered_again', async () => {
+    const s = store()
+    await s.put(record('a-1'))
+    await s.put(record('a-2'))
+    await settleApproval(s, 'a-1', { approved: true }, recorder().resume)
+    await settleApproval(s, 'a-2', date('2027-02-01'), () =>
+      Response.json({ error: { code: 'TOOL_RESUME_DATA_INVALID' } }, { status: 400 }),
+    )
+    const { turns, resume } = recorder()
+
+    const first = await settleApproval(s, 'a-1', date('2027-01-15'), resume)
+    const second = await settleApproval(s, 'a-2', date('2027-02-01'), resume)
+
+    expect(first.status).toBe('waiting')
+    expect(second.status).toBe('settled')
+    expect(turns).toHaveLength(1)
+    expect(await s.list()).toEqual([])
+  })
+
+  it('discards_the_approvals_of_a_turn_a_new_message_abandons', async () => {
+    const s = store()
+    await s.put(record('a-1'))
+    await s.put(record('a-2'))
+    await s.put(record('b-1', { sessionId: 's-2' }))
+    await s.put(record('c-1', { agentName: 'other' }))
+
+    const discarded = await discardSessionApprovals(s, 'chat', 's-1')
+
+    expect([...discarded].sort((a, b) => a.localeCompare(b))).toEqual(['a-1', 'a-2'])
+    expect((await s.list()).map((r) => r.approvalId).sort((a, b) => a.localeCompare(b))).toEqual([
+      'b-1',
+      'c-1',
+    ])
   })
 
   it('does_not_let_a_second_answer_replace_the_first', async () => {

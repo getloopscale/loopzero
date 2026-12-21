@@ -115,9 +115,10 @@ async function claimTurn(
 /**
  * Answers the claimed `record` with `decision`. A turn that deferred one call resumes now. A turn
  * that deferred several keeps the decision on the record and resumes once every call of it has one,
- * with all of them, as the SDK requires. When the resume throws or `accepted` says its result is a
- * refusal, every record goes back as it was and this one without its new decision, so the call can
- * be answered again.
+ * with all of them, as the SDK requires. When the resume throws, every record goes back as it was
+ * and this one without its new decision. When `accepted` says the result is a refusal, every record
+ * of the turn goes back with no answer: the SDK refused the decisions together, any of them may be
+ * the bad one, and a call that kept its answer could never be answered again (#177).
  */
 async function settleClaimed<T>(
   store: ApprovalStore,
@@ -165,8 +166,33 @@ async function settleClaimed<T>(
     await restore()
     throw err
   }
-  if (!accepted(result)) await restore()
+  if (!accepted(result)) {
+    for (const r of turn) await store.put(unanswered(r))
+  }
   return { status: 'settled', record, decision, result }
+}
+
+function unanswered(record: StoredApproval): StoredApproval {
+  const { answer: _answer, ...rest } = record
+  return rest
+}
+
+/**
+ * Deletes the pending approvals of `sessionId`, whose calls a new message to the session abandons:
+ * the SDK leaves unanswered calls out of the history, so an answer to one could not resume
+ * anything, and it would be grouped with the approvals of the next turn (#177). Resolves with the
+ * ids it deleted.
+ */
+export async function discardSessionApprovals(
+  store: ApprovalStore,
+  agentName: string,
+  sessionId: string,
+): Promise<string[]> {
+  const stale = (await store.list()).filter(
+    (r) => r.agentName === agentName && r.sessionId === sessionId,
+  )
+  for (const r of stale) await store.delete(r.approvalId)
+  return stale.map((r) => r.approvalId)
 }
 
 /**

@@ -29,7 +29,11 @@ import {
 } from './agent-access.js'
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import type { ResumeApproval } from './approve-agent.js'
-import { buildAgentHitl, buildSuspensionRecorder } from './build-agent-streamer.js'
+import {
+  buildAgentHitl,
+  buildSuspensionRecorder,
+  discardAbandonedApprovals,
+} from './build-agent-streamer.js'
 import { durableUiMessageStreamResponse } from './durable-ui-message-stream-response.js'
 import { readAgentFeedback } from './feedback.js'
 import { observeServedRun } from './observe-served-run.js'
@@ -346,6 +350,7 @@ export async function mountAgent(
   // Extracted to `build-agent-streamer.ts` (M39 / DRY — the thread routes reuse the same wiring).
   const owner = await resolveApprovalOwner(declaredPolicy, resolveOnce)
   const durable = { agentName: identity, sessionId: input.sessionId }
+  if (continuation === undefined) await discardAbandonedApprovals(durable)
   const hitl = buildAgentHitl(compiled, owner, durable, agentName)
   const onToolSuspended = buildSuspensionRecorder(owner, durable)
 

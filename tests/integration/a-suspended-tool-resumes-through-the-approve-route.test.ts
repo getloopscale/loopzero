@@ -295,4 +295,45 @@ describe('a tool that suspends its call, served', () => {
     expect(wire).toContain('date set to 2027-02-01')
     expect(await getApprovalRegistry().store?.list()).toEqual([])
   })
+
+  it('takes new answers for every call after a bad one makes the resume fail', async () => {
+    const { approvalIds, opts } = await suspendThenRestart('pick both dates twice', 2)
+    const [first, second] = approvalIds as [string, string]
+    await approve(first, { approved: true }, opts)
+    const refused = await approve(second, { approved: true, payload: { date: '2027-02-01' } }, opts)
+    expect(refused.status).toBe(400)
+
+    const waiting = await approve(first, { approved: true, payload: { date: '2027-01-15' } }, opts)
+    const done = await approve(second, { approved: true, payload: { date: '2027-02-01' } }, opts)
+
+    expect(waiting.status).toBe(202)
+    expect(done.status).toBe(200)
+    const wire = await done.text()
+    expect(wire).toContain('date set to 2027-01-15')
+    expect(wire).toContain('date set to 2027-02-01')
+  })
+
+  it('drops the approvals of a turn that a new message abandons', async () => {
+    const opts = { agentName: 'chat', csrfMode: 'off' as const, projectRoot: tmp() }
+    configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore(tmp())))
+    const sessionId = `s-${randomUUID()}`
+    const ask = async () =>
+      (
+        await mountAgent(
+          buildApp(),
+          post('/api/agents/chat', { message: 'plan the launch', sessionId }),
+          API_KEY,
+          opts,
+        )
+      ).text()
+    await ask()
+    const abandoned = ((await getApprovalRegistry().store?.list()) ?? []).map((r) => r.approvalId)
+
+    await ask()
+
+    const pending = (await getApprovalRegistry().store?.list()) ?? []
+    expect(abandoned).toHaveLength(1)
+    expect(pending).toHaveLength(1)
+    expect(pending[0]?.approvalId).not.toBe(abandoned[0])
+  })
 })

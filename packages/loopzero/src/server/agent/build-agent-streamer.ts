@@ -20,6 +20,7 @@ import { requestTrace } from '../observability/request-trace.js'
 
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import { getApprovalRegistry } from './approval-registry.js'
+import { discardSessionApprovals } from './approval-settle.js'
 import { readAgentFeedback } from './feedback.js'
 import { observeServedRun } from './observe-served-run.js'
 import { scoreServedRun } from './score-served-run.js'
@@ -82,6 +83,20 @@ export function buildAgentHitl(
 
 /** How long a call its tool paused waits for an answer: the gate's default, since both ask a person. */
 const SUSPENSION_TIMEOUT_MS = 300_000
+
+/**
+ * Before a new message to `sessionId`: drop the approvals of the turn it abandons (#177). The SDK
+ * leaves those calls out of the history, so an answer could resume nothing, and a stale approval
+ * would be grouped with the next turn's. Nothing to do when the registry has no store.
+ */
+export async function discardAbandonedApprovals(durable: {
+  agentName: string
+  sessionId: string
+}): Promise<void> {
+  const store = getApprovalRegistry().store
+  if (store === undefined) return
+  await discardSessionApprovals(store, durable.agentName, durable.sessionId)
+}
 
 /**
  * Records each call a tool paused with `ctx.suspend` as a durable approval (#172), so the approve
@@ -162,6 +177,7 @@ export function makeThreadStartRun(
       // No owner on this path, and that is a stated limit rather than an oversight (B-016). A thread
       // continuation runs headless — there is no request whose identity could be resolved — so an
       // approval it raises records nobody, and the approve route treats it exactly as it did before.
+      await discardAbandonedApprovals({ agentName, sessionId })
       const hitl = buildAgentHitl(compiled, undefined, { agentName, sessionId }, agentName)
       // Now that the model is known, let the caller pick the credential for THAT provider.
       const resolvedApiKey = typeof apiKey === 'function' ? apiKey(compiled.model) : apiKey
