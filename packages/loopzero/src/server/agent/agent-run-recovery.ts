@@ -190,7 +190,7 @@ export interface AgentRunRecoveryWorker {
  * Run {@link recoverAgentTurns} now and then every `recoverEveryMs`, one pass at a time. A pass
  * that throws (the lease store unreachable) is reported and the next one runs on schedule.
  */
-export function startAgentRunRecovery(deps: AgentRunRecoveryDeps): AgentRunRecoveryWorker {
+function startAgentRunRecovery(deps: AgentRunRecoveryDeps): AgentRunRecoveryWorker {
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let pass: Promise<void> = Promise.resolve()
