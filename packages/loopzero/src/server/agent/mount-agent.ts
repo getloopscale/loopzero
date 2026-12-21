@@ -24,6 +24,7 @@ import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 import {
   admitAgentRequest,
   agentAccessDenied,
+  agentCredentialRejected,
   memoizeSubject,
   readAgentPolicy,
   type AgentSubjectResolver,
@@ -217,7 +218,14 @@ async function admitRequest(
   }
 
   const params = { agent: agentName, endpoint: 'run' as const, sessionId: input.sessionId }
-  const decision = await admitAgentRequest(policy, resolveSubject, params, input)
+  let decision
+  try {
+    decision = await admitAgentRequest(policy, resolveSubject, params, input)
+  } catch (err) {
+    const rejected = agentCredentialRejected(err, params)
+    if (rejected === null) throw err
+    return rejected
+  }
   if (!decision.allowed) return agentAccessDenied(decision, params)
 
   return input

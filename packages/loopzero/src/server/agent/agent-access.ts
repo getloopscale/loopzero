@@ -41,6 +41,7 @@
  * identically for an id that exists and one that never did, and a truthful `403` beats a `404`
  * whose truthfulness a reader cannot check.
  */
+import { isAuthRequiredError } from '../../core/contracts/auth-error-guard.js'
 import type {
   AccessDecision,
   RoutePolicy,
@@ -203,6 +204,34 @@ export function agentAccessDenied(decision: AccessDecision, params: AgentAccessP
     }),
     { status: 403, headers: { 'content-type': 'application/json; charset=utf-8' } },
   )
+}
+
+/**
+ * The 401 for a credential the application rejected (getloopscale/loopzero#179).
+ *
+ * `server/context.ts` throws `AuthRequiredError` when the caller sent a credential that fails, an
+ * expired bearer token for one. The file routes and actions answer that with 401, and so must every
+ * agent endpoint: a 500 reads as an outage, and a client that refreshes its token on 401 never
+ * does. Any other throw from the resolver is still an outage and is not handled here.
+ *
+ * Returns `null` when `error` is not that error, so a caller can rethrow it unchanged.
+ */
+export function agentCredentialRejected(
+  error: unknown,
+  params: AgentAccessParams,
+): Response | null {
+  if (!isAuthRequiredError(error)) return null
+  const message = (error as { message?: unknown }).message
+  const text = typeof message === 'string' && message !== '' ? message : 'Authentication required'
+  log.warn('agent endpoint refused a credential', {
+    agent: params.agent,
+    endpoint: params.endpoint,
+    reason: text,
+  })
+  return new Response(JSON.stringify({ error: { code: 'AUTH_REQUIRED', message: text } }), {
+    status: 401,
+    headers: { 'content-type': 'application/json; charset=utf-8' },
+  })
 }
 
 /**

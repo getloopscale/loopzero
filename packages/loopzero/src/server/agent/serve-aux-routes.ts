@@ -39,6 +39,7 @@ import {
   AgentIdentityUnavailableError,
   admitAgentRequest,
   agentAccessDenied,
+  agentCredentialRejected,
   memoizeSubject,
   readAgentPolicy,
   type AgentAccessParams,
@@ -357,6 +358,8 @@ async function admitAux(
           try {
             admitted.subject = await resolve()
           } catch (cause) {
+            // getloopscale/loopzero#179 — a rejected credential is an answer, not an outage.
+            if (agentCredentialRejected(cause, params) !== null) throw cause
             throw new AgentIdentityUnavailableError(cause)
           }
           return admitted.subject
@@ -370,6 +373,8 @@ async function admitAux(
       body,
     )
   } catch (err) {
+    const rejected = agentCredentialRejected(err, params)
+    if (rejected !== null) return { refusal: rejected, subject: undefined }
     // B-254 — only the identity failure is shaped here. Anything else keeps escaping exactly as it
     // did, because turning every throw on this path into a 500 would swallow the ones a caller
     // SHOULD see differently — `AgentPolicyTypeError` is a developer's mistake, not an outage.
@@ -532,6 +537,47 @@ async function serveThreadRoute(
 }
 
 /**
+ * The MCP route's policy gate: the refusal `Response`, or `null` when the caller is admitted.
+ *
+ * getloopscale/loopzero#365 — the MCP route drives the agent and reaches its tools, so it answers to
+ * the same declared policy as the run route. A caller of an agent that names its authorization
+ * servers is told where to sign in (401 + WWW-Authenticate) when it is anonymous or its token was
+ * rejected (getloopscale/loopzero#179); a caller the policy refuses by identity keeps the 403.
+ */
+async function admitMcpCaller(
+  route: Extract<AgentAuxRoute, { kind: 'mcp' }>,
+  request: Request,
+  deps: AuxRouteDeps,
+): Promise<Response | null> {
+  const { agent, mod } = route
+  const mcpParams = { agent: agent.name, endpoint: 'mcp' as const }
+  const oauth = readMcpOAuth(mod)
+  const challenge = (): Response | null =>
+    oauth === undefined
+      ? null
+      : mcpOAuthChallenge(
+          oauth,
+          { agentName: agent.name, agentPath: agent.agentPath, baseUrl: deps.baseUrl },
+          request,
+        )
+  let decision
+  try {
+    decision = await admitAgentRequest(
+      readAgentPolicy(mod, agent.filePath),
+      deps.resolveSubject,
+      mcpParams,
+    )
+  } catch (err) {
+    const rejected = agentCredentialRejected(err, mcpParams)
+    if (rejected === null) throw err
+    return challenge() ?? rejected
+  }
+  if (decision.allowed) return null
+  const anonymous = ((await deps.resolveSubject?.()) ?? null) === null
+  return (anonymous ? challenge() : null) ?? agentAccessDenied(decision, mcpParams)
+}
+
+/**
  * Serve the MCP route with the M34 gates. The opt-in check already ran in the match (it is what
  * decides ownership), so what is left here is: default-DENY policy → CSRF → dispatch.
  */
@@ -542,27 +588,8 @@ async function serveMcpRoute(
 ): Promise<Response> {
   const { agent, mod } = route
 
-  // getloopscale/loopzero#365 — the MCP route drives the agent and reaches its tools, so it answers to
-  // the same declared policy as the run route.
-  const mcpParams = { agent: agent.name, endpoint: 'mcp' as const }
-  const mcpDecision = await admitAgentRequest(
-    readAgentPolicy(mod, agent.filePath),
-    deps.resolveSubject,
-    mcpParams,
-  )
-  if (!mcpDecision.allowed) {
-    // An anonymous caller of an agent that names its authorization servers is told where to sign
-    // in (401 + WWW-Authenticate); a caller the policy refuses by identity keeps the 403.
-    const oauth = readMcpOAuth(mod)
-    if (oauth !== undefined && ((await deps.resolveSubject?.()) ?? null) === null) {
-      return mcpOAuthChallenge(
-        oauth,
-        { agentName: agent.name, agentPath: agent.agentPath, baseUrl: deps.baseUrl },
-        request,
-      )
-    }
-    return agentAccessDenied(mcpDecision, mcpParams)
-  }
+  const refusal = await admitMcpCaller(route, request, deps)
+  if (refusal !== null) return refusal
 
   // M34 (#97) — enforce CSRF BEFORE any work. The MCP route drives the agent (real LLM tokens), so a
   // cross-origin POST must be rejected — parity with the agent-run route (`mount-agent.ts:83-91`).

@@ -104,4 +104,57 @@ describe('MCP OAuth protected resource', () => {
     expect(response?.status).toBe(500)
     expect(JSON.stringify(await response?.json())).toContain('authorizationServers')
   })
+
+  it('challenges a caller whose token the app rejected', async () => {
+    const deps = {
+      ...depsFor(PROTECTED),
+      resolveSubject: () =>
+        Promise.reject(
+          Object.assign(new Error('the bearer token expired'), {
+            code: 'AUTH_REQUIRED',
+            status: 401,
+          }),
+        ),
+    }
+    const route = await matchAgentAuxRoute('POST', new URL(MCP_URL).pathname, deps)
+    if (route === null) throw new Error('the mcp route did not match')
+
+    const response = await serveMatchedAuxRoute(
+      route,
+      new Request(MCP_URL, { method: 'POST', ...INITIALIZE }),
+      deps,
+    )
+
+    expect(response.status).toBe(401)
+    expect(response.headers.get('www-authenticate')).toBe(
+      `Bearer resource_metadata="${METADATA_URL}", scope="agents:run"`,
+    )
+  })
+
+  it('answers 401 for a rejected token on an agent that declares no mcpOAuth', async () => {
+    const { mcpOAuth: _omitted, ...plain } = PROTECTED
+    const deps = {
+      ...depsFor(plain),
+      resolveSubject: () =>
+        Promise.reject(
+          Object.assign(new Error('the bearer token expired'), {
+            code: 'AUTH_REQUIRED',
+            status: 401,
+          }),
+        ),
+    }
+    const route = await matchAgentAuxRoute('POST', new URL(MCP_URL).pathname, deps)
+    if (route === null) throw new Error('the mcp route did not match')
+
+    const response = await serveMatchedAuxRoute(
+      route,
+      new Request(MCP_URL, { method: 'POST', ...INITIALIZE }),
+      deps,
+    )
+
+    expect(response.status).toBe(401)
+    expect(((await response.json()) as { error: { code: string } }).error.code).toBe(
+      'AUTH_REQUIRED',
+    )
+  })
 })
