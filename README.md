@@ -12,8 +12,8 @@
 
 <p align="center">
   <a href="#start-in-one-command"><strong>Quick start</strong></a> ·
-  <a href="#build-your-own-or-use-ours"><strong>What you can build</strong></a> ·
   <a href="#the-code"><strong>The code</strong></a> ·
+  <a href="#build-your-own-or-use-ours"><strong>What you can build</strong></a> ·
   <a href="#the-ecosystem"><strong>Ecosystem</strong></a>
 </p>
 
@@ -61,7 +61,59 @@ Node `>= 22.19.0` is required. The dev server prints the address when it is read
   ➜  Local:   http://localhost:3000/
 ```
 
-Open it and you have a working app: a chat page talking to an agent that streams its answers and calls tools. It answers only once it has a model key, so before the first message copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`. The generated agent uses an `openrouter/…` model, so an Anthropic or OpenAI key alone will not make it answer; [step 1 below](#your-first-agent-in-5-minutes) shows how to switch. Without a key the page shows a 500 that names the missing variable, and so does the terminal running `npm run dev`. To try it without paying, make a key on a free OpenRouter account and also set `LLM_MODEL=openrouter/openrouter/free` in `.env`: OpenRouter's free router picks one of its free models for each request, so answers vary and the daily limit is low.
+Open it and you have a working app: a chat page talking to an agent that streams its answers and calls tools.
+
+It answers once it has a model key. Copy `.env.example` to `.env` and set `OPENROUTER_API_KEY`; a free OpenRouter account works with `LLM_MODEL=openrouter/openrouter/free`, with a low daily limit. Without a key, the page and the terminal show an error that names the missing variable. An Anthropic or OpenAI key alone does not work with the generated `openrouter/…` model; [step 1 below](#your-first-agent-in-5-minutes) shows how to switch.
+
+## The code
+
+An agent is one file. This one is the support agent from the video, served at `POST /api/agents/chat`:
+
+```ts
+// src/server/agents/chat.ts
+import { AgentBuilder } from 'loopzero-agents'
+import { z } from 'zod'
+
+import { emailCustomerTool, issueRefundTool, lookupOrderTool } from './tools/orders.js'
+
+export default AgentBuilder.create()
+  .input(z.object({ message: z.string() }))
+  .model('openrouter/openai/gpt-4o-mini')
+  .system('You are the support agent of a small online store.')
+  .tool(lookupOrderTool)
+  .tool(issueRefundTool)
+  .tool(emailCustomerTool)
+  .approval('issue_refund', { question: 'Issue this refund?' }) // a person decides
+  .build()
+```
+
+A tool is a typed function. The model sees the description and the input schema:
+
+```ts
+// src/server/agents/tools/orders.ts
+import { tool } from 'loopzero/server/define'
+import { z } from 'zod'
+
+export const lookupOrderTool = tool('lookup_order')
+  .describe('Look up an order by its number.')
+  .input(z.object({ orderId: z.string() }))
+  .execute(async ({ orderId }) => JSON.stringify(await db.orders.find(orderId)))
+  .build()
+```
+
+The page talks to the agent with one hook. Streaming, the thread and pending approvals come from it:
+
+```tsx
+// src/app/page.tsx
+import { useAgent } from 'loopzero/client'
+
+const { thread, send, status, pendingApprovals, approve } = useAgent('chat')
+
+send({ message: 'Order 4821 arrived broken. What do we have on it?' })
+approve(pendingApprovals[0].approvalId, { approved: true })
+```
+
+To put the same agent on a chat platform, add one package per platform, for example `loopzero-gateway-whatsapp` or `loopzero-gateway-slack`.
 
 ## Let your coding agent build it
 
@@ -150,56 +202,6 @@ Open the link and write to it. It remembers what you tell it across conversation
 The video at the top of this page is a support desk for a small store. The agent looks up the order. Asked for a refund, it stops and waits, because a refund is money and a person approves it. Then it refunds and emails the customer, and every step shows on the side as it happens.
 
 The same parts make a booking assistant, an internal tool with a login, an analyst over your data, or a desktop app. [One command](#start-in-one-command) starts yours.
-
-## The code
-
-An agent is one file. This one is the support agent from the video, served at `POST /api/agents/chat`:
-
-```ts
-// src/server/agents/chat.ts
-import { AgentBuilder } from 'loopzero-agents'
-import { z } from 'zod'
-
-import { emailCustomerTool, issueRefundTool, lookupOrderTool } from './tools/orders.js'
-
-export default AgentBuilder.create()
-  .input(z.object({ message: z.string() }))
-  .model('openrouter/openai/gpt-4o-mini')
-  .system('You are the support agent of a small online store.')
-  .tool(lookupOrderTool)
-  .tool(issueRefundTool)
-  .tool(emailCustomerTool)
-  .approval('issue_refund', { question: 'Issue this refund?' }) // a person decides
-  .build()
-```
-
-A tool is a typed function. The model sees the description and the input schema:
-
-```ts
-// src/server/agents/tools/orders.ts
-import { tool } from 'loopzero/server/define'
-import { z } from 'zod'
-
-export const lookupOrderTool = tool('lookup_order')
-  .describe('Look up an order by its number.')
-  .input(z.object({ orderId: z.string() }))
-  .execute(async ({ orderId }) => JSON.stringify(await db.orders.find(orderId)))
-  .build()
-```
-
-The page talks to the agent with one hook. Streaming, the thread and pending approvals come from it:
-
-```tsx
-// src/app/page.tsx
-import { useAgent } from 'loopzero/client'
-
-const { thread, send, status, pendingApprovals, approve } = useAgent('chat')
-
-send({ message: 'Order 4821 arrived broken. What do we have on it?' })
-approve(pendingApprovals[0].approvalId, { approved: true })
-```
-
-To put the same agent on a chat platform, add one package per platform, for example `loopzero-gateway-whatsapp` or `loopzero-gateway-slack`.
 
 ## Your first agent in 5 minutes
 
