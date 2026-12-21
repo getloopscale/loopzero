@@ -129,6 +129,10 @@ export {
 export type { ApprovalStore, StoredApproval } from './approval-store.js'
 export { configureApprovalRegistry } from './approval-registry.js'
 
+// A2A protocol 1.0: each agent is served at `POST /api/agents/<name>/a2a` unless it exports
+// `a2a = false`. Tasks live in memory until the app keeps them somewhere durable.
+export { configureA2A, type A2AConfig } from './a2a-route.js'
+
 // Resumable streams across instances: a run streamed by one instance resumes on another from
 // `Last-Event-ID`, and a thread subscriber finds the run another instance streams.
 export {

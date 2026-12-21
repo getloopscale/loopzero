@@ -35,6 +35,7 @@
     "typecheck:fast": "tsc --noEmit"
   },
   "devDependencies": {
+    "@a2a-js/sdk": "^1.3.0",
     "@apidevtools/swagger-parser": "^12.1.0",
     "@arethetypeswrong/cli": "^0.18.3",
     "@changesets/cli": "^2.31.0",

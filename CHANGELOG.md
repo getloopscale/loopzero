@@ -8,11 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero`, `loopzero-agents`: every agent answers A2A protocol 1.0 at `POST /api/agents/<name>/a2a`, on the official `@a2a-js/sdk` request handler: send and stream messages, get, list and cancel tasks, subscribe again, and push notifications once the app gives them a store, and signed agent cards (both through `configureA2A`). A turn that pauses for an approval ends the task `input-required`, and a follow-up with a `toolDecisions` data part resumes it through the approval route's handler. Clients of 0.3 are still answered. `export const a2a = false` turns the route off. `loopzero-agents/a2a` exports `createA2AServer`, `createTurnStreamExecutor`, `buildA2ACard`, `a2aCardResponse` (which can sign the card), the SDK's `generateAgentCardSignature` and `verifyAgentCardSignature`, and file stores for tasks and push configurations. (#180)
 - `loopzero`, `loopzero-agents`: `loopzero start` keeps agent turns across a crash or a deploy. Each served turn is held under a lease and written step by step, a worker continues the turns a stopped process left unfinished, and on SIGTERM the server waits up to 30 seconds for running turns before leaving them to another process. `agents.durableTurns` configures it, and `false` turns it off. (#176)
 - `loopzero`, `loopzero-agents`, `loopzero-presenter`: a served agent stores a call its tool paused with `ctx.suspend(payload)` as a durable approval, shows the payload to the client, and resumes the tool with the approval's `payload` as its resume data. A payload the tool's `resumeSchema` rejects answers 400 and leaves the approval pending. (#172)
 
 ### Changed
 
+- `loopzero`: `/.well-known/<name>/agent-card.json` now serves an A2A 1.0 card whose interfaces point at `/api/agents/<name>/a2a`, with an `ETag` and a five minute `Cache-Control`. A client that asks for `A2A-Version: 0.3` gets a 0.3 card with the same endpoint. An agent with `export const a2a = false` keeps the previous card. (#180)
 - `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.22.1 or later, for durable turns. 0.22.1 makes a recovery worker wait for a lock another recoverer holds instead of failing on it. (#176)
 - `create-loopzero`: the shared Ink CLI build moves from `tools/build-ink-cli.mjs` to `ink-cli.mjs`, and new TUI and desktop apps keep `build-bin.mjs` and `build-sidecar.mjs` at their root. A new app pins `loopzero` and `loopzero-agents` to the versions released with the scaffolder.
 - `loopzero`: policy errors and generated code no longer cite unpublished decision records.

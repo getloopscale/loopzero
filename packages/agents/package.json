@@ -183,8 +183,8 @@
   "peerDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "better-sqlite3": ">=11 <13",
-    "pg": ">=8",
     "loopzero-http": ">=0.1.0 <1.0.0",
+    "pg": ">=8",
     "quickjs-emscripten-core": "0.32.0",
     "react": ">=18",
     "ws": ">=8",
@@ -229,6 +229,7 @@
     "node": ">=22.19.0"
   },
   "dependencies": {
+    "@a2a-js/sdk": "^1.3.0",
     "loopzero-presenter": "workspace:*",
     "loopzero-sdk": ">=0.22.1 <1.0.0",
     "loopzero-sdk-tools": ">=0.9.0 <1.0.0",

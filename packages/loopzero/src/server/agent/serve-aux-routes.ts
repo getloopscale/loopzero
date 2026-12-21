@@ -9,6 +9,7 @@
  *  - **M15** `GET /.well-known/<name>/agent-card.json` → {@link handleAgentCard}
  *  - **M14** `GET /api/agents/<name>/approvals`        → {@link handleListApprovals}
  *  - **M16** `POST /api/agents/<name>/mcp`             → {@link handleMcpJsonRpc}
+ *  - `POST /api/agents/<name>/a2a`                     → {@link serveA2A} (A2A protocol 1.0)
  *  - **M37** `GET /api/agents/<name>/runs/<id>/stream` → {@link handleAgentRunReconnect}
  *  - `POST`, `GET`, `PUT` on `/api/agents/<name>/feedback` → {@link handleFeedback}
  *  - **M39** the two thread routes                     → {@link handleThreadMessage} / {@link handleThreadStream}
@@ -35,6 +36,7 @@ import type { RouteSubject } from '../../core/contracts/route-policy.js'
 import type { AgentNode } from '../scan/agent-scan.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
+import { isA2AExposed, isA2APath, serveA2A, serveA2ACard } from './a2a-route.js'
 import {
   AgentCallerUnresolvedError,
   admitAgentRequest,
@@ -140,6 +142,7 @@ export type AgentAuxRoute =
   | { readonly kind: 'thread-stream'; readonly agent: AgentNode; readonly sessionId: string }
   | { readonly kind: 'thread-message'; readonly agent: AgentNode; readonly sessionId: string }
   | { readonly kind: 'mcp'; readonly agent: AgentNode; readonly mod: unknown }
+  | { readonly kind: 'a2a'; readonly agent: AgentNode; readonly mod: unknown }
   | {
       readonly kind: 'feedback'
       readonly agent: AgentNode
@@ -223,6 +226,13 @@ async function matchPostAuxRoute(
       msg.name,
       (agent) => ({ kind: 'thread-message', agent, sessionId: msg.sessionId }) as const,
     )
+  }
+
+  // A2A protocol 1.0, on unless the agent exports `a2a = false`.
+  const a2aAgent = routeFor(deps, isA2APath(urlPath), (found) => found)
+  if (a2aAgent !== null) {
+    const a2aMod = await deps.loadModule(a2aAgent.filePath)
+    return isA2AExposed(a2aMod) ? { kind: 'a2a', agent: a2aAgent, mod: a2aMod } : null
   }
 
   // M16 — the JSON-RPC MCP server, behind the M34 opt-in.
@@ -387,7 +397,11 @@ export async function serveMatchedAuxRoute(
 ): Promise<Response> {
   if (route.kind === 'card') {
     const mod = await deps.loadModule(route.agent.filePath)
-    return handleAgentCard(mod, route.agent.name, route.agent.agentPath, deps.baseUrl)
+    // An agent served over A2A publishes the card of its A2A endpoint; one that opted out keeps
+    // the card it had.
+    return isA2AExposed(mod)
+      ? serveA2ACard(route.agent, mod, request, deps.baseUrl)
+      : handleAgentCard(mod, route.agent.name, route.agent.agentPath, deps.baseUrl)
   }
 
   // getloopscale/loopzero#365 — the approvals listing used to answer 200 with every pending approval
@@ -418,6 +432,7 @@ export async function serveMatchedAuxRoute(
   }
 
   if (route.kind === 'mcp') return serveMcpRoute(route, request, deps)
+  if (route.kind === 'a2a') return serveA2ARoute(route, request, deps)
   if (route.kind === 'feedback') return serveFeedbackRoute(route, request, deps)
 
   // Public on purpose: the extension requires any origin to read it, and the agent asked for it by
@@ -609,6 +624,42 @@ async function serveAdmittedMcp(
     ...extensions,
     ...(subject ? { subject: subject.id } : {}),
     ...(deps.appVersion === undefined ? {} : { serverInfo: { version: deps.appVersion } }),
+  })
+}
+
+/**
+ * Serve the A2A route: the agent's policy, then CSRF (it drives the agent), then the protocol.
+ *
+ * Tasks are scoped to the admitted caller's id. An agent with no policy admits without resolving
+ * anybody, so its callers share one scope; a task id is a random UUID, so another caller cannot
+ * name one it was not given.
+ */
+async function serveA2ARoute(
+  route: Extract<AgentAuxRoute, { kind: 'a2a' }>,
+  request: Request,
+  deps: AuxRouteDeps,
+): Promise<Response> {
+  const { agent, mod } = route
+  const params = { agent: agent.name, endpoint: 'a2a' as const }
+  const resolveSubject = answeringSubjectResolver(deps.resolveSubject, params)
+  const admission = await admitAux({ ...deps, resolveSubject }, agent, params)
+  if (admission.refusal !== null) return admission.refusal
+  const csrfMode = deps.csrfMode ?? 'strict'
+  if (csrfMode === 'strict') {
+    const csrf = validateCsrfRequest(request)
+    if (!csrf.valid) return jsonError(403, 'CSRF_FAILED', `CSRF check failed: ${csrf.reason}`)
+  }
+  return answerUnresolvedCaller(async () => {
+    // Tasks are scoped to the caller even when the policy admits everybody: a public agent's
+    // callers must not list or read each other's tasks.
+    const subject = (await resolveSubject?.()) ?? null
+    return serveA2A(agent, mod, request, {
+      baseUrl: deps.baseUrl,
+      csrfMode,
+      ...(resolveSubject === undefined ? {} : { resolveSubject }),
+      ...(deps.resolveApiKey === undefined ? {} : { resolveApiKey: deps.resolveApiKey }),
+      ...(subject === null ? {} : { subjectId: subject.id }),
+    })
   })
 }
 

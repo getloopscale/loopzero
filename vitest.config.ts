@@ -430,6 +430,7 @@ export default defineConfig({
       // `/testing` through a root test; both resolved to `…/src/index.ts/<subpath>` without a line.
       'loopzero-agents/sandbox': path.resolve(__dirname, 'packages/agents/src/sandbox-entry.ts'),
       'loopzero-agents/testing': path.resolve(__dirname, 'packages/agents/src/testing/index.ts'),
+      'loopzero-agents/a2a': path.resolve(__dirname, 'packages/agents/src/a2a-entry.ts'),
       // The bare specifier MUST stay last: a string alias matches by prefix.
       //
       // Recorded because the comment above has warned about this since M84 and it still caught two

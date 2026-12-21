@@ -64,6 +64,7 @@ export type AgentEndpoint =
   | 'approvals'
   | 'approve'
   | 'mcp'
+  | 'a2a'
   | 'feedback'
 
 /** The path-derived facts a policy is given, alongside the parsed body where one exists. */

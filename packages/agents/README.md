@@ -303,6 +303,26 @@ const card = buildAgentCard({ name: 'my-agent', route: '/a2a', baseUrl: 'https:/
 const path = agentCardPath('my-agent') // /.well-known/my-agent/agent-card.json
 ```
 
+## Serving A2A from your own server
+
+`createA2AServer` answers A2A protocol 1.0, and 0.3 for clients that send no version header, over Web `Request` and `Response`. The protocol is the official `@a2a-js/sdk` request handler; you give it a card and an executor. `createTurnStreamExecutor` is the executor LoopZero uses for its own agents: it runs a turn that answers as a UI message stream and maps it to the task, including `input-required` for a turn that paused for an approval.
+
+```ts
+import { a2aCardResponse, buildA2ACard, createA2AServer, createFileA2ATaskStore } from 'loopzero-agents/a2a'
+
+const card = { name: 'my-agent', url: 'https://app.example.com/a2a' }
+const server = createA2AServer({
+  agentCard: buildA2ACard(card),
+  executor, // an AgentExecutor from @a2a-js/sdk/server
+  taskStore: createFileA2ATaskStore('.data/a2a/tasks'),
+})
+
+// POST /a2a → server.handle(request)
+// GET /.well-known/agent-card.json → a2aCardResponse(card, request)
+```
+
+`a2aCardResponse` serves the 1.0 card, or the 0.3 card to a client that asks for 0.3, with an `ETag` and a `Cache-Control` lifetime. Push notifications go only to `https` webhooks on public addresses unless `push.allowPrivateNetworks` is set.
+
 ## Handing a conversation to another agent
 
 `loopzero-agents/handoff` keeps a roster of compiled agents and the name of the one that answers.

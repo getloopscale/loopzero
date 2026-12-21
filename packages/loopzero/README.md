@@ -641,6 +641,36 @@ The route is not the only way to answer. A chat button, which carries the approv
 
 When a turn paused several calls, each answer waits for the others (`202`, `{ status: 'waiting' }`) and the turn resumes once, with all of them. If the SDK refuses that resume (`400`), every call of the turn goes back to pending with no answer, so each can be answered again. A new message to the session drops the approvals of the turn it leaves behind.
 
+## Serving an agent over A2A
+
+Every agent also answers [A2A](https://a2a-protocol.org) protocol 1.0 at `POST /api/agents/<name>/a2a`, and `/.well-known/<name>/agent-card.json` describes that endpoint. A client of another framework finds the agent from the card, sends messages, streams a turn, reads and lists its tasks, cancels them and subscribes to them again. A client that still speaks 0.3 (no `A2A-Version` header) is answered in 0.3. `export const a2a = false` turns the route off and keeps the card the agent had before.
+
+The route answers to the agent's `policy`, like the run route, and a caller sees only the tasks it started. An agent without a policy admits everyone, so its callers share one scope; a task id is a random UUID that only the caller who started the task receives.
+
+A turn that pauses for an approval, or a tool that paused its own call with `ctx.suspend(payload)`, ends the task `input-required`. The status message lists the calls under `pendingApprovals`, each with its `approvalId`, the tool, its input, the question and what the tool asked for. The client answers with a message on the same task and context that holds a data part:
+
+```json
+{ "toolDecisions": [{ "approvalId": "…", "approved": true, "payload": { "date": "2027-01-15" } }] }
+```
+
+The decision goes through the approval route's own handler, so the owner check and the single use of a durable approval apply to it. A follow-up that does not answer every pending call leaves the task waiting and says what to send.
+
+Tasks live in memory until the app keeps them on disk. Push notifications turn on when the app gives them a store, and are delivered only to `https` webhooks on public addresses:
+
+```ts
+import { configureA2A } from 'loopzero/server/agent'
+import { createFileA2ATaskStore, createFilePushNotificationStore } from 'loopzero-agents/a2a'
+
+configureA2A({
+  tasks: createFileA2ATaskStore('.data/a2a/tasks'),
+  push: createFilePushNotificationStore('.data/a2a/push'),
+})
+```
+
+A paused turn that waits in memory is lost on a restart; with a durable approval store (`configureApprovalRegistry`), the task resumes on any instance.
+
+`signCard` in the same call signs every agent card as the spec describes (a JWS over the card's canonical JSON), with a signer from `loopzero-agents/a2a`: `generateAgentCardSignature(privateKey, { alg: 'ES256', kid: 'my-key', typ: 'JOSE' })`. A client checks it with `verifyAgentCardSignature` and the public key for that `kid`.
+
 ## Agent turns across a crash or a deploy
 
 `loopzero start` holds each turn of a served agent under a lease and writes it step by step. A worker in every process looks for turns whose lease ended without the turn finishing (the process crashed or was killed) and continues them from their last written step, at startup and then every 30 seconds. A tool call that already returned is not run again; a model call that was in flight is made again.
