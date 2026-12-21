@@ -39,6 +39,14 @@ export interface ToolHandlerContext {
   context?: unknown
   messages?: readonly ToolContextMessage[]
   threadId?: string
+  /** The id of this call, which a resume's `toolDecisions` names. */
+  toolCallId?: string
+  /** On a resumed call, the data the decision carried (`loopzero-sdk` 0.21.0). */
+  resumeData?: unknown
+  /** On a resumed call, what the tool passed to `suspend` the first time. */
+  suspendedPayload?: unknown
+  /** Pauses the call and ends the run `deferred` until an approval resumes it. Never returns. */
+  suspend?: (payload?: unknown) => never
 }
 
 /** SE12 — a read-only, text-only projection of a turn message (mirror of the SDK type). */

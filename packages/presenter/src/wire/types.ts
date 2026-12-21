@@ -42,6 +42,11 @@ export interface WireToolApproval {
   readonly question?: string
   /** How long the gate waits before it settles itself, in ms. Absent means the producer said nothing. */
   readonly timeoutMs?: number
+  /**
+   * What the tool passed to `ctx.suspend` when it paused its own call. Absent for a gated call. The
+   * `payload` sent with the approval reaches the tool as its resume data.
+   */
+  readonly suspendedPayload?: unknown
 }
 
 /** Why a tool call was refused rather than run; mirrors `ToolRefusal` from the canonical event. */

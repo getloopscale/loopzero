@@ -175,6 +175,36 @@ describe('readMessageStream — reconstruction', () => {
     ])
   })
 
+  it('test_a_paused_call_carries_what_its_tool_asked_for', async () => {
+    // getloopscale/loopzero#172 — a tool that paused its own call asks with its own payload. The
+    // client needs it to build the answer the approval resumes the tool with.
+    const out = await collect([
+      { type: 'start' },
+      {
+        type: 'tool-input-available',
+        toolCallId: 'c1',
+        toolName: 'pick_date',
+        input: { event: 'launch' },
+        dynamic: true,
+      },
+      {
+        type: 'data-approval',
+        data: {
+          approvalId: 'ap-1',
+          timeoutMs: 2_000,
+          suspendedPayload: { options: ['mon', 'tue'] },
+        },
+        transient: true,
+      },
+      { type: 'tool-approval-request', approvalId: 'ap-1', toolCallId: 'c1' },
+    ])
+
+    expect(out.at(-1)?.parts[0]).toMatchObject({
+      state: 'approval-requested',
+      approval: { id: 'ap-1', timeoutMs: 2_000, suspendedPayload: { options: ['mon', 'tue'] } },
+    })
+  })
+
   it('test_a_settled_approval_leaves_no_part_awaiting_a_decision', async () => {
     // The other half of the same claim: `approval-requested` is a state the call LEAVES. If it did
     // not, a surface keyed on it would show a prompt for a decision already made, and the store's

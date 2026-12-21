@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Runs on `loopzero-sdk` 0.21.0, with `loopzero-acp` 0.1.22, `loopzero-memory-loopmem` 0.2.19 and `loopzero-storage-postgres` 0.8.8, the releases that accept it as their peer. (`loopzero-sdk` 0.19.0 to 0.21.0)
+
 ## [0.9.0] - 2026-12-20
 
 ### Changed

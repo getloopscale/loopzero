@@ -71,6 +71,11 @@ export type ApprovalRequiredEvent = {
   timeoutMs: number
   /** M20 — JSON-schema descriptor of the custom payload the approver may attach (optional). */
   payloadSchema?: Record<string, unknown>
+  /**
+   * Present when the tool paused its own call (`ctx.suspend(payload)`) instead of a gate asking:
+   * what the tool passed. The answer's `payload` reaches the tool as its resume data (#172).
+   */
+  suspendedPayload?: unknown
 }
 
 /**

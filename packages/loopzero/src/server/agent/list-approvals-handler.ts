@@ -89,6 +89,7 @@ export async function handleListDurableApprovals(
       question: r.question,
       expiresAt: r.expiresAt,
       ...(r.payloadSchema !== undefined ? { payloadSchema: r.payloadSchema } : {}),
+      ...(r.suspension !== undefined ? { suspendedPayload: r.suspension.payload } : {}),
     }))
   return new Response(JSON.stringify({ approvals, scope: registry.scope ?? 'shared' }), {
     status: 200,

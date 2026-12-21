@@ -29,10 +29,11 @@ import {
 } from './agent-access.js'
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import type { ResumeApproval } from './approve-agent.js'
-import { buildAgentHitl } from './build-agent-streamer.js'
+import { buildAgentHitl, buildSuspensionRecorder } from './build-agent-streamer.js'
 import { durableUiMessageStreamResponse } from './durable-ui-message-stream-response.js'
 import { readAgentFeedback } from './feedback.js'
 import { observeServedRun } from './observe-served-run.js'
+import { resumeDataIssues } from './resume-data-check.js'
 import { getRunEventCache, mintRunId } from './run-event-cache.js'
 import { scoreServedRun } from './score-served-run.js'
 
@@ -58,6 +59,26 @@ function jsonError(status: number, code: string, message: string): Response {
     status,
     headers: { 'content-type': 'application/json' },
   })
+}
+
+/** A 400 when a continuation's `resumeData` does not fit its tool's `resumeSchema` (#172). */
+async function refuseInvalidResumeData(
+  tools: readonly { readonly name: string }[],
+  continuation: MountAgentOptions['continuation'],
+): Promise<Response | undefined> {
+  if (continuation?.toolName === undefined) return undefined
+  for (const decision of continuation.toolDecisions) {
+    if (decision.resumeData === undefined) continue
+    const issues = await resumeDataIssues(tools, continuation.toolName, decision.resumeData)
+    if (issues !== undefined) {
+      return jsonError(
+        400,
+        'TOOL_RESUME_DATA_INVALID',
+        `The payload does not fit the resume schema of '${continuation.toolName}': ${issues.join('; ')}`,
+      )
+    }
+  }
+  return undefined
 }
 
 /**
@@ -134,7 +155,15 @@ interface MountAgentOptions {
    */
   continuation?: {
     sessionId: string
-    toolDecisions: readonly { toolUseId: string; behavior: 'allow' | 'deny'; message?: string }[]
+    toolDecisions: readonly {
+      toolUseId: string
+      behavior: 'allow' | 'deny'
+      message?: string
+      /** The data a tool that paused its own call resumes with (#172). */
+      resumeData?: unknown
+    }[]
+    /** The tool the decisions answer, whose `resumeSchema` checks any `resumeData` first. */
+    toolName?: string
   }
 }
 
@@ -335,12 +364,13 @@ export async function mountAgent(
   // registers a pending approval in the shared registry (the Promise that PAUSES the run); the
   // approve route (`handleAgentApproval`) resolves it. No gated tools ⇒ the M2 stream path unchanged.
   // Extracted to `build-agent-streamer.ts` (M39 / DRY — the thread routes reuse the same wiring).
-  const hitl = buildAgentHitl(
-    compiled,
-    await resolveApprovalOwner(declaredPolicy, resolveOnce),
-    { agentName: identity, sessionId: input.sessionId },
-    agentName,
-  )
+  const invalidResume = await refuseInvalidResumeData(compiled.tools, continuation)
+  if (invalidResume !== undefined) return invalidResume
+
+  const owner = await resolveApprovalOwner(declaredPolicy, resolveOnce)
+  const durable = { agentName: identity, sessionId: input.sessionId }
+  const hitl = buildAgentHitl(compiled, owner, durable, agentName)
+  const onToolSuspended = buildSuspensionRecorder(owner, durable)
 
   // M37 — mint a transport runId + stream through the durable layer:
   // each SSE frame is cached + `id:`-tagged so a dropped client can reconnect
@@ -351,6 +381,7 @@ export async function mountAgent(
   const stream = streamAgentUIMessages(compiled, resolvedApiKey, {
     ...input,
     hitl,
+    ...(onToolSuspended !== undefined ? { onToolSuspended } : {}),
     ...(continuation !== undefined ? { toolDecisions: continuation.toolDecisions } : {}),
     signal: request.signal,
     ...agentRunLocation(compiled, projectRoot),
@@ -392,7 +423,11 @@ export function makeApprovalResume(
   return (record, decision) =>
     mountAgent(mod, request, apiKey, {
       ...options,
-      continuation: { sessionId: record.sessionId, toolDecisions: [decision] },
+      continuation: {
+        sessionId: record.sessionId,
+        toolDecisions: [decision],
+        toolName: record.toolName,
+      },
     })
 }
 

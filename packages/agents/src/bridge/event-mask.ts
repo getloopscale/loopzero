@@ -50,6 +50,7 @@ function maskRecord(
  * The event with every string in it masked, as the same variant: each known field is masked where
  * the variant declares it, the free-form ones (`input`, `data`, `event`, ...) through `maskValue`.
  */
+// eslint-disable-next-line complexity, sonarjs/cognitive-complexity -- one case per event variant, each masking only its own fields
 function maskEvent(event: AgentStreamEvent, secrets: readonly string[]): AgentStreamEvent {
   const m = (text: string): string => maskSecrets(text, secrets)
   switch (event.type) {
@@ -94,6 +95,9 @@ function maskEvent(event: AgentStreamEvent, secrets: readonly string[]): AgentSt
         ...(event.payloadSchema === undefined
           ? {}
           : { payloadSchema: maskRecord(event.payloadSchema, secrets) }),
+        ...(event.suspendedPayload === undefined
+          ? {}
+          : { suspendedPayload: maskValue(event.suspendedPayload, secrets) }),
       }
     case 'input_requested':
       return { ...event, requestId: m(event.requestId) }

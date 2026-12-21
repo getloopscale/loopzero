@@ -183,6 +183,7 @@ function rememberApprovalDetail(state: OpenState, chunk: WireChunk): void {
   state.approvalDetails.set(approvalId, {
     ...(typeof data?.question === 'string' ? { question: data.question } : {}),
     ...(typeof data?.timeoutMs === 'number' ? { timeoutMs: data.timeoutMs } : {}),
+    ...(data?.suspendedPayload === undefined ? {} : { suspendedPayload: data.suspendedPayload }),
   })
 }
 

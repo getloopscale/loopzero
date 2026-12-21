@@ -11,6 +11,7 @@ import type {
   BudgetTracker,
   CostBreakdown,
   CustomTool,
+  DeferredToolCall,
   InlineSkill,
   InteractionUpdate,
   ModelSelection,
@@ -50,6 +51,7 @@ import {
   type SdkTimelineEvent,
   translateTimelineEvent,
 } from './sdk-timeline.js'
+import { recordSuspendedCalls, type OnToolSuspended } from './suspended-calls.js'
 import { extractThinkTagStream } from './think-tag-extractor.js'
 import { withInjectedToolContext, type ToolContextInjection } from './tool-context-injection.js'
 import { stripToolDialectStream } from './tool-dialect-stripper.js'
@@ -71,6 +73,11 @@ export type BridgeImage = { url: string } | { data: string; mimeType: string }
 export interface RuntimeOverrides {
   /** Answers to the calls a previous run deferred; forwarded to `SendOptions.toolDecisions`. */
   toolDecisions?: SendOptions['toolDecisions']
+  /**
+   * Stores each call a tool paused with `ctx.suspend`, once the run ended (#172). Absent ⇒ the
+   * run ends `deferred` with no approval event, as before.
+   */
+  onToolSuspended?: OnToolSuspended
   /** Overrides the model for this call (`?? compiled.model ?? default`). */
   model?: string | ModelSelection
   /**
@@ -331,6 +338,8 @@ interface SdkAgentApi {
          * optional-peer discipline the two flags above use.
          */
         error?: { message?: string; code?: string; cause?: unknown }
+        /** #172 — the calls the run left waiting; a tool that paused its own carries `suspended`. */
+        deferredToolCalls?: readonly DeferredToolCall[]
       }>
     }>
     dispose: () => Promise<void>
@@ -857,7 +866,11 @@ async function* streamSdkAgent(
       // `modelIdOf(model)` and not `compiled.model`: `model` here is the RESOLVED value
       // (`overrides.model ?? compiled.model ?? 'openai/gpt-4o-mini'`), which is what actually ran
       // and therefore what a cost is computed against (getloopscale/loopzero#368).
-      yield realUsageDone(await (await sendPromise).wait(), t0, modelIdOf(model))
+      const result = await (await sendPromise).wait()
+      // #172 — paused calls are announced once recorded; a record that failed ends the turn.
+      if (yield* recordSuspendedCalls(result, overrides.onToolSuspended)) {
+        yield realUsageDone(result, t0, modelIdOf(model))
+      }
     }
   } finally {
     await releaseSharedAgent(agent)

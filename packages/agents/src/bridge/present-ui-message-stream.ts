@@ -83,6 +83,18 @@ function dataPart(type: string, data: Record<string, unknown>): UIMessageChunk {
   return { type, data, transient: true } as unknown as UIMessageChunk
 }
 
+/** What the approval asks, for the `data-approval` part; a paused call adds its payload (#172). */
+function approvalDetail(
+  event: Extract<AgentStreamEvent, { type: 'approval_required' }>,
+): Record<string, unknown> {
+  return {
+    approvalId: event.callId,
+    question: event.question,
+    timeoutMs: event.timeoutMs,
+    ...(event.suspendedPayload === undefined ? {} : { suspendedPayload: event.suspendedPayload }),
+  }
+}
+
 /**
  * The failure, as chunks the protocol accepts — loopzero#161 (B).
  *
@@ -294,11 +306,7 @@ export async function* presentUIMessageStream(
         //
         // BEFORE the frame it describes, like the error code and for the same reason: a sequential
         // consumer already holds the detail when the thing it describes arrives.
-        yield dataPart(WIRE_APPROVAL_DETAIL_PART, {
-          approvalId: event.callId,
-          question: event.question,
-          timeoutMs: event.timeoutMs,
-        })
+        yield dataPart(WIRE_APPROVAL_DETAIL_PART, approvalDetail(event))
         yield { type: 'tool-approval-request', approvalId: event.callId, toolCallId }
         continue
       }

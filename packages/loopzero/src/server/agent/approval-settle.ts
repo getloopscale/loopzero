@@ -13,6 +13,8 @@ export interface ToolDecision {
   readonly toolUseId: string
   readonly behavior: 'allow' | 'deny'
   readonly message?: string
+  /** The approval's `payload`, for a call its tool paused (#172): the tool's `ctx.resumeData`. */
+  readonly resumeData?: unknown
 }
 
 /** Runs the turn that answers the deferred call, on the record's session. */
@@ -44,6 +46,10 @@ function toolDecision(record: StoredApproval, decision: ApprovalDecision): ToolD
     toolUseId: record.toolUseId,
     behavior: decision.approved ? 'allow' : 'deny',
     ...(decision.reason !== undefined ? { message: decision.reason } : {}),
+    // Only a paused call reads it: for a gated call the payload stays the approver's note.
+    ...(record.suspension !== undefined && decision.approved && decision.payload !== undefined
+      ? { resumeData: decision.payload }
+      : {}),
   }
 }
 

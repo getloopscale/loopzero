@@ -156,6 +156,11 @@ export interface StoredApproval {
   readonly expiresAt: number
   readonly onTimeout: TimeoutAction
   readonly payloadSchema?: Record<string, unknown>
+  /**
+   * Present when the tool paused its own call (`ctx.suspend(payload)`) rather than a gate deferring
+   * it: what the tool passed. An approval's `payload` then resumes the tool as its resume data (#172).
+   */
+  readonly suspension?: { readonly payload: unknown }
 }
 
 /**

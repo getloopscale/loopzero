@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero`, `loopzero-agents`, `loopzero-presenter`: a served agent stores a call its tool paused with `ctx.suspend(payload)` as a durable approval, shows the payload to the client, and resumes the tool with the approval's `payload` as its resume data. A payload the tool's `resumeSchema` rejects answers 400 and leaves the approval pending. (#172)
+
 ### Changed
 
 - `create-loopzero`: the shared Ink CLI build moves from `tools/build-ink-cli.mjs` to `ink-cli.mjs`, and new TUI and desktop apps keep `build-bin.mjs` and `build-sidecar.mjs` at their root. A new app pins `loopzero` and `loopzero-agents` to the versions released with the scaffolder.

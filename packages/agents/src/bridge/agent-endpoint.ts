@@ -200,6 +200,16 @@ async function* appendCheckpointSaved(
   if (!emitted) yield checkpoint()
 }
 
+/** The answers a resumed turn sends, and where the calls its tools pause are recorded (#172). */
+function continuationOverrides(
+  input: StreamAgentOptions,
+): Pick<RuntimeOverrides, 'toolDecisions' | 'onToolSuspended'> {
+  return {
+    ...(input.toolDecisions !== undefined ? { toolDecisions: input.toolDecisions } : {}),
+    ...(input.onToolSuspended !== undefined ? { onToolSuspended: input.onToolSuspended } : {}),
+  }
+}
+
 /** HITL wiring supplied by the harness (mount-agent): the gated-tool map + the approval resolver. */
 interface StreamHitlOptions {
   gated: HitlWiring['gated']
@@ -229,6 +239,8 @@ interface StreamAgentOptions {
    * continuation of `sessionId`; `message` is ignored by the SDK on a resume.
    */
   toolDecisions?: RuntimeOverrides['toolDecisions']
+  /** Stores each call a tool paused with `ctx.suspend` once the run ended (#172). */
+  onToolSuspended?: RuntimeOverrides['onToolSuspended']
   /**
    * loopzero-file-based-config (EC-1) — the app root `cwd` the SDK resolves `.loopzero/` against when
    * `settingSources` is active. The framework boundary (`mountAgent`) threads its resolved
@@ -405,7 +417,7 @@ function unguardedStream(
   if (input.images !== undefined) overrides.images = input.images
   // loopzero#132 — thread the RunEvent sink so it reaches `SendOptions.onRunEvent`.
   if (input.onRunEvent !== undefined) overrides.onRunEvent = input.onRunEvent
-  if (input.toolDecisions !== undefined) overrides.toolDecisions = input.toolDecisions
+  Object.assign(overrides, continuationOverrides(input))
   // loopzero#474 — thread the retry policy, defaulting its abort signal to the run's own. Without
   // that default an aborted turn would keep sleeping out its backoff before noticing, which is the
   // same `retry.signal ?? signal` the reflective loop's `startRound` already applies.

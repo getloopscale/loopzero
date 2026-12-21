@@ -73,6 +73,40 @@ describe('durable approvals', () => {
     expect((await approve(registry, { approved: true }, () => new Response('x'))).status).toBe(404)
   })
 
+  it('a_paused_call_resumes_with_the_approval_payload', async () => {
+    const store = createFileApprovalStore(tmp())
+    await store.put(record({ suspension: { payload: { question: 'Which date?' } } }))
+    let seen: unknown
+    await approve(
+      createDurableApprovalRegistry(store),
+      { approved: true, payload: { date: '2027-01-15' } },
+      (_r, d) => {
+        seen = d
+        return new Response('')
+      },
+    )
+    expect(seen).toEqual({
+      toolUseId: 'tu-1',
+      behavior: 'allow',
+      resumeData: { date: '2027-01-15' },
+    })
+  })
+
+  it('a_gated_call_keeps_the_approval_payload_out_of_the_tool', async () => {
+    const store = createFileApprovalStore(tmp())
+    await store.put(record())
+    let seen: unknown
+    await approve(
+      createDurableApprovalRegistry(store),
+      { approved: true, payload: { note: 'ok' } },
+      (_r, d) => {
+        seen = d
+        return new Response('')
+      },
+    )
+    expect(seen).toEqual({ toolUseId: 'tu-1', behavior: 'allow' })
+  })
+
   it('deny_after_restart_reaches_the_model', async () => {
     const dir = tmp()
     await createFileApprovalStore(dir).put(record())

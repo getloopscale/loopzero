@@ -10,6 +10,7 @@ import {
   resolveAgentModule,
   type DeferredApproval,
   type HumanInTheLoopOptions,
+  type OnToolSuspended,
   resolveSkillsSettings,
   streamAgentUIMessages,
 } from 'loopzero-agents'
@@ -79,6 +80,37 @@ export function buildAgentHitl(
   }
 }
 
+/** How long a call its tool paused waits for an answer: the gate's default, since both ask a person. */
+const SUSPENSION_TIMEOUT_MS = 300_000
+
+/**
+ * Records each call a tool paused with `ctx.suspend` as a durable approval (#172), so the approve
+ * route can resume it with the person's `payload`. `undefined` when the registry has no store: an
+ * in-process registry cannot resume a run that already ended.
+ */
+export function buildSuspensionRecorder(
+  owner: string | undefined,
+  durable: { agentName: string; sessionId: string },
+): OnToolSuspended | undefined {
+  const store = getApprovalRegistry().store
+  if (store === undefined) return undefined
+  return async (call) => {
+    await store.put({
+      schemaVersion: 1,
+      approvalId: call.approvalId,
+      agentName: durable.agentName,
+      sessionId: durable.sessionId,
+      toolUseId: call.toolUseId,
+      toolName: call.toolName,
+      ...(owner !== undefined ? { owner } : {}),
+      expiresAt: Date.now() + SUSPENSION_TIMEOUT_MS,
+      onTimeout: 'abort',
+      suspension: { payload: call.payload },
+    })
+    return { timeoutMs: SUSPENSION_TIMEOUT_MS }
+  }
+}
+
 /**
  * A `startRun(sessionId, message)` closure for the thread dispatcher. Per run it
  * compiles the module fresh (skills resolution mutates `compiled`), resolves
@@ -131,7 +163,13 @@ export function makeThreadStartRun(
       const hitl = buildAgentHitl(compiled, undefined, { agentName, sessionId }, agentName)
       // Now that the model is known, let the caller pick the credential for THAT provider.
       const resolvedApiKey = typeof apiKey === 'function' ? apiKey(compiled.model) : apiKey
-      const stream = streamAgentUIMessages(compiled, resolvedApiKey, { message, sessionId, hitl })
+      const onToolSuspended = buildSuspensionRecorder(undefined, { agentName, sessionId })
+      const stream = streamAgentUIMessages(compiled, resolvedApiKey, {
+        message,
+        sessionId,
+        hitl,
+        ...(onToolSuspended !== undefined ? { onToolSuspended } : {}),
+      })
       // M8 — the thread route runs the same agent and must produce the same
       // spans. Instrumenting only the plain POST would make a run's telemetry
       // depend on which endpoint reached it (getloopscale/loopzero#353) — and for
