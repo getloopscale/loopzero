@@ -170,6 +170,28 @@ const MASK_ERROR: MaskError = (error) =>
   error.code !== undefined && UNMASKED_CODES.has(error.code) ? error.message : 'An error occurred.'
 
 /**
+ * The codes `loopzero-sdk` gives a send it refuses before the turn starts: a resume whose decisions
+ * do not fit the paused calls, and a recovery that another process took over, that waits for
+ * decisions, that is still running elsewhere, or that this process is shutting down for. The
+ * server answers each with a status rather than a turn, so none of them is a failed turn.
+ */
+export const SEND_REFUSAL_CODES: ReadonlySet<string> = new Set([
+  'no_deferred_tool_calls',
+  'tool_decision_duplicate',
+  'tool_decision_invalid',
+  'tool_decision_missing',
+  'tool_decision_unknown',
+  'tool_decision_unsupported',
+  'tool_resume_data_invalid',
+  'agent_run_not_interrupted',
+  'agent_run_deferred',
+  'agent_run_in_progress',
+  'agent_runs_draining',
+  // Another process holds the session's writer: it is answering or continuing the same turn.
+  'session_busy',
+])
+
+/**
  * The unmasked error, on the server, where the operator can read it.
  *
  * `console.error` and not a logger: this package ships no logging abstraction, and every other
@@ -182,6 +204,13 @@ const MASK_ERROR: MaskError = (error) =>
  * which is how B-322 was identified in the first place.
  */
 function recordUnmaskedError(message: string, code: string | undefined, stack?: string): void {
+  // getloopscale/loopzero#178 — a refused send is an answer the caller reports itself (a 400, or
+  // `taken` in the recovery worker). One line names it; a stack would send an operator looking for
+  // a fault in an expected outcome.
+  if (code !== undefined && SEND_REFUSAL_CODES.has(code)) {
+    console.warn(`[loopzero] agent turn refused (${code}): ${message}`)
+    return
+  }
   console.error(`[loopzero] agent turn failed (${code ?? 'no code'}): ${message}`)
   // B-323 — the stack on its own line, and only when there is one. `sdkErrorEvent` carries it for
   // exactly this: a message names WHAT failed and a stack names WHERE, and on a serverless runtime

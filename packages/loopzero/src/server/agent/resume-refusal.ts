@@ -7,26 +7,8 @@
  * approval records. Read that far before answering, so the route can answer 400 with the SDK's
  * reason and put the records back, instead of a 200 that consumed them.
  */
+import { SEND_REFUSAL_CODES } from 'loopzero-agents'
 import { WIRE_ERROR_CODE_PART, type WireChunk } from 'loopzero-presenter/wire'
-
-/** The SDK's codes for a resume it refuses before the turn starts. */
-const SEND_REFUSALS: ReadonlySet<string> = new Set([
-  'no_deferred_tool_calls',
-  'tool_decision_duplicate',
-  'tool_decision_invalid',
-  'tool_decision_missing',
-  'tool_decision_unknown',
-  'tool_decision_unsupported',
-  'tool_resume_data_invalid',
-  // A recovery the SDK refuses (`SendOptions.recoverInterruptedTurn`): another process took the
-  // turn over or finished it, the turn waits for decisions, or this process is shutting down.
-  'agent_run_not_interrupted',
-  'agent_run_deferred',
-  'agent_run_in_progress',
-  'agent_runs_draining',
-  // Another process holds the session's writer: it is answering or continuing the same turn.
-  'session_busy',
-])
 
 export type PeekedResume =
   | { readonly refusal: Response }
@@ -58,7 +40,7 @@ export async function peekResumeRefusal(stream: AsyncGenerator<WireChunk>): Prom
     head.push(next.value)
     if (next.value.type === 'start') continue
     const code = errorCodeOf(next.value)
-    if (code === undefined || !SEND_REFUSALS.has(code)) return { stream: replay(head, stream) }
+    if (code === undefined || !SEND_REFUSAL_CODES.has(code)) return { stream: replay(head, stream) }
     const error = await stream.next()
     await stream.return(undefined)
     const message =
