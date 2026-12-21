@@ -501,6 +501,8 @@ function unguardedStream(
           code: 'SDK_STREAM_ERROR',
           message: err instanceof Error ? err.message : String(err),
           retryable: false,
+          // For the server log only; the presenter never puts it on the wire.
+          ...(err instanceof Error && err.stack !== undefined ? { stack: err.stack } : {}),
         })
       } finally {
         queue.close()

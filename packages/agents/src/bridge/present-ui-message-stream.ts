@@ -373,9 +373,22 @@ export async function* presentUIMessageStream(
       // run_started, iteration, partial_tool_call, artifact_*, state_update, file_edit → no web chunk.
     }
   } catch (err) {
-    const code = (err as { code?: string }).code
-    const codeOrUndefined = typeof code === 'string' ? code : undefined
-    yield* errorChunks(onError({ message: String(err), code: codeOrUndefined }), codeOrUndefined)
+    yield* thrownErrorChunks(err, onError)
   }
   yield* presenter.finish(turnMetadata)
+}
+
+/**
+ * A source that throws instead of yielding an `error` event is logged the same way: the client
+ * gets the masked text, and the server must not get nothing.
+ */
+function thrownErrorChunks(err: unknown, onError: MaskError): Generator<UIMessageChunk> {
+  const code = (err as { code?: string } | null)?.code
+  const codeOrUndefined = typeof code === 'string' ? code : undefined
+  recordUnmaskedError(
+    err instanceof Error ? err.message : String(err),
+    codeOrUndefined,
+    err instanceof Error ? err.stack : undefined,
+  )
+  return errorChunks(onError({ message: String(err), code: codeOrUndefined }), codeOrUndefined)
 }

@@ -18,6 +18,17 @@ async function present(error: Error): Promise<void> {
   }
 }
 
+/** A turn whose event source throws instead of yielding an `error` event. */
+async function presentThrown(error: Error): Promise<void> {
+  async function* turn(): AsyncGenerator<never, void, unknown> {
+    yield* []
+    throw error
+  }
+  for await (const _chunk of presentUIMessageStream(turn(), { textId: 't' })) {
+    // drain
+  }
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -48,6 +59,32 @@ describe('a refused send on the server log', () => {
     expect(errors.mock.calls.map((call) => String(call[0]))).toEqual([
       '[loopzero] agent turn failed (SDK_ERROR): the provider closed the stream',
       String(thrown.stack),
+    ])
+  })
+
+  it('logs a turn whose event source throws, with its stack', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const thrown = Object.assign(new Error('the event source broke'), { code: 'SDK_ERROR' })
+
+    await presentThrown(thrown)
+
+    expect(errors.mock.calls.map((call) => String(call[0]))).toEqual([
+      '[loopzero] agent turn failed (SDK_ERROR): the event source broke',
+      String(thrown.stack),
+    ])
+  })
+
+  it('logs a refusal thrown by the event source as one warning', async () => {
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    await presentThrown(
+      Object.assign(new Error('another process is already writing this session'), {
+        code: 'session_busy',
+      }),
+    )
+
+    expect(warnings.mock.calls.map((call) => String(call[0]))).toEqual([
+      '[loopzero] agent turn refused (session_busy): another process is already writing this session',
     ])
   })
 })
