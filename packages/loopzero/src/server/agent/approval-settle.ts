@@ -17,14 +17,26 @@ export interface ToolDecision {
   readonly resumeData?: unknown
 }
 
-/** Runs the turn that answers the deferred call, on the record's session. */
+/**
+ * Runs the turn that answers the deferred calls, on the record's session. `turn` holds one decision
+ * per call the turn deferred, `decision` among them: the SDK resumes a turn only with all of them.
+ */
 export type ResumeDeferredCall<T> = (
   record: StoredApproval,
   decision: ToolDecision,
+  turn: readonly ToolDecision[],
 ) => Promise<T> | T
 
 export type SettleOutcome<T> =
   | { readonly status: 'not_pending' }
+  | {
+      /** The decision is kept; other calls of the same turn still wait for theirs. */
+      readonly status: 'waiting'
+      readonly record: StoredApproval
+      readonly decision: ApprovalDecision
+      /** The approvals of the turn that have no decision yet. */
+      readonly pending: readonly string[]
+    }
   | {
       readonly status: 'settled'
       readonly record: StoredApproval
@@ -63,33 +75,107 @@ async function claim(
   return found
 }
 
+/** A Response that is not a 2xx is a refusal; any other result is a turn. */
+function acceptedByDefault(result: unknown): boolean {
+  return !(result instanceof Response) || result.ok
+}
+
+/** Two records of one deferred turn: a session has one deferred turn at a time. */
+function sameTurn(a: StoredApproval, b: StoredApproval): boolean {
+  return a.agentName === b.agentName && a.sessionId === b.sessionId
+}
+
+/** What a record of the turn is answered with: its decision, else its `onTimeout` once expired. */
+function answerOf(record: StoredApproval, now: number): ApprovalDecision | undefined {
+  if (record.answer !== undefined) return record.answer
+  return record.expiresAt <= now ? decisionOnTimeout(record) : undefined
+}
+
 /**
- * Resumes `record` with `decision`, putting the record back when the resume throws or when
- * `accepted` says its result is a refusal rather than a turn.
+ * Takes every record of the turn, in approval id order so two callers that both saw the turn
+ * complete cannot each take half of it. `undefined` when another caller holds part of it: that
+ * caller resumes the turn, and what was taken here goes back.
  */
-async function resumeClaimed<T>(
+async function claimTurn(
+  store: ApprovalStore,
+  records: readonly StoredApproval[],
+): Promise<StoredApproval[] | undefined> {
+  const taken: StoredApproval[] = []
+  for (const record of [...records].sort((a, b) => a.approvalId.localeCompare(b.approvalId))) {
+    const claimed = await claim(store, record.approvalId)
+    if (claimed === undefined) {
+      for (const back of taken) await store.put(back)
+      return undefined
+    }
+    taken.push(claimed)
+  }
+  return taken
+}
+
+/**
+ * Answers the claimed `record` with `decision`. A turn that deferred one call resumes now. A turn
+ * that deferred several keeps the decision on the record and resumes once every call of it has one,
+ * with all of them, as the SDK requires. When the resume throws or `accepted` says its result is a
+ * refusal, every record goes back as it was and this one without its new decision, so the call can
+ * be answered again.
+ */
+async function settleClaimed<T>(
   store: ApprovalStore,
   record: StoredApproval,
   decision: ApprovalDecision,
   resume: ResumeDeferredCall<T>,
   accepted: (result: T) => boolean,
-): Promise<T> {
+): Promise<SettleOutcome<T>> {
+  const now = Date.now()
+  const answered: StoredApproval = { ...record, answer: decision }
+  const siblingsOf = async (): Promise<StoredApproval[]> =>
+    (await store.list()).filter((r) => sameTurn(r, record) && r.approvalId !== record.approvalId)
+  let turn: StoredApproval[] = [answered]
+  const lone =
+    record.turnToolUseIds === undefined || record.turnToolUseIds.length <= 1
+      ? (await siblingsOf()).length === 0
+      : false
+  if (!lone) {
+    // The answer is stored before the turn is read, so of two last answers at least one sees both.
+    await store.put(answered)
+    const siblings = await siblingsOf()
+    const expected = new Set([record, ...siblings].flatMap((r) => r.turnToolUseIds ?? []))
+    const found = new Set([record, ...siblings].map((r) => r.toolUseId))
+    // A call of the turn whose record is missing is held by another request right now.
+    const held = [...expected].some((id) => !found.has(id))
+    const pending = siblings.filter((r) => answerOf(r, now) === undefined)
+    if (pending.length > 0 || held) {
+      return { status: 'waiting', record, decision, pending: pending.map((r) => r.approvalId) }
+    }
+    const taken = await claimTurn(store, [answered, ...siblings])
+    if (taken === undefined) return { status: 'waiting', record, decision, pending: [] }
+    turn = taken
+  }
+  const decisions = turn.map((r) => toolDecision(r, answerOf(r, now) ?? decisionOnTimeout(r)))
+  const own = toolDecision(record, decision)
+  const restore = async (): Promise<void> => {
+    for (const r of turn) {
+      await store.put(r.approvalId === record.approvalId ? record : r)
+    }
+  }
   let result: T
   try {
-    result = await resume(record, toolDecision(record, decision))
+    result = await resume(record, own, decisions)
   } catch (err) {
-    await store.put(record)
+    await restore()
     throw err
   }
-  if (!accepted(result)) await store.put(record)
-  return result
+  if (!accepted(result)) await restore()
+  return { status: 'settled', record, decision, result }
 }
 
 /**
  * Settles the pending approval `approvalId` with `decision` and resumes its session through
  * `resume`. An approval past its `expiresAt` is settled by its `onTimeout` instead. Resolves
  * `not_pending` when the id is unknown, already settled, or belongs to another agent than
- * `opts.agentName`.
+ * `opts.agentName`, and `waiting` when other calls of the same turn have no decision yet.
+ *
+ * `accepted` tells a turn from a refusal; by default any result but a non-2xx `Response` is a turn.
  */
 export async function settleApproval<T>(
   store: ApprovalStore,
@@ -104,15 +190,20 @@ export async function settleApproval<T>(
   }
   const record = await claim(store, approvalId)
   if (record === undefined) return { status: 'not_pending' }
+  if (record.answer !== undefined) {
+    // Already answered, waiting for the rest of its turn: a second answer does not replace it.
+    await store.put(record)
+    return { status: 'not_pending' }
+  }
   const applied = record.expiresAt <= Date.now() ? decisionOnTimeout(record) : decision
-  const result = await resumeClaimed(store, record, applied, resume, opts.accepted ?? (() => true))
-  return { status: 'settled', record, decision: applied, result }
+  return settleClaimed(store, record, applied, resume, opts.accepted ?? acceptedByDefault)
 }
 
 /**
  * Settles every approval whose `expiresAt` has passed by its `onTimeout`, resuming each session
  * through `resume`. Call it from a cron. Resolves with the number settled; a resume that fails puts
- * its record back for the next sweep and rejects after the others were tried.
+ * its record back for the next sweep and rejects after the others were tried. A record already
+ * answered keeps its answer.
  */
 export async function settleExpiredApprovals(
   store: ApprovalStore,
@@ -127,7 +218,13 @@ export async function settleExpiredApprovals(
       : await claimExpiredOneByOne(store, now, limit)
   const results = await Promise.allSettled(
     claimed.map((record) =>
-      resumeClaimed(store, record, decisionOnTimeout(record), resume, () => true),
+      settleClaimed(
+        store,
+        record,
+        record.answer ?? decisionOnTimeout(record),
+        resume,
+        acceptedByDefault,
+      ),
     ),
   )
   const reasons: unknown[] = []

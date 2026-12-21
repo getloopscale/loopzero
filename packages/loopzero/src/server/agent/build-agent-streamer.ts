@@ -102,10 +102,12 @@ export function buildSuspensionRecorder(
       sessionId: durable.sessionId,
       toolUseId: call.toolUseId,
       toolName: call.toolName,
+      question: call.question,
       ...(owner !== undefined ? { owner } : {}),
       expiresAt: Date.now() + SUSPENSION_TIMEOUT_MS,
       onTimeout: 'abort',
       suspension: { payload: call.payload },
+      turnToolUseIds: call.turnToolUseIds,
     })
     return { timeoutMs: SUSPENSION_TIMEOUT_MS }
   }

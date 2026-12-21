@@ -161,6 +161,18 @@ export interface StoredApproval {
    * it: what the tool passed. An approval's `payload` then resumes the tool as its resume data (#172).
    */
   readonly suspension?: { readonly payload: unknown }
+  /**
+   * The decision already given for this call while other calls of the same turn still wait for
+   * theirs (#172). The turn resumes once every call of it has one; until then the record stays,
+   * and the listing leaves it out.
+   */
+  readonly answer?: ApprovalDecision
+  /**
+   * The `toolUseId` of every call the turn deferred, when the server knew them as it stored the
+   * record (a paused call's record does). The turn is complete only once each has an answer, also
+   * while another request holds one of the records.
+   */
+  readonly turnToolUseIds?: readonly string[]
 }
 
 /**

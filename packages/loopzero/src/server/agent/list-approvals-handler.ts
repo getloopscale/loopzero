@@ -80,7 +80,11 @@ export async function handleListDurableApprovals(
   const records = (await registry.store?.list()) ?? []
   const approvals = records
     .filter(
-      (r) => (r.schemaVersion as number) === 1 && r.agentName === agentName && r.expiresAt > now,
+      (r) =>
+        (r.schemaVersion as number) === 1 &&
+        r.agentName === agentName &&
+        r.expiresAt > now &&
+        r.answer === undefined,
     )
     .filter((r) => r.owner === undefined || r.owner === subject)
     .map((r) => ({

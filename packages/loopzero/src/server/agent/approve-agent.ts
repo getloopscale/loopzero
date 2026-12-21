@@ -67,9 +67,9 @@ const MAX_PAYLOAD_BYTES = 16 * 1024
 /**
  * Extract an {@link ApprovalDecision} from an untrusted body; `null` when the shape is wrong.
  *
- * M20 — accepts an optional `reason` (string) and `payload` (object, capped at
+ * M20 — accepts an optional `reason` (string) and `payload` (any JSON value, capped at
  * {@link MAX_PAYLOAD_BYTES}). Backward-compatible: `{ approved }` and `{ approved, reason }` parse
- * unchanged. A non-object or oversized `payload` is rejected (returns `null` → the route 400s).
+ * unchanged. An oversized `payload` is rejected (returns `null` → the route 400s).
  *
  * @public
  */
@@ -83,7 +83,7 @@ export function parseApprovalBody(body: unknown): ApprovalDecision | null {
     decision.reason = b.reason
   }
   if (b.payload !== undefined) {
-    if (typeof b.payload !== 'object' || b.payload === null || Array.isArray(b.payload)) return null
+    // Any JSON value: a paused tool's `resumeSchema` may want a string or a number (#172).
     if (JSON.stringify(b.payload).length > MAX_PAYLOAD_BYTES) return null
     decision.payload = b.payload
   }
@@ -157,10 +157,14 @@ async function refuseIfNotTheirs(
   )
 }
 
-/** Runs the turn that answers a deferred tool call, on the record's session. Streams like the run route. */
+/**
+ * Runs the turn that answers the deferred tool calls, on the record's session. Streams like the run
+ * route. `turn` holds one decision per call the turn deferred.
+ */
 export type ResumeApproval = (
   record: StoredApproval,
   decision: ToolDecision,
+  turn: readonly ToolDecision[],
 ) => Promise<Response> | Response
 
 async function handleDurableApproval(
@@ -219,7 +223,15 @@ async function handleDurableApproval(
   const outcome = await settleApproval(store, approvalId, decision, access.resume, {
     accepted: (response) => response.ok,
   })
-  return outcome.status === 'not_pending' ? notPending : outcome.result
+  if (outcome.status === 'not_pending') return notPending
+  if (outcome.status === 'waiting') {
+    // #172 — the turn deferred other calls too; it resumes with the last decision.
+    return new Response(JSON.stringify({ status: 'waiting', pending: outcome.pending }), {
+      status: 202,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+  return outcome.result
 }
 
 export async function handleAgentApproval(

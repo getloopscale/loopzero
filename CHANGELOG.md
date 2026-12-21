@@ -20,6 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero-agents`: `docs/capability-map.md` is no longer in the package.
 
+### Fixed
+
+- `loopzero`, `loopzero-agents`: a turn that deferred several calls now resumes once every approval of it is answered, with all the decisions. An earlier answer gets `202 { status: "waiting", pending }` and is kept. Before, each answer resumed alone, `loopzero-sdk` refused it, and the route deleted the approval. (#173)
+- `loopzero`: a resume that `loopzero-sdk` refuses at the send, such as no `payload` for a tool with a `resumeSchema` or a bad answer for a paused subagent's child, answers 400 with the SDK's code and leaves the approval pending. Before, it answered 200 and deleted the approval. (#174)
+- `loopzero`: the approve route accepts any JSON value as `payload`, so a `resumeSchema` can ask for a string or a number. (#175)
+
 ## [loopzero-agents 0.11.0, create-loopzero 0.5.2, loopzero 0.14.1] - 2026-12-19
 
 ### Added

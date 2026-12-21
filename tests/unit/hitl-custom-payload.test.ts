@@ -51,8 +51,11 @@ describe('parseApprovalBody', () => {
     expect(parseApprovalBody({ approved: true, payload: huge })).toBeNull()
   })
 
-  it('rejects a non-object payload', () => {
-    expect(parseApprovalBody({ approved: true, payload: 'string-not-object' })).toBeNull()
+  it('accepts a payload that is not an object, as a suspended tool may resume with any JSON', () => {
+    expect(parseApprovalBody({ approved: true, payload: 'string-not-object' })).toEqual({
+      approved: true,
+      payload: 'string-not-object',
+    })
   })
 })
 

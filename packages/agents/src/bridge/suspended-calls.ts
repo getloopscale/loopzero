@@ -21,6 +21,10 @@ export interface SuspendedToolCall {
   readonly input: Record<string, unknown>
   /** What the tool passed to `ctx.suspend`. */
   readonly payload: unknown
+  /** The question the client shows for the call; store it so a listing shows the same text. */
+  readonly question: string
+  /** Every call the turn deferred, this one included: the turn resumes with a decision for each. */
+  readonly turnToolUseIds: readonly string[]
 }
 
 /** How long the recorded call waits for an answer, as the server decided when it stored it. */
@@ -50,9 +54,11 @@ export async function* recordSuspendedCalls(
   onSuspended: OnToolSuspended | undefined,
 ): AsyncGenerator<AgentStreamEvent, boolean> {
   if (onSuspended === undefined) return true
+  const turnToolUseIds = (result.deferredToolCalls ?? []).map((c) => c.toolUseId)
   for (const call of result.deferredToolCalls ?? []) {
     if (call.suspended === undefined) continue
     const approvalId = crypto.randomUUID()
+    const question = `The tool '${call.toolName}' paused and is waiting for an answer.`
     let recorded: RecordedSuspension
     try {
       recorded = await onSuspended({
@@ -61,6 +67,8 @@ export async function* recordSuspendedCalls(
         toolName: call.toolName,
         input: call.input,
         payload: call.suspended.payload,
+        question,
+        turnToolUseIds,
       })
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err)
@@ -76,7 +84,7 @@ export async function* recordSuspendedCalls(
       type: 'approval_required',
       callId: approvalId,
       toolName: call.toolName,
-      question: `The tool '${call.toolName}' paused and is waiting for an answer.`,
+      question,
       input: call.input,
       callbackUrl: `approve/${approvalId}`,
       timeoutMs: recorded.timeoutMs,

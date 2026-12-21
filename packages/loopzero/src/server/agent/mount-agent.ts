@@ -33,7 +33,7 @@ import { buildAgentHitl, buildSuspensionRecorder } from './build-agent-streamer.
 import { durableUiMessageStreamResponse } from './durable-ui-message-stream-response.js'
 import { readAgentFeedback } from './feedback.js'
 import { observeServedRun } from './observe-served-run.js'
-import { resumeDataIssues } from './resume-data-check.js'
+import { peekResumeRefusal } from './resume-refusal.js'
 import { getRunEventCache, mintRunId } from './run-event-cache.js'
 import { scoreServedRun } from './score-served-run.js'
 
@@ -59,26 +59,6 @@ function jsonError(status: number, code: string, message: string): Response {
     status,
     headers: { 'content-type': 'application/json' },
   })
-}
-
-/** A 400 when a continuation's `resumeData` does not fit its tool's `resumeSchema` (#172). */
-async function refuseInvalidResumeData(
-  tools: readonly { readonly name: string }[],
-  continuation: MountAgentOptions['continuation'],
-): Promise<Response | undefined> {
-  if (continuation?.toolName === undefined) return undefined
-  for (const decision of continuation.toolDecisions) {
-    if (decision.resumeData === undefined) continue
-    const issues = await resumeDataIssues(tools, continuation.toolName, decision.resumeData)
-    if (issues !== undefined) {
-      return jsonError(
-        400,
-        'TOOL_RESUME_DATA_INVALID',
-        `The payload does not fit the resume schema of '${continuation.toolName}': ${issues.join('; ')}`,
-      )
-    }
-  }
-  return undefined
 }
 
 /**
@@ -364,9 +344,6 @@ export async function mountAgent(
   // registers a pending approval in the shared registry (the Promise that PAUSES the run); the
   // approve route (`handleAgentApproval`) resolves it. No gated tools ⇒ the M2 stream path unchanged.
   // Extracted to `build-agent-streamer.ts` (M39 / DRY — the thread routes reuse the same wiring).
-  const invalidResume = await refuseInvalidResumeData(compiled.tools, continuation)
-  if (invalidResume !== undefined) return invalidResume
-
   const owner = await resolveApprovalOwner(declaredPolicy, resolveOnce)
   const durable = { agentName: identity, sessionId: input.sessionId }
   const hitl = buildAgentHitl(compiled, owner, durable, agentName)
@@ -378,7 +355,7 @@ export async function mountAgent(
   // The runId is surfaced in the `x-loopzero-run-id` response header.
   const runId = mintRunId()
   const { traceId } = requestTrace(request)
-  const stream = streamAgentUIMessages(compiled, resolvedApiKey, {
+  const started = streamAgentUIMessages(compiled, resolvedApiKey, {
     ...input,
     hitl,
     ...(onToolSuspended !== undefined ? { onToolSuspended } : {}),
@@ -386,6 +363,13 @@ export async function mountAgent(
     signal: request.signal,
     ...agentRunLocation(compiled, projectRoot),
   })
+  // #172 — a resume the SDK refuses is an answer, not a turn: 400, and the approval stays pending.
+  let stream = started
+  if (continuation !== undefined) {
+    const peeked = await peekResumeRefusal(started)
+    if ('refusal' in peeked) return peeked.refusal
+    stream = peeked.stream
+  }
   // M8 — spans for the run, each tool call, each HITL pause and the token usage,
   // read off the chunk stream the agent already emits. Absent adapter ⇒ the
   // stream is passed through untouched, so an app that configured no telemetry
@@ -420,14 +404,10 @@ export function makeApprovalResume(
   apiKey: string | ApiKeyResolver,
   options: Omit<MountAgentOptions, 'continuation'>,
 ): ResumeApproval {
-  return (record, decision) =>
+  return (record, _decision, turn) =>
     mountAgent(mod, request, apiKey, {
       ...options,
-      continuation: {
-        sessionId: record.sessionId,
-        toolDecisions: [decision],
-        toolName: record.toolName,
-      },
+      continuation: { sessionId: record.sessionId, toolDecisions: turn },
     })
 }
 

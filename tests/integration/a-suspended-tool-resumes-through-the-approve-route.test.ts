@@ -46,13 +46,31 @@ function chunk(delta: object, finish: string | null): string {
 const CHILD = 'You are the scheduling helper.'
 
 function callTool(name: string, id: string, args: object): string {
-  const call = {
-    index: 0,
-    id,
+  return callTools([{ name, id, args }])
+}
+
+function callTools(calls: readonly { name: string; id: string; args: object }[]): string {
+  const parts = calls.map((c, index) => ({
+    index,
+    id: c.id,
     type: 'function',
-    function: { name, arguments: JSON.stringify(args) },
+    function: { name: c.name, arguments: JSON.stringify(c.args) },
+  }))
+  return chunk({ role: 'assistant', tool_calls: parts }, null) + chunk({}, 'tool_calls')
+}
+
+/** What the model calls first: two dates when told to, the helper when told to delegate. */
+function firstCall(asked: string, all: string): string {
+  if (asked.includes('twice')) {
+    return callTools([
+      { name: 'pick_date', id: 'call_launch', args: { event: 'launch' } },
+      { name: 'pick_date', id: 'call_review', args: { event: 'review' } },
+    ])
   }
-  return chunk({ role: 'assistant', tool_calls: [call] }, null) + chunk({}, 'tool_calls')
+  if (asked.includes('delegate') && !all.includes(CHILD)) {
+    return callTool('helper', 'call_helper', { input: 'pick the launch date' })
+  }
+  return callTool('pick_date', 'call_pick', { event: 'launch' })
 }
 
 /**
@@ -68,17 +86,13 @@ function modelStub(): Server {
       const last = body.messages.at(-1)
       const all = JSON.stringify(body.messages)
       const asked = JSON.stringify(body.messages.filter((m) => m.role === 'user'))
-      const first =
-        asked.includes('delegate') && !all.includes(CHILD)
-          ? callTool('helper', 'call_helper', { input: 'pick the launch date' })
-          : callTool('pick_date', 'call_pick', { event: 'launch' })
+      const first = firstCall(asked, all)
       res.writeHead(200, { 'content-type': 'text/event-stream' })
+      const results = body.messages.filter((m) => m.role === 'tool').map((m) => m.content)
       const reply =
         last?.role === 'tool'
-          ? chunk(
-              { role: 'assistant', content: `model saw ${JSON.stringify(last.content)}` },
-              null,
-            ) + chunk({}, 'stop')
+          ? chunk({ role: 'assistant', content: `model saw ${JSON.stringify(results)}` }, null) +
+            chunk({}, 'stop')
           : first
       res.end(`${reply}data: [DONE]\n\n`)
     })
@@ -153,7 +167,8 @@ const post = (url: string, body: unknown): Request =>
 
 async function suspendThenRestart(
   message = 'plan the launch',
-): Promise<{ approvalId: string; wire: string; opts: object }> {
+  paused = 1,
+): Promise<{ approvalId: string; approvalIds: string[]; wire: string; opts: object }> {
   const approvals = tmp()
   const opts = { agentName: 'chat', csrfMode: 'off' as const, projectRoot: tmp() }
   configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore(approvals)))
@@ -167,8 +182,9 @@ async function suspendThenRestart(
   // The restart: the registry and the app are discarded; only the directories survive.
   configureApprovalRegistry(createDurableApprovalRegistry(createFileApprovalStore(approvals)))
   const pending = (await getApprovalRegistry().store?.list()) ?? []
-  expect(pending).toHaveLength(1)
-  return { approvalId: pending[0]!.approvalId, wire, opts }
+  expect(pending).toHaveLength(paused)
+  const approvalIds = pending.map((p) => p.approvalId)
+  return { approvalId: approvalIds[0]!, approvalIds, wire, opts }
 }
 
 async function approve(approvalId: string, body: unknown, opts: object): Promise<Response> {
@@ -227,5 +243,56 @@ describe('a tool that suspends its call, served', () => {
 
     expect(res.status).toBe(200)
     expect(await res.text()).toContain('date set to 2027-02-01')
+  })
+
+  it('keeps the approval pending when it is approved with no payload', async () => {
+    const { approvalId, opts } = await suspendThenRestart()
+
+    const res = await approve(approvalId, { approved: true }, opts)
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toMatchObject({ error: { code: 'TOOL_RESUME_DATA_INVALID' } })
+    expect(await getApprovalRegistry().store?.get(approvalId)).toBeDefined()
+  })
+
+  it("keeps a paused subagent's approval pending when its child's resume data is invalid", async () => {
+    const { approvalId, opts } = await suspendThenRestart('delegate the launch date')
+
+    const res = await approve(
+      approvalId,
+      {
+        approved: true,
+        payload: {
+          toolDecisions: [
+            { toolUseId: 'call_pick', behavior: 'allow', resumeData: { date: 'soon' } },
+          ],
+        },
+      },
+      opts,
+    )
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toMatchObject({ error: { code: 'TOOL_RESUME_DATA_INVALID' } })
+    expect(await getApprovalRegistry().store?.get(approvalId)).toBeDefined()
+  })
+
+  it('waits for every paused call of the turn, then resumes them together', async () => {
+    const { approvalIds, opts } = await suspendThenRestart('pick both dates twice', 2)
+    const [first, second] = approvalIds as [string, string]
+
+    const waiting = await approve(first, { approved: true, payload: { date: '2027-01-15' } }, opts)
+    expect(waiting.status).toBe(202)
+    expect(await waiting.json()).toEqual({ status: 'waiting', pending: [second] })
+    const listed = (await getApprovalRegistry().store?.list()) ?? []
+    const byId = (a: string, b: string) => a.localeCompare(b)
+    expect(listed.map((r) => r.approvalId).sort(byId)).toEqual([...approvalIds].sort(byId))
+
+    const done = await approve(second, { approved: true, payload: { date: '2027-02-01' } }, opts)
+
+    expect(done.status).toBe(200)
+    const wire = await done.text()
+    expect(wire).toContain('date set to 2027-01-15')
+    expect(wire).toContain('date set to 2027-02-01')
+    expect(await getApprovalRegistry().store?.list()).toEqual([])
   })
 })
