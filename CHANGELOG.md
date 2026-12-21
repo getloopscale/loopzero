@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: the A2A route answers a client of another framework under the default CSRF mode. It asked every request for the `X-LoopZero-Action` header, which an A2A client does not send, so `loopzero start` refused the official `@a2a-js/sdk` client with 403. The check now applies to requests that carry an `Origin`, a `Sec-Fetch-Site` or a cookie, so a cross-site browser request without the header is still refused. (#180)
 - `loopzero`: every agent route answers a caller the app could not resolve instead of rejecting the handler's promise: `401 AUTH_REQUIRED` for a credential `server/context.ts` rejected, `500 IDENTITY_UNAVAILABLE` when it failed. This covers the approve route, the run route's outage case, and the feedback and MCP routes of an agent whose policy is `'public'`; a `node:http` host that did not catch the rejection stopped on such a request. (#179, #181)
 - `loopzero-agents`: an error thrown by a turn's event source, rather than sent as an `error` event, is logged on the server with its stack, and a refused send thrown that way is logged as one warning. (#178)
 - `loopzero-agents`, `loopzero`: a send the SDK refuses before the turn starts (`session_busy`, a refused resume, a recovery another process took) is logged as one warning, `agent turn refused (<code>)`, and no longer as a failed turn with a stack. The list of these codes is exported as `SEND_REFUSAL_CODES`. (#178)

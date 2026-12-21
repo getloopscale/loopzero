@@ -144,7 +144,8 @@ async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     agents: [{ name: 'chat', filePath: 'agents/chat.ts', agentPath: '/api/agents/chat' }],
     loadModule: () => Promise.resolve(buildApp()),
     baseUrl,
-    csrfMode: 'off' as const,
+    // The default a served app runs with: a machine client sends no CSRF header.
+    csrfMode: 'strict' as const,
     resolveApiKey: () => API_KEY,
     // The app's identity: a test header names the caller; without it the caller is anonymous.
     resolveSubject: () => {
@@ -373,6 +374,50 @@ describe('an A2A client from another framework, against a LoopZero agent', () =>
     const asAlice = await rpc('alice', 'GetTask', { id: taskId })
 
     expect([asBob.error !== undefined, asAlice.result !== undefined]).toEqual([true, true])
+  })
+
+  it('refuses a cross-site browser request that lacks the CSRF header', async () => {
+    const res = await fetch(`${baseUrl}/api/agents/chat/a2a`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'a2a-version': '1.0',
+        origin: 'https://elsewhere.example',
+        'sec-fetch-site': 'cross-site',
+        'x-test-user': 'alice',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'SendMessage',
+        params: { message: { messageId: 'm1', role: 'ROLE_USER', parts: [{ text: 'hi' }] } },
+      }),
+    })
+
+    expect(res.status).toBe(403)
+  })
+
+  it('answers a browser request from the same origin that sends the CSRF header', async () => {
+    const res = await fetch(`${baseUrl}/api/agents/chat/a2a`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'a2a-version': '1.0',
+        origin: baseUrl,
+        'sec-fetch-site': 'same-origin',
+        'x-loopzero-action': '1',
+        'x-test-user': 'alice',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'SendMessage',
+        params: { message: { messageId: 'm2', role: 'ROLE_USER', parts: [{ text: 'hi' }] } },
+      }),
+    })
+    const body = (await res.json()) as { result?: { task?: { id: string } } }
+
+    expect([res.status, typeof body.result?.task?.id]).toEqual([200, 'string'])
   })
 
   it('serves a card the client can verify when the app signs its cards', async () => {

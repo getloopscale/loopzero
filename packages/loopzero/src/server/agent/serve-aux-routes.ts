@@ -628,6 +628,18 @@ async function serveAdmittedMcp(
 }
 
 /**
+ * Whether a request carries what a browser adds and a protocol client does not: an `Origin`, a
+ * `Sec-Fetch-Site` or a cookie. CSRF is a browser sending the user's ambient credentials to a site
+ * the user did not mean to call, so it needs one of these. An A2A client of another framework sends
+ * none of them and cannot be asked for the `X-LoopZero-Action` header, so the CSRF check applies to
+ * the first kind of request only.
+ */
+function sentByABrowser(request: Request): boolean {
+  const { headers } = request
+  return headers.has('origin') || headers.has('sec-fetch-site') || headers.has('cookie')
+}
+
+/**
  * Serve the A2A route: the agent's policy, then CSRF (it drives the agent), then the protocol.
  *
  * Tasks are scoped to the admitted caller's id. An agent with no policy admits without resolving
@@ -645,7 +657,7 @@ async function serveA2ARoute(
   const admission = await admitAux({ ...deps, resolveSubject }, agent, params)
   if (admission.refusal !== null) return admission.refusal
   const csrfMode = deps.csrfMode ?? 'strict'
-  if (csrfMode === 'strict') {
+  if (csrfMode === 'strict' && sentByABrowser(request)) {
     const csrf = validateCsrfRequest(request)
     if (!csrf.valid) return jsonError(403, 'CSRF_FAILED', `CSRF check failed: ${csrf.reason}`)
   }
