@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.19.1
+
+### Patch Changes
+
+- 335a905: The A2A route answers a client of another framework under the default CSRF mode. It asked every request for the `X-LoopZero-Action` header, which an A2A client does not send, so `loopzero start` refused the official `@a2a-js/sdk` client with 403. The CSRF check now applies to requests that carry an `Origin`, a `Sec-Fetch-Site` or a cookie, which a browser adds and a protocol client does not, so a cross-site browser request without the header is still refused. (#180)
+
 ## 0.19.0
 
 ### Minor Changes
@@ -1240,8 +1246,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                were found and every /api/agents/* route will 404.
+                                                                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                  were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
