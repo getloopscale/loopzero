@@ -94,7 +94,7 @@ export const DEFAULT_RETENTION: Required<TraceRetention> = {
 export const PRUNE_EVERY = 64
 
 /** The summary of a trace from its spans, or `undefined` when it has no `agent.run` span. */
-export function summarize(traceId: string, spans: readonly StoredSpan[]): TraceSummary | undefined {
+function summarize(traceId: string, spans: readonly StoredSpan[]): TraceSummary | undefined {
   const run = spans.find((span) => span.name === 'agent.run')
   const agentName = run?.attributes.agent
   if (run === undefined || typeof agentName !== 'string') return undefined
@@ -127,7 +127,7 @@ export function summarize(traceId: string, spans: readonly StoredSpan[]): TraceS
 }
 
 /** Whether `summary` is one of the runs `query` asks for. */
-export function matches(summary: TraceSummary, query: TraceQuery): boolean {
+function matches(summary: TraceSummary, query: TraceQuery): boolean {
   return (
     summary.agentName === query.agentName &&
     (query.sessionId === undefined || summary.sessionId === query.sessionId) &&
