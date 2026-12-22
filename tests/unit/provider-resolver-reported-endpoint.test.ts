@@ -20,6 +20,9 @@ const MANAGED = [
   'OPENROUTER_API_BASE_URL',
 ] as const
 
+/** A made-up proxy login and query key, to check that neither reaches the log line. */
+const FAKE_OVERRIDE = 'http://proxyuser:proxypass@127.0.0.1:9103/v1?api-key=querysecret' // trufflehog:ignore
+
 describe('provider resolver: the reported endpoint follows the base URL override', () => {
   beforeEach(() => {
     for (const k of MANAGED) vi.stubEnv(k, undefined)
@@ -52,6 +55,31 @@ describe('provider resolver: the reported endpoint follows the base URL override
       url,
       true,
     ])
+  })
+
+  it('leaves the credentials of an override out of the log line', () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test-not-a-real-key')
+    vi.stubEnv('OPENAI_API_BASE_URL', FAKE_OVERRIDE)
+    const lines: string[] = []
+
+    const resolved = resolveProvider('openai/gpt-4o-mini', { announce: (line) => lines.push(line) })
+
+    expect([resolved.baseUrl, lines.join('\n').match(/baseUrl=\S+/)?.[0]]).toEqual([
+      FAKE_OVERRIDE,
+      'baseUrl=http://127.0.0.1:9103/v1',
+    ])
+  })
+
+  it('names an override that is not a URL without echoing it', () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test-not-a-real-key')
+    vi.stubEnv('OPENAI_API_BASE_URL', 'user:secret@not a url')
+    const lines: string[] = []
+
+    resolveProvider('openai/gpt-4o-mini', { announce: (line) => lines.push(line) })
+
+    expect(lines.join('\n').match(/baseUrl=.*/)?.[0]).toBe(
+      'baseUrl=(OPENAI_API_BASE_URL, not a URL)',
+    )
   })
 
   it('keeps the default host when no override is set', () => {

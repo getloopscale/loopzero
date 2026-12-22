@@ -251,7 +251,7 @@ function announce(
     (desc.signIn === undefined
       ? 'none (this provider takes no credential)'
       : `stored sign-in (${desc.signIn})`)
-  const line = `[loopzero] provider=${desc.name} (${how}) source=${source} baseUrl=${baseUrlOf(desc)}`
+  const line = `[loopzero] provider=${desc.name} (${how}) source=${source} baseUrl=${loggedBaseUrl(desc)}`
   if (options?.announce) options.announce(line)
   // `warn` rather than `info` because the repo's lint rule allows only `warn`/`error` — and this
   // line is closer to a warning in spirit anyway: it is the one chance an operator gets to notice
@@ -265,6 +265,22 @@ function announce(
  * One function so the announcement line and the resolved config can never name different hosts —
  * an operator reading a log to find out where requests went must be reading the truth.
  */
+/**
+ * The endpoint as the startup line prints it. An override can carry a proxy's user and password
+ * or a key in its query, and a log is read by more people than the environment, so the line keeps
+ * the origin and path only. A value with credentials that does not parse as a URL is named by its
+ * variable, never echoed; a bare `host:port` (as `OLLAMA_HOST` takes) is printed as it is.
+ */
+function loggedBaseUrl(desc: ProviderDescriptor): string {
+  const value = baseUrlOf(desc)
+  if (URL.canParse(value)) {
+    const url = new URL(value)
+    if (url.origin !== 'null') return url.origin + url.pathname
+  }
+  if (!/[@?#]/.test(value)) return value
+  return `(${desc.baseUrlEnv ?? 'base URL'}, not a URL)`
+}
+
 function baseUrlOf(desc: ProviderDescriptor): string {
   if (desc.baseUrlEnv === undefined) return desc.baseUrl
   const override = process.env[desc.baseUrlEnv]
