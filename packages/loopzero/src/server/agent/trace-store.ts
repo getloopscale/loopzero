@@ -108,10 +108,13 @@ export const PRUNE_EVERY = 64
 function summarize(spans: readonly StoredSpan[]): TraceSummary[] {
   return spans.flatMap((span) => {
     if (span.name !== 'agent.run') return []
-    // Another agent's run can name this run's span as its parent; it is not part of this run.
+    // A run's spans hang directly under its `agent.run` span. Another run, of any agent, can name
+    // that span as its parent through `traceparent`; it is a run of its own, not part of this one.
     const children = spans.filter(
       (child) =>
-        child.parentSpanId === span.spanId && child.attributes.agent === span.attributes.agent,
+        child.parentSpanId === span.spanId &&
+        child.name !== 'agent.run' &&
+        child.attributes.agent === span.attributes.agent,
     ).length
     const summary = summaryOfRun(span, 1 + children)
     return summary === undefined ? [] : [summary]

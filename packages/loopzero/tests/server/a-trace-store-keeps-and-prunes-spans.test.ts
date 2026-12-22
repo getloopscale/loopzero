@@ -230,6 +230,21 @@ describe.each(stores)('a trace store %s', (_name, create) => {
     expect(summary?.spanCount).toBe(2)
   })
 
+  it("counts only a run's own spans, not a run of the same agent hung under it", async () => {
+    const store = create()
+    for (const span of runSpans(id(1), Date.now())) await store.recordSpan(span)
+    // A second run of the same agent, whose traceparent named the first run's span.
+    await store.recordSpan({
+      ...runSpans(id(1), Date.now())[0],
+      spanId: '9'.repeat(16),
+      parentSpanId: RUN(id(1)),
+    })
+
+    const counts = (await store.list({ agentName: 'support', limit: 10 })).map((s) => s.spanCount)
+
+    expect(counts.toSorted((a, b) => a - b)).toEqual([1, 2])
+  })
+
   it('drops the record of a run whose spans went, while another run of the trace stays', async () => {
     const store = create({ maxAgeMs: HOUR })
     const now = Date.now()
