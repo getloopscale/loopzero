@@ -95,7 +95,7 @@ export function summaryOf(row: SummaryRow): TraceSummary[] {
 export function listSql(spans: string, placeholder: (n: number) => string): string {
   const p = placeholder
   return `SELECT r.*, (SELECT COUNT(*) FROM ${spans} s WHERE s.trace_id = r.trace_id
-       AND (s.span_id = r.span_id OR s.parent_span_id = r.span_id)) AS span_count
+       AND (s.span_id = r.span_id OR (s.parent_span_id = r.span_id AND s.agent = r.agent))) AS span_count
      FROM ${spans} r
      WHERE r.name = 'agent.run' AND r.agent = ${p(1)}
        AND (${p(2)} IS NULL OR r.session_id = ${p(2)})
@@ -175,7 +175,8 @@ export function createSqliteTraceStore(options: SqliteTraceStoreOptions): TraceS
         .run(retention.maxSpans).changes,
     )
     db.exec(
-      'DELETE FROM trace_run_records WHERE trace_id NOT IN (SELECT DISTINCT trace_id FROM trace_spans)',
+      // A run's record goes with its run span, even while other runs keep the trace.
+      'DELETE FROM trace_run_records WHERE NOT EXISTS (SELECT 1 FROM trace_spans s WHERE s.trace_id = trace_run_records.trace_id AND s.span_id = trace_run_records.run_span_id)',
     )
     return removed
   }

@@ -213,6 +213,47 @@ describe.each(stores)('a trace store %s', (_name, create) => {
       [`${RUN(id(1))} first, again`, `${'9'.repeat(16)} another run`],
     )
   })
+
+  it("counts only a run's own spans, not another agent's run hung under it", async () => {
+    const store = create()
+    for (const span of runSpans(id(1), Date.now())) await store.recordSpan(span)
+    // A run of another agent whose traceparent named the support run's span as its parent.
+    await store.recordSpan({
+      ...runSpans(id(1), Date.now())[0],
+      spanId: '7'.repeat(16),
+      parentSpanId: RUN(id(1)),
+      attributes: { agent: 'billing' },
+    })
+
+    const [summary] = await store.list({ agentName: 'support', limit: 10 })
+
+    expect(summary?.spanCount).toBe(2)
+  })
+
+  it('drops the record of a run whose spans went, while another run of the trace stays', async () => {
+    const store = create({ maxAgeMs: HOUR })
+    const now = Date.now()
+    for (const span of runSpans(id(1), now - 2 * HOUR)) await store.recordSpan(span)
+    const later = {
+      ...runSpans(id(1), now)[0],
+      spanId: '8'.repeat(16),
+      attributes: { agent: 'billing' },
+    }
+    await store.recordSpan(later)
+    const record = (runSpanId: string, agentName: string) => ({
+      runSpanId,
+      agentName,
+      input: `${agentName} question`,
+      answer: 'hello',
+      toolCalls: [],
+    })
+    await store.recordRun(id(1), record(RUN(id(1)), 'support'))
+    await store.recordRun(id(1), record(later.spanId, 'billing'))
+
+    await store.prune(now)
+
+    expect((await store.get(id(1)))?.runs.map((r) => r.agentName)).toEqual(['billing'])
+  })
 })
 
 describe('a trace store on SQLite whose database is locked', () => {

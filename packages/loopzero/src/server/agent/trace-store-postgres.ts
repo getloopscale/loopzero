@@ -51,7 +51,8 @@ export function createPostgresTraceStore(options: PostgresTraceStoreOptions): Tr
       [retention.maxSpans],
     )
     await pool.query(
-      `DELETE FROM ${runs} r WHERE NOT EXISTS (SELECT 1 FROM ${spans} s WHERE s.trace_id = r.trace_id)`,
+      // A run's record goes with its run span, even while other runs keep the trace.
+      `DELETE FROM ${runs} r WHERE NOT EXISTS (SELECT 1 FROM ${spans} s WHERE s.trace_id = r.trace_id AND s.span_id = r.run_span_id)`,
     )
     return (old.rowCount ?? 0) + (over.rowCount ?? 0)
   }
