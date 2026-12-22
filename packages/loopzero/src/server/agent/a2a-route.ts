@@ -71,7 +71,7 @@ export interface A2AConfig {
 const configuredSlot = processSlot<A2AConfig>('a2a-config')
 const servers = processSingleton('a2a-servers', () => new Map<string, A2AServer>())
 
-/** The configuration set with {@link configureA2A}, or the empty default. */
+/** The configuration set with {@link configureA2A}, or the empty default. @public */
 export function a2aConfig(): A2AConfig {
   return configuredSlot.get() ?? {}
 }
