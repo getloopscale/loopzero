@@ -240,9 +240,10 @@ describe.each(stores)('a trace store %s', (_name, create) => {
       parentSpanId: RUN(id(1)),
     })
 
-    const counts = (await store.list({ agentName: 'support', limit: 10 })).map((s) => s.spanCount)
+    const summaries = await store.list({ agentName: 'support', limit: 10 })
+    const counts = summaries.map((s) => s.spanCount).sort((a, b) => a - b)
 
-    expect(counts.toSorted((a, b) => a - b)).toEqual([1, 2])
+    expect(counts).toEqual([1, 2])
   })
 
   it('drops the record of a run whose spans went, while another run of the trace stays', async () => {
