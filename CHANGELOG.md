@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: with `OPENAI_API_BASE_URL` or `OPENROUTER_API_BASE_URL` set, the provider startup line and `resolveProvider().baseUrl` still named the default host while the SDK dialed the override. They now name the override. (#190)
 - `loopzero`: a run whose stream reported an error, such as a model that answered 500, ended its `agent.run` span `ok`, in the exporter and in the trace store. It now ends `error` with the error text. (#187)
 - `loopzero`: a trace store that threw instead of rejecting, as the SQLite store did on a locked file, cut the run's answer off with no log. The SQLite store now rejects, and the server calls every store inside a promise and logs its failures. (#188)
 - `loopzero`: the A2A route answers a client of another framework under the default CSRF mode. It asked every request for the `X-LoopZero-Action` header, which an A2A client does not send, so `loopzero start` refused the official `@a2a-js/sdk` client with 403. The check now applies to requests that carry an `Origin`, a `Sec-Fetch-Site` or a cookie, so a cross-site browser request without the header is still refused. (#180)

@@ -115,6 +115,8 @@ const DEFAULT_REGISTRY: ProviderDescriptor[] = [
     name: 'openrouter',
     envKey: 'OPENROUTER_API_KEY',
     baseUrl: 'https://openrouter.ai/api/v1',
+    // The variable `loopzero-sdk` dials when it is set, so the reported endpoint agrees (#190).
+    baseUrlEnv: 'OPENROUTER_API_BASE_URL',
     gateway: true,
     priority: 1,
   },
@@ -122,6 +124,8 @@ const DEFAULT_REGISTRY: ProviderDescriptor[] = [
     name: 'openai',
     envKey: 'OPENAI_API_KEY',
     baseUrl: 'https://api.openai.com/v1',
+    // The variable `loopzero-sdk` dials when it is set, so the reported endpoint agrees (#190).
+    baseUrlEnv: 'OPENAI_API_BASE_URL',
     priority: 2,
   },
   {
