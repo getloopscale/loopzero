@@ -10,6 +10,8 @@
  * With no store set (the default) nothing is shared and a reconnect to another instance answers 404,
  * as before.
  */
+
+import { processSlot } from '../../core/process-singleton.js'
 /** One frame as the store keeps it: the same shape as the cache's `CachedFrame`. */
 export interface StoredFrame {
   readonly seq: number
@@ -38,19 +40,20 @@ export interface RunEventStore {
   read(runId: string, afterSeq: number): Promise<StoredRun>
 }
 
-let serverStore: RunEventStore | undefined
+// Per process, not per module instance: `loopzero start` reads it from another bundle chunk.
+const serverStore = processSlot<RunEventStore>('run-event-store')
 
 /**
  * Share runs between server instances through `store`; `undefined` turns sharing off. Set it at
  * startup, before the first run streams: a run that started earlier was not written to the store.
  */
 export function setRunEventStore(store: RunEventStore | undefined): void {
-  serverStore = store
+  serverStore.set(store)
 }
 
 /** The store set with {@link setRunEventStore}, if any. */
 export function getRunEventStore(): RunEventStore | undefined {
-  return serverStore
+  return serverStore.get()
 }
 
 interface MemoryRun {

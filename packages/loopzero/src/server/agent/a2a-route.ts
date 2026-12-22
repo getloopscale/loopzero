@@ -11,7 +11,6 @@
  * `POST .../approve/<id>` does: the owner check, the single consumption of a durable record, and the
  * continuation turn are that handler's.
  */
-import { createHash } from 'node:crypto'
 
 import {
   a2aCardResponse,
@@ -29,9 +28,11 @@ import {
   type BuildA2ACardOptions,
 } from 'loopzero-agents/a2a'
 
+import { processSingleton, processSlot } from '../../core/process-singleton.js'
 import type { AgentNode } from '../scan/agent-scan.js'
 import type { CsrfMode } from '../security/csrf.js'
 
+import { a2aSessionId } from './a2a-session.js'
 import { readAgentPolicy, type AgentSubjectResolver } from './agent-access.js'
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import { getApprovalRegistry } from './approval-registry.js'
@@ -66,8 +67,14 @@ export interface A2AConfig {
   readonly signCard?: AgentCardSignatureGenerator
 }
 
-let configured: A2AConfig = {}
-const servers = new Map<string, A2AServer>()
+// Per process, not per module instance: `loopzero start` reads them from another bundle chunk.
+const configuredSlot = processSlot<A2AConfig>('a2a-config')
+const servers = processSingleton('a2a-servers', () => new Map<string, A2AServer>())
+
+/** The configuration set with {@link configureA2A}, or the empty default. */
+export function a2aConfig(): A2AConfig {
+  return configuredSlot.get() ?? {}
+}
 
 /**
  * Configure A2A for every agent this process serves. Unset, tasks live in memory and are lost on
@@ -76,7 +83,7 @@ const servers = new Map<string, A2AServer>()
  * on disk.
  */
 export function configureA2A(config: A2AConfig): void {
-  configured = config
+  configuredSlot.set(config)
   servers.clear()
 }
 
@@ -94,7 +101,7 @@ function cardOptions(agent: AgentNode, mod: unknown, baseUrl: string): BuildA2AC
     ...(typeof description === 'string' ? { description } : {}),
     url: `${baseUrl.replace(/\/$/, '')}${agent.agentPath}/a2a`,
     streaming: true,
-    pushNotifications: configured.push !== undefined,
+    pushNotifications: a2aConfig().push !== undefined,
   }
 }
 
@@ -108,7 +115,7 @@ export function serveA2ACard(
   return a2aCardResponse(
     cardOptions(agent, mod, baseUrl),
     request,
-    configured.signCard === undefined ? {} : { sign: configured.signCard },
+    a2aConfig().signCard === undefined ? {} : { sign: a2aConfig().signCard },
   )
 }
 
@@ -118,18 +125,6 @@ function turnRequest(original: Request, url: string, body: unknown, signal: Abor
   headers.set('content-type', 'application/json')
   headers.delete('content-length')
   return new Request(url, { method: 'POST', headers, body: JSON.stringify(body), signal })
-}
-
-/**
- * The session a context's turns run in, which belongs to the caller as its tasks do. A client
- * chooses its `contextId`, so two callers can send the same one; keyed by the context alone, the
- * second would read and write the first one's conversation. Hashing also keeps a client's value
- * out of session file names. Anonymous callers share one scope, as they share their tasks.
- */
-function a2aSessionId(subjectId: string | undefined, contextId: string): string {
-  const caller = subjectId === undefined ? 'anonymous' : 'subject:' + subjectId
-  const key = `${caller}\0${contextId}`
-  return `a2a-${createHash('sha256').update(key).digest('hex').slice(0, 40)}`
 }
 
 /** Turns for one agent, run through the same handlers as its HTTP routes. */
@@ -147,6 +142,8 @@ function turnSource(
     source: agent.filePath,
     // The A2A route already checked the request; the synthetic one carries no browser origin.
     csrfMode: 'off' as const,
+    // Its turns run in the A2A session namespace, which the run route refuses to anyone else.
+    a2aSession: true as const,
     agentName: agent.name,
     policy: readAgentPolicy(mod, agent.filePath),
     ...(deps.resolveSubject === undefined ? {} : { resolveSubject: deps.resolveSubject }),
@@ -247,16 +244,16 @@ export function serveA2A(
     server = createA2AServer({
       agentCard: buildA2ACard(cardOptions(agent, mod, deps.baseUrl)),
       executor: createTurnStreamExecutor(contextSource),
-      ...(configured.tasks === undefined ? {} : { taskStore: configured.tasks }),
-      ...(configured.push === undefined
+      ...(a2aConfig().tasks === undefined ? {} : { taskStore: a2aConfig().tasks }),
+      ...(a2aConfig().push === undefined
         ? {}
         : {
             push: {
-              store: configured.push,
-              allowPrivateNetworks: configured.allowPrivateWebhooks === true,
+              store: a2aConfig().push,
+              allowPrivateNetworks: a2aConfig().allowPrivateWebhooks === true,
             },
           }),
-      ...(configured.signCard === undefined ? {} : { signCard: configured.signCard }),
+      ...(a2aConfig().signCard === undefined ? {} : { signCard: a2aConfig().signCard }),
     })
     servers.set(agent.name, server)
   }

@@ -5,6 +5,8 @@
  * each start and end here. Follow-up queues and next-run waiters stay in that instance.
  */
 
+import { processSlot } from '../../core/process-singleton.js'
+
 /** Shared active-run lookup. */
 export interface ThreadRunStore {
   /** Record `runId` as the thread's active run. */
@@ -15,16 +17,17 @@ export interface ThreadRunStore {
   getActive(sessionId: string): Promise<string | null>
 }
 
-let serverStore: ThreadRunStore | undefined
+// Per process, not per module instance: `loopzero start` reads it from another bundle chunk.
+const serverStore = processSlot<ThreadRunStore>('thread-run-store')
 
 /** Share active runs between server instances through `store`; `undefined` turns sharing off. */
 export function setThreadRunStore(store: ThreadRunStore | undefined): void {
-  serverStore = store
+  serverStore.set(store)
 }
 
 /** The store set with {@link setThreadRunStore}, if any. */
 export function getThreadRunStore(): ThreadRunStore | undefined {
-  return serverStore
+  return serverStore.get()
 }
 
 /** A thread run store in this process's memory, for several instances in one process. */

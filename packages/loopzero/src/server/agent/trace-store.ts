@@ -7,6 +7,8 @@
  * a scorer reads (`StoredRunRecord`), which is never exported.
  */
 
+import { processSlot } from '../../core/process-singleton.js'
+
 /** One finished span. Times are epoch milliseconds. */
 export interface StoredSpan {
   readonly traceId: string
@@ -106,7 +108,11 @@ export const PRUNE_EVERY = 64
 function summarize(spans: readonly StoredSpan[]): TraceSummary[] {
   return spans.flatMap((span) => {
     if (span.name !== 'agent.run') return []
-    const children = spans.filter((child) => child.parentSpanId === span.spanId).length
+    // Another agent's run can name this run's span as its parent; it is not part of this run.
+    const children = spans.filter(
+      (child) =>
+        child.parentSpanId === span.spanId && child.attributes.agent === span.attributes.agent,
+    ).length
     const summary = summaryOfRun(span, 1 + children)
     return summary === undefined ? [] : [summary]
   })
@@ -185,9 +191,18 @@ export function createInMemoryTraceStore(options: InMemoryTraceStoreOptions = {}
     )
     for (const [traceId, trace] of traces) {
       const spans = trace.spans.filter((span) => kept.has(span))
+      const removedIds = new Set(
+        trace.spans.filter((span) => !kept.has(span)).map((span) => span.spanId),
+      )
       removed += trace.spans.length - spans.length
-      if (spans.length === 0 && trace.spans.length > 0) traces.delete(traceId)
-      else trace.spans = spans
+      if (spans.length === 0 && trace.spans.length > 0) {
+        traces.delete(traceId)
+        continue
+      }
+      trace.spans = spans
+      // A run's record goes with its run span, even while other runs keep the trace.
+      for (const runSpanId of trace.runs.keys())
+        if (removedIds.has(runSpanId)) trace.runs.delete(runSpanId)
     }
     size -= removed
     return removed
@@ -227,22 +242,27 @@ export function createInMemoryTraceStore(options: InMemoryTraceStoreOptions = {}
   }
 }
 
-let configured: TraceStore | undefined
-let developmentDefault: TraceStore | undefined
+// Per process, not per module instance: `loopzero start` reads them from another bundle chunk.
+const configured = processSlot<TraceStore>('trace-store')
+const developmentDefault = processSlot<TraceStore>('trace-store.development')
 
 /**
  * Keep the traces of served runs in `store`; `undefined` keeps none (in development, the memory of
  * the process). Set it at startup.
  */
 export function setTraceStore(store: TraceStore | undefined): void {
-  configured = store
-  developmentDefault = undefined
+  configured.set(store)
+  developmentDefault.set(undefined)
 }
 
 /** The store the server writes to, or `undefined` when it keeps no traces. */
 export function getTraceStore(): TraceStore | undefined {
-  if (configured !== undefined) return configured
+  const store = configured.get()
+  if (store !== undefined) return store
   if (process.env.NODE_ENV !== 'development') return undefined
-  developmentDefault ??= createInMemoryTraceStore()
-  return developmentDefault
+  const kept = developmentDefault.get()
+  if (kept !== undefined) return kept
+  const created = createInMemoryTraceStore()
+  developmentDefault.set(created)
+  return created
 }

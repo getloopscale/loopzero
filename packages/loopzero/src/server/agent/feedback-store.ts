@@ -3,6 +3,8 @@
  * rating names its trace by id and lives here.
  */
 
+import { processSlot } from '../../core/process-singleton.js'
+
 /** What a person or a scorer said about one run. */
 export interface Feedback {
   readonly id: string
@@ -98,13 +100,18 @@ export function createInMemoryFeedbackStore(): FeedbackStore {
   }
 }
 
-let serverStore = createInMemoryFeedbackStore()
+// Per process, not per module instance: `loopzero start` reads it from another bundle chunk.
+const serverStore = processSlot<FeedbackStore>('feedback-store')
 
 /** Keep feedback in `store`; `undefined` goes back to this process's memory. Set it at startup. */
 export function setFeedbackStore(store: FeedbackStore | undefined): void {
-  serverStore = store ?? createInMemoryFeedbackStore()
+  serverStore.set(store ?? createInMemoryFeedbackStore())
 }
 
 export function getFeedbackStore(): FeedbackStore {
-  return serverStore
+  const store = serverStore.get()
+  if (store !== undefined) return store
+  const created = createInMemoryFeedbackStore()
+  serverStore.set(created)
+  return created
 }

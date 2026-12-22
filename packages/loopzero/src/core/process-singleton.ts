@@ -50,3 +50,26 @@ export function processSingleton<T extends object>(key: string, factory: () => T
   host[slot] = created
   return created
 }
+
+/** A value an application sets at startup, held once per process. */
+export interface ProcessSlot<T> {
+  get(): T | undefined
+  set(value: T | undefined): void
+}
+
+/**
+ * A settable process-wide value under `key`: what one chunk's setter writes, every chunk's getter
+ * reads. The setter form of {@link processSingleton}, for the stores an application configures
+ * (`setTraceStore` and its siblings), which `loopzero start` reads from another chunk than the one
+ * `loopzero/server/agent` exports the setter from.
+ */
+export function processSlot<T>(key: string): ProcessSlot<T> {
+  const slot = Symbol.for(NAMESPACE + key)
+  const host = globalThis as unknown as Record<symbol, T | undefined>
+  return {
+    get: () => host[slot],
+    set: (value) => {
+      host[slot] = value
+    },
+  }
+}

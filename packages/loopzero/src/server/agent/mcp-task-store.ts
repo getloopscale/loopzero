@@ -3,6 +3,8 @@
  * ended: the client polls it by id, and with a shared store any server instance can answer the poll.
  */
 
+import { processSlot } from '../../core/process-singleton.js'
+
 export type McpTaskStatus = 'working' | 'input_required' | 'completed' | 'failed' | 'cancelled'
 
 /** One task as the store keeps it. Times are in milliseconds since the epoch. */
@@ -83,16 +85,21 @@ export function createInMemoryMcpTaskStore(): McpTaskStore {
   }
 }
 
-let serverStore = createInMemoryMcpTaskStore()
+// Per process, not per module instance: `loopzero start` reads it from another bundle chunk.
+const serverStore = processSlot<McpTaskStore>('mcp-task-store')
 
 /**
  * Keep the MCP tasks in `store`; `undefined` goes back to this process's memory. Set it at startup:
  * a task already started stays in the store it was created in.
  */
 export function setMcpTaskStore(store: McpTaskStore | undefined): void {
-  serverStore = store ?? createInMemoryMcpTaskStore()
+  serverStore.set(store ?? createInMemoryMcpTaskStore())
 }
 
 export function getMcpTaskStore(): McpTaskStore {
-  return serverStore
+  const store = serverStore.get()
+  if (store !== undefined) return store
+  const created = createInMemoryMcpTaskStore()
+  serverStore.set(created)
+  return created
 }
