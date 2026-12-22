@@ -22,6 +22,7 @@ import { requestTrace } from '../observability/request-trace.js'
 import { newSpanId } from '../observability/trace-context-propagation.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
+import { refuseA2ASession } from './a2a-session.js'
 import {
   admitAgentRequest,
   agentAccessDenied,
@@ -131,6 +132,8 @@ interface MountAgentOptions {
    * refused at scan time instead, where the file that omitted it can be named.
    */
   policy?: RoutePolicy
+  /** The request comes from the A2A route, the one route that may open a session in its namespace. */
+  a2aSession?: true
   /**
    * Resolve the authenticated caller. Invoked at most once, and only when a policy exists — an
    * agent declaring `'public'` never pays for the application's `createContext`.
@@ -206,6 +209,7 @@ async function admitRequest(
   policy: RoutePolicy | undefined,
   resolveSubject: AgentSubjectResolver | undefined,
   agentName: string,
+  a2aSession: boolean,
 ): Promise<AgentRequestInput | Response> {
   let body: unknown = null
   try {
@@ -218,6 +222,8 @@ async function admitRequest(
   if (input === null) {
     return jsonError(400, 'BAD_REQUEST', 'Request must contain a non-empty message or messages[].')
   }
+  const reserved = a2aSession ? undefined : refuseA2ASession(input.sessionId)
+  if (reserved !== undefined) return reserved
 
   const params = { agent: agentName, endpoint: 'run' as const, sessionId: input.sessionId }
   const decision = await admitAgentRequest(policy, resolveSubject, params, input)
@@ -315,6 +321,7 @@ async function serveAgentTurn(
     resolveSubject,
     continuation,
     durableTurns,
+    a2aSession,
   }: MountAgentOptions = {},
 ): Promise<Response> {
   // Enforce CSRF BEFORE any work — an agent run spends real LLM tokens, so a cross-origin
@@ -343,7 +350,7 @@ async function serveAgentTurn(
 
   const admitted =
     continuation === undefined
-      ? await admitRequest(request, declaredPolicy, resolveOnce, identity)
+      ? await admitRequest(request, declaredPolicy, resolveOnce, identity, a2aSession === true)
       : { message: '', sessionId: continuation.sessionId }
   if (admitted instanceof Response) return admitted
   const input = admitted

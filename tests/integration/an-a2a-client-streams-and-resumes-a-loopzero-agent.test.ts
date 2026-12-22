@@ -40,6 +40,7 @@ import {
   createFileApprovalStore,
 } from '../../packages/loopzero/src/server/agent/approval-store.js'
 import { configureA2A } from '../../packages/loopzero/src/server/agent/a2a-route.js'
+import { mountAgent } from '../../packages/loopzero/src/server/agent/mount-agent.js'
 import {
   matchAgentAuxRoute,
   serveMatchedAuxRoute,
@@ -137,6 +138,21 @@ const tmp = (): string => {
 let app: Server
 let baseUrl = ''
 
+/** The agent's run route, mounted as the dev and start servers mount it, then the aux routes. */
+async function respond(
+  route: Awaited<ReturnType<typeof matchAgentAuxRoute>>,
+  request: Request,
+  deps: Parameters<typeof serveMatchedAuxRoute>[2],
+): Promise<Response> {
+  if (route !== null) return serveMatchedAuxRoute(route, request, deps)
+  if (new URL(request.url).pathname !== '/api/agents/chat')
+    return new Response(null, { status: 404 })
+  return mountAgent(buildApp(), request, API_KEY, {
+    agentName: 'chat',
+    ...(deps.resolveSubject === undefined ? {} : { resolveSubject: deps.resolveSubject }),
+  })
+}
+
 async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const request = new Request(`${baseUrl}${req.url ?? '/'}`, {
     method: req.method,
@@ -158,10 +174,7 @@ async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     },
   }
   const route = await matchAgentAuxRoute(request.method, new URL(request.url).pathname, deps)
-  const response =
-    route === null
-      ? new Response(null, { status: 404 })
-      : await serveMatchedAuxRoute(route, request, deps)
+  const response = await respond(route, request, deps)
   res.writeHead(response.status, Object.fromEntries(response.headers))
   if (response.body !== null) for await (const part of response.body) res.write(part)
   res.end()
@@ -414,6 +427,32 @@ describe('an A2A client from another framework, against a LoopZero agent', () =>
       aliceSees.includes('4711'),
       aliceSees.includes('said before'),
     ]).toEqual([false, true, false])
+  })
+
+  it("refuses the session of an A2A context on the agent's run and thread routes", async () => {
+    // The session behind a context is derived from the caller and the context id, so anyone who
+    // knows both could name it; only the A2A route may open one.
+    const a2aSession = `a2a-${'0'.repeat(40)}`
+    const post = (path: string, body: object) =>
+      fetch(`${baseUrl}${path}`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-loopzero-action': '1',
+          'x-test-user': 'bob',
+        },
+        body: JSON.stringify(body),
+      })
+    const before = modelInputs.length
+
+    const run = await post('/api/agents/chat', { message: 'what was said?', sessionId: a2aSession })
+    const thread = await post(`/api/agents/chat/threads/${a2aSession}/message`, { message: 'hi' })
+    const plain = await post('/api/agents/chat', { message: 'hello', sessionId: 'mine-1' })
+    await Promise.all([run.text(), thread.text(), plain.text()])
+
+    expect([run.status, thread.status, plain.status, modelInputs.length - before]).toEqual([
+      400, 400, 200, 1,
+    ])
   })
 
   it('refuses a cross-site browser request that lacks the CSRF header', async () => {

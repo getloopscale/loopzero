@@ -37,6 +37,7 @@ import type { AgentNode } from '../scan/agent-scan.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
 import { isA2AExposed, isA2APath, serveA2A, serveA2ACard } from './a2a-route.js'
+import { refuseA2ASession } from './a2a-session.js'
 import {
   AgentCallerUnresolvedError,
   admitAgentRequest,
@@ -510,6 +511,8 @@ async function serveThreadRoute(
   deps: AuxRouteDeps,
 ): Promise<Response> {
   const { agent, sessionId } = route
+  const reserved = refuseA2ASession(sessionId)
+  if (reserved !== undefined) return reserved
 
   if (route.kind === 'thread-stream') {
     const { refusal } = await admitAux(deps, agent, {
