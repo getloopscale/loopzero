@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.20.2
+
+### Patch Changes
+
+- ef7c73e: The provider startup line and `resolveProvider().baseUrl` name `OPENAI_API_BASE_URL` or `OPENROUTER_API_BASE_URL` when one is set, the endpoint the SDK dials.
+- bab8f02: Stores set at startup (`setTraceStore`, `setFeedbackStore`, `setRunEventStore`, `setThreadRunStore`, `setMcpTaskStore`, `configureA2A`) reach `loopzero start`; the trace listing counts only a run's own spans and retention drops a run's record with its spans; the run and thread routes refuse the session ids of A2A contexts.
+
 ## 0.20.1
 
 ### Patch Changes
@@ -1259,8 +1266,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                      were found and every /api/agents/* route will 404.
+                                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                        were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
