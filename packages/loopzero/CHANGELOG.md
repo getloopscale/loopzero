@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.20.3
+
+### Patch Changes
+
+- b984d1a: The provider line logs the base URL without its credentials or query; the trace listing leaves out a run of the same agent nested under another; the pause span of an approval closes when the approve route settles it under `loopzero start`.
+
 ## 0.20.2
 
 ### Patch Changes
@@ -1266,8 +1272,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                        were found and every /api/agents/* route will 404.
+                                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
