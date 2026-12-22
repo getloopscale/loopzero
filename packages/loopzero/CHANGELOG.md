@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.20.1
+
+### Patch Changes
+
+- 17b2a04: A2A: the conversation behind a `contextId` belongs to the caller who sent it, so two callers that send the same `contextId` no longer share one conversation.
+- c29dddc: Traces: a run record belongs to its run span, so a run under another run's `traceparent` no longer replaces it; a run whose stream reported an error is kept and exported as failed; a store that throws no longer cuts a run's answer off.
+
 ## 0.20.0
 
 ### Minor Changes
@@ -1252,8 +1259,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                    were found and every /api/agents/* route will 404.
+                                                                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
