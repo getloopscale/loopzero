@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: the trace listing counted a run of the same agent whose `traceparent` named another run's span as its parent among that run's spans. (#186)
+- `loopzero`: under `loopzero start` the approve route could hold another copy of the open pause spans than the run that opened them, so settling an approval left its `agent.hitl` span open until the run resumed. (#191)
 - `loopzero`: a store set at startup through `loopzero/server/agent` (`setTraceStore`, `setFeedbackStore`, `setRunEventStore`, `setThreadRunStore`, `setMcpTaskStore`) and the `configureA2A` configuration never reached `loopzero start`, which reads them from another chunk of the bundle, so the server kept running on the in-memory defaults. Each is now held once per process. (#191)
 - `loopzero`: the trace listing counted another agent's run whose `traceparent` named this run's span as its parent, and retention kept a run's question and answer for as long as another run kept spans in the same trace. A run's count is its own spans now, and its record goes with its run span. (#186)
 - `loopzero`: with `OPENAI_API_BASE_URL` or `OPENROUTER_API_BASE_URL` set, the provider startup line and `resolveProvider().baseUrl` still named the default host while the SDK dialed the override. They now name the override. (#190)
@@ -46,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- `loopzero`: the `[loopzero] provider=...` line printed a base URL override as it was, so a proxy's user and password or a key in its query reached the logs. It prints the origin and path now. (#193)
 - `loopzero`: the session of an A2A context is derived from the caller and the context id, and the agent's run and thread routes accepted it, so a caller who knew both could read another caller's context. Those routes now refuse session ids starting with `a2a-`. (#185)
 - `loopzero`: a run sent under another run's `traceparent` replaced that run's stored question and answer in the trace store, and its spans were counted into the other run. A run record now belongs to its run span (`StoredTrace.runs`, `StoredRunRecord.runSpanId`, `TraceSummary.runSpanId`), and an agent's trace routes return only that agent's spans and records. (#186)
 - `loopzero`: on the A2A route, two callers that sent the same `contextId` shared one conversation: the second read the first one's history, tool results included, and wrote into it. A context's turns now run in a session derived from the caller and the context, and the client's `contextId` no longer reaches session storage as it is. Callers the app does not identify still share one scope, as the README now says. (#185)

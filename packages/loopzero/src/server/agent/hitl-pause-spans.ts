@@ -29,9 +29,12 @@
  * sweep and is marked as never observed to resume — the honest reading, and the same envelope
  * `B-027` records for the rate-limit store.
  */
+import { processSingleton } from '../../core/process-singleton.js'
 import type { SpanHandle } from '../observability/adapters/types.js'
 
-const pauseSpans = new Map<string, SpanHandle>()
+// The run opens a pause span and the approve route closes it, and the bundle can place the two in
+// chunks with separate copies of this module; one map per process keeps them on the same spans.
+const pauseSpans = processSingleton('hitl-pause-spans', () => new Map<string, SpanHandle>())
 
 /** Hand the pause span for `approvalId` to whoever observes the resume. */
 export function registerPauseSpan(approvalId: string, span: SpanHandle): void {

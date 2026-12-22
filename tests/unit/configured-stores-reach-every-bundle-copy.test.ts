@@ -33,6 +33,23 @@ afterEach(async () => {
 }, 60_000)
 
 describe('a store set at startup reaches every copy of the module in the bundle', () => {
+  it('the pause span of an approval, which the run opens and the approve route closes', async () => {
+    const first = await import(AGENT + 'hitl-pause-spans.js')
+    const ended: boolean[] = []
+    const span = {
+      setAttribute: () => undefined,
+      setStatus: () => undefined,
+      addEvent: () => undefined,
+      end: () => ended.push(true),
+    }
+    first.registerPauseSpan('approval-1', span as never)
+
+    const second = await secondCopy<typeof first>('hitl-pause-spans.js')
+    second.closePauseSpan('approval-1', { resumeObserved: true })
+
+    expect(ended).toEqual([true])
+  })
+
   it('the trace store', async () => {
     const first = await import(AGENT + 'trace-store.js')
     const store = first.createInMemoryTraceStore()
