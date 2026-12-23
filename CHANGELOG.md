@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero`: the optional `loopzero-ui` peer range accepts 0.7 to 0.12.
+- `create-loopzero`: a new project starts on `loopzero-ui` 0.12, `lucide-react` 1.x, `shiki` 4 and Tailwind CSS 4.3.
 - `loopzero`: an agent run exports an `agent.model` span for each stretch of time it waits on the model, under `agent.run` beside the `agent.tool` spans, and the run span of `POST /api/agents/<name>` carries `sessionId` as the thread route's already did. (#184)
 - `loopzero`: `/.well-known/<name>/agent-card.json` now serves an A2A 1.0 card whose interfaces point at `/api/agents/<name>/a2a`, with an `ETag` and a five minute `Cache-Control`. A client that asks for `A2A-Version: 0.3` gets a 0.3 card with the same endpoint. An agent with `export const a2a = false` keeps the previous card. (#180)
 - `loopzero`, `loopzero-agents`: need `loopzero-sdk` 0.22.1 or later, for durable turns. 0.22.1 makes a recovery worker wait for a lock another recoverer holds instead of failing on it. (#176)
