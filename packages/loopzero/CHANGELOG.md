@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.20.4
+
+### Patch Changes
+
+- 01e7e89: The optional `loopzero-ui` peer accepts 0.7 to 0.12. A new project starts on `loopzero-ui` 0.12, `lucide-react` 1.x, `shiki` 4 and Tailwind CSS 4.3.
+
 ## 0.20.3
 
 ### Patch Changes
@@ -1272,8 +1278,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                          were found and every /api/agents/* route will 404.
+                                                                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                            were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.6.2
+
+### Patch Changes
+
+- 01e7e89: The optional `loopzero-ui` peer accepts 0.7 to 0.12. A new project starts on `loopzero-ui` 0.12, `lucide-react` 1.x, `shiki` 4 and Tailwind CSS 4.3.
+
 ## 0.6.1
 
 ### Patch Changes
