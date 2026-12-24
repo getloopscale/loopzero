@@ -30,13 +30,20 @@ const ENTRY_POINTS = [
   'src/app/page.tsx',
   'src/server/agents/bot.ts',
   'src/server/daemons/routines.ts',
+  'src/server/daemons/telegram.ts',
 ] as const
 
-/** The brand's typeface, and what a bot needs to read a page as text. */
+/** The brand's typeface, and what a bot needs to read a page, use a browser and be in Telegram. */
 const DEPENDENCIES = {
   '@fontsource-variable/hanken-grotesk': '^5.0.0',
   '@mozilla/readability': '^0.6.0',
+  grammy: '^1.30.0',
   linkedom: '^0.18.15',
+  'loopzero-gateway': '^0.7.0',
+  'loopzero-gateway-agent': '^0.6.0',
+  'loopzero-gateway-telegram': '^0.5.0',
+  'loopzero-host': '^0.7.1',
+  'loopzero-presenter': '^0.3.0',
   'loopzero-sdk-tools': '^0.10.0',
   turndown: '^7.2.5',
 } as const

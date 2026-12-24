@@ -1,4 +1,4 @@
-import { botAgent } from '../bots/agent.js'
+import { botOnScreen } from '../bots/agent.js'
 
 /**
  * Anyone who can open this app can talk to its bots. That is right on your own computer. Before
@@ -7,4 +7,4 @@ import { botAgent } from '../bots/agent.js'
  */
 export const policy = 'public'
 
-export default botAgent
+export default botOnScreen

@@ -1,4 +1,5 @@
-import { BotMemoryList, BotProfileForm, DeleteBotButton } from 'loopzero-ui'
+import { BotMemoryList, BotProfileForm, DeleteBotButton, FormField, Input } from 'loopzero-ui'
+import { useState } from 'react'
 
 import type { BotRow, BotView } from '../../shared/bots'
 import { api } from '../lib/api'
@@ -9,14 +10,18 @@ import { ScrollRegion } from './ScrollRegion'
 export function Profile({
   row,
   bot,
+  model,
   onChange,
   onDeleted,
 }: {
   row: BotRow
   bot: BotView
+  /** The model of a bot that names none. */
+  model: string
   onChange: () => Promise<void>
   onDeleted: () => Promise<void>
 }) {
+  const [ownModel, setOwnModel] = useState(row.profile.model ?? '')
   const path = `/bots/${bot.handle}`
   const call = async (target: string, method: string, body?: unknown) => {
     await api(target, method, body)
@@ -24,7 +29,25 @@ export function Profile({
   }
   return (
     <ScrollRegion label="Profile">
-      <BotProfileForm defaultValue={row.profile} onSave={(profile) => call(path, 'PUT', profile)} />
+      <BotProfileForm
+        defaultValue={row.profile}
+        onSave={(profile) => call(path, 'PUT', { ...profile, model: ownModel })}
+      >
+        <FormField>
+          <FormField.Label>Model</FormField.Label>
+          <FormField.Control>
+            <Input
+              value={ownModel}
+              onChange={(event) => setOwnModel(event.target.value)}
+              placeholder={model}
+              maxLength={200}
+              spellCheck={false}
+              autoCapitalize="none"
+            />
+          </FormField.Control>
+          <FormField.Hint>Leave it empty to use the model of the app.</FormField.Hint>
+        </FormField>
+      </BotProfileForm>
       <section aria-label="Memory" className="border-border border-t pt-6">
         <h3 className="font-medium">Memory</h3>
         <BotMemoryList

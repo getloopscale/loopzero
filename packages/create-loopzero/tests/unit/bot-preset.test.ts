@@ -41,6 +41,7 @@ describe('applyBotPreset', () => {
     expect(has('src/app/lib/conversations.ts')).toBe(false)
     expect(has('src/server/agents/bot.ts')).toBe(true)
     expect(has('src/server/daemons/routines.ts')).toBe(true)
+    expect(has('src/server/daemons/telegram.ts')).toBe(true)
     expect(has('src/app/components/TeamList.tsx')).toBe(true)
   })
 
@@ -58,6 +59,8 @@ describe('applyBotPreset', () => {
     expect(Object.keys(dependencies())).toEqual(
       expect.arrayContaining([
         'loopzero-sdk-tools',
+        'loopzero-host',
+        'loopzero-gateway-telegram',
         '@mozilla/readability',
         'linkedom',
         'turndown',

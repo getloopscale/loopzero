@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `create-loopzero`: a bot of `--preset=bot` can use apps over MCP, with an approval before every use, a browser the owner watches and takes over, and Telegram, and can run on a model of its own. Routines keep a history of their runs and can start from a link, and a team room asks every bot at once.
 - `loopzero`: `runAgentTurn` in `loopzero/server/agent` runs one turn of a served agent without a request and returns its text, the approvals it waits for or the reason it failed.
 - `loopzero`: the server keeps the traces of served agent runs. `setTraceStore` takes `createInMemoryTraceStore`, `createSqliteTraceStore` (on `node:sqlite`) or `createPostgresTraceStore`, each with a retention by age and by span count; in development the memory store is the default. `GET /api/agents/<name>/traces` lists the runs of an agent with filters by session, status and time, `GET /api/agents/<name>/traces/<traceId>` returns one run as its spans with the question, answer and tool calls, and `POST /api/agents/<name>/traces/<traceId>/score` runs the agent's scorers on a stored run and keeps each score as feedback of that trace. The three routes answer only a caller that `feedback.canReadAll` accepts. `loopzero traces list <agent>` and `loopzero traces show <agent> <traceId>` read them from a running app. (#184)
 - `loopzero`, `loopzero-agents`: every agent answers A2A protocol 1.0 at `POST /api/agents/<name>/a2a`, on the official `@a2a-js/sdk` request handler: send and stream messages, get, list and cancel tasks, subscribe again, and push notifications once the app gives them a store, and signed agent cards (both through `configureA2A`). A turn that pauses for an approval ends the task `input-required`, and a follow-up with a `toolDecisions` data part resumes it through the approval route's handler. Clients of 0.3 are still answered. `export const a2a = false` turns the route off. `loopzero-agents/a2a` exports `createA2AServer`, `createTurnStreamExecutor`, `buildA2ACard`, `a2aCardResponse` (which can sign the card), the SDK's `generateAgentCardSignature` and `verifyAgentCardSignature`, and file stores for tasks and push configurations. (#180)
@@ -33,6 +34,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `create-loopzero`: in `--preset=bot`, two messages that reached a bot together could both stop at a request, and no answer let the bot go on. A bot now answers one turn at a time.
+- `loopzero`, `loopzero-agents`, `lpzcode`: approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message. The first two need `loopzero-sdk` 0.26.1 or later. (getloopscale/loopzero-sdk#238)
+- `loopzero-agents`: an MCP server added to an agent, or removed from it, now reaches a conversation that already exists. (#211)
 - `loopzero-agents`: an approval can gate a tool of an MCP server, named `mcp_<server>_<tool>`. The agent used to refuse it as an unknown tool, which left `mcpToolApprovals` unusable. (#209)
 - `loopzero`: a follow-up through the thread route reaches a provider the agent declares in `.plugins(...)`. It used to fail saying the provider is not registered. (#208)
 - `loopzero-agents`: a turn on an existing conversation kept the approval gates and plugins of the turn before it when its own definition had none. (#205)

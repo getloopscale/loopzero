@@ -11,7 +11,7 @@ const answer = (found: boolean) =>
 export const POST = route()
   .policy('public')
   .params(itemParams)
-  .handler(({ params }) => answer(runRoutineNow(params.handle, params.id)))
+  .handler(async ({ params }) => answer(await runRoutineNow(params.handle, params.id)))
   .build()
 
 export const PATCH = route()

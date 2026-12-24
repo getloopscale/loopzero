@@ -68,4 +68,22 @@ describe('toEntries', () => {
       items: [{}, {}, { label: 'News', href: '/api/posts/news-1' }],
     })
   })
+
+  it('counts what was done in a connected app', () => {
+    const entries = toEntries([
+      user('1', 'File it'),
+      bot('2', [call('a', 'mcp_tracker_create_issue', { title: 'Broken' })]),
+      user('3', [result('a', 'filed')]),
+      bot('4', [text('Filed.')]),
+    ])
+    expect(entries.find((one) => one.from === 'work')).toMatchObject({
+      summary: 'Used an app',
+      items: [{ label: 'create_issue', detail: 'tracker' }],
+    })
+  })
+
+  it('leaves out what was said in the team room', () => {
+    const asked = markOrigin({ kind: 'room', name: 'Team room' }, 'What do you think?')
+    expect(toEntries([user('1', asked), bot('2', [text('Ship it.')])])).toEqual([])
+  })
 })

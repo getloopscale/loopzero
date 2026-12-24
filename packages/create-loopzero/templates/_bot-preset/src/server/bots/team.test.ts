@@ -9,6 +9,9 @@ import { STARTERS } from '../../shared/ready-made.js'
 const root = mkdtempSync(join(tmpdir(), 'bots-'))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
+// Loading the packages behind this module can take seconds, which no single test should pay for.
+await import('./team.js')
+
 // The folder is read when the module loads, so every test loads the module again with its own.
 let team: typeof import('./team.js')
 beforeEach(async () => {

@@ -679,8 +679,10 @@ async function* streamSdkAgent(
     const refusals = new Map<string, PendingRefusal>()
     const handle: { id?: string } = {}
     const sendOptions = buildSendOptions(overrides, factoryOpts, compiled, refusals, handle)
-    // The SDK resumes a session with the model it started with, unless the turn names one.
+    // The SDK resumes a session with the model and the MCP servers it started with, unless the turn
+    // names them. An empty map is what takes a removed server away.
     sendOptions.model = createOptions.model
+    sendOptions.mcpServers = compiled.mcpServers ?? {}
     const sendPromise = agent.send(buildSendInput(message, overrides), sendOptions)
     void Promise.resolve(sendPromise).then(
       (run) => {

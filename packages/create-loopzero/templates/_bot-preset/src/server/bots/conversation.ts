@@ -6,10 +6,8 @@ import {
 } from 'loopzero-agents/session'
 
 import type { ChatEntry, WorkItem } from '../../shared/bots.js'
-import { readOrigin } from './origin.js'
-
-/** What a routine answers when it has nothing to say. The scheduler asks for this word. */
-const SILENT = '[SILENT]'
+import { appToolOf } from './apps.js'
+import { readOrigin, SILENT } from './origin.js'
 
 type Row = Record<string, unknown>
 type Part = { type: string; [key: string]: unknown }
@@ -36,7 +34,7 @@ function resultText(output: unknown): string {
     .join('')
 }
 
-type Did = 'read' | 'remembered' | 'asked' | 'published'
+type Did = 'read' | 'remembered' | 'asked' | 'published' | 'used'
 
 /** How many of each thing, in the owner's words. */
 const PHRASES: Record<Did, (count: number) => string> = {
@@ -44,6 +42,7 @@ const PHRASES: Record<Did, (count: number) => string> = {
   remembered: (count) => (count === 1 ? 'remembered a fact' : `remembered ${count} facts`),
   asked: (count) => (count === 1 ? 'asked a teammate' : `asked teammates ${count} times`),
   published: (count) => (count === 1 ? 'published a post' : `published ${count} posts`),
+  used: (count) => (count === 1 ? 'used an app' : `used apps ${count} times`),
 }
 
 /** What a finished tool call did. A tool without a line here is not shown to the owner. */
@@ -64,8 +63,11 @@ function workOf(part: Part): { did: Did; item: WorkItem } | undefined {
       if (post === undefined) return undefined
       return { did: 'published', item: { id, label: said('title'), href: `/api/posts/${post}` } }
     }
-    default:
-      return undefined
+    default: {
+      const used = appToolOf(String(part.toolName))
+      if (used === undefined) return undefined
+      return { did: 'used', item: { id, label: used.tool, detail: used.app } }
+    }
   }
 }
 
@@ -101,9 +103,12 @@ export function toEntries(rows: readonly Row[]): ChatEntry[] {
         const { name } = origin
         entries.push({ id: message.id, from: 'teammate', name, text: read.text, ...when })
       }
-      // The prompt of a routine is the app talking to the bot; the owner reads the answer.
+      // The prompt of a routine or of the room is the app talking to the bot; the owner reads the answer.
       continue
     }
+
+    // What was said in the room is read there.
+    if (origin?.kind === 'room') continue
 
     const work = parts.flatMap((part) => workOf(part) ?? [])
     if (work.length > 0) {

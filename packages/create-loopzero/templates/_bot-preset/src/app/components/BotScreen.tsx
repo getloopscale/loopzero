@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 
 import type { BotRow, BotView } from '../../shared/bots'
 import { useServer } from '../hooks/use-server'
+import { Connections } from './Connections'
 import { Conversation } from './Conversation'
 import { Profile } from './Profile'
 import { Routines } from './Routines'
@@ -11,6 +12,7 @@ import { ScreenHeader } from './ScreenHeader'
 const VIEWS = [
   { value: 'chat', label: 'Chat' },
   { value: 'routines', label: 'Routines' },
+  { value: 'connections', label: 'Connections' },
   { value: 'profile', label: 'Profile' },
 ]
 
@@ -18,12 +20,15 @@ const VIEWS = [
 export function BotScreen({
   row,
   team,
+  model,
   onBack,
   onTeamChange,
   onDeleted,
 }: {
   row: BotRow
   team: readonly BotRow[]
+  /** The model of a bot that names none. */
+  model: string
   onBack: () => void
   onTeamChange: () => Promise<void>
   onDeleted: () => Promise<void>
@@ -71,8 +76,9 @@ export function BotScreen({
             <Conversation row={row} bot={bot} team={team} onChange={changed} />
           </div>
           {view === 'routines' ? <Routines bot={bot} onChange={changed} /> : null}
+          {view === 'connections' ? <Connections row={row} bot={bot} onChange={changed} /> : null}
           {view === 'profile' ? (
-            <Profile row={row} bot={bot} onChange={changed} onDeleted={onDeleted} />
+            <Profile row={row} bot={bot} model={model} onChange={changed} onDeleted={onDeleted} />
           ) : null}
         </>
       )}

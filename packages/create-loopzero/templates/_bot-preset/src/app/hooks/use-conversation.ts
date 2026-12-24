@@ -3,10 +3,21 @@ import { useEffect, useRef, useState } from 'react'
 
 import { answerRequest } from '../lib/api'
 
+const NO_MODEL = 'Your provider does not offer this model. Choose another one in Profile.'
+/** What to do about a failure the owner can fix, by the code the server sends with it. */
+const FIXES: Partial<Record<string, string>> = {
+  model_unavailable: NO_MODEL,
+  invalid_model: NO_MODEL,
+  auth_failed: 'The provider refused the key. Check it in .env and start the app again.',
+  quota_exceeded: 'Your account with the provider has no credit left.',
+  rate_limit: 'The provider asks you to slow down. Wait a moment and try again.',
+}
+
 /** The sentence the server wrote, without the request the client puts in front of it. */
-function reasonOf(error: { message: string } | null | undefined): string {
+function reasonOf(error: { message: string; code?: unknown } | null | undefined): string {
+  const fix = typeof error?.code === 'string' ? FIXES[error.code] : undefined
   const reason = error?.message.replace(/^Agent request to \S+ failed: \d+\.? ?/, '')
-  return reason || 'The reply stopped before the end.'
+  return fix ?? (reason || 'The reply stopped before the end.')
 }
 
 /**

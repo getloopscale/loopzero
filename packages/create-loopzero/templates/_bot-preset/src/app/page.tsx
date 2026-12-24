@@ -7,6 +7,7 @@ import { useState } from 'react'
 import type { BotProfile, TeamView } from '../shared/bots'
 import { BotScreen } from './components/BotScreen'
 import { Gallery } from './components/Gallery'
+import { Room } from './components/Room'
 import { TeamList } from './components/TeamList'
 import { useServer } from './hooks/use-server'
 import { api } from './lib/api'
@@ -33,7 +34,8 @@ function profileOf(request: NewBotRequest): BotProfile {
 export default function Page() {
   const { data: team, error, refresh } = useServer<TeamView>('/bots')
   const [handle, setHandle] = useState<string>()
-  const [browsing, setBrowsing] = useState(false)
+  /** What fills the window when it is not a bot. */
+  const [place, setPlace] = useState<'gallery' | 'room'>()
   // Only matters on a phone, where the list and the open bot share the screen.
   const [inside, setInside] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -43,9 +45,19 @@ export default function Page() {
   const open = bots.find((one) => one.handle === handle) ?? bots[0]
 
   function show(next: string) {
-    setBrowsing(false)
+    setPlace(undefined)
     setHandle(next)
     setInside(true)
+  }
+
+  function go(next: 'gallery' | 'room') {
+    setPlace(next)
+    setInside(true)
+  }
+
+  function back() {
+    setPlace(undefined)
+    setInside(false)
   }
 
   async function changeTeam(change: { rules?: string; autopilot?: boolean }) {
@@ -68,33 +80,30 @@ export default function Page() {
       >
         <TeamList
           bots={team?.bots}
-          activeHandle={browsing ? undefined : open?.handle}
-          browsing={browsing}
+          activeHandle={place === undefined ? open?.handle : undefined}
+          browsing={place === 'gallery'}
           error={error}
           onRetry={() => void refresh()}
           onOpen={show}
-          onBrowse={() => {
-            setBrowsing(true)
-            setInside(true)
-          }}
+          onBrowse={() => go('gallery')}
+          onRoom={() => go('room')}
           onCreate={() => setCreating(true)}
           onSettings={() => setSettings(true)}
         />
       </nav>
       <main className={`min-w-0 flex-1 flex-col md:flex ${inside ? 'flex' : 'hidden'}`}>
-        {browsing ? (
+        {place === 'room' ? (
+          <Room team={bots} onBack={back} />
+        ) : place === 'gallery' ? (
           <Gallery
             bots={bots}
-            onBack={() => {
-              setBrowsing(false)
-              setInside(false)
-            }}
+            onBack={back}
             onAdd={async (id) => {
               await api('/bots', 'POST', { readyMade: id })
               await refresh()
             }}
           />
-        ) : open === undefined ? (
+        ) : team === undefined || open === undefined ? (
           <p className="m-auto p-6 text-muted-foreground">
             {team === undefined ? '' : 'Create a bot, or add a ready-made one, to start.'}
           </p>
@@ -103,6 +112,7 @@ export default function Page() {
             key={open.handle}
             row={open}
             team={bots}
+            model={team.model}
             onBack={() => setInside(false)}
             onTeamChange={refresh}
             onDeleted={async () => {

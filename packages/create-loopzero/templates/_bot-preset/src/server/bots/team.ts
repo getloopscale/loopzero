@@ -15,6 +15,7 @@ export const profileSchema = z.object({
   instructions: z.string().max(10_000),
   face: faceSchema,
   enabled: z.boolean(),
+  model: z.string().trim().max(200).optional(),
 })
 
 const botSchema = z.object({
@@ -24,6 +25,8 @@ const botSchema = z.object({
   madeFrom: z.string().optional(),
   /** When the owner last had this conversation open. */
   readAt: z.string(),
+  /** On: the bot has a browser of its own. */
+  browser: z.boolean().optional(),
   profile: profileSchema,
 })
 export type Bot = z.infer<typeof botSchema>
@@ -102,7 +105,7 @@ export async function addBot(profile: BotProfile, madeFrom?: string): Promise<st
 
 export async function changeBot(
   handle: string,
-  change: Partial<Pick<Bot, 'profile' | 'readAt'>>,
+  change: Partial<Pick<Bot, 'profile' | 'readAt' | 'browser'>>,
 ): Promise<void> {
   await file.update((team) => ({
     ...team,

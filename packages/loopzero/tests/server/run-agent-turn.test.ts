@@ -248,6 +248,25 @@ describe('runAgentTurn', () => {
     expect(requests.map((one) => one.model)).toEqual(['openai/gpt-4o-mini', 'openai/gpt-4.1'])
   })
 
+  it('uses the MCP servers the definition has now', async () => {
+    const created: unknown[] = []
+    const tracker = await startTracker(created)
+    const turn = { agentName: 'scout', sessionId: crypto.randomUUID(), message: 'File it' }
+    const call: Reply = { call: 'mcp_tracker_create_issue', args: { title: 'Broken' } }
+    try {
+      replies = [{ text: 'Hello.' }, call, { text: 'Filed.' }, call, { text: 'I cannot.' }]
+      await runAgentTurn({ ...turn, agent: base().build() })
+      const connected = base().mcp({ tracker: { url: tracker.url } })
+      await runAgentTurn({ ...turn, agent: connected.build() })
+      expect(created).toEqual([{ title: 'Broken' }])
+
+      await runAgentTurn({ ...turn, agent: base().build() })
+      expect(created).toHaveLength(1)
+    } finally {
+      tracker.close()
+    }
+  })
+
   it('reaches a provider that only the plugins of the agent name', async () => {
     vi.stubEnv('ACME_API_KEY', 'acme-key')
     replies = [{ text: 'Hello from Acme.' }]

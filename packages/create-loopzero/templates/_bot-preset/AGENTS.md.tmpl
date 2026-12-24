@@ -21,8 +21,9 @@ Run `typecheck` and `test` before you call a change finished.
 src/app/              the screen
 src/shared/           types and data both sides import, such as the ready-made bots
 src/server/agents/    bot.ts, the one agent, served at POST /api/agents/bot
-src/server/bots/      the team: bots, tools, memory, routines, approvals
-src/server/daemons/   starts the routines with the server
+src/server/bots/      the team: bots, tools, memory, routines, approvals,
+                      apps, the browser, Telegram and the team room
+src/server/daemons/   starts the routines and Telegram with the server
 src/server/routes/    the HTTP routes the screen calls
 ```
 
@@ -33,4 +34,6 @@ src/server/routes/    the HTTP routes the screen calls
 - **The server keeps the conversation.** The screen holds only the turn being written.
 - **Validate at the boundary.** A route checks its input with Zod once, then trusts it.
 - **A tool that reaches the outside world needs a person.** Gate it with `.approval(...)` in
-  `src/server/bots/agent.ts`, not inside the tool.
+  `src/server/bots/agent.ts`, not inside the tool. A tool of a connected app is gated by default.
+- **A bot answers one turn at a time.** Start a turn that no screen asked for with `runBot`, which
+  waits for the one before it.
