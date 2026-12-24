@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-agents`: knowledge extraction asks the model for identifying numbers, such as a badge or order number, and never for a password, PIN or other secret. (#202)
 - `loopzero`: the optional `loopzero-ui` peer range accepts 0.7 to 0.12.
 - `create-loopzero`: a new project starts on `loopzero-ui` 0.12, `lucide-react` 1.x, `shiki` 4 and Tailwind CSS 4.3.
 - `loopzero`: an agent run exports an `agent.model` span for each stretch of time it waits on the model, under `agent.run` beside the `agent.tool` spans, and the run span of `POST /api/agents/<name>` carries `sessionId` as the thread route's already did. (#184)

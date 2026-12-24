@@ -11,9 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-24
+
 ### Fixed
 
 - Runs on `loopzero-acp` 0.1.23 and `loopzero-memory-loopmem` 0.2.20, which accept `loopzero-sdk` 0.22. The versions in 0.10.0 asked for 0.21, so an install carried a second copy of the SDK.
+- The knowledge scribe keeps an identifying number the owner states, such as a badge number. The model used to leave it out in most runs. (#202)
 
 ## [0.10.0] - 2026-12-23
 
