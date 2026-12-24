@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.17.1
+
+### Patch Changes
+
+- 749c3e8: Knowledge extraction asks the model for identifying numbers, such as a badge or order number, with their exact value, and never for a password, PIN or other secret. The model used to leave such a number out in most runs.
+
 ## 0.17.0
 
 ### Minor Changes
