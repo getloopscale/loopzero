@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { AgentBuilder, defineAgentSource } from 'loopzero-agents'
+import { mcpToolApprovals } from 'loopzero-agents/bridge'
 import { readThreadHistory, threadToUIMessages } from 'loopzero-agents/session'
 import { Provider } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -75,10 +76,57 @@ afterEach(async () => {
   rmSync(home, { recursive: true, force: true })
 })
 
-const base = () =>
+const base = (model = 'openrouter/openai/gpt-4o-mini') =>
   AgentBuilder.create()
     .input(z.object({ message: z.string() }))
-    .model('openrouter/openai/gpt-4o-mini')
+    .model(model)
+
+/** An MCP server on loopback with one tool, `create_issue`. */
+async function startTracker(created: unknown[]) {
+  const answers: Record<string, (params: { arguments?: unknown }) => unknown> = {
+    initialize: () => ({
+      protocolVersion: '2025-06-18',
+      capabilities: { tools: {} },
+      serverInfo: { name: 'tracker', version: '1.0.0' },
+    }),
+    'tools/list': () => ({
+      tools: [{ name: 'create_issue', description: 'File it', inputSchema: { type: 'object' } }],
+    }),
+    'tools/call': (params) => {
+      created.push(params.arguments)
+      return { content: [{ type: 'text', text: 'filed' }] }
+    },
+  }
+  const tracker = createServer((request, response) => {
+    let body = ''
+    request.on('data', (part: Buffer) => (body += part.toString()))
+    request.on('end', () => {
+      if (request.method !== 'POST') {
+        response.writeHead(405).end()
+        return
+      }
+      const { id, method, params } = JSON.parse(body) as {
+        id?: number
+        method: string
+        params: { arguments?: unknown }
+      }
+      if (id === undefined) {
+        response.writeHead(202).end()
+        return
+      }
+      const answer = answers[method]
+      const outcome =
+        answer === undefined
+          ? { error: { code: -32601, message: 'Method not found' } }
+          : { result: answer(params) }
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ jsonrpc: '2.0', id, ...outcome }))
+    })
+  })
+  await new Promise<void>((done) => tracker.listen(0, '127.0.0.1', done))
+  const { port } = tracker.address() as AddressInfo
+  return { url: `http://127.0.0.1:${String(port)}/mcp`, close: () => tracker.close() }
+}
 
 describe('runAgentTurn', () => {
   it('answers with the text and keeps the turn in the conversation', async () => {
@@ -136,6 +184,40 @@ describe('runAgentTurn', () => {
     expect(ran).not.toHaveBeenCalled()
   })
 
+  it('holds the tool of an MCP server that asks for approval', async () => {
+    const store = createFileApprovalStore(join(home, 'approvals'))
+    configureApprovalRegistry(createDurableApprovalRegistry(store))
+    const created: unknown[] = []
+    const tracker = await startTracker(created)
+    const connected = base().mcp({ tracker: { url: tracker.url } })
+    const turn = { agentName: 'quill', message: 'File it' }
+    const call: Reply = { call: 'mcp_tracker_create_issue', args: { title: 'Broken' } }
+    try {
+      replies = [call, { text: 'Filed.' }]
+      const free = await runAgentTurn({
+        ...turn,
+        sessionId: crypto.randomUUID(),
+        agent: connected.build(),
+      })
+      expect(free).toEqual({ status: 'done', text: 'Filed.' })
+      expect(created).toEqual([{ title: 'Broken' }])
+
+      replies = [call]
+      const gated = await runAgentTurn({
+        ...turn,
+        sessionId: crypto.randomUUID(),
+        agent: connected
+          .approvals(mcpToolApprovals({ mcp_tracker_create_issue: 'File this issue?' }))
+          .build(),
+      })
+      expect(gated.status).toBe('waiting')
+      expect((await store.list()).map((one) => one.question)).toEqual(['File this issue?'])
+      expect(created).toHaveLength(1)
+    } finally {
+      tracker.close()
+    }
+  })
+
   it('drops the gate of the last turn when the definition no longer has it', async () => {
     const store = createFileApprovalStore(join(home, 'approvals'))
     configureApprovalRegistry(createDurableApprovalRegistry(store))
@@ -161,7 +243,7 @@ describe('runAgentTurn', () => {
     const turn = { agentName: 'scout', sessionId: crypto.randomUUID(), message: 'hi' }
     replies = [{ text: 'one' }, { text: 'two' }]
     await runAgentTurn({ ...turn, agent: base().build() })
-    await runAgentTurn({ ...turn, agent: base().model('openrouter/openai/gpt-4.1').build() })
+    await runAgentTurn({ ...turn, agent: base('openrouter/openai/gpt-4.1').build() })
 
     expect(requests.map((one) => one.model)).toEqual(['openai/gpt-4o-mini', 'openai/gpt-4.1'])
   })
@@ -180,7 +262,7 @@ describe('runAgentTurn', () => {
     })
 
     const turn = await runAgentTurn({
-      agent: base().model('acme/small').plugins([acme]).build(),
+      agent: base('acme/small').plugins([acme]).build(),
       agentName: 'scout',
       sessionId: crypto.randomUUID(),
       message: 'hi',

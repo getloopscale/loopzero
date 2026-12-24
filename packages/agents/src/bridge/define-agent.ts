@@ -360,15 +360,9 @@ export function compileAgentDefinition(def: AgentDefinition): CompiledAgentOptio
   }
   applyCapabilities(capabilities, draft)
   if (def.approvals !== undefined) {
-    const toolNames = new Set(draft.tools.map((t) => t.name))
     const gates = new Map(draft.hitl)
     for (const [toolName, options] of Object.entries(def.approvals)) {
-      if (!toolNames.has(toolName)) {
-        throw new Error(
-          `[loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
-            `Declared tools: ${[...toolNames].join(', ') || '(none)'}.`,
-        )
-      }
+      assertGatesTool(toolName, draft)
       const previous = gates.get(toolName)
       if (previous !== undefined && !isDeepStrictEqual(previous, options)) {
         throw new CapabilityConflictError('hitl', previous, options, 'agent-builder approvals')
@@ -537,16 +531,33 @@ export function compileSkillsSelection(
  * `agent-endpoint.ts` consumes. Fails fast (error-handling.md) if an approval names a tool the
  * agent does not declare, so a typo is caught at compile time, not silently ignored at runtime.
  */
+/**
+ * Refuse a gate no tool answers to, since a misspelled name would leave the real tool ungated.
+ *
+ * The tools of an MCP server are known only once it answers, so for those the server is what is
+ * checked. The model sees them as `mcp_<server>_<tool>`, or as `mcp__<readable>_<hash>` when that
+ * form does not fit.
+ */
+function assertGatesTool(
+  toolName: string,
+  known: { tools: readonly { name: string }[]; mcpServers?: McpServersMap },
+): void {
+  if (known.tools.some((tool) => tool.name === toolName)) return
+  const servers = Object.keys(known.mcpServers ?? {})
+  if (servers.length > 0 && toolName.startsWith('mcp__')) return
+  if (servers.some((server) => toolName.startsWith(`mcp_${server}_`))) return
+  throw new Error(
+    `[loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
+      `Declared tools: ${known.tools.map((tool) => tool.name).join(', ') || '(none)'}. ` +
+      `MCP servers: ${servers.join(', ') || '(none)'}.`,
+  )
+}
+
 function compileApprovals(def: AgentDefinition): Map<string, HumanInTheLoopOptions> {
-  const toolNames = new Set((def.tools ?? []).map((t) => t.name))
+  const known = { tools: def.tools ?? [], mcpServers: def.mcpServers ?? {} }
   const gates = new Map<string, HumanInTheLoopOptions>()
   for (const [toolName, options] of Object.entries(def.approvals ?? {})) {
-    if (!toolNames.has(toolName)) {
-      throw new Error(
-        `[loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
-          `Declared tools: ${[...toolNames].join(', ') || '(none)'}.`,
-      )
-    }
+    assertGatesTool(toolName, known)
     gates.set(toolName, options)
   }
   return gates

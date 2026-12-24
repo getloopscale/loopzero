@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-agents`: an approval can gate a tool of an MCP server, named `mcp_<server>_<tool>`. The agent used to refuse it as an unknown tool, which left `mcpToolApprovals` unusable. (#209)
 - `loopzero`: a follow-up through the thread route reaches a provider the agent declares in `.plugins(...)`. It used to fail saying the provider is not registered. (#208)
 - `loopzero-agents`: a turn on an existing conversation kept the approval gates and plugins of the turn before it when its own definition had none. (#205)
 - `loopzero-agents`: a changed model reaches a conversation that already exists. It kept answering with the model it started on. (#206)

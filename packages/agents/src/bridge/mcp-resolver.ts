@@ -97,7 +97,7 @@ export type McpApprovalSpec = HumanInTheLoopOptions | string
  * Mark MCP tools for human approval (`requireToolApproval`). Returns the `Record<toolName,
  * HumanInTheLoopOptions>` shape the M14 `defineAgent({ approvals })` map consumes — so a gated MCP
  * tool routes through the same (E2E-proven) HITL flow as a native gated tool. A bare string is
- * shorthand for `{ question }`.
+ * shorthand for `{ question }`. Name each tool as the model sees it: `mcp_<server>_<tool>`.
  */
 export function mcpToolApprovals(
   specs: Record<string, McpApprovalSpec>,

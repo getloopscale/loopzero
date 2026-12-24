@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'
 import { resolveMcpServers, mcpRegistry, mcpToolApprovals } from '../../src/bridge/mcp-resolver.js'
 import type { McpServerConfig, McpStdioServerConfig } from '../../src/types.js'
 
@@ -96,5 +97,25 @@ describe('mcpToolApprovals (requireToolApproval → HITL approvals)', () => {
   it('accepts a bare string question shorthand', () => {
     const approvals = mcpToolApprovals({ dangerous_tool: 'Are you sure?' })
     expect(approvals.dangerous_tool.question).toBe('Are you sure?')
+  })
+
+  const withTracker = (approvals: Record<string, string>) =>
+    defineAgent({
+      model: 'openrouter/openai/gpt-4o-mini',
+      mcpServers: { tracker: { url: 'https://tracker.example/mcp' } },
+      approvals: mcpToolApprovals(approvals),
+    })
+
+  it('gates a tool of a declared MCP server, which is known only once the server answers', () => {
+    const named = 'mcp_tracker_create_issue'
+    const hashed = 'mcp__tracker_create_issue_0123456789abcdef0123456789abcdef'
+    const { hitl } = compileAgentDefinition(withTracker({ [named]: 'File it?', [hashed]: 'Sure?' }))
+    expect([...(hitl ?? new Map()).keys()]).toEqual([named, hashed])
+  })
+
+  it('refuses a tool of a server the agent does not have', () => {
+    expect(() => compileAgentDefinition(withTracker({ mcp_other_create: 'Sure?' }))).toThrow(
+      /unknown tool "mcp_other_create"/,
+    )
   })
 })
