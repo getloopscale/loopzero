@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { Mock } from 'vitest'
 import { render } from 'ink-testing-library'
 
 import { InkInputProvider } from 'loopzero-tui'
@@ -10,6 +11,34 @@ const hook = {
   command: 'echo \u001b[31mhi',
   status: 'new' as const,
 }
+
+type Prompt = ReturnType<typeof render>
+
+/** Sends `key` until `check` passes. A key sent before the list has the focus is lost. */
+async function pressUntil({ stdin }: Prompt, key: string, check: () => void): Promise<void> {
+  await vi.waitFor(
+    () => {
+      stdin.write(key)
+      check()
+    },
+    { timeout: 4000 },
+  )
+}
+
+async function pressEnter(prompt: Prompt, handler: Mock): Promise<void> {
+  await pressUntil(prompt, '\r', () => expect(handler).toHaveBeenCalled())
+}
+
+/** Esc takes the focus away, so it is sent once, after the list has answered to the down arrow. */
+async function pressEscape(prompt: Prompt): Promise<void> {
+  await pressUntil(prompt, '\u001b[B', () =>
+    expect(prompt.frames.some((frame) => frame.includes('❯ 2.'))).toBe(true),
+  )
+  prompt.stdin.write('\u001b')
+}
+
+/** Time for a call that must not happen to happen. */
+const settled = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 describe('consent gates render the framework prompts', () => {
   it('shows a hook command with its escape sequence escaped, plus warning and key hint', () => {
@@ -30,24 +59,25 @@ describe('gate decisions', () => {
     const setToast = vi.fn()
     const approveHook = vi.fn().mockRejectedValue(new Error('disk full'))
     const consent = { approveHook, refuseHook: vi.fn(), pendingHooks: [hook] } as never
-    const { stdin } = render(
+    const prompt = render(
       <InkInputProvider>
         <HooksGate consent={consent} pendingHooks={[hook]} setToast={setToast} />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\r')
-    await new Promise((r) => setTimeout(r, 50))
-    expect(approveHook).toHaveBeenCalledWith('fp')
-    expect(setToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: 'error', message: expect.stringContaining('disk full') }),
-    )
+    await pressEnter(prompt, approveHook)
+    await vi.waitFor(() => {
+      expect(approveHook).toHaveBeenCalledWith('fp')
+      expect(setToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: 'error', message: expect.stringContaining('disk full') }),
+      )
+    })
   })
 
   it('toasts when trust cannot be persisted', async () => {
     const setToast = vi.fn()
-    const consent = { trust: vi.fn().mockRejectedValue(new Error('read-only')) } as never
-    const { stdin } = render(
+    const trust = vi.fn().mockRejectedValue(new Error('read-only'))
+    const consent = { trust } as never
+    const prompt = render(
       <InkInputProvider>
         <TrustGate
           consent={consent}
@@ -59,27 +89,28 @@ describe('gate decisions', () => {
         />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\r')
-    await new Promise((r) => setTimeout(r, 50))
-    expect(setToast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringContaining('could not persist trust') }),
-    )
+    await pressEnter(prompt, trust)
+    await vi.waitFor(() => {
+      expect(setToast).toHaveBeenCalledWith(
+        expect.objectContaining({ message: expect.stringContaining('could not persist trust') }),
+      )
+    })
   })
 
   it('approves the hook on Enter without a toast', async () => {
     const setToast = vi.fn()
     const approveHook = vi.fn().mockResolvedValue(undefined)
     const consent = { approveHook, refuseHook: vi.fn(), pendingHooks: [hook] } as never
-    const { stdin } = render(
+    const prompt = render(
       <InkInputProvider>
         <HooksGate consent={consent} pendingHooks={[hook]} setToast={setToast} />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\r')
-    await new Promise((r) => setTimeout(r, 50))
-    expect(approveHook).toHaveBeenCalledWith('fp')
+    await pressEnter(prompt, approveHook)
+    await vi.waitFor(() => {
+      expect(approveHook).toHaveBeenCalledWith('fp')
+    })
+    await settled()
     expect(setToast).not.toHaveBeenCalled()
   })
 
@@ -93,7 +124,7 @@ describe('gate decisions', () => {
       cfg: () => ({ approvalMode: 'auto-edit' }),
       effort: () => 'high',
     }
-    const { stdin } = render(
+    const prompt = render(
       <InkInputProvider>
         <TrustGate
           consent={{ trust } as never}
@@ -105,18 +136,20 @@ describe('gate decisions', () => {
         />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\r')
-    await new Promise((r) => setTimeout(r, 50))
-    expect(trust).toHaveBeenCalledTimes(1)
-    expect(SESSION.reloadConfig).toHaveBeenCalledTimes(1)
-    expect(setApprovalMode).toHaveBeenCalledWith('auto-edit')
-    expect(setEffort).toHaveBeenCalledWith('high')
+    await pressEnter(prompt, trust)
+    await vi.waitFor(() => {
+      expect(trust).toHaveBeenCalledTimes(1)
+      expect(SESSION.reloadConfig).toHaveBeenCalledTimes(1)
+      expect(setApprovalMode).toHaveBeenCalledWith('auto-edit')
+      expect(setEffort).toHaveBeenCalledWith('high')
+    })
+    await settled()
     expect(setToast).not.toHaveBeenCalled()
   })
 
   it('toasts when trust is granted but the settings cannot be reloaded', async () => {
     const setToast = vi.fn()
+    const trust = vi.fn().mockResolvedValue(undefined)
     const SESSION = {
       reloadConfig: () => {
         throw new Error('bad json')
@@ -124,10 +157,10 @@ describe('gate decisions', () => {
       cfg: () => ({ approvalMode: 'suggest' }),
       effort: () => 'low',
     }
-    const { stdin } = render(
+    const prompt = render(
       <InkInputProvider>
         <TrustGate
-          consent={{ trust: vi.fn().mockResolvedValue(undefined) } as never}
+          consent={{ trust } as never}
           SESSION={SESSION as never}
           setToast={setToast}
           setApprovalMode={vi.fn()}
@@ -136,12 +169,12 @@ describe('gate decisions', () => {
         />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\r')
-    await new Promise((r) => setTimeout(r, 50))
-    expect(setToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: 'error', message: expect.stringContaining('bad json') }),
-    )
+    await pressEnter(prompt, trust)
+    await vi.waitFor(() => {
+      expect(setToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: 'error', message: expect.stringContaining('bad json') }),
+      )
+    })
   })
 
   it('shows the warning before the key hint for a hook prompt', () => {
@@ -163,15 +196,16 @@ describe('gate decisions', () => {
     const approveHook = vi.fn().mockResolvedValue(undefined)
     const refuseHook = vi.fn()
     const consent = { approveHook, refuseHook, pendingHooks: [hook] } as never
-    const { stdin } = render(
+    const prompt = render(
       <InkInputProvider>
         <HooksGate consent={consent} pendingHooks={[hook]} setToast={setToast} />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\u001b')
-    await new Promise((r) => setTimeout(r, 100))
-    expect(refuseHook).toHaveBeenCalledWith('fp')
+    await pressEscape(prompt)
+    await vi.waitFor(() => {
+      expect(refuseHook).toHaveBeenCalledWith('fp')
+    })
+    await settled()
     expect(approveHook).not.toHaveBeenCalled()
     expect(setToast).not.toHaveBeenCalled()
   })
@@ -180,7 +214,7 @@ describe('gate decisions', () => {
     const setToast = vi.fn()
     const exit = vi.fn()
     const trust = vi.fn().mockResolvedValue(undefined)
-    const { stdin } = render(
+    const prompt = render(
       <InkInputProvider>
         <TrustGate
           consent={{ trust } as never}
@@ -192,10 +226,11 @@ describe('gate decisions', () => {
         />
       </InkInputProvider>,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    stdin.write('\u001b')
-    await new Promise((r) => setTimeout(r, 100))
-    expect(exit).toHaveBeenCalledTimes(1)
+    await pressEscape(prompt)
+    await vi.waitFor(() => {
+      expect(exit).toHaveBeenCalledTimes(1)
+    })
+    await settled()
     expect(trust).not.toHaveBeenCalled()
     expect(setToast).not.toHaveBeenCalled()
   })
