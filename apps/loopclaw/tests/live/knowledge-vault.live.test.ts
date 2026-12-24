@@ -103,7 +103,8 @@ describe.skipIf(!LIVE)('the knowledge vault, scribe, explorer and timeline again
         expect(record.source.kind === 'conversation' && record.source.conversationId).toBe(CONVERSATION)
         expect(folded(told)).toContain(folded(record.source.excerpt ?? '(none)'))
       }
-      expect(learned.some((record) => 'statement' in record && record.statement.includes(badge))).toBe(true)
+      // The scribe's log counts the skipped proposals: zero means the model never proposed the badge.
+      expect(learned.some((record) => 'statement' in record && record.statement.includes(badge)), `${lines.join('\n')}\n${JSON.stringify(learned)}`).toBe(true)
 
       // The vault: a typed Markdown page with the evidence, committed in the vault's own repository.
       const knowledgeDir = dirname(settings.file)
