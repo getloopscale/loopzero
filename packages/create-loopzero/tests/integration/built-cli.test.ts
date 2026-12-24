@@ -58,6 +58,34 @@ describe.skipIf(!hasBundle)('built CLI (dist/cli.js) — runs as a published bin
     expect(existsSync(join(dir, 'sidecar/sidecar.ts'))).toBe(true)
   })
 
+  /** The version numbers of `^1.2.3` or of the floor of `>=1.2.3 <2.0.0`. */
+  function floorOf(range: string | undefined): [number, number, number] {
+    const [, major, minor, patch] = /^(?:\^|>=)(\d+)\.(\d+)\.(\d+)/.exec(range ?? '') ?? []
+    if (patch === undefined) throw new Error(`no version floor in '${range ?? ''}'`)
+    return [Number(major), Number(minor), Number(patch)]
+  }
+
+  // A caret on 0.x stays inside its minor, so a pin below the peer floor of `loopzero` names no
+  // version npm can install beside it, and `npm install` stops with ERESOLVE.
+  it.each([
+    ['the default template', []],
+    ['--preset=bot', ['--preset=bot']],
+    ['--preset=daemon', ['--preset=daemon']],
+    ['--preset=assistant', ['--preset=assistant']],
+  ])('pins a loopzero-sdk that loopzero accepts in %s', (_label, args) => {
+    const name = `sdk-pin-${args.join('').replace(/\W+/g, '') || 'default'}`
+    runCli(name, ...args)
+    const app = JSON.parse(readFileSync(join(workDir, name, 'package.json'), 'utf-8')) as {
+      dependencies: Record<string, string>
+    }
+    const loopzero = JSON.parse(
+      readFileSync(new URL('../../../loopzero/package.json', import.meta.url), 'utf-8'),
+    ) as { peerDependencies: Record<string, string> }
+    expect(floorOf(app.dependencies['loopzero-sdk'])).toEqual(
+      floorOf(loopzero.peerDependencies['loopzero-sdk']),
+    )
+  })
+
   it('refuses --bare combined with --surface=cli', () => {
     let stderr = ''
     let status: number | null = 0

@@ -420,6 +420,27 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - name: tsc --noEmit on the bot preset
         run: cd my-test-bot && ../node_modules/.bin/tsc --noEmit
+      # The steps above install with pnpm, which reports a refused peer and goes on. npm stops, so
+      # `npx create-loopzero` failed for every npm user while this job was green. npm resolves each
+      # scaffold here against this tree's own packages, and has to find one copy of the SDK.
+      - name: npm resolves every scaffold with one loopzero-sdk
+        run: |
+          packs="$RUNNER_TEMP/packs" && mkdir -p "$packs"
+          pnpm --recursive --filter='./packages/*' exec pnpm pack --pack-destination "$packs" > /dev/null
+          LOCAL="$(for manifest in packages/*/package.json; do
+            jq -c --arg dir "$packs" '{(.name): "file:\($dir)/\(.name)-\(.version).tgz"}' "$manifest"
+          done | jq -s add)"
+          cd "$RUNNER_TEMP"
+          for preset in default bot daemon assistant; do
+            flags=(); [ "$preset" = default ] || flags=("--preset=$preset")
+            node "$GITHUB_WORKSPACE/packages/create-loopzero/dist/cli.js" "npm-$preset" "${flags[@]}" --yes --use-npm --disable-git --skip-install
+            manifest="npm-$preset/package.json"
+            jq --argjson local "$LOCAL" '.dependencies |= with_entries(.value = ($local[.key] // .value)) | .overrides = ($local | with_entries(.value = {".": .value}))' "$manifest" > "$manifest.linked"
+            mv "$manifest.linked" "$manifest"
+            (cd "npm-$preset" && npm install --package-lock-only --no-audit --no-fund)
+            copies="$(jq '[.packages | keys[] | select(endswith("node_modules/loopzero-sdk"))] | length' "npm-$preset/package-lock.json")"
+            [ "$copies" = 1 ] || { echo "::error::$preset installs $copies copies of loopzero-sdk"; exit 1; }
+          done
 
   dead-code:
     name: Dead code (Knip)

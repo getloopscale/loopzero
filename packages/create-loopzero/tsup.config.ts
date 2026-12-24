@@ -24,6 +24,23 @@ function firstPartyVersions(): Record<string, string> {
   return versions
 }
 
+/**
+ * The lowest `loopzero-sdk` that `loopzero` accepts beside it. The SDK lives in another repository,
+ * so it has no version here to read, and a pin written by hand in the templates fell behind the
+ * range: a caret on 0.x stays inside its minor, and `npm install` of a new app stopped (ERESOLVE).
+ */
+function sdkFloor(): string {
+  const manifest = JSON.parse(readFileSync('../loopzero/package.json', 'utf8')) as {
+    peerDependencies?: Record<string, string>
+  }
+  const range = manifest.peerDependencies?.['loopzero-sdk'] ?? ''
+  const floor = /^>=(\d+\.\d+\.\d+)/.exec(range)?.[1]
+  if (floor === undefined) {
+    throw new Error(`loopzero's peer range on loopzero-sdk has no '>=x.y.z' floor: '${range}'`)
+  }
+  return floor
+}
+
 export default defineConfig({
   entry: {
     cli: 'src/cli.ts',
@@ -51,5 +68,10 @@ export default defineConfig({
   },
   external: ['cross-spawn'],
   // The scaffold pins the packages released with this build (src/first-party-pins.ts).
-  define: { __FIRST_PARTY_VERSIONS__: JSON.stringify(firstPartyVersions()) },
+  define: {
+    __FIRST_PARTY_VERSIONS__: JSON.stringify({
+      ...firstPartyVersions(),
+      'loopzero-sdk': sdkFloor(),
+    }),
+  },
 })

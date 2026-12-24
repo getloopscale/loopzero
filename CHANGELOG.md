@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `create-loopzero`: `npm install` of a new app works again. The app pinned `loopzero-sdk` 0.18, which `loopzero` refuses, and npm stopped with ERESOLVE. (#203)
 - `loopzero`: the trace listing counted a run of the same agent whose `traceparent` named another run's span as its parent among that run's spans. (#186)
 - `loopzero`: under `loopzero start` the approve route could hold another copy of the open pause spans than the run that opened them, so settling an approval left its `agent.hitl` span open until the run resumed. (#191)
 - `loopzero`: a store set at startup through `loopzero/server/agent` (`setTraceStore`, `setFeedbackStore`, `setRunEventStore`, `setThreadRunStore`, `setMcpTaskStore`) and the `configureA2A` configuration never reached `loopzero start`, which reads them from another chunk of the bundle, so the server kept running on the in-memory defaults. Each is now held once per process. (#191)

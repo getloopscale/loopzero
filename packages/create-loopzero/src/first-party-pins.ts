@@ -2,6 +2,7 @@
  * The versions of this repository's packages at the moment this `create-loopzero` was built. The
  * build inlines them (`tsup.config.ts`), and `create-loopzero` is built after `changeset version`,
  * so a published scaffolder carries the versions released with it (getloopscale/loopzero#424).
+ * `loopzero-sdk`, which lives in another repository, comes from the floor `loopzero` declares for it.
  * Run from source, nothing is inlined and the template's own pins stand.
  */
 declare const __FIRST_PARTY_VERSIONS__: Readonly<Record<string, string>> | undefined
