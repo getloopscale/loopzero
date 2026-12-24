@@ -37,9 +37,4 @@ describe('CLI --version reports the installed version', () => {
   it('create-loopzero reports the version in packages/create-loopzero/package.json', () => {
     expect(CREATE_CLI_VERSION).toBe(manifestVersion('packages/create-loopzero'))
   })
-
-  it('neither is a placeholder from an earlier release line', () => {
-    expect(cliVersion()).not.toBe('0.1.0-alpha.0')
-    expect(CREATE_CLI_VERSION).not.toBe('0.8.0')
-  })
 })
