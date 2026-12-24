@@ -1,5 +1,15 @@
 # create-loopzero
 
+## 0.8.0
+
+### Minor Changes
+
+- 27e17bf: `--preset=bot` connects a bot to the world. Each bot can use apps over MCP, a browser the owner watches and takes over, and Telegram, and can run on a model of its own. A routine keeps a history and can start from a link, and the team shares a room.
+
+### Patch Changes
+
+- 27e17bf: Needs `loopzero-sdk` 0.26.1 or later. Approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message.
+
 ## 0.7.0
 
 ### Minor Changes

@@ -1,5 +1,17 @@
 # loopzero
 
+## 0.22.0
+
+### Minor Changes
+
+- 27e17bf: Needs `loopzero-sdk` 0.26.1 or later. Approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message.
+
+### Patch Changes
+
+- Updated dependencies [27e17bf]
+- Updated dependencies [27e17bf]
+  - loopzero-agents@0.18.0
+
 ## 0.21.0
 
 ### Minor Changes
@@ -1291,8 +1303,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                              were found and every /api/agents/* route will 404.
+                                                                                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.3
+
+### Patch Changes
+
+- 27e17bf: Approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message.
+
 ## 0.31.2
 
 ### Patch Changes

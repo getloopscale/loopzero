@@ -1,5 +1,15 @@
 # loopzero-agents
 
+## 0.18.0
+
+### Minor Changes
+
+- 27e17bf: Needs `loopzero-sdk` 0.26.1 or later. Approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message.
+
+### Patch Changes
+
+- 27e17bf: An MCP server added to an agent, or removed from it, now reaches a conversation that already exists.
+
 ## 0.17.2
 
 ### Patch Changes

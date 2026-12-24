@@ -1,6 +1,6 @@
 {
   "name": "lpzcode",
-  "version": "0.31.2",
+  "version": "0.31.3",
   "type": "module",
   "description": "A terminal coding agent: one agent core, two surfaces.",
   "repository": {
