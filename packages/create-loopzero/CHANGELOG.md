@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.1
+
+### Patch Changes
+
+- 10620d8: First published version of the 0.8 line. 0.8.0 did not reach npm: its release stopped at a test of the repository that refused that version number.
+
 ## 0.8.0
 
 ### Minor Changes
