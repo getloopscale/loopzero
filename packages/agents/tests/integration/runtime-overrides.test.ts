@@ -379,7 +379,8 @@ describe('V4-L.3 per-request Agent.create surface on AgentRunner', () => {
     })
       .build()
       .run('hi', { apiKey: 'k' })
-    expect(h.captured?.plugins).toBeUndefined()
+    // Said out loud: an omitted key would leave the session with the plugins of its last turn.
+    expect(h.captured?.plugins).toEqual([])
     expect(h.captured?.providers).toBeUndefined()
     expect(h.captured?.agents).toBeUndefined()
     expect(h.captured?.budgetTracker).toBeUndefined()

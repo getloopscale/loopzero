@@ -204,7 +204,12 @@ export function acquireSharedAgent(
   onRelease: () => void = () => undefined,
 ): Promise<unknown> {
   return inLane(sdk as object, sessionId, async () => {
-    const agent = (await getOrCreateReporting(sdk, sessionId, options)) as object
+    // The SDK keeps what an earlier turn of the session was given and this one leaves out, so a
+    // turn without plugins says so. Otherwise the approval gate of the last turn would stay on.
+    const agent = (await getOrCreateReporting(sdk, sessionId, {
+      plugins: [],
+      ...options,
+    })) as object
     let hold = holders.get(agent)
     if (hold === undefined) {
       const target = agent as { dispose(): Promise<void> }

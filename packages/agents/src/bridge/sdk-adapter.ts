@@ -679,6 +679,8 @@ async function* streamSdkAgent(
     const refusals = new Map<string, PendingRefusal>()
     const handle: { id?: string } = {}
     const sendOptions = buildSendOptions(overrides, factoryOpts, compiled, refusals, handle)
+    // The SDK resumes a session with the model it started with, unless the turn names one.
+    sendOptions.model = createOptions.model
     const sendPromise = agent.send(buildSendInput(message, overrides), sendOptions)
     void Promise.resolve(sendPromise).then(
       (run) => {

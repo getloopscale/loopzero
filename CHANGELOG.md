@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero`: `runAgentTurn` in `loopzero/server/agent` runs one turn of a served agent without a request and returns its text, the approvals it waits for or the reason it failed.
 - `loopzero`: the server keeps the traces of served agent runs. `setTraceStore` takes `createInMemoryTraceStore`, `createSqliteTraceStore` (on `node:sqlite`) or `createPostgresTraceStore`, each with a retention by age and by span count; in development the memory store is the default. `GET /api/agents/<name>/traces` lists the runs of an agent with filters by session, status and time, `GET /api/agents/<name>/traces/<traceId>` returns one run as its spans with the question, answer and tool calls, and `POST /api/agents/<name>/traces/<traceId>/score` runs the agent's scorers on a stored run and keeps each score as feedback of that trace. The three routes answer only a caller that `feedback.canReadAll` accepts. `loopzero traces list <agent>` and `loopzero traces show <agent> <traceId>` read them from a running app. (#184)
 - `loopzero`, `loopzero-agents`: every agent answers A2A protocol 1.0 at `POST /api/agents/<name>/a2a`, on the official `@a2a-js/sdk` request handler: send and stream messages, get, list and cancel tasks, subscribe again, and push notifications once the app gives them a store, and signed agent cards (both through `configureA2A`). A turn that pauses for an approval ends the task `input-required`, and a follow-up with a `toolDecisions` data part resumes it through the approval route's handler. Clients of 0.3 are still answered. `export const a2a = false` turns the route off. `loopzero-agents/a2a` exports `createA2AServer`, `createTurnStreamExecutor`, `buildA2ACard`, `a2aCardResponse` (which can sign the card), the SDK's `generateAgentCardSignature` and `verifyAgentCardSignature`, and file stores for tasks and push configurations. (#180)
 - `loopzero`, `loopzero-agents`: `loopzero start` keeps agent turns across a crash or a deploy. Each served turn is held under a lease and written step by step, a worker continues the turns a stopped process left unfinished, and on SIGTERM the server waits up to 30 seconds for running turns before leaving them to another process. `agents.durableTurns` configures it, and `false` turns it off. (#176)
@@ -15,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `create-loopzero`: `--preset=bot` creates a team of bots with a screen, in place of two bots without one. Each bot has a conversation, a memory and routines, a gallery and a form add more bots, and a bot asks before it publishes.
 - `loopzero-agents`: knowledge extraction asks the model for identifying numbers, such as a badge or order number, and never for a password, PIN or other secret. (#202)
 - `loopzero`: the optional `loopzero-ui` peer range accepts 0.7 to 0.12.
 - `create-loopzero`: a new project starts on `loopzero-ui` 0.12, `lucide-react` 1.x, `shiki` 4 and Tailwind CSS 4.3.
@@ -31,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: a follow-up through the thread route reaches a provider the agent declares in `.plugins(...)`. It used to fail saying the provider is not registered. (#208)
+- `loopzero-agents`: a turn on an existing conversation kept the approval gates and plugins of the turn before it when its own definition had none. (#205)
+- `loopzero-agents`: a changed model reaches a conversation that already exists. It kept answering with the model it started on. (#206)
 - `create-loopzero`: `npm install` of a new app works again. The app pinned `loopzero-sdk` 0.18, which `loopzero` refuses, and npm stopped with ERESOLVE. (#203)
 - `loopzero`: the trace listing counted a run of the same agent whose `traceparent` named another run's span as its parent among that run's spans. (#186)
 - `loopzero`: under `loopzero start` the approve route could hold another copy of the open pause spans than the run that opened them, so settling an approval left its `agent.hitl` span open until the run resumed. (#191)

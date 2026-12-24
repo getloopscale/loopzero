@@ -129,6 +129,14 @@ export function buildSuspensionRecorder(
   }
 }
 
+/** A turn whose caller also decides when it stops and how a failure reads. */
+export interface HeadlessTurn extends Pick<
+  Parameters<typeof streamAgentUIMessages>[2],
+  'signal' | 'onError'
+> {
+  readonly request: Request
+}
+
 /**
  * A `startRun(sessionId, message)` closure for the thread dispatcher. Per run it
  * compiles the module fresh (skills resolution mutates `compiled`), resolves
@@ -160,8 +168,9 @@ export function makeThreadStartRun(
   apiKey: string | ApiKeyResolver,
   source: string,
   agentName: string,
-  request: Request,
+  origin: Request | HeadlessTurn,
 ): (sessionId: string, message: string) => AsyncIterable<UIMessageChunk> {
+  const { request, ...turn } = origin instanceof Request ? { request: origin } : origin
   return (sessionId, message) =>
     (async function* () {
       const compiled = compileLoadedAgentModule(
@@ -181,13 +190,15 @@ export function makeThreadStartRun(
       await discardAbandonedApprovals({ agentName, sessionId })
       const hitl = buildAgentHitl(compiled, undefined, { agentName, sessionId }, agentName)
       // Now that the model is known, let the caller pick the credential for THAT provider.
-      const resolvedApiKey = typeof apiKey === 'function' ? apiKey(compiled.model) : apiKey
+      const resolvedApiKey =
+        typeof apiKey === 'function' ? apiKey(compiled.model, compiled.plugins) : apiKey
       const onToolSuspended = buildSuspensionRecorder(undefined, { agentName, sessionId })
       const stream = streamAgentUIMessages(compiled, resolvedApiKey, {
         message,
         sessionId,
         hitl,
         ...(onToolSuspended !== undefined ? { onToolSuspended } : {}),
+        ...turn,
       })
       // M8 — the thread route runs the same agent and must produce the same
       // spans. Instrumenting only the plain POST would make a run's telemetry
