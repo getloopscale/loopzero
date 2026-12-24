@@ -1,5 +1,12 @@
 # loopzero-agents
 
+## 0.17.2
+
+### Patch Changes
+
+- 3f4ed0b: An approval can gate a tool of an MCP server, named `mcp_<server>_<tool>`. The agent used to refuse it as an unknown tool, which left `mcpToolApprovals` unusable.
+- 305c8fe: A turn on an existing conversation uses the plugins, approval gates and model its agent has now. It used to keep the ones the conversation started with when the definition dropped a gate or changed model.
+
 ## 0.17.1
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # loopzero
 
+## 0.21.0
+
+### Minor Changes
+
+- 305c8fe: `runAgentTurn` in `loopzero/server/agent` runs one turn of a served agent without a request, for a schedule or another agent. It returns the text, the approvals the turn waits for, or the reason it failed.
+
+### Patch Changes
+
+- 305c8fe: A follow-up through the thread route reaches a provider the agent declares in `.plugins(...)`, such as the ones in `Provider.builtins()`. It used to fail with "which is not registered".
+- Updated dependencies [3f4ed0b]
+- Updated dependencies [305c8fe]
+  - loopzero-agents@0.17.2
+
 ## 0.20.4
 
 ### Patch Changes
@@ -1278,8 +1291,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                            were found and every /api/agents/* route will 404.
+                                                                                                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                              were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
