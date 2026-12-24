@@ -95,6 +95,7 @@ ONDAS.md
 
 # Local test project
 my-test/
+my-test-bot/
 
 # Read-only study zone: third-party clones, study-only and heavy. Ignored so a fresh checkout of
 # one stays untracked. BOTH halves are listed: for months only the first was actually excluded — so `git add -A` after a

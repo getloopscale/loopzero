@@ -40,7 +40,7 @@ function showHelp(): void {
     --template=<name>             Template to use (default: "default")
     --surface=<kind>              App surface: web (default), tui (Ink), desktop (Tauri), cli (one-shot)
     --bare                        Minimal app (no loopzero-* deps)
-    --preset=bot                  Layer the unattended-agent shape over the template
+    --preset=bot                  A team of bots with a screen, memory, routines and approvals
     --preset=daemon               Long-running agent app on loopzero-host (config, service, Dockerfile)
     --preset=assistant            Personal assistant: web chat, Telegram, memory, scheduler and skills
     --skip-install                Scaffold files only, skip package install

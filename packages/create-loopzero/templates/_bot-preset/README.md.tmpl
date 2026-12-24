@@ -1,0 +1,73 @@
+# {{name}}
+
+A team of bots that works for you, built with [LoopZero](https://getloopscale.com). Each bot has a
+job, a conversation, a memory and routines that run on a schedule. A bot asks you before it
+publishes anything.
+
+Everything is kept in files on this computer. There is no database to set up.
+
+## Start
+
+```bash
+# 1. Install dependencies
+{{install}}
+
+# 2. Add a model key (OpenRouter, Anthropic or OpenAI)
+cp .env.example .env && $EDITOR .env
+
+# 3. Open the team
+{{run}} dev
+```
+
+With a ChatGPT plan you need no key: run `npx loopzero auth login openai` and set `LLM_MODEL` as
+`.env.example` shows.
+
+The app opens with three bots. Try this:
+
+1. Open **Quill** and write "publish it". The bot shows the post and waits for your answer.
+2. Open **Scout**, go to **Routines** and press run on a new one, such as "Tell me what is new".
+3. Tell any bot something about you. It appears under **Profile**, where you can correct or delete it.
+
+## Where things are
+
+| You want to change                       | Edit                          |
+| ---------------------------------------- | ----------------------------- |
+| the bots the app opens with, the gallery | `src/shared/ready-made.ts`    |
+| what every bot can do                    | `src/server/bots/tools.ts`    |
+| the model, the approvals, the prompt     | `src/server/bots/agent.ts`    |
+| where an approved post goes              | `src/server/bots/posts.ts`    |
+| where a routine's report also goes       | `src/server/bots/routines.ts` |
+| the screen                               | `src/app/`                    |
+
+One agent serves the whole team, at `POST /api/agents/bot`. The conversation says which bot answers,
+and the bot is read when each turn starts, so a change you save on screen applies to the next message.
+
+## What is kept, and where
+
+| What                                                  | Where                                            |
+| ----------------------------------------------------- | ------------------------------------------------ |
+| bots, rules, memories, routines, open requests, posts | `.data/bots/`, or the folder in `BOTS_DATA_DIR`  |
+| conversations                                         | `~/.loopzero/`, with the other LoopZero sessions |
+
+`.data/` is out of git. Deleting a bot on screen deletes its conversation, memories and routines.
+Published posts stay.
+
+## Limits to know about
+
+- **Routines run while the app runs.** Keep `{{run}} start` running to have them on time. A run
+  missed while the app was closed is not made up for.
+- **There is no login.** Anyone who can open the app can talk to your bots and spend your model key.
+  Add a login before you put it on the internet; `src/server/agents/bot.ts` says where.
+- **One process.** The files are not meant for several copies of the app at once.
+- **Autopilot removes the question.** With it on, `publish_post` runs without asking you.
+
+## Commands
+
+```bash
+{{run}} dev          # Start with live reload
+{{run}} build        # Build for production
+{{run}} start        # Run the production build
+{{run}} test         # Run the tests
+{{run}} lint         # ESLint
+{{run}} typecheck    # TypeScript
+```

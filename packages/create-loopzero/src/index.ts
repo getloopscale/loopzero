@@ -35,7 +35,7 @@ function isValidProjectName(name: string): boolean {
 
 interface ScaffoldOptions {
   bare?: boolean
-  /** `--preset=bot`: layer the unattended-agent shape over the default template (#467). */
+  /** `--preset=bot`: put a team of bots in the place of the default template's chat. */
   botPreset?: boolean
   /** `--preset=daemon`: scaffold the standalone `loopzero-host` daemon template instead of a web app. */
   daemonPreset?: boolean
@@ -130,6 +130,19 @@ export function scaffold(
     }
   }
 
+  // The bot layer goes over the copied template before its `*.tmpl` files are filled in, so a
+  // `.tmpl` of the layer is filled in like any other. Half a layer imports files it does not have,
+  // so a failure removes the whole target, as `--bare` does.
+  if (options.botPreset) {
+    try {
+      applyBotPreset({ targetDir })
+    } catch (err) {
+      rmSync(targetDir, { recursive: true, force: true })
+      const original = err instanceof Error ? err.message : String(err)
+      throw new Error(`Scaffold rolled back: bot preset failed.\nOriginal error: ${original}`)
+    }
+  }
+
   const packageManager = options.packageManager ?? 'npm'
   if (packageManager !== 'pnpm') rmSync(join(targetDir, 'pnpm-workspace.yaml'), { force: true })
 
@@ -167,19 +180,6 @@ export function scaffold(
       throw new Error(
         `Scaffold rolled back: bare transform failed. Check filesystem perms.\nOriginal error: ${original}`,
       )
-    }
-  }
-
-  // #467 — `--preset=bot` layers over the default template rather than being a second one. Same
-  // rollback discipline as `--bare`: a partial layer leaves an app importing files it does not have,
-  // which fails at build time three steps from the cause.
-  if (options.botPreset) {
-    try {
-      applyBotPreset({ targetDir })
-    } catch (err) {
-      rmSync(targetDir, { recursive: true, force: true })
-      const original = err instanceof Error ? err.message : String(err)
-      throw new Error(`Scaffold rolled back: bot preset failed.\nOriginal error: ${original}`)
     }
   }
 }

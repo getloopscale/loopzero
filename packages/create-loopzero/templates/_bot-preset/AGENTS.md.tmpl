@@ -1,0 +1,36 @@
+# {{name}}
+
+Context for coding agents working on this repository.
+
+## Commands
+
+| What                 | Command                                 |
+| -------------------- | --------------------------------------- |
+| Run in development   | `npm run dev`                           |
+| Build for production | `npm run build`                         |
+| Serve the build      | `npm start`                             |
+| Tests                | `npm test`                              |
+| Types                | `npm run typecheck`                     |
+| Lint / format        | `npm run lint` · `npm run format:check` |
+
+Run `typecheck` and `test` before you call a change finished.
+
+## Layout
+
+```
+src/app/              the screen
+src/shared/           types and data both sides import, such as the ready-made bots
+src/server/agents/    bot.ts, the one agent, served at POST /api/agents/bot
+src/server/bots/      the team: bots, tools, memory, routines, approvals
+src/server/daemons/   starts the routines with the server
+src/server/routes/    the HTTP routes the screen calls
+```
+
+## Conventions
+
+- **A bot is data.** It lives in `.data/bots/team.json` and `src/server/bots/agent.ts` turns it into
+  an agent when a turn starts. Do not add a file per bot.
+- **The server keeps the conversation.** The screen holds only the turn being written.
+- **Validate at the boundary.** A route checks its input with Zod once, then trusts it.
+- **A tool that reaches the outside world needs a person.** Gate it with `.approval(...)` in
+  `src/server/bots/agent.ts`, not inside the tool.

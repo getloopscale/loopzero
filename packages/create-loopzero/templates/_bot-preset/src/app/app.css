@@ -1,0 +1,34 @@
+/*
+ * Styles that belong to this app. The component library's stylesheet is imported before this file
+ * in `layout.tsx`, so a rule here wins over it. Add your own below.
+ */
+
+/*
+ * Code blocks in the dark mode.
+ *
+ * The highlighter writes two colors on every token: the light one as the color itself and the dark
+ * one in `--shiki-dark`. Nothing selects the second, so a dark page showed light-theme colors, some
+ * of them close to black. This picks the dark set when the page is dark.
+ */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+/*
+ * The look of the team: the brand's typeface, served by this app so no page load asks another site
+ * for it, and rounder corners than the kit's own.
+ */
+[data-theme] {
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.25rem;
+  --font-body: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The browser draws its own controls, such as the clock of a time field, to match the page. */
+.dark {
+  color-scheme: dark;
+}

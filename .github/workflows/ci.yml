@@ -400,11 +400,8 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - name: tsc --noEmit on the untouched scaffold
         run: cd my-test && ../node_modules/.bin/tsc --noEmit
-      # #467 — the same check against `--preset=bot`, and it is the load-bearing one for that
-      # preset. Two real defects survived every local gate and died here: `SandboxProvider` typed as
-      # `{ mode }` (it is a backend, or a function returning one) and `defineCron` imported from
-      # `loopzero/server/define` (it lives in `loopzero/server/cron`). Neither is visible from
-      # `create-loopzero`, whose tests can only see that files were copied.
+      # The same check for `--preset=bot`, plus the tests the preset ships. The tests of
+      # `create-loopzero` see that its files were written, not that they compile or work.
       #
       # `my-test-bot` is its own workspace member, declared alongside `my-test` in
       # `pnpm-workspace.yaml`: the root install links only declared members, so a scaffold outside
@@ -420,6 +417,8 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - name: tsc --noEmit on the bot preset
         run: cd my-test-bot && ../node_modules/.bin/tsc --noEmit
+      - name: The bot preset passes its own tests and lint
+        run: cd my-test-bot && pnpm test && pnpm lint
       # The steps above install with pnpm, which reports a refused peer and goes on. npm stops, so
       # `npx create-loopzero` failed for every npm user while this job was green. npm resolves each
       # scaffold here against this tree's own packages, and has to find one copy of the SDK.
