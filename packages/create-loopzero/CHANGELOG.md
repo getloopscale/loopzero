@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.2
+
+### Patch Changes
+
+- 02270a0: The optional `loopzero-ui` peer accepts 0.13, and a new project starts on it.
+
 ## 0.8.1
 
 ### Patch Changes
