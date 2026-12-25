@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-25
+
+### Changed
+
+- Runs on `loopzero-ui` 0.13.1: labels are set in the mono font, and the sparkle icon no longer stands for a model or an agent.
+
 ## [0.10.1] - 2026-12-24
 
 ### Fixed

@@ -132,7 +132,7 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
     // components) and `lucide-react` (icons), at the web template's versions. `loopzero-ui` components
     // self-style via the precompiled sheet.
     deps: {
-      'loopzero-ui': '^0.12.0',
+      'loopzero-ui': '^0.13.1',
       'loopzero-tauri': '^0.1.0',
       'lucide-react': '^1.16.0',
       ai: '^7.0.0',

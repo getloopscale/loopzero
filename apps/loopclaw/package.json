@@ -1,6 +1,6 @@
 {
   "name": "loopclaw",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "A personal AI assistant that lives where its user already writes.",
   "repository": {
     "type": "git",
@@ -134,7 +134,7 @@
     "loopzero-storage-postgres": "0.9.4",
     "loopzero-tauri": "workspace:*",
     "loopzero-tui": "0.2.0",
-    "loopzero-ui": "0.12.0",
+    "loopzero-ui": "0.13.1",
     "mailparser": "3.12.4",
     "mammoth": "1.13.0",
     "matrix-js-sdk": "42.4.0",
