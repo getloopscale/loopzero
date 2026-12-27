@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.3
+
+### Patch Changes
+
+- 5781f6a: The optional `loopzero-ui` peer accepts 0.14, and a new project starts on it. The starter prompts of the desktop surface have icons of what they do.
+
 ## 0.8.2
 
 ### Patch Changes
