@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-27
+
+### Changed
+
+- Runs on `loopzero-ui` 0.14. The brand color marks what is selected or running, and space separates the details of a turn, an automation, a device or a session.
+
 ## [0.10.2] - 2026-12-25
 
 ### Changed

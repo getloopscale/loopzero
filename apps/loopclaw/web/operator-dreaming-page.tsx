@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { MetaLine } from 'loopzero-ui/meta-line'
 import { useCallback, useState } from 'react'
 
 import { LIVE_MS, Loaded, Notice, type PageProps, when } from './operator-kit.js'
@@ -115,8 +116,19 @@ export function DreamingPage({ token, onRefused }: PageProps) {
                       <Row
                         key={entry.id}
                         lead={<Dot tone={TONE[entry.status]} />}
-                        title={`${entry.id} · ${entry.status}${entry.undoneAt === undefined ? '' : ` · ${t('operator.dreaming.isUndone')}`}`}
-                        meta={`${new Date(entry.startedAt).toLocaleString()} · ${entry.trigger} · ${t('operator.dreaming.counts', { used: String(entry.tracesUsed), read: String(entry.tracesRead), saved: String(entry.promoted.length) })}${left === '' ? '' : ` · ${left}`}${entry.reason === undefined && entry.error === undefined ? '' : ` · ${entry.reason ?? entry.error ?? ''}`}${entry.promoted.length === 0 ? '' : ` · ${entry.promoted.map((fact) => fact.text).join(' · ')}`}`}
+                        title={<MetaLine items={[entry.id, entry.status, entry.undoneAt !== undefined && t('operator.dreaming.isUndone')]} />}
+                        meta={
+                          <MetaLine
+                            items={[
+                              new Date(entry.startedAt).toLocaleString(),
+                              entry.trigger,
+                              t('operator.dreaming.counts', { used: String(entry.tracesUsed), read: String(entry.tracesRead), saved: String(entry.promoted.length) }),
+                              left,
+                              entry.reason ?? entry.error,
+                              ...entry.promoted.map((fact) => fact.text),
+                            ]}
+                          />
+                        }
                         trail={
                           entry.promoted.length > 0 && entry.undoneAt === undefined ? (
                             <button

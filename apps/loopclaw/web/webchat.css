@@ -378,10 +378,6 @@ textarea {
   white-space: nowrap;
 }
 
-.claw-now-sep {
-  color: color-mix(in srgb, var(--foreground) 30%, transparent);
-}
-
 .claw-language {
   display: flex;
 }

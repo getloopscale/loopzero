@@ -12,7 +12,7 @@ import {
 } from 'loopzero-ui'
 import { Button } from 'loopzero-ui'
 import { createTauriChannelSource, type TauriCore } from 'loopzero-tauri'
-import { Bot, Minus, Plus, Sparkles, Square, X } from 'lucide-react'
+import { Bot, Code, MessageCircleQuestion, Minus, PenLine, Plus, Square, X } from 'lucide-react'
 import { ChannelTransport, useAgent, type UIMessage } from 'loopzero/client'
 
 import { AGENT } from '../../src/shared/agent'
@@ -71,9 +71,9 @@ const GREETING: UIMessage = {
 
 /** Honest starter prompts — each sends a real message the scaffold agent can actually answer. */
 const STARTERS: QuickAction[] = [
-  { id: 'help', label: 'What can you help me with?', icon: Sparkles },
-  { id: 'haiku', label: 'Write a haiku about TypeScript', icon: Sparkles },
-  { id: 'async', label: 'Explain async/await in one paragraph', icon: Sparkles },
+  { id: 'help', label: 'What can you help me with?', icon: MessageCircleQuestion },
+  { id: 'haiku', label: 'Write a haiku about TypeScript', icon: PenLine },
+  { id: 'async', label: 'Explain async/await in one paragraph', icon: Code },
 ]
 
 // App-level layout in inline styles (the desktop bundle has no Tailwind). Colors read the theme CSS vars

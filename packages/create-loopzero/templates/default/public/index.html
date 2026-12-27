@@ -412,10 +412,10 @@
                 } else if (ev.type === 'done') {
                   document.getElementById('chat-cost').textContent =
                     (ev.usage?.totalTokens || 0) +
-                    ' tokens · ' +
+                    ' tokens, ' +
                     (ev.durationMs || 0) +
                     'ms' +
-                    (ev.cost ? ' · $' + ev.cost.toFixed(6) : '')
+                    (ev.cost ? ', $' + ev.cost.toFixed(6) : '')
                 } else if (ev.type === 'error') {
                   chat.innerHTML += '<div class="msg error">' + ev.message + '</div>'
                 }

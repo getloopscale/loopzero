@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { MetaLine } from 'loopzero-ui/meta-line'
 import { useCallback, useState } from 'react'
 
 import { Loaded, Notice, type PageProps, when } from './operator-kit.js'
@@ -158,7 +159,7 @@ function ModelsPage({ token, onRefused }: PageProps) {
                     title={provider.name}
                     {...(provider.login === undefined
                       ? {}
-                      : { meta: `${t('operator.models.login', { state: provider.login.state })}${provider.login.expiresAt === undefined ? '' : ` · ${t('operator.models.expires', { at: when(provider.login.expiresAt) })}`}` })}
+                      : { meta: <MetaLine items={[t('operator.models.login', { state: provider.login.state }), provider.login.expiresAt !== undefined && t('operator.models.expires', { at: when(provider.login.expiresAt) })]} /> })}
                     trail={provider.credential === 'present' ? t('operator.secrets.present') : t('operator.secrets.missing')}
                   />
                 ))}
@@ -236,7 +237,7 @@ function ExtensionList({
               key={`${item.source}:${item.name}`}
               lead={<Dot tone={item.enabled === false ? 'neutral' : item.state === 'unavailable' ? 'warning' : 'success'} />}
               title={item.name}
-              meta={`${item.source}${item.description === undefined ? '' : ` · ${item.description}`}`}
+              meta={<MetaLine items={[item.source, item.description]} />}
               trail={
                 item.enabled === undefined ? (
                   stateText(item, t)

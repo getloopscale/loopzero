@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { MetaLine } from 'loopzero-ui/meta-line'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -570,8 +571,18 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                         live={running === job.id}
                       />
                     }
-                    title={`${job.name ?? job.id}${job.paused === true ? ` · ${t('operator.automations.isPaused')}` : ''}`}
-                    meta={`${job.timezone === undefined ? job.cron : `${job.cron} (${job.timezone})`} · ${job.target.platform}:${job.target.channelId}${job.nextRunAt === undefined || job.paused === true ? '' : ` · ${t('operator.automations.next', { at: when(job.nextRunAt) })}`}`}
+                    title={<MetaLine items={[job.name ?? job.id, job.paused === true && t('operator.automations.isPaused')]} />}
+                    meta={
+                      <MetaLine
+                        items={[
+                          job.timezone === undefined ? job.cron : `${job.cron} (${job.timezone})`,
+                          `${job.target.platform}:${job.target.channelId}`,
+                          job.nextRunAt !== undefined &&
+                            job.paused !== true &&
+                            t('operator.automations.next', { at: when(job.nextRunAt) }),
+                        ]}
+                      />
+                    }
                     trail={
                       <span className="claw-op-actions">
                         <button
@@ -1018,7 +1029,9 @@ function ApprovalsPage({ token, onRefused }: PageProps) {
                           ? t('operator.approvals.allowed')
                           : t('operator.approvals.refused')}
                       </td>
-                      <td>{`${decision.decidedBy} · ${decision.reason}`}</td>
+                      <td>
+                        <MetaLine items={[decision.decidedBy, decision.reason]} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -1099,7 +1112,7 @@ function DevicesPage({ token, onRefused }: PageProps) {
                     key={device.requestId}
                     lead={<Dot tone="warning" live />}
                     title={device.name}
-                    meta={`${device.requestId} · ${when(device.since)}${device.city === undefined ? '' : ` · ${device.city}`}`}
+                    meta={<MetaLine items={[device.requestId, when(device.since), device.city]} />}
                     trail={
                       <span className="claw-op-actions">
                         <button
@@ -1145,7 +1158,7 @@ function DevicesPage({ token, onRefused }: PageProps) {
                     key={device.deviceId}
                     lead={<Dot tone="success" />}
                     title={device.name}
-                    meta={`${device.deviceId}${device.city === undefined ? '' : ` · ${device.city}`}`}
+                    meta={<MetaLine items={[device.deviceId, device.city]} />}
                     trail={
                       <button
                         type="button"
@@ -1220,7 +1233,7 @@ function DevicesPage({ token, onRefused }: PageProps) {
                     key={session.id}
                     lead={<Dot tone="success" />}
                     title={session.label}
-                    meta={`${session.id} · ${session.kind} · ${t('operator.browsers.expires', { at: when(session.expiresAt) })}`}
+                    meta={<MetaLine items={[session.id, session.kind, t('operator.browsers.expires', { at: when(session.expiresAt) })]} />}
                     trail={
                       <button
                         type="button"

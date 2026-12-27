@@ -3,6 +3,7 @@ import { randomId } from 'loopzero-agents/client'
 import { ChatThread } from 'loopzero-ui/chat-thread'
 import { Markdown } from 'loopzero-ui/markdown'
 import { I18nProvider, useI18n } from 'loopzero-ui'
+import { MetaLine } from 'loopzero-ui/meta-line'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
@@ -474,9 +475,6 @@ function TopBar({
           <span className="claw-now">
             <Dot tone="success" live />
             {t('status.online')}
-            <span aria-hidden className="claw-now-sep">
-              ·
-            </span>
             {modelName(overview.model)}
           </span>
         )}
@@ -1157,7 +1155,11 @@ function TurnUsage({ usage }: { readonly usage: TurnUsageFigures | undefined }) 
         ]),
     ...(usage.costUsd === undefined ? [] : [usd(usage.costUsd)]),
   ]
-  return <p className="claw-turn-usage">{parts.join(' · ')}</p>
+  return (
+    <p className="claw-turn-usage">
+      <MetaLine items={parts} />
+    </p>
+  )
 }
 
 /** The chat's tokens and cost so far; the cost only counts replies that were priced, and says so. */
@@ -1172,11 +1174,14 @@ function ChatTotal({ turns }: { readonly turns: readonly (TurnUsageFigures | und
   const unpriced = counted.length - priced.length
   return (
     <p className="claw-chat-total">
-      {[
-        t('usage.chatTokens', { count: formatNumber(tokens) }),
-        ...(priced.length === 0 ? [] : [usd(cost)]),
-        ...(unpriced === 0 ? [] : [t('usage.unpriced', { count: unpriced })]),
-      ].join(' · ')}
+      <MetaLine
+        className="justify-center"
+        items={[
+          t('usage.chatTokens', { count: formatNumber(tokens) }),
+          priced.length > 0 && usd(cost),
+          unpriced > 0 && t('usage.unpriced', { count: unpriced }),
+        ]}
+      />
     </p>
   )
 }
