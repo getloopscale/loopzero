@@ -1,5 +1,13 @@
 # loopcode-agent
 
+## 0.1.62
+
+### Patch Changes
+
+- Updated dependencies [8ce280d]
+  - loopzero-agents@0.19.0
+  - loopcode-shared@0.1.62
+
 ## 0.1.61
 
 ### Patch Changes
