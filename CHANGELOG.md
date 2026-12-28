@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: a cron whose timer fires a millisecond early no longer loses its tick. The scheduler counted the next tick from that moment, got the same tick back, fired it twice, and the two lost the lock to each other, so the handler did not run (#214)
 - `create-loopzero`: in `--preset=bot`, two messages that reached a bot together could both stop at a request, and no answer let the bot go on. A bot now answers one turn at a time.
 - `loopzero`, `loopzero-agents`, `lpzcode`: approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message. The first two need `loopzero-sdk` 0.26.1 or later. (getloopscale/loopzero-sdk#238)
 - `loopzero-agents`: an MCP server added to an agent, or removed from it, now reaches a conversation that already exists. (#211)
