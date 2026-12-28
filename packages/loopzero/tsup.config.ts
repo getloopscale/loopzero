@@ -49,6 +49,7 @@ export default defineConfig([
       // Published beside the other generated-entry doors; sourced from `server/` because
       // `adapters/` may not depend on `server/` (#367).
       'router/element-scroll-restoration': 'src/router/element-scroll-restoration.tsx',
+      'router/stale-build-recovery': 'src/router/stale-build-recovery.ts',
       'adapters/agent-mount': 'src/server/generated-entry.ts',
       'adapters/security-headers': 'src/adapters/security-headers.ts',
       'adapters/web-shim': 'src/adapters/web-shim.ts',

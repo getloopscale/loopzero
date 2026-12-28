@@ -5,9 +5,10 @@ exports[`generateRouteManifest dynamic emission > test_generate_static_output_un
 import { Outlet, ScrollRestoration } from 'react-router'
 import { ElementScrollRestoration } from 'loopzero/router/element-scroll-restoration'
 
+import { loadPage } from 'loopzero/router/stale-build-recovery'
 import Layout_about from '/app/about/layout.tsx'
-const Page_blog = React.lazy(() => import('/app/blog/page.tsx'))
-const Page_about = React.lazy(() => import('/app/about/page.tsx'))
+const Page_blog = React.lazy(() => loadPage(() => import('/app/blog/page.tsx')))
+const Page_about = React.lazy(() => loadPage(() => import('/app/about/page.tsx')))
 
 export const __loopZeroPreloadMap = {
   '/blog': () => import('/app/blog/page.tsx'),

@@ -135,6 +135,10 @@
       "types": "./dist/router/element-scroll-restoration.d.ts",
       "import": "./dist/router/element-scroll-restoration.js"
     },
+    "./router/stale-build-recovery": {
+      "types": "./dist/router/stale-build-recovery.d.ts",
+      "import": "./dist/router/stale-build-recovery.js"
+    },
     "./adapters/agent-mount": {
       "types": "./dist/adapters/agent-mount.d.ts",
       "import": "./dist/adapters/agent-mount.js"

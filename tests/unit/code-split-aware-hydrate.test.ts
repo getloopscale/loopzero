@@ -71,7 +71,7 @@ function multiPageTree(): RouteNode {
 describe('Phase 4 — generate.ts emits lazy() for pages', () => {
   it('Given a single-page tree, When the manifest is generated, Then the page uses React.lazy', () => {
     const out = generateRouteManifest(singlePageTree())
-    expect(out).toMatch(/React\.lazy\(\s*\(\)\s*=>\s*import\(/)
+    expect(out).toMatch(/React\.lazy\(\s*\(\)\s*=>\s*loadPage\(\s*\(\)\s*=>\s*import\(/)
   })
 
   it('Given a multi-page tree, When the manifest is generated, Then EVERY page uses React.lazy', () => {

@@ -150,6 +150,11 @@ export function generateRouteManifest(tree: RouteNode, options: RouteManifestOpt
     '',
   )
 
+  // Pages load through it so a tab open since before a deploy moves to the new build.
+  if (lazyPages_ && lazyPages.length > 0) {
+    lines.push(`import { loadPage } from 'loopzero/router/stale-build-recovery'`)
+  }
+
   // Static imports first
   for (const imp of staticImports) {
     lines.push(`import ${imp.varName} from '${imp.importPath}'`)
@@ -159,7 +164,7 @@ export function generateRouteManifest(tree: RouteNode, options: RouteManifestOpt
   for (const lp of lazyPages) {
     lines.push(
       lazyPages_
-        ? `const ${lp.varName} = React.lazy(() => import('${lp.importPath}'))`
+        ? `const ${lp.varName} = React.lazy(() => loadPage(() => import('${lp.importPath}')))`
         : `import ${lp.varName} from '${lp.importPath}'`,
     )
   }
