@@ -1,5 +1,13 @@
 # loopzero
 
+## 0.22.5
+
+### Patch Changes
+
+- 3dfdd74: `loopzero start`, the Bun entry and the Vercel build answer 404 for a missing file under `/assets/`, where they sent the document with status 200 (#218).
+- 7eecea7: A tab opened before a deploy opens the next page on the new build. When a page chunk is gone, the browser asks the server for the current document and, if the build changed, reloads onto the requested page, at most once per build. A server that is restarting is asked again for up to 15 seconds (#217).
+- d04afca: `loopzero start` closes the connections still open 2 seconds after the agent turns drain on SIGTERM. An event stream held by a browser kept the port closed for 25 seconds (#219).
+
 ## 0.22.4
 
 ### Patch Changes
@@ -1328,8 +1336,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                                        were found and every /api/agents/* route will 404.
+                                                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
