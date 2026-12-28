@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
 import { MetaLine } from 'loopzero-ui/meta-line'
 import { useCallback, useState } from 'react'
 
@@ -93,15 +94,15 @@ export function DreamingPage({ token, onRefused }: PageProps) {
                 ]}
               />
               <span className="claw-op-actions">
-                <button type="button" className="claw-op-button" disabled={busy || payload.running} onClick={() => void run(false)}>
+                <Button variant="secondary" size="sm" type="button" disabled={busy || payload.running} onClick={() => void run(false)}>
                   {t('operator.dreaming.runNow')}
-                </button>
-                <button type="button" className="claw-op-button" disabled={busy || payload.running} onClick={() => void run(true)}>
+                </Button>
+                <Button variant="secondary" size="sm" type="button" disabled={busy || payload.running} onClick={() => void run(true)}>
                   {t('operator.dreaming.preview')}
-                </button>
-                <button type="button" className="claw-op-button" onClick={() => void toggle(!payload.enabled)}>
+                </Button>
+                <Button variant="secondary" size="sm" type="button" onClick={() => void toggle(!payload.enabled)}>
                   {payload.enabled ? t('operator.dreaming.turnOff') : t('operator.dreaming.turnOn')}
-                </button>
+                </Button>
               </span>
               {busy || payload.running ? <Quiet>{t('operator.dreaming.running')}</Quiet> : null}
             </Surface>
@@ -131,16 +132,17 @@ export function DreamingPage({ token, onRefused }: PageProps) {
                         }
                         trail={
                           entry.promoted.length > 0 && entry.undoneAt === undefined ? (
-                            <button
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               type="button"
-                              className="claw-op-button"
                               aria-label={`${t('operator.dreaming.undo')} ${entry.id}`}
                               onClick={() => {
                                 if (confirm(t('operator.dreaming.confirmUndo', { id: entry.id }))) void undo(entry.id)
                               }}
                             >
                               {t('operator.dreaming.undo')}
-                            </button>
+                            </Button>
                           ) : undefined
                         }
                       />

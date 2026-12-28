@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-28
+
+### Changed
+
+- Every table, select, checkbox, text box and small button of the web chat and the operator pages comes from `loopzero-ui` 0.16, with one height, one focus ring and a field border you can see in both themes.
+
 ## [0.10.3] - 2026-12-27
 
 ### Changed

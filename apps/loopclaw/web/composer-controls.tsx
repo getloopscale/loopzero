@@ -1,4 +1,6 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
+import { NativeSelect } from 'loopzero-ui/native-select'
 import { type ChangeEvent, useCallback, useRef, useState } from 'react'
 
 /** What the server offers the composer (`GET /webchat/overview`, getloopscale/loopzero#56). */
@@ -131,14 +133,15 @@ export function ComposerControls({
   const window = model === undefined ? undefined : offer.contextWindows[model]
   return (
     <div className="claw-composer-controls">
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         type="button"
-        className="claw-attach"
         aria-label={t('composer.attach')}
         onClick={() => input.current?.click()}
       >
         +
-      </button>
+      </Button>
       <input
         ref={input}
         type="file"
@@ -151,7 +154,8 @@ export function ComposerControls({
         }}
       />
       {offer.models.length > 1 ? (
-        <select
+        <NativeSelect
+          size="sm"
           aria-label={t('composer.model')}
           value={model}
           onChange={(event) => picks.setModel(event.target.value)}
@@ -161,10 +165,11 @@ export function ComposerControls({
               {name.slice(name.lastIndexOf('/') + 1)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
       {offer.efforts.length > 0 ? (
-        <select
+        <NativeSelect
+          size="sm"
           aria-label={t('composer.effort')}
           value={picks.effort ?? ''}
           onChange={(event) =>
@@ -177,10 +182,11 @@ export function ComposerControls({
               {level}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
       {(offer.permissions ?? []).length > 0 ? (
-        <select
+        <NativeSelect
+          size="sm"
           aria-label={t('composer.permission')}
           value={picks.permission ?? offer.permission ?? 'default'}
           onChange={(event) => picks.setPermission(event.target.value)}
@@ -194,7 +200,7 @@ export function ComposerControls({
                 : t(PERMISSION_LABELS[mode] ?? mode)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
       {contextTokens === undefined ? null : (
         <span className="claw-context" title={t('composer.context')}>
@@ -216,13 +222,15 @@ export function PickedFiles({ picks }: { readonly picks: ComposerPicks }) {
       {picks.files.map((file, index) => (
         <span key={`${file.name}-${String(index)}`} className="claw-picked-file">
           {file.name}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             aria-label={`${t('composer.remove')} ${file.name}`}
             onClick={() => picks.remove(index)}
           >
             ×
-          </button>
+          </Button>
         </span>
       ))}
       {picks.refusal === undefined ? null : (

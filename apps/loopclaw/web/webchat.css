@@ -26,15 +26,13 @@ body {
   scrollbar-color: var(--border) transparent;
 }
 
-button,
-input,
-select,
-textarea {
+/* This sheet is outside the kit's cascade layers, so a rule on a bare element would win over the kit. */
+:where(button, input, select, textarea):where(:not([data-slot])) {
   font: inherit;
   color: inherit;
 }
 
-:focus-visible {
+*:focus-visible:not([data-slot]) {
   outline: 2px solid var(--ring, var(--primary));
   outline-offset: 2px;
 }
@@ -90,28 +88,6 @@ textarea {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.015em;
-}
-
-/* A small square button that holds an icon: the menu switch, the theme, the language. */
-.claw-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  min-width: 32px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: color-mix(in srgb, var(--foreground) 70%, transparent);
-  cursor: pointer;
-  transition: background-color 120ms, color 120ms;
-}
-
-.claw-tool:hover {
-  background: color-mix(in srgb, var(--muted) 60%, transparent);
-  color: var(--foreground);
 }
 
 /* The menu. */
@@ -378,21 +354,16 @@ textarea {
   white-space: nowrap;
 }
 
-.claw-language {
+.claw-language label {
   display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.claw-language select {
-  border: 0;
-  background: none;
-  font-size: 13px;
-  cursor: pointer;
-  appearance: none;
-}
-
-.claw-language option {
-  background: var(--card);
-  color: var(--foreground);
+/* A choice in a bar is as wide as its text. */
+.claw-language [data-slot='native-select'],
+.claw-composer-controls [data-slot='native-select'] {
+  width: auto;
 }
 
 /* The status line. */
@@ -626,7 +597,7 @@ textarea {
   color: var(--muted-foreground);
 }
 
-.webchat-message :is(table, .claw-table) {
+.webchat-message table:not([data-slot]) {
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -801,6 +772,8 @@ textarea {
   resize: none;
   outline: none;
   field-sizing: content;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .claw-composer textarea::placeholder {
@@ -832,16 +805,8 @@ textarea {
 }
 
 .claw-talk-button {
-  display: grid;
   flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border);
   border-radius: 999px;
-  background: transparent;
-  color: var(--foreground);
-  cursor: pointer;
 }
 
 .claw-talk-button[aria-pressed='true'] {
@@ -885,22 +850,8 @@ textarea {
 }
 
 .claw-send {
-  display: grid;
   flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
   border-radius: 999px;
-  background: var(--foreground);
-  color: var(--background);
-  cursor: pointer;
-  transition: opacity 120ms;
-}
-
-.claw-send:disabled {
-  opacity: 0.25;
-  cursor: default;
 }
 
 .claw-send[data-running] .claw-icon {
@@ -1102,31 +1053,6 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.claw-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.claw-table th {
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-align: left;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--foreground) 45%, transparent);
-}
-
-.claw-table td {
-  padding: 10px 16px;
-}
-
-.claw-table tr + tr td {
-  border-top: 1px solid var(--border);
-}
-
 /* The token form. */
 .claw-gate {
   display: grid;
@@ -1162,30 +1088,6 @@ textarea {
   gap: 6px;
   font-size: 13px;
   font-weight: 500;
-}
-
-.claw-gate-sheet input {
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--background);
-  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
-  outline: none;
-}
-
-.claw-gate-sheet input:focus {
-  border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
-}
-
-.claw-gate-sheet button {
-  height: 38px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .claw-gate-note {
@@ -1241,49 +1143,35 @@ textarea {
   font-weight: 500;
 }
 
-.claw-op-form input,
-.claw-op-form select {
-  height: 36px;
-  min-width: 220px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--background);
-  color: var(--foreground);
-  font: inherit;
-  outline: none;
+.claw-op-form > button {
+  align-self: flex-start;
 }
 
-.claw-op-form input:focus,
-.claw-op-form select:focus {
-  border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+.claw-op-inline > button {
+  align-self: flex-end;
 }
 
-.claw-op-form button,
-.claw-op-button {
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 600;
-  cursor: pointer;
+.claw-op-inline [data-slot='input'] {
+  width: 220px;
 }
 
-.claw-op-form button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+label.claw-op-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
 }
 
-.claw-op-button {
-  height: 28px;
-  padding: 0 10px;
-  font-size: 12px;
+/* A form in a row or a cell takes the room and the line of what it sits in. */
+:is(td, .claw-row) .claw-op-inline {
+  padding: 0;
+  border-bottom: 0;
 }
 
 .claw-op-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -1355,6 +1243,15 @@ html {
     padding: 20px 16px;
   }
 
+  /* The buttons of a row go under its text when both do not fit. */
+  .claw-row {
+    flex-wrap: wrap;
+  }
+
+  .claw-row-body {
+    flex: 1 1 60%;
+  }
+
   .claw-stats {
     flex-direction: column;
   }
@@ -1398,26 +1295,13 @@ html {
 }
 
 .claw-message-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: transparent;
   color: var(--muted-foreground);
-  cursor: pointer;
 }
 
 .claw-message-actions button:hover:not(:disabled) {
-  background: var(--muted);
   color: var(--foreground);
-}
-
-.claw-message-actions button:disabled {
-  cursor: default;
-  opacity: 0.4;
 }
 
 /* A marked reply (#75) keeps its mark in view, without the pointer over it. */
@@ -1468,19 +1352,6 @@ html {
   gap: 0.5rem;
 }
 
-.claw-waiting-actions button {
-  border: 1px solid var(--border);
-  border-radius: 0.375rem;
-  background: var(--background);
-  color: var(--foreground);
-  padding: 0.375rem 0.75rem;
-  cursor: pointer;
-}
-
-.claw-waiting-actions .claw-waiting-deny {
-  color: var(--destructive, var(--foreground));
-}
-
 /* Answers of the jobs scheduled from this chat (#53). */
 .claw-scheduled time {
   margin-left: 0.5rem;
@@ -1500,18 +1371,6 @@ html {
   gap: 8px;
   margin-right: auto;
   flex-wrap: wrap;
-}
-
-.claw-composer-controls select,
-.claw-attach {
-  font: inherit;
-  font-size: 12px;
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--border, rgba(127, 127, 127, 0.35));
-  border-radius: 6px;
-  padding: 2px 6px;
-  cursor: pointer;
 }
 
 .claw-context {
@@ -1538,10 +1397,6 @@ html {
 }
 
 .claw-picked-file button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
+  width: 1.25rem;
+  height: 1.25rem;
 }

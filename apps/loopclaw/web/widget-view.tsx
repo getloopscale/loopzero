@@ -1,3 +1,5 @@
+import { Table } from 'loopzero-ui/table'
+
 import { WEBCHAT_SANDBOX_PATH } from '../src/webchat/paths.js'
 import type { Widget } from '../src/canvas/widget-schema.js'
 
@@ -27,24 +29,26 @@ export function WidgetView({ widget }: { readonly widget: Widget }) {
       return (
         <section data-widget="table">
           {title}
-          <table>
-            <thead>
-              <tr>
-                {widget.columns.map((column, index) => (
-                  <th key={index}>{column}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {widget.rows.map((row, r) => (
-                <tr key={r}>
-                  {row.map((cell, c) => (
-                    <td key={c}>{cell}</td>
+          <Table.Container>
+            <Table>
+              <Table.Header>
+                <Table.Row>
+                  {widget.columns.map((column, index) => (
+                    <Table.HeaderCell key={index}>{column}</Table.HeaderCell>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {widget.rows.map((row, r) => (
+                  <Table.Row key={r}>
+                    {row.map((cell, c) => (
+                      <Table.Cell key={c}>{cell}</Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </Table.Container>
         </section>
       )
     case 'html':

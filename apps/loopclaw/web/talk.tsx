@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
 import {
   startTalkCapture,
   type TalkCapture,
@@ -144,7 +145,9 @@ export function TalkControl({
   }
   return (
     <div className="claw-talk" data-talk-state={state} data-wake-state={wakeState}>
-      <button
+      <Button
+        variant="secondary"
+        size="icon"
         type="button"
         className="claw-talk-button"
         aria-pressed={state === 'on'}
@@ -153,7 +156,7 @@ export function TalkControl({
         onClick={toggle}
       >
         <Radio size={16} />
-      </button>
+      </Button>
       <p className="claw-talk-line" role="status">
         {state === 'on' && wakeState === 'listening' ? (
           <span className="claw-talk-listening">{t('talk.listening')}</span>

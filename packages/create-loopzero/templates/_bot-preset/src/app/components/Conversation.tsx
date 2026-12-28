@@ -7,6 +7,7 @@ import {
   BotStatus,
   ChatMessage,
   Markdown,
+  QuickActionChips,
 } from 'loopzero-ui'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
@@ -104,19 +105,11 @@ export function Conversation({
             <p className="mt-2 font-semibold text-3xl tracking-tight">{profile.name}</p>
             <p className="max-w-md text-balance text-muted-foreground">{profile.role}</p>
             {profile.enabled && ideas.length > 0 ? (
-              <ul className="mt-4 flex max-w-xl flex-wrap justify-center gap-2">
-                {ideas.map((idea) => (
-                  <li key={idea}>
-                    <button
-                      type="button"
-                      onClick={() => submit(idea)}
-                      className="rounded-full border border-border bg-card px-4 py-2 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11"
-                    >
-                      {idea}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <QuickActionChips
+                className="mt-4 max-w-xl"
+                actions={ideas.map((idea) => ({ id: idea, label: idea }))}
+                onSelect={submit}
+              />
             ) : null}
           </div>
         ) : null}

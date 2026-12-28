@@ -1,4 +1,6 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
+import { Checkbox } from 'loopzero-ui/checkbox'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Loaded, Notice, type PageProps } from './operator-kit.js'
@@ -174,17 +176,17 @@ export function NotificationsPage({ token, onRefused }: PageProps) {
                         <span className="claw-op-actions">
                           {on ? (
                             <>
-                              <button type="button" className="claw-op-button" disabled={busy} onClick={() => void test()}>
+                              <Button variant="secondary" size="sm" type="button" disabled={busy} onClick={() => void test()}>
                                 {t('operator.notifications.test')}
-                              </button>
-                              <button type="button" className="claw-op-button" disabled={busy} onClick={() => void disable()}>
+                              </Button>
+                              <Button variant="secondary" size="sm" type="button" disabled={busy} onClick={() => void disable()}>
                                 {t('operator.notifications.disable')}
-                              </button>
+                              </Button>
                             </>
                           ) : (
-                            <button type="button" className="claw-op-button" disabled={busy} onClick={() => void enable()}>
+                            <Button variant="secondary" size="sm" type="button" disabled={busy} onClick={() => void enable()}>
                               {t('operator.notifications.enable')}
-                            </button>
+                            </Button>
                           )}
                         </span>
                       }
@@ -199,13 +201,12 @@ export function NotificationsPage({ token, onRefused }: PageProps) {
                           key={category}
                           title={
                             <label>
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 aria-label={t(`operator.notifications.category.${category}`)}
                                 checked={chosen.includes(category)}
                                 disabled={busy}
-                                onChange={(event) => void choose(event.target.checked ? [...chosen, category] : chosen.filter((entry) => entry !== category))}
-                              />{' '}
+                                onCheckedChange={(checked) => void choose(checked === true ? [...chosen, category] : chosen.filter((entry) => entry !== category))}
+                              />
                               {t(`operator.notifications.category.${category}`)}
                             </label>
                           }

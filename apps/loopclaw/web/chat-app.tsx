@@ -1,3 +1,8 @@
+import { Button } from 'loopzero-ui/button'
+import { Input } from 'loopzero-ui/input'
+import { NativeSelect } from 'loopzero-ui/native-select'
+import { Table } from 'loopzero-ui/table'
+import { Textarea } from 'loopzero-ui/textarea'
 import { useAgent, type UseAgentReturn } from 'loopzero-agents/client/react'
 import { randomId } from 'loopzero-agents/client'
 import { ChatThread } from 'loopzero-ui/chat-thread'
@@ -174,9 +179,9 @@ function PairingPanel({ onPaired }: { readonly onPaired: () => void }) {
       ) : (
         <>
           <p className="claw-gate-note">{state.message ?? t(`pair.${state.reason}`)}</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+          <Button variant="secondary" size="sm" type="button" onClick={() => setAttempt((n) => n + 1)}>
             {t('pair.again')}
-          </button>
+          </Button>
         </>
       )}
     </section>
@@ -220,14 +225,14 @@ function TokenForm({
         <p className="claw-gate-lede">{t('gate.lede')}</p>
         <label>
           {t('gate.token')}
-          <input
+          <Input
             type="password"
             autoComplete="off"
             value={value}
             onChange={(event) => setValue(event.target.value)}
           />
         </label>
-        <button type="submit">{t('gate.open')}</button>
+        <Button type="submit">{t('gate.open')}</Button>
         <p className="claw-gate-note">{t('gate.note')}</p>
       </form>
     </main>
@@ -301,9 +306,9 @@ function Sidebar({
           <BrandMark />
           <h1>LoopClaw</h1>
         </span>
-        <button type="button" className="claw-tool" aria-label={t('nav.hide')} onClick={onHide}>
+        <Button variant="ghost" size="icon" type="button" aria-label={t('nav.hide')} onClick={onHide}>
           <PanelLeft />
-        </button>
+        </Button>
       </header>
       <div className="claw-side-scroll">
         <nav aria-label={t('nav.assistant')}>
@@ -401,14 +406,14 @@ function LanguageSwitch() {
   return (
     <section className="claw-language" aria-label={t('settings.label')}>
       <h2 className="claw-hidden">{t('settings.label')}</h2>
-      <label className="claw-tool">
+      <label>
         <Languages />
         <span className="claw-hidden">{t('language.label')}</span>
-        <select value={locale} onChange={(event) => choose(event.target.value)}>
+        <NativeSelect size="sm" value={locale} onChange={(event) => choose(event.target.value)}>
           <option value="en">English</option>
           <option value="pt-BR">Português (Brasil)</option>
           <option value="sv">Svenska</option>
-        </select>
+        </NativeSelect>
       </label>
     </section>
   )
@@ -434,9 +439,9 @@ function TopBar({
   return (
     <header className="claw-top">
       {menuHidden ? (
-        <button type="button" className="claw-tool" aria-label={t('nav.show')} onClick={onMenu}>
+        <Button variant="ghost" size="icon" type="button" aria-label={t('nav.show')} onClick={onMenu}>
           <Menu size={18} />
-        </button>
+        </Button>
       ) : null}
       <div className="claw-tabs" role="tablist">
         <button
@@ -479,14 +484,15 @@ function TopBar({
           </span>
         )}
         <LanguageSwitch />
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
-          className="claw-tool"
           aria-label={mode === 'dark' ? t('theme.toLight') : t('theme.toDark')}
           onClick={toggleMode}
         >
           {mode === 'dark' ? <Sun /> : <Moon />}
-        </button>
+        </Button>
       </div>
     </header>
   )
@@ -621,7 +627,7 @@ function Composer({
       {files}
       <label>
         <span className="claw-hidden">{t('composer.label')}</span>
-        <textarea
+        <Textarea
           ref={box}
           rows={1}
           value={value}
@@ -632,8 +638,7 @@ function Composer({
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
             event.preventDefault()
             onSubmit(value)
-          }}
-        />
+          }} />
       </label>
       <div className="claw-composer-bar">
         {controls}
@@ -645,7 +650,8 @@ function Composer({
         )}
         {talk}
         {running ? (
-          <button
+          <Button
+            size="icon"
             type="button"
             className="claw-send"
             data-running
@@ -654,16 +660,17 @@ function Composer({
             onClick={onStop}
           >
             <Square size={14} />
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
+            size="icon"
             type="submit"
             className="claw-send"
             aria-label={t('composer.send')}
             disabled={value.trim() === ''}
           >
             <ArrowUp />
-          </button>
+          </Button>
         )}
       </div>
     </form>
@@ -1028,14 +1035,16 @@ function MessageActions({
   }
   return (
     <div className="claw-message-actions" data-from={message.role}>
-      <button type="button" aria-label={t('actions.copy')} title={t('actions.copy')} onClick={copy}>
+      <Button variant="ghost" size="icon" type="button" aria-label={t('actions.copy')} title={t('actions.copy')} onClick={copy}>
         {copied === 'yes' ? <Check /> : <Copy />}
-      </button>
-      <button type="button" aria-label={t('actions.reply')} title={t('actions.reply')} onClick={onReply}>
+      </Button>
+      <Button variant="ghost" size="icon" type="button" aria-label={t('actions.reply')} title={t('actions.reply')} onClick={onReply}>
         <Reply />
-      </button>
+      </Button>
       {message.role === 'user' ? (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           aria-label={t('actions.edit')}
           title={t('actions.edit')}
@@ -1043,11 +1052,13 @@ function MessageActions({
           onClick={onEdit}
         >
           <Pencil />
-        </button>
+        </Button>
       ) : null}
       {message.role === 'assistant' ? (
         <>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             aria-label={t('actions.markGood')}
             title={t('actions.markGood')}
@@ -1056,8 +1067,10 @@ function MessageActions({
             onClick={() => onMark('good')}
           >
             <ThumbsUp />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             aria-label={t('actions.markBad')}
             title={t('actions.markBad')}
@@ -1066,11 +1079,13 @@ function MessageActions({
             onClick={() => onMark('bad')}
           >
             <ThumbsDown />
-          </button>
+          </Button>
         </>
       ) : null}
       {canRetry ? (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           aria-label={t('actions.retry')}
           title={t('actions.retry')}
@@ -1078,7 +1093,7 @@ function MessageActions({
           onClick={onRetry}
         >
           <RotateCcw />
-        </button>
+        </Button>
       ) : null}
       <span className="claw-hidden" aria-live="polite">
         {copied === 'yes'
@@ -1266,24 +1281,26 @@ function SchedulesPage({ overview }: { readonly overview: Overview }) {
         {overview.schedules.length === 0 ? (
           <Quiet>{t('schedules.none')}</Quiet>
         ) : (
-          <table className="claw-table">
-            <thead>
-              <tr>
-                <th>{t('schedules.name')}</th>
-                <th>{t('schedules.when')}</th>
-                <th>{t('schedules.zone')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overview.schedules.map((job) => (
-                <tr key={job.id}>
-                  <td>{job.name ?? job.id}</td>
-                  <td className="claw-mono">{job.cron}</td>
-                  <td className="claw-mono">{job.timezone ?? 'UTC'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Table.Container>
+            <Table>
+              <Table.Header>
+                <Table.Row>
+                  <Table.HeaderCell>{t('schedules.name')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('schedules.when')}</Table.HeaderCell>
+                  <Table.HeaderCell>{t('schedules.zone')}</Table.HeaderCell>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {overview.schedules.map((job) => (
+                  <Table.Row key={job.id}>
+                    <Table.Cell>{job.name ?? job.id}</Table.Cell>
+                    <Table.Cell className="claw-mono">{job.cron}</Table.Cell>
+                    <Table.Cell className="claw-mono">{job.timezone ?? 'UTC'}</Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table>
+          </Table.Container>
         )}
       </Surface>
     </main>

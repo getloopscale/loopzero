@@ -1,4 +1,6 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
+import { Input } from 'loopzero-ui/input'
 import { MetaLine } from 'loopzero-ui/meta-line'
 import { useCallback, useState } from 'react'
 
@@ -51,10 +53,10 @@ function SettingRow({ entry, token, onSaved }: { readonly entry: ConfigEntry; re
               void save()
             }}
           >
-            <input className="claw-mono" aria-label={entry.key} value={draft} onChange={(event) => setDraft(event.target.value)} />
-            <button type="submit" className="claw-op-button">
+            <Input size="sm" className="claw-mono" aria-label={entry.key} value={draft} onChange={(event) => setDraft(event.target.value)} />
+            <Button variant="secondary" size="sm" type="submit">
               {t('operator.config.save')}
-            </button>
+            </Button>
           </form>
         ) : (
           <span className="claw-mono">{shown}</span>
@@ -244,14 +246,15 @@ function ExtensionList({
                 ) : (
                   <span className="claw-op-switch">
                     <span>{stateText(item, t)}</span>
-                    <button
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       type="button"
-                      className="claw-op-button"
                       aria-label={`${item.enabled ? t('operator.extensions.disable') : t('operator.extensions.enable')} ${item.name}`}
                       onClick={() => void flip(item)}
                     >
                       {item.enabled ? t('operator.extensions.disable') : t('operator.extensions.enable')}
-                    </button>
+                    </Button>
                   </span>
                 )
               }

@@ -143,17 +143,12 @@ export function App(): ReactElement {
 
   return (
     <LoopZeroUIProvider>
-      {/* Window controls need :hover feedback — inline styles can't do pseudo-classes, so the button
-          appearance (incl. hover, and the classic red close) lives in this small stylesheet. */}
+      {/* Window controls are smaller than any `Button` size, and the one that closes turns red. */}
       <style>{`
-        .lz-winbtn {
-          display: inline-flex; align-items: center; justify-content: center;
-          width: 20px; height: 20px; border: none; border-radius: 6px;
-          background: transparent; color: var(--muted-foreground); cursor: pointer;
-          transition: background 0.12s ease, color 0.12s ease;
-        }
-        .lz-winbtn:hover { background: color-mix(in oklch, var(--foreground) 12%, transparent); color: var(--foreground); }
-        .lz-winbtn--close:hover { background: #E8705F; color: #111415; }
+        .lz-winbtn.lz-winbtn { width: 20px; height: 20px; border-radius: 6px; color: var(--muted-foreground); }
+        .lz-winbtn.lz-winbtn svg { width: 13px; height: 13px; }
+        .lz-winbtn.lz-winbtn:hover { color: var(--foreground); }
+        .lz-winbtn.lz-winbtn--close:hover { background: var(--destructive); color: var(--destructive-foreground); }
       `}</style>
       <div style={styles.page}>
         {/* Frameless title bar: `data-tauri-drag-region` makes the whole strip drag the window; the
@@ -166,7 +161,9 @@ export function App(): ReactElement {
           </span>
           <span style={styles.headerRight}>
             <ThemeSwitcher />
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               type="button"
               className="lz-winbtn"
               onClick={minimizeWindow}
@@ -174,8 +171,10 @@ export function App(): ReactElement {
               title="Minimize"
             >
               <Minus size={15} />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               type="button"
               className="lz-winbtn"
               onClick={maximizeWindow}
@@ -183,8 +182,10 @@ export function App(): ReactElement {
               title="Maximize"
             >
               <Square size={12} />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               type="button"
               className="lz-winbtn lz-winbtn--close"
               onClick={closeWindow}
@@ -192,7 +193,7 @@ export function App(): ReactElement {
               title="Close"
             >
               <X size={15} />
-            </button>
+            </Button>
           </span>
         </header>
 

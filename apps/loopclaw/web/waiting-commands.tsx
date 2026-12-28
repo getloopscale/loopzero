@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
 import { useCallback, useState } from 'react'
 
 import {
@@ -48,19 +49,20 @@ export function WaitingCommands({ credential }: { readonly credential: OperatorC
             <code>{waiting.command}</code>
           </pre>
           <div className="claw-waiting-actions">
-            <button type="button" onClick={() => answer(waiting.id, 'once')}>
+            <Button size="sm" type="button" onClick={() => answer(waiting.id, 'once')}>
               {t('approvals.once')}
-            </button>
-            <button type="button" onClick={() => answer(waiting.id, 'always')}>
+            </Button>
+            <Button variant="secondary" size="sm" type="button" onClick={() => answer(waiting.id, 'always')}>
               {t('approvals.always')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
-              className="claw-waiting-deny"
               onClick={() => answer(waiting.id, 'deny')}
             >
               {t('approvals.deny')}
-            </button>
+            </Button>
           </div>
         </div>
       ))}

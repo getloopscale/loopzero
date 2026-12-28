@@ -1,4 +1,9 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
+import { Checkbox } from 'loopzero-ui/checkbox'
+import { Input } from 'loopzero-ui/input'
+import { NativeSelect } from 'loopzero-ui/native-select'
+import { Table } from 'loopzero-ui/table'
 import { MetaLine } from 'loopzero-ui/meta-line'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
@@ -73,14 +78,14 @@ export function OperatorGate({ onToken }: { readonly onToken: (token: string) =>
         >
           <label>
             {t('operator.gate.token')}
-            <input
+            <Input
               type="password"
               autoComplete="off"
               value={value}
               onChange={(event) => setValue(event.target.value)}
             />
           </label>
-          <button type="submit">{t('operator.gate.open')}</button>
+          <Button type="submit">{t('operator.gate.open')}</Button>
           <p className="claw-gate-note">{t('operator.gate.note')}</p>
         </form>
       </Surface>
@@ -179,26 +184,26 @@ function ManualCall({
       >
         <label>
           {t('operator.call.method')}
-          <select value={method} onChange={(event) => setMethod(event.target.value)}>
+          <NativeSelect value={method} onChange={(event) => setMethod(event.target.value)}>
             {methods.map((name) => (
               <option key={name} value={name}>
                 {name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label>
           {t('operator.call.params')}
-          <input
+          <Input
             className="claw-mono"
             value={params}
             placeholder='{"id": "…"}'
             onChange={(event) => setParams(event.target.value)}
           />
         </label>
-        <button type="submit" disabled={method === ''}>
+        <Button type="submit" disabled={method === ''}>
           {t('operator.call.run')}
-        </button>
+        </Button>
       </form>
       {answer === undefined ? null : (
         <pre className="claw-op-pre" aria-label={t('operator.call.answer')}>
@@ -417,7 +422,7 @@ function JobForm({
   const field = (key: keyof JobDraft, label: string, mono = false) => (
     <label>
       {label}
-      <input
+      <Input
         className={mono ? 'claw-mono' : undefined}
         value={draft[key]}
         onChange={(event) => onChange({ ...draft, [key]: event.target.value })}
@@ -448,14 +453,14 @@ function JobForm({
         </>
       ) : null}
       <span className="claw-op-actions">
-        <button type="submit">
+        <Button type="submit">
           {editing === undefined
             ? t('operator.automations.create')
             : t('operator.automations.save')}
-        </button>
-        <button type="button" onClick={onCancel}>
+        </Button>
+        <Button variant="ghost" type="button" onClick={onCancel}>
           {t('operator.automations.cancel')}
-        </button>
+        </Button>
       </span>
     </form>
   )
@@ -536,13 +541,14 @@ function AutomationsPage({ token, onRefused }: PageProps) {
         {(payload) => (
           <Surface title={t('operator.automations.list')} count={payload.jobs.length}>
             {form === undefined ? (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 type="button"
-                className="claw-op-button"
                 onClick={() => setForm({ editing: undefined, draft: EMPTY_DRAFT })}
               >
                 {t('operator.automations.new')}
-              </button>
+              </Button>
             ) : (
               <JobForm
                 draft={form.draft}
@@ -585,16 +591,18 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                     }
                     trail={
                       <span className="claw-op-actions">
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
-                          className="claw-op-button"
                           onClick={() => void act('cron.run', job.id)}
                         >
                           {t('operator.automations.run')}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
-                          className="claw-op-button"
                           onClick={() =>
                             void act(job.paused === true ? 'cron.resume' : 'cron.pause', job.id)
                           }
@@ -602,10 +610,11 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                           {job.paused === true
                             ? t('operator.automations.resume')
                             : t('operator.automations.pause')}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
-                          className="claw-op-button"
                           onClick={() =>
                             setForm({
                               editing: job.id,
@@ -621,17 +630,18 @@ function AutomationsPage({ token, onRefused }: PageProps) {
                           }
                         >
                           {t('operator.automations.editButton')}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
-                          className="claw-op-button"
                           onClick={() => {
                             if (confirm(t('operator.automations.confirmRemove', { id: job.id })))
                               void act('cron.remove', job.id)
                           }}
                         >
                           {t('operator.automations.remove')}
-                        </button>
+                        </Button>
                       </span>
                     }
                   />
@@ -647,26 +657,28 @@ function AutomationsPage({ token, onRefused }: PageProps) {
             {payload.runs.length === 0 ? (
               <Quiet>{t('operator.automations.noRuns')}</Quiet>
             ) : (
-              <table className="claw-table">
-                <thead>
-                  <tr>
-                    <th>{t('operator.automations.job')}</th>
-                    <th>{t('operator.automations.started')}</th>
-                    <th>{t('operator.automations.took')}</th>
-                    <th>{t('operator.automations.outcome')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payload.runs.map((run) => (
-                    <tr key={`${run.jobId}-${run.startedAt}`}>
-                      <td className="claw-mono">{run.jobId}</td>
-                      <td>{when(run.startedAt)}</td>
-                      <td>{formatDuration(run.endedAt - run.startedAt)}</td>
-                      <td>{run.outcome}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <Table.Container>
+                <Table>
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.HeaderCell>{t('operator.automations.job')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.automations.started')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.automations.took')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.automations.outcome')}</Table.HeaderCell>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body>
+                    {payload.runs.map((run) => (
+                      <Table.Row key={`${run.jobId}-${run.startedAt}`}>
+                        <Table.Cell className="claw-mono">{run.jobId}</Table.Cell>
+                        <Table.Cell>{when(run.startedAt)}</Table.Cell>
+                        <Table.Cell>{formatDuration(run.endedAt - run.startedAt)}</Table.Cell>
+                        <Table.Cell>{run.outcome}</Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              </Table.Container>
             )}
           </Surface>
         )}
@@ -701,8 +713,8 @@ function SessionRow({
     onDone(await callOperator(token, 'sessions.patch', { id: session.id, ...change }), done)
   }
   return (
-    <tr>
-      <td>
+    <Table.Row>
+      <Table.Cell>
         <form
           className="claw-op-form claw-op-inline"
           onSubmit={(event) => {
@@ -713,24 +725,26 @@ function SessionRow({
             )
           }}
         >
-          <input
+          <Input
+            size="sm"
             aria-label={t('operator.sessions.titleOf', { id: session.id })}
             value={title}
             placeholder={t('operator.sessions.untitled')}
             onChange={(event) => setTitle(event.target.value)}
           />
-          <button type="submit" className="claw-op-button">
+          <Button variant="secondary" size="sm" type="submit">
             {t('operator.sessions.rename')}
-          </button>
+          </Button>
         </form>
         <span className="claw-mono">{session.id}</span>
-      </td>
-      <td>{when(session.modifiedAt)}</td>
-      <td>
+      </Table.Cell>
+      <Table.Cell>{when(session.modifiedAt)}</Table.Cell>
+      <Table.Cell>
         {levels.length === 0 ? (
           '—'
         ) : (
-          <select
+          <NativeSelect
+            size="sm"
             aria-label={t('operator.sessions.thinkingOf', { id: session.id })}
             value={session.thinking ?? ''}
             onChange={(event) => {
@@ -744,13 +758,14 @@ function SessionRow({
                 {level}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         )}
-      </td>
-      <td>
-        <button
+      </Table.Cell>
+      <Table.Cell>
+        <Button
+          variant="secondary"
+          size="sm"
           type="button"
-          className="claw-op-button"
           onClick={() =>
             void patch(
               { archived: session.archived !== true },
@@ -763,9 +778,9 @@ function SessionRow({
           {session.archived === true
             ? t('operator.sessions.restore')
             : t('operator.sessions.archive')}
-        </button>
-      </td>
-    </tr>
+        </Button>
+      </Table.Cell>
+    </Table.Row>
   )
 }
 
@@ -797,37 +812,38 @@ function SessionsPage({ token, onRefused }: PageProps) {
         {(payload) => (
           <Surface title={t('operator.sessions.list')} count={payload.count}>
             <label className="claw-op-inline">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={archived}
-                onChange={(event) => setArchived(event.target.checked)}
+                onCheckedChange={(checked) => setArchived(checked === true)}
               />
               {t('operator.sessions.showArchived')}
             </label>
             {payload.sessions.length === 0 ? (
               <Quiet>{t('operator.sessions.none')}</Quiet>
             ) : (
-              <table className="claw-table">
-                <thead>
-                  <tr>
-                    <th>{t('operator.sessions.id')}</th>
-                    <th>{t('operator.sessions.changed')}</th>
-                    <th>{t('operator.sessions.thinking')}</th>
-                    <th>{t('operator.sessions.state')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payload.sessions.map((session) => (
-                    <SessionRow
-                      key={`${session.id}:${session.title ?? ''}:${String(session.archived)}:${session.thinking ?? ''}`}
-                      session={session}
-                      levels={payload.thinkingLevels ?? []}
-                      token={token}
-                      onDone={done}
-                    />
-                  ))}
-                </tbody>
-              </table>
+              <Table.Container>
+                <Table>
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.HeaderCell>{t('operator.sessions.id')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.sessions.changed')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.sessions.thinking')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.sessions.state')}</Table.HeaderCell>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body>
+                    {payload.sessions.map((session) => (
+                      <SessionRow
+                        key={`${session.id}:${session.title ?? ''}:${String(session.archived)}:${session.thinking ?? ''}`}
+                        session={session}
+                        levels={payload.thinkingLevels ?? []}
+                        token={token}
+                        onDone={done}
+                      />
+                    ))}
+                  </Table.Body>
+                </Table>
+              </Table.Container>
             )}
           </Surface>
         )}
@@ -866,33 +882,35 @@ function UsageTable({
       {groups.length === 0 ? (
         <Quiet>{t('operator.usage.none')}</Quiet>
       ) : (
-        <table className="claw-table">
-          <thead>
-            <tr>
-              <th>{title}</th>
-              <th>{t('operator.usage.turns')}</th>
-              <th>{t('operator.usage.input')}</th>
-              <th>{t('operator.usage.output')}</th>
-              <th>{t('operator.usage.cost')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((group) => (
-              <tr key={group.key}>
-                <td className="claw-mono">{group.key}</td>
-                <td>{group.turns}</td>
-                <td>{group.inputTokens}</td>
-                <td>{group.outputTokens}</td>
-                <td>
-                  {usd(group.costUsd)}
-                  {group.unpricedTurns === 0
-                    ? null
-                    : ` + ${t('operator.usage.unpriced', { count: group.unpricedTurns })}`}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Table.Container>
+          <Table>
+            <Table.Header>
+              <Table.Row>
+                <Table.HeaderCell>{title}</Table.HeaderCell>
+                <Table.HeaderCell align="right">{t('operator.usage.turns')}</Table.HeaderCell>
+                <Table.HeaderCell align="right">{t('operator.usage.input')}</Table.HeaderCell>
+                <Table.HeaderCell align="right">{t('operator.usage.output')}</Table.HeaderCell>
+                <Table.HeaderCell align="right">{t('operator.usage.cost')}</Table.HeaderCell>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {groups.map((group) => (
+                <Table.Row key={group.key}>
+                  <Table.Cell className="claw-mono">{group.key}</Table.Cell>
+                  <Table.Cell align="right" numeric>{group.turns}</Table.Cell>
+                  <Table.Cell align="right" numeric>{group.inputTokens}</Table.Cell>
+                  <Table.Cell align="right" numeric>{group.outputTokens}</Table.Cell>
+                  <Table.Cell align="right" numeric>
+                    {usd(group.costUsd)}
+                    {group.unpricedTurns === 0
+                      ? null
+                      : ` + ${t('operator.usage.unpriced', { count: group.unpricedTurns })}`}
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table>
+        </Table.Container>
       )}
     </Surface>
   )
@@ -989,13 +1007,14 @@ function ApprovalsPage({ token, onRefused }: PageProps) {
                       at: new Date(approval.grantedAt).toLocaleString(),
                     })}
                     trail={
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         type="button"
-                        className="claw-op-button"
                         onClick={() => void revoke(approval.command)}
                       >
                         {t('operator.approvals.revoke')}
-                      </button>
+                      </Button>
                     }
                   />
                 ))}
@@ -1010,32 +1029,34 @@ function ApprovalsPage({ token, onRefused }: PageProps) {
             {payload.decisions.length === 0 ? (
               <Quiet>{t('operator.approvals.noHistory')}</Quiet>
             ) : (
-              <table className="claw-table">
-                <thead>
-                  <tr>
-                    <th>{t('operator.approvals.at')}</th>
-                    <th>{t('operator.approvals.command')}</th>
-                    <th>{t('operator.approvals.decision')}</th>
-                    <th>{t('operator.approvals.by')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payload.decisions.map((decision, index) => (
-                    <tr key={`${decision.at}-${index}`}>
-                      <td>{new Date(decision.at).toLocaleString()}</td>
-                      <td className="claw-mono">{decision.command ?? decision.tool}</td>
-                      <td>
-                        {decision.allowed
-                          ? t('operator.approvals.allowed')
-                          : t('operator.approvals.refused')}
-                      </td>
-                      <td>
-                        <MetaLine items={[decision.decidedBy, decision.reason]} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <Table.Container>
+                <Table>
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.HeaderCell>{t('operator.approvals.at')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.approvals.command')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.approvals.decision')}</Table.HeaderCell>
+                      <Table.HeaderCell>{t('operator.approvals.by')}</Table.HeaderCell>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body>
+                    {payload.decisions.map((decision, index) => (
+                      <Table.Row key={`${decision.at}-${index}`}>
+                        <Table.Cell>{new Date(decision.at).toLocaleString()}</Table.Cell>
+                        <Table.Cell className="claw-mono">{decision.command ?? decision.tool}</Table.Cell>
+                        <Table.Cell>
+                          {decision.allowed
+                            ? t('operator.approvals.allowed')
+                            : t('operator.approvals.refused')}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <MetaLine items={[decision.decidedBy, decision.reason]} />
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              </Table.Container>
             )}
           </Surface>
         )}
@@ -1115,9 +1136,10 @@ function DevicesPage({ token, onRefused }: PageProps) {
                     meta={<MetaLine items={[device.requestId, when(device.since), device.city]} />}
                     trail={
                       <span className="claw-op-actions">
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
-                          className="claw-op-button"
                           onClick={() =>
                             void callOperator(token, 'device.pair.approve', {
                               requestId: device.requestId,
@@ -1125,10 +1147,11 @@ function DevicesPage({ token, onRefused }: PageProps) {
                           }
                         >
                           {t('operator.devices.approve')}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
-                          className="claw-op-button"
                           onClick={() =>
                             void callOperator(token, 'device.pair.reject', {
                               requestId: device.requestId,
@@ -1136,7 +1159,7 @@ function DevicesPage({ token, onRefused }: PageProps) {
                           }
                         >
                           {t('operator.devices.reject')}
-                        </button>
+                        </Button>
                       </span>
                     }
                   />
@@ -1160,9 +1183,10 @@ function DevicesPage({ token, onRefused }: PageProps) {
                     title={device.name}
                     meta={<MetaLine items={[device.deviceId, device.city]} />}
                     trail={
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         type="button"
-                        className="claw-op-button"
                         onClick={() => {
                           if (confirm(t('operator.devices.confirmRemove', { name: device.name })))
                             void callOperator(token, 'device.pair.remove', {
@@ -1171,7 +1195,7 @@ function DevicesPage({ token, onRefused }: PageProps) {
                         }}
                       >
                         {t('operator.devices.remove')}
-                      </button>
+                      </Button>
                     }
                   />
                 ))}
@@ -1201,14 +1225,14 @@ function DevicesPage({ token, onRefused }: PageProps) {
             >
               <label>
                 {t('operator.browsers.code')}
-                <input
+                <Input
                   className="claw-mono"
                   value={code}
                   placeholder="ABCD-EFGH"
                   onChange={(event) => setCode(event.target.value)}
                 />
               </label>
-              <button type="submit">{t('operator.browsers.approve')}</button>
+              <Button type="submit">{t('operator.browsers.approve')}</Button>
             </form>
             {payload.pending.filter((entry) => !entry.approved).length === 0 ? null : (
               <Rows>
@@ -1235,9 +1259,10 @@ function DevicesPage({ token, onRefused }: PageProps) {
                     title={session.label}
                     meta={<MetaLine items={[session.id, session.kind, t('operator.browsers.expires', { at: when(session.expiresAt) })]} />}
                     trail={
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         type="button"
-                        className="claw-op-button"
                         onClick={() =>
                           void callBrowsers(token, {
                             method: 'DELETE',
@@ -1246,7 +1271,7 @@ function DevicesPage({ token, onRefused }: PageProps) {
                         }
                       >
                         {t('operator.browsers.revoke')}
-                      </button>
+                      </Button>
                     }
                   />
                 ))}
@@ -1315,11 +1340,11 @@ function LogsPage({ token, onRefused }: PageProps) {
         <div className="claw-op-form claw-op-inline">
           <label>
             {t('operator.logs.filter')}
-            <input value={filter} onChange={(event) => setFilter(event.target.value)} />
+            <Input value={filter} onChange={(event) => setFilter(event.target.value)} />
           </label>
-          <button type="button" onClick={download} disabled={lines.length === 0}>
+          <Button variant="secondary" type="button" onClick={download} disabled={lines.length === 0}>
             {t('operator.logs.export')}
-          </button>
+          </Button>
         </div>
         {truncated ? <p className="claw-op-notice">{t('operator.logs.truncated')}</p> : null}
         <pre className="claw-op-pre claw-op-log" aria-label={t('operator.logs.list')}>

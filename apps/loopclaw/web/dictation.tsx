@@ -1,4 +1,5 @@
 import { useI18n } from 'loopzero-ui'
+import { Button } from 'loopzero-ui/button'
 import { useRef, useState } from 'react'
 
 import { WEBCHAT_DICTATION, webchatAgentOptions } from './agent-options.js'
@@ -95,7 +96,9 @@ export function DictationButton({
           {problem}
         </span>
       )}
-      <button
+      <Button
+        variant="secondary"
+        size="icon"
         type="button"
         className="claw-talk-button"
         data-dictation
@@ -107,7 +110,7 @@ export function DictationButton({
         onClick={toggle}
       >
         <Mic />
-      </button>
+      </Button>
     </span>
   )
 }
