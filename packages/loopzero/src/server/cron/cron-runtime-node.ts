@@ -124,12 +124,12 @@ export function createCronScheduler(
     if (lock === undefined) {
       state.timer = null
       runTick(state, scheduledAt)
-      scheduleNext(state)
+      scheduleNext(state, scheduledAt)
       return
     }
     state.timer = null
     // Schedule the next tick now: an acquire that never settles must not stop this cron.
-    scheduleNext(state)
+    scheduleNext(state, scheduledAt)
     const token = (state.lockToken = (state.lockToken ?? 0) + 1)
     const superseded = (): boolean => state.lockToken !== token || !started
     // A synchronous throw from `acquire` is treated like a rejection.
@@ -195,11 +195,17 @@ export function createCronScheduler(
       })
   }
 
-  const scheduleNext = (state: CronJobState): void => {
+  /**
+   * Schedule the tick after `fired` (the tick that just fired, when there is one). A timer may fire a
+   * millisecond before its time, and the next tick counted from that moment would be the same tick again,
+   * which then loses the lock to itself (getloopscale/loopzero#214).
+   */
+  const scheduleNext = (state: CronJobState, fired?: Date): void => {
     if (!started) return
+    const now = Date.now()
     const interval = CronExpressionParser.parse(state.def.schedule, {
       tz: 'UTC',
-      currentDate: new Date(),
+      currentDate: new Date(fired === undefined ? now : Math.max(now, fired.getTime())),
     })
     const next = interval.next().toDate()
     const delayMs = Math.max(0, next.getTime() - Date.now())
