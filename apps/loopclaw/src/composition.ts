@@ -1506,6 +1506,7 @@ async function startComposed(
     stderr,
   )
   const browserObserver = openBrowserObserver(readBrowserObserverMode(options.env), {
+    profileDir: join(sessionSettings.workspace, '.loopclaw', 'observer-profile'),
     write: stderr,
     ...(options.browserObserverRunner === undefined
       ? {}

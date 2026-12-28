@@ -54,13 +54,13 @@ async function fakeWebsockify(): Promise<number> {
   return (server.address() as AddressInfo).port
 }
 
-function fakeDocker(port: number): { readonly runner: DockerRunner; readonly calls: (readonly string[])[]; readonly inputs: string[] } {
+function fakeDocker(port: number, ended: () => boolean = () => false): { readonly runner: DockerRunner; readonly calls: (readonly string[])[]; readonly inputs: string[] } {
   const calls: (readonly string[])[] = []
   const inputs: string[] = []
   const runner: DockerRunner = (args, opts) => {
     calls.push(args)
     if (opts.input !== undefined) inputs.push(String(opts.input))
-    const stdout = args[0] === 'port' ? `127.0.0.1:${String(port)}\n` : args[0] === 'run' ? 'c0ffee\n' : ''
+    const stdout = args[0] === 'port' ? `127.0.0.1:${String(port)}\n` : args[0] === 'run' ? 'c0ffee\n' : args[0] === 'inspect' ? `${String(!ended())}\n` : ''
     return Promise.resolve({ stdout, stderr: '', code: 0, timedOut: false })
   }
   return { runner, calls, inputs }
@@ -125,6 +125,23 @@ describe('LOOPCLAW_BROWSER_OBSERVER through startLoopClaw', () => {
     expect(run).toContain('LOOPZERO_OBSERVER_VIEW_ONLY=1')
     expect(run).toContain('loopclaw.browser-observer=1')
   })
+
+  it('keeps the browser profile in the workspace and starts the browser again after its container ended', async () => {
+    let ended = false
+    const { runner, calls } = fakeDocker(await fakeWebsockify(), () => ended)
+    const { base } = await start({ LOOPCLAW_BROWSER_OBSERVER: 'on' }, runner)
+    const runs = () => calls.filter((args) => args[0] === 'run')
+    expect((await askForUrl(base)).status).toBe(200)
+    expect((await askForUrl(base)).status).toBe(200)
+    expect(runs()).toHaveLength(1)
+    expect(runs()[0]?.join(' ')).toMatch(/src=\/\S+\/\.loopclaw\/observer-profile,dst=\/profile/)
+
+    ended = true
+    await vi.waitFor(() => expect(calls.some((args) => args[0] === 'rm')).toBe(true), { timeout: 10_000 })
+    ended = false
+    expect((await askForUrl(base)).status).toBe(200)
+    expect(runs()).toHaveLength(2)
+  }, 20_000)
 
   it('removes the observer container by name when the instance stops', async () => {
     const { runner, calls } = fakeDocker(await fakeWebsockify())

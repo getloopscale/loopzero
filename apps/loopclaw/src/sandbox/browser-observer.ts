@@ -53,20 +53,34 @@ export interface LoopClawBrowserObserver {
 /** The observer of `mode`, or nothing when it is off. A failed start is retried by the next request. */
 export function openBrowserObserver(
   mode: BrowserObserverMode,
-  options: { readonly runner?: DockerRunner; readonly write: (line: string) => void },
+  options: {
+    readonly runner?: DockerRunner
+    /** Where the browser keeps its logins between containers. */
+    readonly profileDir: string
+    readonly write: (line: string) => void
+  },
 ): LoopClawBrowserObserver | undefined {
   if (mode === 'off') return undefined
   let starting: Promise<SandboxBrowserObserver> | undefined
   let closed = false
   const start = (): Promise<SandboxBrowserObserver> => {
-    starting ??= startSandboxBrowserObserver({
+    if (starting !== undefined) return starting
+    const attempt = startSandboxBrowserObserver({
       name: `loopclaw-observer-${randomBytes(6).toString('hex')}`,
       labels: { [OBSERVER_CONTAINER_LABEL]: '1' },
       control: mode === 'control',
+      profileDir: options.profileDir,
       ...(options.runner === undefined ? {} : { runner: options.runner }),
     }).then(
       (observer) => {
         options.write(`loopclaw: browser observer started (${observer.containerName}, ${observer.viewOnly ? 'view-only' : 'control'})`)
+        // A container that ended by itself must not be handed out again; the next request starts one.
+        void observer.exited.then(() => {
+          if (starting !== attempt) return
+          starting = undefined
+          options.write(`loopclaw: browser observer ended (${observer.containerName}); the next use starts it again`)
+          return observer.close()
+        }).catch((error: unknown) => options.write(`loopclaw: browser observer cleanup failed (${describeError(error)})`))
         return observer
       },
       (error: unknown) => {
@@ -74,7 +88,8 @@ export function openBrowserObserver(
         throw error
       },
     )
-    return starting
+    starting = attempt
+    return attempt
   }
   return {
     mode,
@@ -85,8 +100,8 @@ export function openBrowserObserver(
     },
     launch: async () => {
       if (closed) throw new LoopClawConfigError('the browser observer is stopped')
-      const { cdp } = await start()
-      return { endpoint: cdp.endpoint, headers: cdp.headers, close: () => Promise.resolve() }
+      const { cdp, exited } = await start()
+      return { endpoint: cdp.endpoint, headers: cdp.headers, exited, close: () => Promise.resolve() }
     },
     async close() {
       closed = true

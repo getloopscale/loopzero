@@ -719,7 +719,8 @@ LOOPCLAW_LIVE=1 LOOPCLAW_HOST_TOOLS=on pnpm --filter loopclaw exec vitest run te
 #### Watching the sandboxed browser (noVNC observer)
 
 `LOOPCLAW_BROWSER_OBSERVER=on` runs the agent's browser in a Docker container and lets you watch it,
-live, in noVNC. The `browser` tool is on with it (`LOOPCLAW_BROWSER` may stay unset) and drives that
+live, in noVNC. Its logins and tabs are kept in `<workspace>/.loopclaw/observer-profile`, so a site
+signed in once stays signed in after a restart. The `browser` tool is on with it (`LOOPCLAW_BROWSER` may stay unset) and drives that
 container's Chromium, so what you see is what the agent does. It needs `LOOPCLAW_CONTROL_TOKEN` and
 a reachable Docker daemon; no local Chromium build is needed. Run `loopclaw observer` on the
 machine where the instance runs; it prints a URL to open in your browser:
