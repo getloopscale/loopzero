@@ -609,6 +609,34 @@ file tool writes and other processes are not locked out, and the reconciliation 
 as host changes. `uploadFile` writes into the local directory. `WorkspaceMirror` is the same logic
 over any `RemoteShellChannel`.
 
+## A browser in a container that keeps its logins
+
+`startSandboxBrowserObserver` from `loopzero-agents/sandbox-backends` runs Chromium in a Docker container. An
+agent drives it over `cdp`, and a person watches it, or takes it over with `control: true`, through a URL from
+`issueUrl()`. Give each agent a `profileDir` of its own and it has a browser that stays signed in:
+
+```ts
+const computer = await startSandboxBrowserObserver({
+  name: 'scout-computer',
+  profileDir: '/srv/bots/scout/browser',
+  control: true,
+  blockPrivateNetwork: true,
+  chromiumSandbox: true,
+})
+```
+
+- `profileDir` keeps cookies, logins and tabs on the Docker host. `close()` asks Chromium to close first, because
+  it writes the newest cookies only then. After a crash the last half minute of cookies can be missing. One
+  container uses a profile at a time: a new start stops the one an earlier process left behind.
+- `blockPrivateNetwork` refuses pages on loopback, private and link-local addresses, such as services of the
+  Docker host or a cloud's metadata address. It covers what Chromium opens, not code that escapes Chromium.
+- `chromiumSandbox` runs Chromium with its own sandbox. It needs a host that allows user namespaces in
+  containers. Where they are off, the start fails.
+- `exited` resolves when the container ends, so the app can start it again.
+
+Every container gets a Docker network of its own, so two browsers cannot reach each other's ports. Docker creates
+a limited number of networks by default (about 30), which bounds how many run at once until you add address pools.
+
 ## Reading a run's final answer as an object
 
 `createResultCapture(schema)` returns a `submit_result` tool whose input schema is your zod object schema. Add

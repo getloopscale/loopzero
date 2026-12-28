@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents`: `startSandboxBrowserObserver` can keep a browser between containers. `profileDir` holds its cookies, logins and tabs, `blockPrivateNetwork` limits it to public addresses, `chromiumSandbox` runs Chromium with its own sandbox, and `exited` tells when the container ended.
 - `create-loopzero`: a bot of `--preset=bot` can use apps over MCP, with an approval before every use, a browser the owner watches and takes over, and Telegram, and can run on a model of its own. Routines keep a history of their runs and can start from a link, and a team room asks every bot at once.
 - `loopzero`: `runAgentTurn` in `loopzero/server/agent` runs one turn of a served agent without a request and returns its text, the approvals it waits for or the reason it failed.
 - `loopzero`: the server keeps the traces of served agent runs. `setTraceStore` takes `createInMemoryTraceStore`, `createSqliteTraceStore` (on `node:sqlite`) or `createPostgresTraceStore`, each with a retention by age and by span count; in development the memory store is the default. `GET /api/agents/<name>/traces` lists the runs of an agent with filters by session, status and time, `GET /api/agents/<name>/traces/<traceId>` returns one run as its spans with the question, answer and tool calls, and `POST /api/agents/<name>/traces/<traceId>/score` runs the agent's scorers on a stored run and keeps each score as feedback of that trace. The three routes answer only a caller that `feedback.canReadAll` accepts. `loopzero traces list <agent>` and `loopzero traces show <agent> <traceId>` read them from a running app. (#184)
@@ -66,6 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- `loopzero-agents`: a sandboxed browser's container runs on a Docker network of its own. On the default network, one could open the ports of another.
 - `loopzero`: the `[loopzero] provider=...` line printed a base URL override as it was, so a proxy's user and password or a key in its query reached the logs. It prints the origin and path now. (#193)
 - `loopzero`: the session of an A2A context is derived from the caller and the context id, and the agent's run and thread routes accepted it, so a caller who knew both could read another caller's context. Those routes now refuse session ids starting with `a2a-`. (#185)
 - `loopzero`: a run sent under another run's `traceparent` replaced that run's stored question and answer in the trace store, and its spans were counted into the other run. A run record now belongs to its run span (`StoredTrace.runs`, `StoredRunRecord.runSpanId`, `TraceSummary.runSpanId`), and an agent's trace routes return only that agent's spans and records. (#186)

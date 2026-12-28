@@ -1,6 +1,9 @@
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 import type { DockerRunner, DockerRunResult } from 'loopzero-sdk/sandbox'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -115,7 +118,14 @@ interface RecordedRun {
 
 function fakeDocker(
   port: number,
-  overrides: { readonly imagePresent?: boolean; readonly failExec?: boolean } = {},
+  overrides: {
+    readonly imagePresent?: boolean
+    readonly failExec?: boolean
+    readonly failRun?: boolean
+    /** What `docker ps` and `docker network ls` find on the profile. */
+    readonly held?: string
+    readonly onRun?: (args: readonly string[]) => void
+  } = {},
 ): { readonly runner: DockerRunner; readonly calls: RecordedRun[] } {
   const calls: RecordedRun[] = []
   const ok = (stdout = ''): DockerRunResult => ({ stdout, stderr: '', code: 0, timedOut: false })
@@ -129,6 +139,12 @@ function fakeDocker(
       )
     if (args[0] === 'exec' && overrides.failExec === true)
       return Promise.resolve({ stdout: '', stderr: 'no such container', code: 1, timedOut: false })
+    if (args[0] === 'run') {
+      overrides.onRun?.(args)
+      if (overrides.failRun === true)
+        return Promise.resolve({ stdout: '', stderr: 'bad flag', code: 125, timedOut: false })
+    }
+    if (args[0] === 'ps' || args[1] === 'ls') return Promise.resolve(ok(overrides.held ?? ''))
     if (args[0] === 'port') return Promise.resolve(ok(`127.0.0.1:${String(port)}\n`))
     return Promise.resolve(ok(args[0] === 'run' ? 'c0ffee\n' : ''))
   }
@@ -165,7 +181,11 @@ afterEach(async () => {
 })
 
 async function started(
-  options: { readonly control?: boolean; readonly now?: () => number } = {},
+  options: {
+    readonly control?: boolean
+    readonly now?: () => number
+    readonly profileDir?: string
+  } = {},
 ): Promise<{
   readonly observer: SandboxBrowserObserver
   readonly calls: RecordedRun[]
@@ -290,7 +310,10 @@ describe('startSandboxBrowserObserver', () => {
     await expect(startSandboxBrowserObserver({ name: 'observer-failed', runner })).rejects.toThrow(
       /exec observer-failed/,
     )
-    expect(calls.at(-1)?.args).toEqual(['rm', '--force', 'observer-failed'])
+    expect(calls.slice(-2).map((call) => call.args)).toEqual([
+      ['rm', '--force', 'observer-failed'],
+      ['network', 'rm', 'observer-failed'],
+    ])
   })
 
   it('builds the pinned image from its Dockerfile on stdin when it is missing, and refuses when build is off', async () => {
@@ -314,6 +337,100 @@ describe('startSandboxBrowserObserver', () => {
     await expect(
       startSandboxBrowserObserver({ name: 'observer-nobuild', runner, build: false }),
     ).rejects.toThrow(/build is off/)
+  })
+
+  it('gives the container a network of its own and removes it after the container', async () => {
+    const { observer, calls } = await started()
+    const run = calls.find((call) => call.args[0] === 'run')?.args ?? []
+    expect(run[run.indexOf('--network') + 1]).toBe('observer-unit')
+    const created = calls.findIndex((call) => call.args[1] === 'create')
+    expect(created).toBeLessThan(calls.findIndex((call) => call.args[0] === 'run'))
+    await observer.close()
+    expect(calls.slice(-2).map((call) => call.args)).toEqual([
+      ['rm', '--force', 'observer-unit'],
+      ['network', 'rm', 'observer-unit'],
+    ])
+  })
+
+  it('removes the container and its network when docker run itself fails', async () => {
+    const { runner, calls } = fakeDocker(1, { failRun: true })
+    await expect(startSandboxBrowserObserver({ name: 'observer-norun', runner })).rejects.toThrow(
+      /bad flag/,
+    )
+    expect(calls.slice(-2).map((call) => call.args)).toEqual([
+      ['rm', '--force', 'observer-norun'],
+      ['network', 'rm', 'observer-norun'],
+    ])
+  })
+
+  it('keeps the profile in a private host directory and lets the browser exit before removing it', async () => {
+    const profileDir = join(mkdtempSync(join(tmpdir(), 'observer-profile-')), 'bot')
+    cleanups.push(async () => rmSync(join(profileDir, '..'), { recursive: true }))
+    const { observer, calls } = await started({ profileDir })
+    expect(statSync(profileDir).mode & 0o777).toBe(0o700)
+    const run = calls.find((call) => call.args[0] === 'run')?.args ?? []
+    expect(run).toContain(`type=bind,src=${profileDir},dst=/profile`)
+    await observer.close()
+    expect(calls.slice(-3).map((call) => call.args.slice(0, 1))).toEqual([
+      ['stop'],
+      ['rm'],
+      ['network'],
+    ])
+  })
+
+  it('stops the container an earlier process left on the profile before it starts one', async () => {
+    const profileDir = mkdtempSync(join(tmpdir(), 'observer-profile-'))
+    cleanups.push(async () => rmSync(profileDir, { recursive: true }))
+    const upstream = await fakeWebsockify()
+    cleanups.push(upstream.close)
+    const { runner, calls } = fakeDocker(upstream.port, { held: 'left0ver\n' })
+    const observer = await startSandboxBrowserObserver({
+      name: 'observer-next',
+      profileDir,
+      runner,
+    })
+    cleanups.push(() => observer.close())
+    const before = calls.slice(
+      0,
+      calls.findIndex((call) => call.args[0] === 'run'),
+    )
+    expect(before.map((call) => call.args.join(' '))).toEqual(
+      expect.arrayContaining(['stop -t 10 left0ver', 'rm --force left0ver']),
+    )
+  })
+
+  it("hands docker a seccomp profile for Chromium's own sandbox and deletes the file afterwards", async () => {
+    let path = ''
+    let allowed: string[] = []
+    const upstream = await fakeWebsockify()
+    cleanups.push(upstream.close)
+    const { runner } = fakeDocker(upstream.port, {
+      onRun: (args) => {
+        path = (args.find((arg) => arg.startsWith('seccomp=')) ?? '').slice('seccomp='.length)
+        const profile = JSON.parse(readFileSync(path, 'utf8')) as {
+          syscalls: { names: string[]; action: string; includes?: object; args?: object[] }[]
+        }
+        allowed = profile.syscalls
+          .filter((rule) => rule.action === 'SCMP_ACT_ALLOW' && !rule.includes && !rule.args)
+          .flatMap((rule) => rule.names)
+      },
+    })
+    const observer = await startSandboxBrowserObserver({
+      name: 'observer-sandboxed',
+      chromiumSandbox: true,
+      runner,
+    })
+    cleanups.push(() => observer.close())
+    expect(allowed).toEqual(expect.arrayContaining(['chroot', 'clone', 'unshare']))
+    expect(allowed).not.toContain('mount')
+    expect(() => statSync(path)).toThrow(/ENOENT/)
+  })
+
+  it('refuses a profile directory docker would read as something else', async () => {
+    for (const profileDir of ['relative/dir', '/tmp/a,readonly'])
+      await expect(startSandboxBrowserObserver({ name: 'ok', profileDir })).rejects.toThrow(
+        /profileDir/,
+      )
   })
 
   it('refuses a container name docker would refuse and a start page that is not http', async () => {

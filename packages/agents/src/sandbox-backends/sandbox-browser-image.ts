@@ -21,20 +21,10 @@ export const SANDBOX_BROWSER_CDP_PORT = 9222
 /** The label every observer container carries, so a product can list and remove its own. */
 export const SANDBOX_BROWSER_LABEL = 'loopzero.browser-observer'
 
-// The CDP relay, after OpenClaw's sandbox browser relay: one header block read within five seconds
-// and 64 KiB, a constant-time compare of the Authorization header, then raw bytes both ways. The
-// token is read from a file the observer writes over `docker exec` stdin, and the file is removed.
-const CDP_RELAY = String.raw`import hmac, os, select, socket, socketserver, sys, time
+// What the two proxies below share: one header block read within five seconds and 64 KiB, then raw
+// bytes both ways.
+const PROXY_PARTS = String.raw`import select, socket, socketserver, time
 
-TOKEN_FILE = "/run/observer/cdp-token"
-with open(TOKEN_FILE, encoding="ascii") as handle:
-    TOKEN = handle.read().strip()
-os.remove(TOKEN_FILE)
-if not TOKEN:
-    sys.exit("loopzero-cdp-relay: the CDP token file was empty")
-EXPECTED = ("Bearer " + TOKEN).encode("ascii")
-LISTEN_PORT = int(sys.argv[1])
-UPSTREAM_PORT = int(sys.argv[2])
 MAX_HEADER_BYTES = 65536
 HEADER_SECONDS = 5.0
 
@@ -57,16 +47,10 @@ def read_headers(conn):
     return data
 
 
-def authorized(head):
-    for line in head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]:
-        name, sep, value = line.partition(b":")
-        if sep and name.strip().lower() == b"authorization":
-            return hmac.compare_digest(value.strip(), EXPECTED)
-    return False
-
-
 def pump(left, right):
     sockets = [left, right]
+    for sock in sockets:
+        sock.settimeout(None)
     try:
         while True:
             readable, _, _ = select.select(sockets, [], [])
@@ -75,12 +59,44 @@ def pump(left, right):
                 if not data:
                     return
                 (right if source is left else left).sendall(data)
+    except OSError:
+        return
     finally:
         for sock in sockets:
             try:
                 sock.close()
             except OSError:
                 pass
+
+
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True`
+
+// The CDP relay, after OpenClaw's sandbox browser relay: a constant-time compare of the Authorization
+// header, then raw bytes. The token is read from a file the observer writes over `docker exec` stdin,
+// and the file is removed.
+const CDP_RELAY = String.raw`import hmac, os, socket, socketserver, sys
+
+from loopzero_proxy import Server, pump, read_headers
+
+TOKEN_FILE = "/run/observer/cdp-token"
+with open(TOKEN_FILE, encoding="ascii") as handle:
+    TOKEN = handle.read().strip()
+os.remove(TOKEN_FILE)
+if not TOKEN:
+    sys.exit("loopzero-cdp-relay: the CDP token file was empty")
+EXPECTED = ("Bearer " + TOKEN).encode("ascii")
+LISTEN_PORT = int(sys.argv[1])
+UPSTREAM_PORT = int(sys.argv[2])
+
+
+def authorized(head):
+    for line in head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]:
+        name, sep, value = line.partition(b":")
+        if sep and name.strip().lower() == b"authorization":
+            return hmac.compare_digest(value.strip(), EXPECTED)
+    return False
 
 
 class Handler(socketserver.BaseRequestHandler):
@@ -92,25 +108,128 @@ class Handler(socketserver.BaseRequestHandler):
             self.request.sendall(b"HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
             return
         upstream = socket.create_connection(("127.0.0.1", UPSTREAM_PORT), timeout=5)
-        upstream.settimeout(None)
-        self.request.settimeout(None)
         upstream.sendall(head)
         pump(self.request, upstream)
-
-
-class Server(socketserver.ThreadingTCPServer):
-    allow_reuse_address = True
-    daemon_threads = True
 
 
 with Server(("0.0.0.0", LISTEN_PORT), Handler) as server:
     server.serve_forever()`
 
+// The proxy Chromium goes through under `blockPrivateNetwork`. It resolves the name itself and
+// connects to the address it checked, so a name that answers differently the second time gains nothing.
+const PUBLIC_ONLY_PROXY = String.raw`import ipaddress, socket, socketserver, sys
+from urllib.parse import urlsplit
+
+from loopzero_proxy import Server, pump, read_headers
+
+# Addresses that carry an IPv4 address inside and would reach it through a translator.
+TRANSLATED = [ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("2002::/16")]
+
+
+class Refused(Exception):
+    pass
+
+
+def is_public(address):
+    ip = ipaddress.ip_address(address.split("%")[0])
+    if ip.version == 6:
+        if ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        elif any(ip in network for network in TRANSLATED):
+            return False
+    return ip.is_global and not ip.is_multicast
+
+
+def connect(host, port):
+    found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    if not all(is_public(entry[4][0]) for entry in found):
+        raise Refused(host)
+    last = OSError("no address")
+    for family, kind, protocol, _, address in found:
+        upstream = socket.socket(family, kind, protocol)
+        upstream.settimeout(10)
+        try:
+            upstream.connect(address)
+            return upstream
+        except OSError as error:
+            upstream.close()
+            last = error
+    raise last
+
+
+class Handler(socketserver.BaseRequestHandler):
+    def answer(self, status, body):
+        payload = body.encode("utf-8")
+        self.request.sendall(
+            ("HTTP/1.1 " + status + "\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\nContent-Length: " + str(len(payload)) + "\r\n\r\n").encode("ascii") + payload
+        )
+
+    def handle(self):
+        data = read_headers(self.request)
+        if not data:
+            return
+        head, rest = data.split(b"\r\n\r\n", 1)
+        lines = head.split(b"\r\n")
+        try:
+            method, target, version = lines[0].decode("latin-1").split(" ")
+            url = urlsplit("//" + target if method == "CONNECT" else target)
+            host, port = url.hostname, url.port or 80
+            if not host or (method != "CONNECT" and url.scheme != "http"):
+                raise ValueError(target)
+        except ValueError:
+            self.answer("400 Bad Request", "not a proxy request")
+            return
+        try:
+            upstream = connect(host, port)
+        except Refused:
+            self.answer("403 Forbidden", "this browser opens public addresses only")
+            return
+        except (OSError, UnicodeError):
+            self.answer("502 Bad Gateway", "the site did not answer")
+            return
+        if method == "CONNECT":
+            self.request.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
+        else:
+            # One request per connection, so the next one, maybe for another host, is checked too.
+            path = (url.path or "/") + ("?" + url.query if url.query else "")
+            kept = [line for line in lines[1:] if line.split(b":", 1)[0].strip().lower() not in (b"connection", b"proxy-connection", b"proxy-authorization")]
+            upstream.sendall(b"\r\n".join([(method + " " + path + " HTTP/1.1").encode("latin-1"), *kept, b"Connection: close", b"", b""]))
+        if rest:
+            upstream.sendall(rest)
+        pump(self.request, upstream)
+
+
+with Server(("127.0.0.1", int(sys.argv[1])), Handler) as server:
+    server.serve_forever()`
+
+// Asks Chromium to close over its own DevTools port. On SIGTERM it exits without writing the cookies
+// it has not written yet; on `Browser.close` it writes them, session cookies included.
+const CLOSE_BROWSER = String.raw`import base64, json, os, socket, sys
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+
+PORT = int(sys.argv[1])
+with urlopen("http://127.0.0.1:%d/json/version" % PORT, timeout=3) as answer:
+    path = urlsplit(json.load(answer)["webSocketDebuggerUrl"]).path
+message = json.dumps({"id": 1, "method": "Browser.close"}).encode("ascii")
+mask = os.urandom(4)
+with socket.create_connection(("127.0.0.1", PORT), timeout=3) as conn:
+    key = base64.b64encode(os.urandom(16)).decode("ascii")
+    conn.sendall(("GET %s HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: %s\r\n\r\n" % (path, PORT, key)).encode("ascii"))
+    if b" 101 " not in conn.recv(4096).split(b"\r\n", 1)[0]:
+        sys.exit("loopzero-close-browser: Chromium refused the connection")
+    conn.sendall(bytes([0x81, 0x80 | len(message)]) + mask + bytes(byte ^ mask[index % 4] for index, byte in enumerate(message)))
+    conn.recv(4096)`
+
+/** Where a persistent profile is mounted in the container. */
+export const SANDBOX_BROWSER_PROFILE_PATH = '/profile'
+
 /**
  * The observer image. Built with no context (`docker build -`), so the entrypoint and the CDP relay
  * are heredocs. The entrypoint waits for the VNC password at `/run/observer/passwd` and the CDP
  * token at `/run/observer/cdp-token`, which the observer writes over `docker exec` stdin; x11vnc
- * deletes the first once read (`rm:`) and the relay the second.
+ * deletes the first once read (`rm:`) and the relay the second. On SIGTERM it asks
+ * Chromium to close: Chromium writes cookies to disk every half minute, and the last ones then.
  */
 export const SANDBOX_BROWSER_DOCKERFILE = [
   `FROM ${SANDBOX_BROWSER_BASE_IMAGE}`,
@@ -120,8 +239,17 @@ export const SANDBOX_BROWSER_DOCKERFILE = [
   '  && rm -rf /var/lib/apt/lists/*',
   'RUN useradd --uid 1000 --create-home --shell /bin/bash observer \\',
   '  && install -d -o observer -g observer -m 700 /run/observer',
+  "COPY --chmod=644 <<'EOF' /usr/local/bin/loopzero_proxy.py",
+  PROXY_PARTS,
+  'EOF',
   "COPY --chmod=755 <<'EOF' /usr/local/bin/loopzero-cdp-relay",
   CDP_RELAY,
+  'EOF',
+  "COPY --chmod=755 <<'EOF' /usr/local/bin/loopzero-public-only-proxy",
+  PUBLIC_ONLY_PROXY,
+  'EOF',
+  "COPY --chmod=755 <<'EOF' /usr/local/bin/loopzero-close-browser",
+  CLOSE_BROWSER,
   'EOF',
   "COPY --chmod=755 <<'EOF' /usr/local/bin/loopzero-observer",
   '#!/bin/bash',
@@ -130,9 +258,28 @@ export const SANDBOX_BROWSER_DOCKERFILE = [
   'mkdir -p "$HOME"',
   'Xvfb :1 -screen 0 "${LOOPZERO_OBSERVER_SCREEN:-1280x800x24}" -nolisten tcp &',
   'for _ in $(seq 100); do [ -S /tmp/.X11-unix/X1 ] && break; sleep 0.1; done',
-  'chromium --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --no-default-browser-check \\',
-  '  --remote-debugging-address=127.0.0.1 --remote-debugging-port=9223 \\',
-  '  --user-data-dir="$HOME/chromium" "${LOOPZERO_OBSERVER_START_URL:-about:blank}" >/dev/null 2>&1 &',
+  'flags=(--disable-dev-shm-usage --disable-gpu --no-first-run --no-default-browser-check --password-store=basic)',
+  '[ "${LOOPZERO_OBSERVER_CHROMIUM_SANDBOX:-0}" = 1 ] || flags+=(--no-sandbox)',
+  'if [ "${LOOPZERO_OBSERVER_PUBLIC_ONLY:-0}" = 1 ]; then',
+  '  python3 /usr/local/bin/loopzero-public-only-proxy 3128 &',
+  // `<-loopback>` sends loopback addresses to the proxy as well, which refuses them.
+  '  flags+=(--proxy-server=http://127.0.0.1:3128 "--proxy-bypass-list=<-loopback>" --force-webrtc-ip-handling-policy=disable_non_proxied_udp)',
+  'fi',
+  'profile="$HOME/chromium"',
+  'pages=("${LOOPZERO_OBSERVER_START_URL:-about:blank}")',
+  `if [ -d ${SANDBOX_BROWSER_PROFILE_PATH} ]; then`,
+  `  profile=${SANDBOX_BROWSER_PROFILE_PATH}`,
+  // The lock names the container that wrote it, so after a crash Chromium would refuse the profile.
+  '  rm -f "$profile"/Singleton*',
+  // Restoring the session keeps the cookies a site ties to it, beside the tabs.
+  '  flags+=(--restore-last-session --hide-crash-restore-bubble)',
+  // A profile that was used opens on its own tabs.
+  '  [ -n "${LOOPZERO_OBSERVER_START_URL:-}" ] || [ ! -d "$profile/Default" ] || pages=()',
+  'fi',
+  'chromium "${flags[@]}" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9223 \\',
+  '  --user-data-dir="$profile" "${pages[@]}" >/dev/null 2>&1 &',
+  'browser=$!',
+  `trap 'python3 /usr/local/bin/loopzero-close-browser 9223 || kill -TERM "$browser" || true; wait "$browser" || true; exit 0' TERM`,
   'for _ in $(seq 600); do [ -s /run/observer/passwd ] && [ -s /run/observer/cdp-token ] && break; sleep 0.1; done',
   "[ -s /run/observer/passwd ] && [ -s /run/observer/cdp-token ] || { echo 'loopzero-observer: no VNC password or CDP token under /run/observer' >&2; exit 1; }",
   `python3 /usr/local/bin/loopzero-cdp-relay ${String(SANDBOX_BROWSER_CDP_PORT)} 9223 &`,

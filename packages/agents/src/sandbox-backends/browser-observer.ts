@@ -23,22 +23,33 @@
  * @public
  */
 
-import { createServer, request as httpRequest } from 'node:http'
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { connect } from 'node:net'
-import type { AddressInfo, Socket } from 'node:net'
-import type { Duplex } from 'node:stream'
+import { isAbsolute } from 'node:path'
 
 import { defaultDockerRunner } from 'loopzero-sdk/sandbox'
 import type { DockerRunner } from 'loopzero-sdk/sandbox'
 
+import {
+  docker,
+  DOCKER_TIMEOUT_MS,
+  IMAGE_UID,
+  labelsOf,
+  OUTPUT_LIMIT,
+  prepareProfile,
+  releaseProfile,
+  removeNetwork,
+  STOP_SECONDS,
+  watchExit,
+  withSeccompFile,
+} from './browser-container.js'
+import { type Gateway, startGateway } from './observer-gateway.js'
 import { BrowserObserverError, createObserverTickets } from './observer-tickets.js'
 import {
   SANDBOX_BROWSER_CDP_PORT,
   SANDBOX_BROWSER_DOCKERFILE,
   SANDBOX_BROWSER_IMAGE,
-  SANDBOX_BROWSER_LABEL,
   SANDBOX_BROWSER_NOVNC_PORT,
+  SANDBOX_BROWSER_PROFILE_PATH,
 } from './sandbox-browser-image.js'
 
 /** What {@link startSandboxBrowserObserver} runs and how. */
@@ -51,6 +62,27 @@ export interface SandboxBrowserObserverOptions {
   readonly control?: boolean
   /** The page Chromium opens first, `http:` or `https:`. Default `about:blank`. */
   readonly startUrl?: string
+  /**
+   * An absolute directory on the Docker host that keeps the browser's profile: its cookies, logins
+   * and open tabs outlive the container. Created with mode 0700 when missing. One container uses a
+   * profile at a time: a start stops the container an earlier process left on it. `close()` then
+   * lets Chromium exit by itself, since the last half minute of cookies is written only there.
+   * Omitted: a fresh profile that goes away with the container.
+   */
+  readonly profileDir?: string
+  /**
+   * Let the browser open public addresses only. A page on the loopback, on a private or link-local
+   * network (the Docker host, a router, a cloud's metadata address) or on a name that resolves to one
+   * is refused. Default `false`. It limits Chromium's own connections, not a program that breaks out
+   * of Chromium.
+   */
+  readonly blockPrivateNetwork?: boolean
+  /**
+   * Run Chromium with its own sandbox, one user namespace per page process, under a seccomp profile
+   * that allows it. The host has to allow unprivileged user namespaces in containers; where it does
+   * not, the start fails. Default `false`: the container is then the only wall.
+   */
+  readonly chromiumSandbox?: boolean
   /** The image to run. Default {@link SANDBOX_BROWSER_IMAGE}, built when missing. */
   readonly image?: string
   /** Build {@link SANDBOX_BROWSER_IMAGE} when it is missing. Default `true`. */
@@ -92,7 +124,9 @@ export interface SandboxBrowserObserver {
   readonly cdp: SandboxBrowserCdp
   /** A new single-connection URL that opens noVNC on the container's display. */
   issueUrl(): IssuedObserverUrl
-  /** Stops the gateway, ends open connections and removes the container. Safe to call twice. */
+  /** Resolves when the container stops running, whoever stopped it; looked at every few seconds. */
+  readonly exited: Promise<void>
+  /** Stops the gateway, ends open connections and removes the container and its network. Safe to call twice. */
   close(): Promise<void>
 }
 
@@ -100,10 +134,7 @@ const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/
 const ALPHANUMERIC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 // VNC authentication uses at most eight characters of a password.
 const SECRET_LENGTH = 8
-const OUTPUT_LIMIT = 1_000_000
-const DOCKER_TIMEOUT_MS = 120_000
 const READY_POLL_MS = 250
-const OBSERVER_PATH = /^\/observer\/([A-Za-z0-9_-]{43})\/([A-Za-z0-9_./-]*)$/
 
 function randomBase64(bytes: number, encoding: 'base64' | 'base64url'): string {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(bytes))).toString(encoding)
@@ -121,25 +152,6 @@ function generatePassword(): string {
     }
   }
   return out
-}
-
-async function docker(
-  runner: DockerRunner,
-  args: readonly string[],
-  what: string,
-  options: { readonly input?: string; readonly timeoutMs?: number } = {},
-): Promise<string> {
-  const result = await runner(args, {
-    timeoutMs: options.timeoutMs ?? DOCKER_TIMEOUT_MS,
-    maxOutputBytes: OUTPUT_LIMIT,
-    ...(options.input === undefined ? {} : { input: options.input }),
-  })
-  if (result.timedOut) throw new BrowserObserverError(`docker ${what} timed out`)
-  if (result.code !== 0)
-    throw new BrowserObserverError(
-      `docker ${what} exited ${String(result.code)}: ${result.stderr.trim().slice(-2000)}`,
-    )
-  return result.stdout
 }
 
 async function ensureImage(
@@ -167,14 +179,21 @@ function runArgs(
   options: SandboxBrowserObserverOptions,
   image: string,
   viewOnly: boolean,
+  extra: {
+    readonly user?: { readonly uid: number; readonly gid: number }
+    readonly seccomp?: string
+  },
 ): string[] {
-  const labels = { ...options.labels, [SANDBOX_BROWSER_LABEL]: '1' }
+  const { uid, gid } = extra.user ?? { uid: IMAGE_UID, gid: IMAGE_UID }
   return [
     'run',
     '--detach',
     '--name',
     options.name,
-    ...Object.entries(labels).flatMap(([key, value]) => ['--label', `${key}=${value}`]),
+    ...labelsOf(options),
+    // A network of its own: on docker's shared one, containers reach each other's ports.
+    '--network',
+    options.name,
     '--publish',
     `127.0.0.1::${String(SANDBOX_BROWSER_NOVNC_PORT)}`,
     '--publish',
@@ -187,13 +206,30 @@ function runArgs(
     '--tmpfs',
     '/tmp',
     '--tmpfs',
-    '/run/observer:mode=700,uid=1000,gid=1000',
+    `/run/observer:mode=700,uid=${String(uid)},gid=${String(gid)}`,
     '--shm-size',
     '512m',
     '--pids-limit',
     '1024',
     '--env',
     `LOOPZERO_OBSERVER_VIEW_ONLY=${viewOnly ? '1' : '0'}`,
+    ...(options.profileDir === undefined
+      ? []
+      : [
+          '--user',
+          `${String(uid)}:${String(gid)}`,
+          '--mount',
+          `type=bind,src=${options.profileDir},dst=${SANDBOX_BROWSER_PROFILE_PATH}`,
+        ]),
+    ...(extra.seccomp === undefined
+      ? []
+      : [
+          '--security-opt',
+          `seccomp=${extra.seccomp}`,
+          '--env',
+          'LOOPZERO_OBSERVER_CHROMIUM_SANDBOX=1',
+        ]),
+    ...(options.blockPrivateNetwork === true ? ['--env', 'LOOPZERO_OBSERVER_PUBLIC_ONLY=1'] : []),
     ...(options.startUrl === undefined
       ? []
       : ['--env', `LOOPZERO_OBSERVER_START_URL=${options.startUrl}`]),
@@ -205,6 +241,14 @@ function validate(options: SandboxBrowserObserverOptions): void {
   if (typeof options.name !== 'string' || !CONTAINER_NAME.test(options.name))
     throw new BrowserObserverError(
       `name must match ${CONTAINER_NAME.source}, got ${JSON.stringify(options.name)}`,
+    )
+  // docker reads `--mount` as comma separated fields.
+  if (
+    options.profileDir !== undefined &&
+    (!isAbsolute(options.profileDir) || /[",\n]/.test(options.profileDir))
+  )
+    throw new BrowserObserverError(
+      `profileDir must be an absolute path without commas or quotes, got ${JSON.stringify(options.profileDir)}`,
     )
   if (options.startUrl !== undefined) {
     let protocol = ''
@@ -291,11 +335,6 @@ async function waitForRfb(port: number, timeoutMs: number, now: () => number): P
   )
 }
 
-/** The request's path without its query: the gateway routes on nothing else. */
-function pathOf(request: IncomingMessage): string {
-  return (request.url ?? '/').split('?')[0] ?? '/'
-}
-
 /** The host port docker published `containerPort` on, on loopback; refuses any other binding. */
 async function publishedPort(
   runner: DockerRunner,
@@ -343,142 +382,6 @@ async function waitForCdp(
   )
 }
 
-function refuse(response: ServerResponse, status: number, message: string): void {
-  response.writeHead(status, {
-    'content-type': 'text/plain; charset=utf-8',
-    'cache-control': 'no-store',
-  })
-  response.end(`${message}\n`)
-}
-
-const REFUSAL = {
-  unknown: [404, 'Not Found', 'unknown observer token'],
-  expired: [410, 'Gone', 'observer token expired'],
-  spent: [410, 'Gone', 'observer token already used'],
-} as const
-
-interface Gateway {
-  readonly origin: string
-  close(): Promise<void>
-}
-
-/** The loopback gateway in front of websockify on `upstreamPort`, gated by `tickets`. */
-async function startGateway(
-  upstreamPort: number,
-  tickets: ReturnType<typeof createObserverTickets>,
-): Promise<Gateway> {
-  const open = new Set<Socket | Duplex>()
-  const track = (socket: Socket | Duplex): void => {
-    open.add(socket)
-    socket.once('close', () => {
-      open.delete(socket)
-    })
-  }
-  const serveFile = (request: IncomingMessage, response: ServerResponse): void => {
-    const match = OBSERVER_PATH.exec(pathOf(request))
-    if (match === null || match[2].split('/').includes('..')) {
-      refuse(response, 404, 'not found')
-      return
-    }
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      refuse(response, 405, 'method not allowed')
-      return
-    }
-    const state = tickets.check(match[1])
-    if (state !== 'ok' && state !== 'spent') {
-      const [status, , message] = REFUSAL[state]
-      refuse(response, status, message)
-      return
-    }
-    if (match[2] === 'websockify') {
-      refuse(response, 426, 'the screen is a WebSocket')
-      return
-    }
-    const upstream = httpRequest(
-      { host: '127.0.0.1', port: upstreamPort, path: `/${match[2]}`, method: request.method },
-      (answer) => {
-        response.writeHead(answer.statusCode ?? 502, {
-          ...(answer.headers['content-type'] === undefined
-            ? {}
-            : { 'content-type': answer.headers['content-type'] }),
-          ...(answer.headers['content-length'] === undefined
-            ? {}
-            : { 'content-length': answer.headers['content-length'] }),
-          'cache-control': 'no-store',
-          'referrer-policy': 'no-referrer',
-          'x-content-type-options': 'nosniff',
-        })
-        answer.pipe(response)
-      },
-    )
-    upstream.once('error', (error) => {
-      if (!response.headersSent)
-        refuse(response, 502, `the observer container did not answer: ${error.message}`)
-      else response.destroy(error)
-    })
-    upstream.end()
-  }
-  const server = createServer(serveFile)
-  server.on('connection', track)
-  server.on('upgrade', (request: IncomingMessage, client: Duplex, head: Buffer) => {
-    track(client)
-    const match = OBSERVER_PATH.exec(pathOf(request))
-    const answer = (status: number, reason: string, message: string): void => {
-      client.end(
-        `HTTP/1.1 ${String(status)} ${reason}\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: ${String(Buffer.byteLength(message))}\r\n\r\n${message}`,
-      )
-    }
-    if (match?.[2] !== 'websockify') {
-      answer(404, 'Not Found', 'not found')
-      return
-    }
-    const state = tickets.spend(match[1])
-    if (state !== 'ok') {
-      const [status, reason, message] = REFUSAL[state]
-      answer(status, reason, message)
-      return
-    }
-    const upstream = connect(upstreamPort, '127.0.0.1')
-    track(upstream)
-    const both = (): void => {
-      client.destroy()
-      upstream.destroy()
-    }
-    upstream.once('error', both)
-    client.once('error', both)
-    upstream.once('connect', () => {
-      const headers: string[] = []
-      for (let index = 0; index + 1 < request.rawHeaders.length; index += 2) {
-        const name = request.rawHeaders[index] ?? ''
-        if (name.toLowerCase() === 'host') continue
-        headers.push(`${name}: ${request.rawHeaders[index + 1] ?? ''}`)
-      }
-      upstream.write(
-        `GET /websockify HTTP/1.1\r\nHost: 127.0.0.1:${String(upstreamPort)}\r\n${headers.join('\r\n')}\r\n\r\n`,
-      )
-      if (head.length > 0) upstream.write(head)
-      client.pipe(upstream).pipe(client)
-    })
-  })
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => {
-      resolve()
-    })
-  })
-  const { port } = server.address() as AddressInfo
-  return {
-    origin: `http://127.0.0.1:${String(port)}`,
-    close: () =>
-      new Promise<void>((resolve) => {
-        for (const socket of open) socket.destroy()
-        server.close(() => {
-          resolve()
-        })
-      }),
-  }
-}
-
 /**
  * Starts the observer container and its loopback gateway. Builds {@link SANDBOX_BROWSER_IMAGE} when
  * it is missing, writes a fresh VNC password into the container, and resolves once the container
@@ -497,9 +400,39 @@ export async function startSandboxBrowserObserver(
     now,
   })
   await ensureImage(runner, image, options.build !== false, options.buildTimeoutMs ?? 900_000)
-  await docker(runner, runArgs(options, image, viewOnly), `run ${options.name}`)
+  const { profileDir } = options
+  const user = profileDir === undefined ? undefined : prepareProfile(profileDir)
+  if (profileDir !== undefined) await releaseProfile(runner, profileDir)
   const remove = async (): Promise<void> => {
+    if (profileDir !== undefined)
+      // A container that already ended has nothing left to stop; `rm` reports what else is wrong.
+      await runner(['stop', '-t', String(STOP_SECONDS), options.name], {
+        timeoutMs: DOCKER_TIMEOUT_MS,
+        maxOutputBytes: OUTPUT_LIMIT,
+      })
     await docker(runner, ['rm', '--force', options.name], `rm ${options.name}`)
+    await removeNetwork(runner, options.name)
+  }
+  await docker(
+    runner,
+    ['network', 'create', ...labelsOf(options), options.name],
+    `network create ${options.name}`,
+  )
+  const run = (seccomp?: string): Promise<string> =>
+    docker(
+      runner,
+      runArgs(options, image, viewOnly, {
+        ...(user === undefined ? {} : { user }),
+        ...(seccomp === undefined ? {} : { seccomp }),
+      }),
+      `run ${options.name}`,
+    )
+  try {
+    await (options.chromiumSandbox === true ? withSeccompFile(run) : run())
+  } catch (error) {
+    // `docker run` can leave a created container behind; without this its name stays taken.
+    await remove().catch(() => undefined)
+    throw error
   }
   const password = generatePassword()
   const cdpHeaders = { Authorization: `Bearer ${randomBase64(32, 'base64url')}` }
@@ -544,12 +477,14 @@ export async function startSandboxBrowserObserver(
     })
     throw error
   }
+  const watch = watchExit(runner, options.name)
   let closing: Promise<void> | undefined
   return {
     containerName: options.name,
     viewOnly,
     origin: gateway.origin,
     cdp: { endpoint: cdpEndpoint, headers: cdpHeaders },
+    exited: watch.exited,
     issueUrl() {
       const { token, expiresAt } = tickets.issue()
       const query = new URLSearchParams({
@@ -567,7 +502,7 @@ export async function startSandboxBrowserObserver(
       }
     },
     close() {
-      closing ??= gateway.close().then(remove)
+      closing ??= gateway.close().then(remove).finally(watch.stop)
       return closing
     },
   }
