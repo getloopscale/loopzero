@@ -54,7 +54,9 @@ describe('(post-Phase-4) — layouts/errors/loading stay static; pages are lazy'
 
   it('pages use React.lazy() (Phase 4 — code-splitting back)', () => {
     const out = generateRouteManifest(makeTree())
-    expect(out).toMatch(/React\.lazy\(\s*\(\)\s*=>\s*import\(['"]\/app\/page\.tsx['"]\s*\)\s*\)/)
+    expect(out).toMatch(
+      /React\.lazy\(\s*\(\)\s*=>\s*loadPage\(\s*\(\)\s*=>\s*import\(['"]\/app\/page\.tsx['"]\s*\)\s*\)\s*\)/,
+    )
   })
 
   it('Suspense is imported (needed because lazy() pages can suspend)', () => {

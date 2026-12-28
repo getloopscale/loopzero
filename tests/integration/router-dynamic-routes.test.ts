@@ -24,7 +24,7 @@ describe('dynamic page routing — scan → generate pipeline', () => {
     expect(manifest).toContain(":slug'")
     // the lazy page module for the dynamic route is wired
     expect(manifest).toContain('blog/[slug]/page.tsx')
-    expect(manifest).toMatch(/React\.lazy\(\(\) => import\(/)
+    expect(manifest).toMatch(/React\.lazy\(\(\) => loadPage\(\(\) => import\(/)
   })
 
   it('test_dynamic_route_pipeline_emits_splat_for_docs_catchall', () => {
