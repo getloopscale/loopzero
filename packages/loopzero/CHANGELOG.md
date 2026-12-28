@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.22.4
+
+### Patch Changes
+
+- 92fb52d: `loopzero` accepts `loopzero-ui` 0.17. A new project starts on it, and a failed step in the chat shows a circled X.
+- 1f8a721: A cron whose timer fires a millisecond early no longer loses its tick: the next tick is counted from the tick that fired, not from the moment the timer ran (#214).
+
 ## 0.22.3
 
 ### Patch Changes
@@ -1321,8 +1328,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                                      were found and every /api/agents/* route will 404.
+                                                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                        were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
