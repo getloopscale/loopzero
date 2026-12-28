@@ -151,7 +151,7 @@ body {
   height: 32px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: none;
   color: color-mix(in srgb, var(--foreground) 80%, transparent);
   font-size: 13px;
@@ -281,14 +281,14 @@ body {
   display: flex;
   flex: none;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--muted);
 }
 
 .claw-tab {
   padding: 4px 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: none;
   color: color-mix(in srgb, var(--foreground) 60%, transparent);
   font-size: 13px;
@@ -347,7 +347,7 @@ body {
   margin-right: 4px;
   padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 7px;
   font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
   font-size: 12px;
   color: color-mix(in srgb, var(--foreground) 80%, transparent);
@@ -516,7 +516,7 @@ body {
 .webchat-message[data-role='user'] {
   max-width: 82%;
   padding: 9px 14px;
-  border-radius: 16px 4px 16px 16px;
+  border-radius: 10px;
   background: var(--muted);
   white-space: pre-wrap;
 }
@@ -705,8 +705,8 @@ body {
   gap: 4px;
   margin: 0 0 0 34px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--destructive) 45%, transparent);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--destructive) 40%, transparent);
+  border-radius: 10px;
   background: color-mix(in srgb, var(--destructive) 8%, transparent);
   font-size: 13.5px;
 }
@@ -747,7 +747,7 @@ body {
   gap: 4px;
   padding: 12px 12px 10px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--card);
   transition: border-color 120ms;
 }
@@ -896,7 +896,7 @@ body {
   width: 100%;
   padding: 10px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   background: none;
   color: color-mix(in srgb, var(--foreground) 70%, transparent);
   font-size: 14px;
@@ -947,7 +947,7 @@ body {
 .claw-surface {
   flex: none;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--card);
   overflow: hidden;
 }
@@ -1069,7 +1069,7 @@ body {
   max-width: 380px;
   padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--card);
 }
 
@@ -1180,12 +1180,12 @@ label.claw-op-inline {
   margin: 0;
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
 }
 
 .claw-op-alert {
-  border-color: color-mix(in srgb, var(--destructive, #dc2626) 50%, transparent);
+  border-color: color-mix(in srgb, var(--destructive, #dc2626) 40%, transparent);
 }
 
 .claw-op-pre {
@@ -1329,7 +1329,7 @@ html {
 
 .claw-waiting-card {
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 10px;
   background: var(--card);
   padding: 0.75rem;
 }
@@ -1393,7 +1393,7 @@ html {
   font-size: 12px;
   padding: 2px 6px;
   border: 1px solid var(--border, rgba(127, 127, 127, 0.35));
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .claw-picked-file button {

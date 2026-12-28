@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-28
+
+### Changed
+
+- The web chat and the operator pages use `loopzero-ui` 0.17, with one outline color, one inner spacing and corners of 10px for a panel, 7px for a button or a field and 4px for a chip.
+
 ## [0.10.4] - 2026-12-28
 
 ### Changed

@@ -1,5 +1,5 @@
 import { type ToolUIPart } from 'loopzero-ui'
-import { AlertCircle, Check, ChevronRight, Loader2 } from 'lucide-react'
+import { Check, ChevronRight, CircleX, Loader2 } from 'lucide-react'
 
 /**
  * One line for one tool call: what the agent did, and whether it worked. The input and the result
@@ -24,7 +24,7 @@ export function ToolActivity({ part }: { part: ToolUIPart }) {
     <details className="group/tool my-1 text-sm">
       <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg text-muted-foreground transition-colors hover:text-foreground max-md:min-h-11 md:min-h-8 [&::-webkit-details-marker]:hidden">
         {failed ? (
-          <AlertCircle className="size-4 shrink-0" aria-hidden />
+          <CircleX className="size-4 shrink-0" aria-hidden />
         ) : finished ? (
           <Check className="size-4 shrink-0" aria-hidden />
         ) : (
