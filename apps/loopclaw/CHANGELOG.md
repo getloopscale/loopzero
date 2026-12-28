@@ -11,6 +11,20 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-28
+
+### Added
+
+- With `LOOPCLAW_BROWSER_OBSERVER`, the watched browser keeps its logins and tabs between restarts, in `<workspace>/.loopclaw/observer-profile`.
+
+### Fixed
+
+- With `LOOPCLAW_BROWSER_OBSERVER`, the browser starts again on its next use when its container was stopped or killed. Before, every use failed until LoopClaw restarted.
+
+### Security
+
+- The watched browser's container runs on a Docker network of its own, so other containers on Docker's default network cannot open its ports, nor it theirs.
+
 ## [0.10.6] - 2026-12-28
 
 ### Changed
