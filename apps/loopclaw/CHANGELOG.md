@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-28
+
+### Changed
+
+- Runs on `loopzero` 0.22.5. (getloopscale/loopzero#217)
+
 ## [0.10.5] - 2026-12-28
 
 ### Changed
