@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero`: a tab opened before a deploy opens the next page on the new build, where it showed the error screen until a manual reload. (#217)
 - `loopzero`: `loopzero start`, the Bun entry and the Vercel build answer 404 for a missing file under `/assets/`, where they sent the document with status 200. (#218)
+- `loopzero`: on SIGTERM, `loopzero start` no longer waits 25 seconds for an event stream a browser holds. It closes the connections still open 2 seconds after the agent turns drain. (#219)
 - `loopzero`: a cron whose timer fires a millisecond early no longer loses its tick. The scheduler counted the next tick from that moment, got the same tick back, fired it twice, and the two lost the lock to each other, so the handler did not run (#214)
 - `create-loopzero`: in `--preset=bot`, two messages that reached a bot together could both stop at a request, and no answer let the bot go on. A bot now answers one turn at a time.
 - `loopzero`, `loopzero-agents`, `lpzcode`: approving a tool call no longer fails the turn when an older call of the conversation was abandoned by a newer message. The first two need `loopzero-sdk` 0.26.1 or later. (getloopscale/loopzero-sdk#238)

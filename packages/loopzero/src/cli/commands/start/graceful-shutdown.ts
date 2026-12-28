@@ -20,6 +20,13 @@ import { warnOnce } from '../../../server/observability/logger.js'
  */
 const DEFAULT_BACKGROUND_STOP_TIMEOUT_MS = 20_000
 
+/**
+ * How long the responses still open get once the agent turns have drained. `server.close()` accepts
+ * nothing new and waits for every connection, and an event stream a browser holds never ends: the
+ * port stayed closed until the forced exit, 25 seconds in which a proxy answered 502.
+ */
+const OPEN_CONNECTIONS_GRACE_MS = 2_000
+
 export interface GracefulShutdownOptions {
   /** How long to wait for `stopBackgroundWork`. Default `DEFAULT_BACKGROUND_STOP_TIMEOUT_MS`. */
   readonly backgroundStopTimeoutMs?: number
@@ -140,6 +147,9 @@ export function installGracefulShutdown(
       server.close(() => {
         process.exit(0)
       })
+      setTimeout(() => {
+        server.closeAllConnections()
+      }, OPEN_CONNECTIONS_GRACE_MS).unref()
       setTimeout(() => {
         warnOnce('shutdown.forced_exit', {
           event: 'shutdown.forced_exit',
