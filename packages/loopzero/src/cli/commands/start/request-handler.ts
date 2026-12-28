@@ -26,6 +26,7 @@ import {
   tryServeAgentAux,
   tryServeApiRoute,
   tryServeCustom404,
+  tryServeMissingAsset,
   tryServeStatic,
   type RequestHandlerCtx,
 } from './handlers.js'
@@ -293,6 +294,7 @@ export function createRequestHandler(
         if (await tryServeAgent(handlerCtx)) return
         if (await tryServeApiRoute(handlerCtx)) return
         if (tryServeStatic(handlerCtx)) return
+        if (tryServeMissingAsset(handlerCtx)) return
         if (tryServeCustom404(handlerCtx)) return
 
         if (await handleSsrStreaming(ctx, req, res, url, nonce)) return

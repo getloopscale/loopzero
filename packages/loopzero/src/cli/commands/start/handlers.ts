@@ -510,6 +510,19 @@ export function tryServeStatic(c: RequestHandlerCtx): boolean {
   return serveStaticFile(c.req, c.res, c.clientDir)
 }
 
+/**
+ * A file of a build that is no longer here, as a tab opened before a deploy asks for. Answering it
+ * with the document, as a client route gets, hands the browser HTML where it expects a module. Only
+ * a name with an extension under `/assets/` counts, so `/assets/123` can still be a client route.
+ */
+export function tryServeMissingAsset(c: RequestHandlerCtx): boolean {
+  const urlPath = c.url.split('?')[0]
+  if (!urlPath.startsWith('/assets/') || extname(urlPath) === '') return false
+  c.res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' })
+  c.res.end('Not Found')
+  return true
+}
+
 /** Branch 4: custom 404 for URLs that look like missing assets. */
 export function tryServeCustom404(c: RequestHandlerCtx): boolean {
   const urlPath = c.url.split('?')[0]

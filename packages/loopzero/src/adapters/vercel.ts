@@ -372,6 +372,8 @@ export interface VercelRoutingRule {
   src?: string
   dest?: string
   handle?: string
+  /** The status a matching rule answers with, instead of a destination. */
+  status?: number
   /** Build Output API v3 — response headers this rule adds. */
   headers?: Record<string, string>
   /**
@@ -432,6 +434,9 @@ export function renderVercelConfigJson(
       // rule they reached the last route below and were answered with the document.
       { src: '/__loopzero/(health|ready)', dest: '/api' },
       { handle: 'filesystem' },
+      // A file of an earlier build, which a tab opened before a deploy asks for. The last route would
+      // answer it with the document, and the browser expects a module.
+      { src: '/assets/.*\\.[^/]+', status: 404, headers: { 'Cache-Control': 'no-store' } },
       // B-317 — where a path with no matching file goes. `{ handle: 'filesystem' }` above still
       // serves every real file, so this is reached only by a page request: to the function when the
       // project renders one, and to the static shell when it does not. It sent every page to the shell
