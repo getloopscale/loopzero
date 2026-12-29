@@ -52,6 +52,9 @@ limit in `options` runs out. `outcomes` says where the card goes then: `complete
 Phases that send a card back to each other would go on, and cost, for as long as they disagree. After
 `maxAutomaticMoves` (10) in a row the card stops until a person moves it.
 
+On one server, `createSqliteBoardStore({ path })` from `loopzero-board/sqlite` keeps the cards in one file, with
+no database to run.
+
 ## Cards and moves
 
 ```ts

@@ -1,8 +1,13 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { type AgentStorage, createInMemoryAgentStorage } from '../src/index.js'
 import { createPostgresAgentStorage } from '../src/postgres.js'
+import { createSqliteAgentStorage } from '../src/sqlite.js'
 
 const version = (agentId: string, instructions: string) => ({
   agentId,
@@ -90,6 +95,26 @@ function describeStorage(name: string, open: () => AgentStorage): void {
 }
 
 describeStorage('in-memory agent storage', createInMemoryAgentStorage)
+
+describe('on SQLite', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'loopzero-agent-store-'))
+  const newPath = () => join(directory, `${crypto.randomUUID()}.db`)
+  afterAll(() => rmSync(directory, { recursive: true, force: true }))
+
+  describeStorage('sqlite agent storage', () => createSqliteAgentStorage({ path: newPath() }))
+
+  it('has what another process saved in the same file', async () => {
+    const path = newPath()
+    const first = createSqliteAgentStorage({ path })
+    const second = createSqliteAgentStorage({ path })
+    await first.insertAgent(version('support', 'one'))
+
+    expect(await second.getVersion('support', 'latest')).toEqual({
+      ...version('support', 'one'),
+      version: 1,
+    })
+  })
+})
 
 const url = process.env.POSTGRES_URL
 describe.skipIf(url === undefined)('on PostgreSQL', () => {

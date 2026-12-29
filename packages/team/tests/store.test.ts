@@ -1,8 +1,13 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { createInMemoryTeamStore, type GateRecord, type TeamStore } from '../src/index.js'
 import { createPostgresTeamStore } from '../src/postgres.js'
+import { createSqliteTeamStore } from '../src/sqlite.js'
 
 // The record shape is the exported `GateRecord`, the type the runtime writes through.
 const record = (id: string, fields: Partial<GateRecord> = {}): GateRecord => ({
@@ -65,6 +70,23 @@ function describeStore(name: string, open: () => TeamStore): void {
 }
 
 describeStore('in-memory team store', createInMemoryTeamStore)
+
+describe('on SQLite', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'loopzero-team-'))
+  const newPath = () => join(directory, `${crypto.randomUUID()}.db`)
+  afterAll(() => rmSync(directory, { recursive: true, force: true }))
+
+  describeStore('sqlite team store', () => createSqliteTeamStore({ path: newPath() }))
+
+  it('has what another process saved in the same file', async () => {
+    const path = newPath()
+    const first = createSqliteTeamStore({ path })
+    const second = createSqliteTeamStore({ path })
+    await first.insert(record('a'))
+
+    expect(await second.get('a')).toEqual(record('a'))
+  })
+})
 
 const url = process.env.POSTGRES_URL
 describe.skipIf(url === undefined)('on PostgreSQL', () => {

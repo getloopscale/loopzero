@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/postgres.ts'],
+  entry: ['src/index.ts', 'src/postgres.ts', 'src/sqlite.ts'],
   format: ['esm'],
   dts: true,
   sourcemap: true,
@@ -10,4 +10,6 @@ export default defineConfig({
     options.sourcesContent = false
   },
   clean: true,
+  // `node:sqlite` has no name without the prefix.
+  removeNodeProtocol: false,
 })

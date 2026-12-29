@@ -131,7 +131,8 @@ const trail = await store.list(videoId)
 
 `createInMemoryTeamStore()` keeps it in the process. `createPostgresTeamStore({ pool, tablePrefix })`
 from `loopzero-team/postgres` keeps it in the table `<prefix>_team_gates`, created on first use, and
-takes any `pg.Pool`-compatible pool.
+takes any `pg.Pool`-compatible pool. For an app on one server, `createSqliteTeamStore({ path })` from
+`loopzero-team/sqlite` keeps it in one file, with no database to run.
 
 ## License
 

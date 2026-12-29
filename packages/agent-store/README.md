@@ -126,5 +126,6 @@ with a 409 instead of being overwritten.
 ## Storage
 
 `createInMemoryAgentStorage()` is for tests and development. `createPostgresAgentStorage({ pool })` creates
-`loopzero_stored_agents` and `loopzero_stored_agent_versions` on first use. Both pass the same suite, and
-`AgentStorage` is the interface for one of your own.
+`loopzero_stored_agents` and `loopzero_stored_agent_versions` on first use. `createSqliteAgentStorage({ path })`
+from `loopzero-agent-store/sqlite` keeps the agents of an app on one server in one file. All three pass the same
+suite, and `AgentStorage` is the interface for one of your own.

@@ -114,7 +114,8 @@ stays on your server. Composio's remote shell is off; `session` takes the other 
 ## What is stored
 
 Credentials are encrypted with `secret` together with the user and the provider they belong to, so a row
-copied to another user does not open. `createInMemoryConnectionStore()` is for development: a restart
+copied to another user does not open. `createSqliteConnectionStore({ path })` from
+`loopzero-connect/sqlite` keeps the connections of an app on one server in one file. `createInMemoryConnectionStore()` is for development: a restart
 disconnects everyone.
 
 ## Checks

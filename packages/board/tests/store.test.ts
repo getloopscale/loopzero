@@ -1,8 +1,13 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { type BoardStore, type Card, createInMemoryBoardStore } from '../src/index.js'
 import { createPostgresBoardStore } from '../src/postgres.js'
+import { createSqliteBoardStore } from '../src/sqlite.js'
 
 const card = (id: string, fields: Partial<Card> = {}): Card => ({
   id,
@@ -64,6 +69,23 @@ function describeStore(name: string, open: () => BoardStore): void {
 }
 
 describeStore('in-memory board store', createInMemoryBoardStore)
+
+describe('on SQLite', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'loopzero-board-'))
+  const newPath = () => join(directory, `${crypto.randomUUID()}.db`)
+  afterAll(() => rmSync(directory, { recursive: true, force: true }))
+
+  describeStore('sqlite board store', () => createSqliteBoardStore({ path: newPath() }))
+
+  it('has what another process saved in the same file', async () => {
+    const path = newPath()
+    const first = createSqliteBoardStore({ path })
+    const second = createSqliteBoardStore({ path })
+    await first.insertCard(card('a'))
+
+    expect(await second.getCard('a')).toEqual(card('a'))
+  })
+})
 
 const url = process.env.POSTGRES_URL
 describe.skipIf(url === undefined)('on PostgreSQL', () => {

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agent-store`, `loopzero-board`, `loopzero-connect`, `loopzero-team`: a `/sqlite` entry with a store in one file, for an app on one server.
 - `loopzero-agents`: `startSandboxBrowserObserver` can keep a browser between containers. `profileDir` holds its cookies, logins and tabs, `blockPrivateNetwork` limits it to public addresses, `chromiumSandbox` runs Chromium with its own sandbox, and `exited` tells when the container ended.
 - `loopzero-agents`: `startSandboxBrowserObserver` downloads its image, published for amd64 and arm64, and builds it only when the download fails.
 - `create-loopzero`: a bot of `--preset=bot` can use apps over MCP, with an approval before every use, a browser the owner watches and takes over, and Telegram, and can run on a model of its own. Routines keep a history of their runs and can start from a link, and a team room asks every bot at once.

@@ -1,8 +1,13 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { type ConnectionStore, createInMemoryConnectionStore } from '../src/index.js'
 import { createPostgresConnectionStore } from '../src/postgres.js'
+import { createSqliteConnectionStore } from '../src/sqlite.js'
 
 const connection = (userId: string, sealed = 'one', provider = 'mail') => ({
   userId,
@@ -86,6 +91,23 @@ function describeStore(name: string, open: () => ConnectionStore): void {
 }
 
 describeStore('in-memory connection store', createInMemoryConnectionStore)
+
+describe('on SQLite', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'loopzero-connect-'))
+  const newPath = () => join(directory, `${crypto.randomUUID()}.db`)
+  afterAll(() => rmSync(directory, { recursive: true, force: true }))
+
+  describeStore('sqlite connection store', () => createSqliteConnectionStore({ path: newPath() }))
+
+  it('has what another process saved in the same file', async () => {
+    const path = newPath()
+    const first = createSqliteConnectionStore({ path })
+    const second = createSqliteConnectionStore({ path })
+    await first.saveConnection(connection('ana'))
+
+    expect(await second.getConnection('ana', 'mail')).toEqual(connection('ana'))
+  })
+})
 
 const url = process.env.POSTGRES_URL
 describe.skipIf(url === undefined)('on PostgreSQL', () => {
