@@ -60,8 +60,8 @@ export function createSqliteAgentStorage({ path }: SqliteAgentStorageOptions): A
      VALUES (?, ?, ?, ?, ?, ?) RETURNING *`,
   )
   const activate = db.prepare(
-    `UPDATE stored_agents SET active_version = ?2 WHERE id = ?1
-       AND EXISTS (SELECT 1 FROM stored_agent_versions WHERE agent_id = ?1 AND version = ?2)
+    `UPDATE stored_agents SET active_version = v.version FROM stored_agent_versions v
+     WHERE stored_agents.id = ? AND v.agent_id = stored_agents.id AND v.version = ?
      RETURNING ${AGENT}`,
   )
   const getAgent = db.prepare(`SELECT ${AGENT} FROM stored_agents WHERE id = ?`)
