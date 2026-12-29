@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.21.1
+
+### Patch Changes
+
+- 35cbcd2: A turn of an agent with approvals ends once its conversation is written. Before, a process that stopped right after it could lose the turn.
+
 ## 0.21.0
 
 ### Minor Changes

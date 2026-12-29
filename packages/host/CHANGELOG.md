@@ -1,5 +1,11 @@
 # loopzero-host
 
+## 0.9.0
+
+### Minor Changes
+
+- `browserMcpServer` in shared mode takes `tab: 'last'`: a session goes on in the tab opened last, in place of a new tab that nobody closes.
+
 ## 0.8.0
 
 ### Minor Changes
