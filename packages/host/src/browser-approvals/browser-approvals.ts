@@ -7,7 +7,7 @@ import {
   type BrowserRequest,
   type HeldBrowserRequest,
   mayChangeSomething,
-} from '../browser/index.js'
+} from '../browser/request-gate.js'
 
 /** What a person decided once and for all. */
 export interface BrowserApprovalRules {
