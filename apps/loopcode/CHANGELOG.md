@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.4
+
+### Patch Changes
+
+- `loopcode acp` tells the editor about every tool it runs, with the command or the file in the title. It sent only updates for calls the editor had never been told about. LoopCode runs on `loopzero-sdk` 0.27.1 and `loopzero-acp` 0.1.29.
+
 ## 0.31.3
 
 ### Patch Changes

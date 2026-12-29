@@ -47,6 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `lpzcode`: `loopcode acp` tells the editor about every tool it runs, with the command or the file in the title. The editor got only updates for calls it had never been told about. It runs on `loopzero-sdk` 0.27.1 and `loopzero-acp` 0.1.29.
 - `loopzero-agents`: the model sees the skills an agent is given as objects (`Skill.create`), which were left out of the list in its prompt.
 - `loopzero-agents`: the description of a skill, an output style or a custom command keeps its quotes and backslashes when its frontmatter escapes them.
 - `loopzero-connect`: connecting an account works when the app's session cookie is `SameSite=Strict`.
