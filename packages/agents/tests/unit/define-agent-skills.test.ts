@@ -49,17 +49,25 @@ describe('defineAgent({ skills })', () => {
     instructions: 'do X',
   })
 
-  it('routes an inline Skill.create object to skills.inline (enabled empty)', () => {
+  it('routes an inline Skill.create object to skills.inline, enabled by its name', () => {
     const compiled = compileAgentDefinition(defineAgent({ model: 'm', skills: [briefing] }))
-    expect(compiled.skills).toEqual({ enabled: [], inline: [briefing], autoInject: true })
+    expect(compiled.skills).toEqual({
+      enabled: ['daily-briefing'],
+      inline: [briefing],
+      autoInject: true,
+    })
     expect(compiled.skillsResolver).toBeUndefined()
   })
 
-  it('splits a mixed list into enabled (names) + inline (objects)', () => {
+  it('splits a mixed list into enabled (every name) + inline (objects)', () => {
     const compiled = compileAgentDefinition(
       defineAgent({ model: 'm', skills: ['fs-skill', briefing] }),
     )
-    expect(compiled.skills).toEqual({ enabled: ['fs-skill'], inline: [briefing], autoInject: true })
+    expect(compiled.skills).toEqual({
+      enabled: ['fs-skill', 'daily-briefing'],
+      inline: [briefing],
+      autoInject: true,
+    })
   })
 
   it('pure name list still compiles to enabled only (no inline key) — regression', () => {

@@ -10,7 +10,7 @@ export interface CompiledWiring {
   /** Caller-supplied tool names handed to `Agent.create`; withheld builtins are listed in `withheldBuiltinTools`, and a caller tool sharing a withheld name stays here. SDK defaults are not enumerated. */
   readonly tools: readonly string[]
   readonly skills: {
-    /** Skills the created agent resolved (`agent.skills.list()`): a disk skill appears only when its source is granted and it exists; an inline skill only when also named in `skills.enabled`. */
+    /** Skills the created agent resolved (`agent.skills.list()`): a disk skill appears only when its source is granted and it exists. */
     readonly listed: readonly string[]
     /** Inline skills a `skill_read` tool wired by this build serves. A caller-supplied `skill_read` is opaque, so it reports none. */
     readonly readable: readonly string[]

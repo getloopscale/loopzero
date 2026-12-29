@@ -210,7 +210,7 @@ describe('Second-review regressions', () => {
     const inline = { name: 'my-inline', description: 'd', instructions: 'body' }
     const draft = applyCapabilities([new SkillsCapability([inline as never, 'code-review'])])
     expect(draft.skills).toEqual({
-      enabled: ['code-review'],
+      enabled: ['my-inline', 'code-review'],
       autoInject: true,
       inline: [inline],
     })

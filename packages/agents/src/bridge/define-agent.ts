@@ -518,8 +518,13 @@ export function compileSkillsSelection(
   const enabled: string[] = []
   const inline: InlineSkill[] = []
   for (const entry of entries) {
-    if (typeof entry === 'string') enabled.push(entry)
-    else inline.push(entry)
+    if (typeof entry === 'string') {
+      enabled.push(entry)
+      continue
+    }
+    inline.push(entry)
+    // The SDK hides every skill `enabled` leaves out, an inline one included.
+    enabled.push(entry.name)
   }
   return {
     skills: { enabled, autoInject: true, ...(inline.length > 0 ? { inline } : {}) },

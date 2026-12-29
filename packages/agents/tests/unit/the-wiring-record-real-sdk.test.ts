@@ -100,9 +100,9 @@ describe('onWired with the real SDK', () => {
     expect(w?.skills.listed).toEqual([])
   })
 
-  it('reports an inline skill as readable even though the SDK does not list it', async () => {
+  it('reports an inline skill as listed and readable', async () => {
     const [w] = await wire({} as never, [], true)
     expect(w?.skills.readable).toEqual(['inline-one'])
-    expect(w?.skills.listed).toEqual([])
+    expect(w?.skills.listed).toEqual(['inline-one'])
   })
 })

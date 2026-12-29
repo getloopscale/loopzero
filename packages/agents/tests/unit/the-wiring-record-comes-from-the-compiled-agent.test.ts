@@ -147,7 +147,7 @@ describe('onWired', () => {
     const created = h.created[0]!
     expect(w.tools).toEqual((created.tools as { name: string }[]).map((t) => t.name))
     expect(w.tools).toEqual(expect.arrayContaining(['lookup', 'skill_read']))
-    expect(w.skills.listed).toEqual(['disk-skill'])
+    expect(w.skills.listed).toEqual(['disk-skill', 'inline-one'])
     expect(w.skills.readable).toEqual(['inline-one'])
     expect(w.mcpServers).toEqual(['docs'])
     expect(w.hooks).toEqual([{ event: 'pre_tool_call' }])
