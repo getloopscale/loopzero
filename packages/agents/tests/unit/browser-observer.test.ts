@@ -15,6 +15,7 @@ import {
   SANDBOX_BROWSER_DOCKERFILE,
   SANDBOX_BROWSER_IMAGE,
   SANDBOX_BROWSER_PUBLISHED_IMAGE,
+  prepareSandboxBrowserImage,
   startSandboxBrowserObserver,
 } from '../../src/sandbox-backends-entry.js'
 import type { SandboxBrowserObserver } from '../../src/sandbox-backends-entry.js'
@@ -268,6 +269,7 @@ describe('startSandboxBrowserObserver', () => {
     )
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/)
     expect(observer.cdp.headers).toEqual({ Authorization: `Bearer ${token}` })
+    expect(observer.cdp.lifelineHeaders).toMatchObject(observer.cdp.headers)
     expect(observer.cdp.endpoint).toBe(`http://127.0.0.1:${String(upstream.port)}`)
     expect(calls.flatMap((call) => call.args).join(' ')).not.toContain(token)
     // The start waited for the relay with that token before resolving.
@@ -366,6 +368,16 @@ describe('startSandboxBrowserObserver', () => {
     ])
     expect(downloaded.some(([command]) => command === 'build')).toBe(false)
     expect((await commands(false)).some(([command]) => command === 'build')).toBe(true)
+  })
+
+  it('fetches the image ahead of the first browser, and nothing when it is there', async () => {
+    const commandsFor = async (imagePresent: boolean) => {
+      const { runner, calls } = fakeDocker(0, { imagePresent, published: true })
+      await prepareSandboxBrowserImage({ runner })
+      return calls.map((call) => call.args[0])
+    }
+    expect(await commandsFor(false)).toEqual(['image', 'pull', 'tag'])
+    expect(await commandsFor(true)).toEqual(['image'])
   })
 
   it('stops waiting when the container ends while starting, and says what it wrote', async () => {

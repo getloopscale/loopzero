@@ -25,7 +25,8 @@ export interface CdpSession {
 
 const CONNECT_TIMEOUT_MS = 10_000
 
-interface Message {
+/** What the browser answers, or tells by itself. */
+export interface CdpMessage {
   readonly id?: number
   readonly method?: string
   readonly params?: unknown
@@ -61,9 +62,10 @@ async function debuggerUrl(connection: BrowserConnection): Promise<string> {
   return url.href
 }
 
-class CdpConnection {
+/** The browser itself, before attaching to a tab. */
+export class CdpConnection {
   private readonly waiting = new Map<number, Waiting>()
-  private readonly listeners = new Set<(message: Message) => void>()
+  private readonly listeners = new Set<(message: CdpMessage) => void>()
   private nextId = 1
   readonly closed: Promise<void>
 
@@ -81,7 +83,7 @@ class CdpConnection {
       })
     })
     socket.addEventListener('message', (event) => {
-      this.receive(JSON.parse(String(event.data)) as Message)
+      this.receive(JSON.parse(String(event.data)) as CdpMessage)
     })
   }
 
@@ -125,7 +127,7 @@ class CdpConnection {
     })
   }
 
-  listen(listener: (message: Message) => void): () => void {
+  listen(listener: (message: CdpMessage) => void): () => void {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
@@ -134,7 +136,7 @@ class CdpConnection {
     this.socket.close()
   }
 
-  private receive(message: Message): void {
+  private receive(message: CdpMessage): void {
     if (message.id === undefined) {
       for (const listener of this.listeners) listener(message)
       return

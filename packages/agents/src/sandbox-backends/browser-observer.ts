@@ -118,6 +118,12 @@ export interface SandboxBrowserCdp {
   readonly endpoint: string
   /** `{ Authorization: 'Bearer <token>' }`. A secret: keep it out of logs and command lines. */
   readonly headers: Readonly<Record<string, string>>
+  /**
+   * `headers` for a client the browser must not outlive, such as the one that holds its requests: when
+   * that connection ends, for a crash too, Chromium is killed. End it with the observer's `close()`,
+   * which lets Chromium write its cookies first.
+   */
+  readonly lifelineHeaders: Readonly<Record<string, string>>
 }
 
 /** A running observer: its container, its loopback gateway, and the URLs it issues. */
@@ -164,7 +170,7 @@ function generatePassword(): string {
 async function ensureImage(
   runner: DockerRunner,
   image: string,
-  options: SandboxBrowserObserverOptions,
+  options: Pick<SandboxBrowserObserverOptions, 'pull' | 'build' | 'buildTimeoutMs'>,
 ): Promise<void> {
   const timeoutMs = options.buildTimeoutMs ?? 900_000
   const inspected = await runner(['image', 'inspect', '--format', '{{.Id}}', image], {
@@ -190,6 +196,16 @@ async function ensureImage(
     input: SANDBOX_BROWSER_DOCKERFILE,
     timeoutMs,
   })
+}
+
+/**
+ * Downloads or builds {@link SANDBOX_BROWSER_IMAGE} when it is missing, so that the first
+ * {@link startSandboxBrowserObserver} does not wait for it.
+ */
+export async function prepareSandboxBrowserImage(
+  options: Pick<SandboxBrowserObserverOptions, 'pull' | 'build' | 'buildTimeoutMs' | 'runner'> = {},
+): Promise<void> {
+  await ensureImage(options.runner ?? defaultDockerRunner(), SANDBOX_BROWSER_IMAGE, options)
 }
 
 function runArgs(
@@ -407,6 +423,15 @@ async function waitForCdp(
   )
 }
 
+const cdpAccess = (
+  endpoint: string,
+  headers: Readonly<Record<string, string>>,
+): SandboxBrowserCdp => ({
+  endpoint,
+  headers,
+  lifelineHeaders: { ...headers, 'X-LoopZero-Lifeline': '1' },
+})
+
 /**
  * Starts the observer container and its loopback gateway. Builds {@link SANDBOX_BROWSER_IMAGE} when
  * it is missing, writes a fresh VNC password into the container, and resolves once the container
@@ -509,7 +534,7 @@ export async function startSandboxBrowserObserver(
     containerName: options.name,
     viewOnly,
     origin: gateway.origin,
-    cdp: { endpoint: cdpEndpoint, headers: cdpHeaders },
+    cdp: cdpAccess(cdpEndpoint, cdpHeaders),
     exited: watch.exited,
     issueUrl() {
       const { token, expiresAt } = tickets.issue()

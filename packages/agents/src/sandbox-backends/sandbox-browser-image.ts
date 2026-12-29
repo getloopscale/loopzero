@@ -47,7 +47,7 @@ def read_headers(conn):
     return data
 
 
-def pump(left, right):
+def pump(left, right, left_ended=lambda: None):
     sockets = [left, right]
     for sock in sockets:
         sock.settimeout(None)
@@ -57,10 +57,12 @@ def pump(left, right):
             for source in readable:
                 data = source.recv(65536)
                 if not data:
+                    if source is left:
+                        left_ended()
                     return
                 (right if source is left else left).sendall(data)
     except OSError:
-        return
+        left_ended()
     finally:
         for sock in sockets:
             try:
@@ -75,8 +77,9 @@ class Server(socketserver.ThreadingTCPServer):
 
 // The CDP relay, after OpenClaw's sandbox browser relay: a constant-time compare of the Authorization
 // header, then raw bytes. The token is read from a file the observer writes over `docker exec` stdin,
-// and the file is removed.
-const CDP_RELAY = String.raw`import hmac, os, socket, socketserver, sys
+// and the file is removed. A WebSocket with the lifeline header takes Chromium down when its client goes
+// away, before Chromium can see it: it would send every request that client was holding.
+const CDP_RELAY = String.raw`import hmac, os, signal, socket, socketserver, sys, time
 
 from loopzero_proxy import Server, pump, read_headers
 
@@ -89,14 +92,23 @@ if not TOKEN:
 EXPECTED = ("Bearer " + TOKEN).encode("ascii")
 LISTEN_PORT = int(sys.argv[1])
 UPSTREAM_PORT = int(sys.argv[2])
+BROWSER_PID = int(sys.argv[3])
 
 
-def authorized(head):
+def header(head, wanted):
     for line in head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]:
         name, sep, value = line.partition(b":")
-        if sep and name.strip().lower() == b"authorization":
-            return hmac.compare_digest(value.strip(), EXPECTED)
-    return False
+        if sep and name.strip().lower() == wanted:
+            return value.strip()
+    return b""
+
+
+def end_browser():
+    try:
+        os.kill(BROWSER_PID, signal.SIGKILL)
+        time.sleep(0.2)
+    except ProcessLookupError:
+        pass
 
 
 class Handler(socketserver.BaseRequestHandler):
@@ -104,12 +116,20 @@ class Handler(socketserver.BaseRequestHandler):
         head = read_headers(self.request)
         if not head:
             return
-        if not authorized(head):
+        if not hmac.compare_digest(header(head, b"authorization"), EXPECTED):
             self.request.sendall(b"HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
             return
         upstream = socket.create_connection(("127.0.0.1", UPSTREAM_PORT), timeout=5)
         upstream.sendall(head)
-        pump(self.request, upstream)
+        if not header(head, b"upgrade"):
+            # The client would send its next request on this connection, where nobody reads the headers.
+            answer = read_headers(upstream)
+            self.request.sendall(answer.replace(b"\r\n", b"\r\nConnection: close\r\n", 1))
+            pump(self.request, upstream)
+        elif header(head, b"x-loopzero-lifeline"):
+            pump(self.request, upstream, end_browser)
+        else:
+            pump(self.request, upstream)
 
 
 with Server(("0.0.0.0", LISTEN_PORT), Handler) as server:
@@ -283,7 +303,7 @@ export const SANDBOX_BROWSER_DOCKERFILE = [
   `trap 'python3 /usr/local/bin/loopzero-close-browser 9223 || kill -TERM "$browser" || true; wait "$browser" || true; exit 0' TERM`,
   'for _ in $(seq 600); do [ -s /run/observer/passwd ] && [ -s /run/observer/cdp-token ] && break; sleep 0.1; done',
   "[ -s /run/observer/passwd ] && [ -s /run/observer/cdp-token ] || { echo 'loopzero-observer: no VNC password or CDP token under /run/observer' >&2; exit 1; }",
-  `python3 /usr/local/bin/loopzero-cdp-relay ${String(SANDBOX_BROWSER_CDP_PORT)} 9223 &`,
+  `python3 /usr/local/bin/loopzero-cdp-relay ${String(SANDBOX_BROWSER_CDP_PORT)} 9223 "$browser" &`,
   'view=()',
   '[ "${LOOPZERO_OBSERVER_VIEW_ONLY:-1}" = 1 ] && view=(-viewonly)',
   'x11vnc -display :1 -rfbport 5900 -localhost -shared -forever -quiet -passwdfile rm:/run/observer/passwd "${view[@]}" &',

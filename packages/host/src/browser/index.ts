@@ -16,6 +16,15 @@ export type {
 } from './browser-input.js'
 export { listBrowserTabs } from './cdp-session.js'
 export type { BrowserTab } from './cdp-session.js'
+export { mayChangeSomething, startBrowserGate } from './request-gate.js'
+export type {
+  BlockedLiveConnection,
+  BrowserGate,
+  BrowserGateOptions,
+  BrowserRequest,
+  HeldBrowserRequest,
+  SentRequest,
+} from './request-gate.js'
 export { startBrowserScreencast } from './screencast.js'
 export type {
   BrowserScreencast,

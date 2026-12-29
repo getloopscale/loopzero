@@ -513,4 +513,27 @@ for await (const { data, metadata } of cast) show(data, metadata) // JPEG bytes
 
 From another handler, `await cast.input({ type: 'mouse', action: 'down', x, y })` replays an event in the tab. `x` and `y` are in the space of `metadata.deviceWidth` by `metadata.deviceHeight`, not of the picture, which may be scaled down. Without `control` the viewer can only watch. Chromium sends a picture when the page changes, and waits for yours to be used before it sends more. `listBrowserTabs(connection)` gives the `targetId` of each tab. Authenticate whoever you send the pictures to: they see what the agent sees.
 
+### Holding what a page sends
+
+`startBrowserGate(connection, options)` keeps the requests that may change something on a server in the browser until your code lets them go. It works below the page, so an agent that clicks a button, submits a form or runs its own JavaScript meets the same gate:
+
+```ts
+import { startBrowserGate } from 'loopzero-host/browser'
+
+const gate = await startBrowserGate(connection, {
+  onRequest: async (request) => {
+    // { method: 'POST', url: 'https://shop.example/orders', body: 'item=3', pageUrl, ... }
+    if (await askTheOwner(request)) await request.send()
+    else await request.drop()
+  },
+  liveHosts: ['chat.example.com'],
+})
+```
+
+- Held by default: every method other than `GET`, `HEAD` and `OPTIONS`, and a `GET` whose address names an action, such as `/items/3/delete`. `holds` replaces that rule.
+- `send()` lets a request go once and resolves to `{ sent, status }`; `sent` is `false` when the page had given it up.
+- What goes over a WebSocket cannot be held, so a page gets one only to a host in `liveHosts`. WebTransport and WebRTC are taken out of the pages.
+- When the process that holds the gate dies, Chromium sends what was waiting. Use a browser that ends with it: `startSandboxBrowserObserver` in `loopzero-agents` gives `cdp.lifelineHeaders` for that.
+- An agent that can run programs next to the browser goes around the gate.
+
 It needs a Chromium headless shell (`npx playwright-core install chromium-headless-shell`). This is Playwright's output-directory control plus a proxy, not an operating-system sandbox: tools such as `browser_evaluate` still run page-side JavaScript and the browser reaches the network.

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/browser`: `startBrowserGate` holds what the pages of a browser send until your code lets it go, whoever drives the browser.
+- `loopzero-agents/sandbox-backends`: `cdp.lifelineHeaders` ends the sandbox browser with the process that holds its requests, and `prepareSandboxBrowserImage` fetches the image ahead of the first start.
 - `loopzero-board`: a phase can do its work in code with a `handler`, where no model or judge is needed.
 - `loopzero-board`: the `options` of a phase's runner can be a function of the work.
 - `loopzero-board`: `engine.resume()` goes on with the work a restart interrupted, and a card carries `details` of the app.

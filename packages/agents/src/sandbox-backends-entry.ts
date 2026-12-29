@@ -187,7 +187,10 @@ export type {
 
 // A person watching a sandboxed browser live: one container with Chromium, Xvfb, x11vnc and noVNC,
 // published on loopback only, behind a gateway whose URLs open one view-only connection each.
-export { startSandboxBrowserObserver } from './sandbox-backends/browser-observer.js'
+export {
+  prepareSandboxBrowserImage,
+  startSandboxBrowserObserver,
+} from './sandbox-backends/browser-observer.js'
 export {
   SANDBOX_BROWSER_BASE_IMAGE,
   SANDBOX_BROWSER_CDP_PORT,
