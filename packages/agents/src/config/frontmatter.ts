@@ -76,7 +76,19 @@ export function frontmatterValue(frontmatter: readonly string[], key: string): s
     // Strip matching quotes only — an unbalanced quote is more likely part of the value than a
     // delimiter, and eating it would silently change what the user wrote.
     const unquoted = /^(["'])(.*)\1$/.exec(value)
-    return unquoted?.[2] ?? value
+    if (unquoted === null) return value
+    const [, quote, text = ''] = unquoted
+    return quote === "'" ? text.replaceAll("''", "'") : unescaped(text)
   }
   return undefined
+}
+
+/** The text between double quotes, which JSON and YAML escape the same way for all we write. */
+function unescaped(text: string): string {
+  try {
+    return String(JSON.parse(`"${text}"`))
+  } catch {
+    // Written by hand, with a quote or a backslash nobody escaped.
+    return text
+  }
 }

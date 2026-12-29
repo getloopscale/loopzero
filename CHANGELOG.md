@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-agents`: the description of a skill, an output style or a custom command keeps its quotes and backslashes when its frontmatter escapes them.
 - `loopzero-connect`: connecting an account works when the app's session cookie is `SameSite=Strict`.
 - `loopzero-agents`: a turn of an agent with approvals ends once its conversation is written, so a process that stops right after it no longer loses the turn.
 - `create-loopzero`: a conversation of `--preset=bot` no longer shows the owner's message twice, or the raw data of a tool, while the bot answers.
