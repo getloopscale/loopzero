@@ -1,5 +1,12 @@
 # loopzero-agents
 
+## 0.21.2
+
+### Patch Changes
+
+- cae80fb: The model sees the skills an agent is given as objects (`Skill.create`). They were left out of the list in its prompt, because the SDK hides every skill that `enabled` does not name.
+- 4b884ca: The description of a skill, an output style or a custom command keeps its quotes and backslashes when its frontmatter escapes them. `"the \"house\" style"` was read with the backslashes.
+
 ## 0.21.1
 
 ### Patch Changes
