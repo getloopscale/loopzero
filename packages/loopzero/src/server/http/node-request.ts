@@ -44,6 +44,28 @@ function nodeHeadersToWeb(req: IncomingMessage): Headers {
 }
 
 /**
+ * `Readable.toWeb` pauses the Node stream and installs a data listener. Defer both until a
+ * consumer reads or cancels the body. A zero high-water mark keeps the wrapper itself from
+ * pulling while middleware only inspects the request and the route still needs the Node stream.
+ */
+function lazyRequestBody(req: IncomingMessage): ReadableStream<Uint8Array> {
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  const getReader = () =>
+    (reader ??= (Readable.toWeb(req) as ReadableStream<Uint8Array>).getReader())
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        const { done, value } = await getReader().read()
+        if (done) controller.close()
+        else controller.enqueue(value)
+      },
+      cancel: (reason: unknown) => getReader().cancel(reason),
+    },
+    { highWaterMark: 0 },
+  )
+}
+
+/**
  * Build a Web `Request` from a Node `IncomingMessage`, body included. The Web
  * Request spec requires an absolute URL; we synthesize one from the Host header
  * (fallback `localhost` for test doubles).
@@ -63,13 +85,10 @@ export function incomingMessageToWebRequest(req: IncomingMessage): Request {
     return new Request(url, { method, headers })
   }
 
-  // Drain Node's Readable into a Web ReadableStream. `Readable.toWeb` is
-  // available in Node 18+ (loopzero's engines.node floor is 22+, so safe).
-  const webStream = Readable.toWeb(req) as ReadableStream
   return new Request(url, {
     method,
     headers,
-    body: webStream,
+    body: lazyRequestBody(req),
     // EC-2: Node 18+ requires `duplex: 'half'` when body is a stream.
     // The `RequestInit` type omits it (Web spec gap); cast accordingly.
     ...({ duplex: 'half' } as { duplex: 'half' }),
@@ -79,18 +98,9 @@ export function incomingMessageToWebRequest(req: IncomingMessage): Request {
 /**
  * A Node request that has NOT been converted yet — method now, body only if someone claims it.
  *
- * loopzero#400. `incomingMessageToWebRequest` drains the Node stream, and a stream drains once. A
- * dispatcher that converts in order to decide whether it owns a path has already spent the body on
- * every path it does not own: the next branch attaches to a readable that has already ended, waits
- * for an `'end'` that cannot fire twice, and the request hangs with no status at all.
- *
- * The fix is an ordering one, so the type encodes the ordering: a router reads `method` (free) and
- * calls `toRequest()` only after it has decided the request is its own. Passing the source instead
- * of a `Request` is what makes "did you convert before deciding?" answerable by reading a signature.
- *
- * `toRequest()` memoizes, because a second conversion of the same `IncomingMessage` yields a
- * Request whose body is an empty closed stream — a silent truncation, which is worse than the hang
- * it would replace.
+ * A router can check `method` before claiming a path (#400). Converting the request no longer
+ * drains its body (#213), but reading it still does. Memoize the Request so all callers share
+ * its single-use body and the same `bodyUsed` state.
  */
 export interface WebRequestSource {
   /** Uppercase HTTP method. Available without touching the body. */

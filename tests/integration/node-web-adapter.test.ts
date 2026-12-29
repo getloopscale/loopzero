@@ -13,11 +13,14 @@
  * that header. Passing `csrfMode: 'off'` would prove the bridge works on a
  * path an application does not use.
  */
-import { createServer, type Server } from 'node:http'
+import { createServer, IncomingMessage, type Server } from 'node:http'
+import { Socket } from 'node:net'
+import { setImmediate } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import { defineRoute } from '../../packages/loopzero/src/server/define/define-route.js'
+import { incomingMessageToWebRequest } from '../../packages/loopzero/src/server/http/node-request.js'
 import { executeWebRequestFromNode } from '../../packages/loopzero/src/server/http/node-web-adapter.js'
 
 const echoRoutes = {
@@ -163,7 +166,32 @@ describe('executeWebRequestFromNode — IncomingMessage ↔ Web Request bridge (
 })
 
 describe('incomingMessageToWebRequest unit conversions (T5a.2 Phase G slice 5/N)', () => {
-  // Unit-level coverage of the conversion helpers (not via real socket).
+  it('does not pull bytes before the first read and still forwards cancellation', async () => {
+    const req = new IncomingMessage(new Socket())
+    req.method = 'POST'
+    const chunk = Buffer.from('partial')
+    req.push(chunk)
+    const request = incomingMessageToWebRequest(req)
+
+    await setImmediate()
+    const buffered = req.readableLength
+    await request.body?.cancel()
+
+    expect(req.destroyed).toBe(true)
+    expect(buffered).toBe(chunk.length)
+  })
+
+  it('propagates a Node stream error to a pending Web body read', async () => {
+    const req = new IncomingMessage(new Socket())
+    req.method = 'POST'
+    const pending = incomingMessageToWebRequest(req).text()
+    await setImmediate()
+    const error = new Error('request failed')
+    req.destroy(error)
+
+    await expect(pending).rejects.toBe(error)
+  })
+
   it('preserves query string in the Web Request URL', async () => {
     const response = await fetch(`${baseUrl}/echo?foo=bar&q=1`, { method: 'GET' })
     expect(response.status).toBe(200)

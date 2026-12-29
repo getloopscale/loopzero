@@ -34,10 +34,13 @@ import { pathToFileURL } from 'node:url'
 
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { executeRoute } from '../../packages/loopzero/src/server/http/execute.js'
 import {
   runMiddlewareAndContext,
   _resetMiddlewareCacheForTests,
 } from '../../packages/loopzero/src/server/http/middleware-runner.js'
+import { compilePattern } from '../../packages/loopzero/src/server/scan/match.js'
+import { nodeRequest } from '../helpers/node-http-stubs.js'
 
 /**
  * Fixtures live UNDER the repository root, not in `os.tmpdir()`, and that is load-bearing: the
@@ -112,6 +115,72 @@ afterAll(() => {
 })
 
 describe('the builder from the README runs in server/middleware/', () => {
+  it('leaves the POST body for the route when middleware only checks the method (#213)', async () => {
+    writeMiddleware(
+      'plans-redirect.ts',
+      `import { middleware } from '../../../../packages/loopzero/src/server/define/index.js'
+       export default middleware().handle((request, context) => {
+         context.method = request.method
+       }).build()`,
+    )
+    // Let the stream flow for a turn, as an async session lookup would. Without this the
+    // parser can attach in time to race the Web Request for the same chunks.
+    writeFileSync(
+      join(serverDir, 'context.ts'),
+      `export async function createContext() {
+         await new Promise(resolve => setImmediate(resolve))
+         return { ready: true }
+       }`,
+    )
+    const filePath = join(serverDir, 'probe.ts')
+    writeFileSync(
+      filePath,
+      `import { route } from '../../../packages/loopzero/src/server/define/index.js'
+       import { z } from 'zod'
+       export const POST = route().policy('public').body(z.object({ note: z.string() }))
+         .handler(({ body, ctx }) => ({ body, method: ctx.method, ready: ctx.ready })).build()`,
+    )
+    const routePath = '/api/probe'
+    const req = nodeRequest({
+      url: routePath,
+      headers: { 'x-loopzero-action': '1' },
+      body: JSON.stringify({ note: 'probe' }),
+    })
+    const { res, written } = nodePair()
+
+    await executeRoute({
+      route: { filePath, routePath, ...compilePattern(routePath) },
+      method: 'POST',
+      params: {},
+      req,
+      res,
+      loadModule,
+      serverDir,
+    })
+
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(written.join(''))).toEqual({
+      body: { note: 'probe' },
+      method: 'POST',
+      ready: true,
+    })
+  })
+
+  it('lets middleware read and answer a DELETE with a body', async () => {
+    writeMiddleware(
+      'echo.ts',
+      `import { middleware } from '../../../../packages/loopzero/src/server/define/index.js'
+       export default middleware().handle(async request => Response.json(await request.json())).build()`,
+    )
+    const req = nodeRequest({ method: 'DELETE', url: '/api/probe', body: '{"id":7}' })
+    const { res, written } = nodePair()
+
+    const result = await runMiddlewareAndContext(req, res, loadModule, serverDir)
+
+    expect(result.aborted).toBe(true)
+    expect(JSON.parse(written.join(''))).toEqual({ id: 7 })
+  })
+
   it('test_a_builder_authored_middleware_reads_the_request_as_a_web_Request', async () => {
     writeMiddleware(
       '01-auth.ts',
