@@ -494,7 +494,8 @@ import { browserMcpServer, createSharedBrowser } from 'loopzero-host/browser'
 // A fresh headless Chromium per session.
 const isolated = browserMcpServer({ mode: 'isolated', outputDir: '/var/app/browser-out' })
 
-// One persistent Chromium shared by many sessions; each session works in a tab of its own.
+// One persistent Chromium shared by many sessions; each session works in a tab of its own, or with
+// `tab: 'last'` goes on in the tab opened last.
 const shared = createSharedBrowser('/var/app/browser-profile')
 const cdpEndpoint = await shared.start()
 const attached = browserMcpServer({ mode: 'shared', cdpEndpoint })

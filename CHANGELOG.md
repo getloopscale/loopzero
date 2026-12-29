@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `loopzero-host/browser`: `startBrowserGate` holds what the pages of a browser send until your code lets it go, whoever drives the browser.
+- `loopzero-host/browser`: `browserMcpServer` in shared mode takes `tab: 'last'`, for an agent that comes back to the tab it left.
 - `loopzero-agents/sandbox-backends`: `cdp.lifelineHeaders` ends the sandbox browser with the process that holds its requests, and `prepareSandboxBrowserImage` fetches the image ahead of the first start.
 - `loopzero-board`: a phase can do its work in code with a `handler`, where no model or judge is needed.
 - `loopzero-board`: the `options` of a phase's runner can be a function of the work.
@@ -43,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-agents`: a turn of an agent with approvals ends once its conversation is written, so a process that stops right after it no longer loses the turn.
 - `create-loopzero`: a conversation of `--preset=bot` no longer shows the owner's message twice, or the raw data of a tool, while the bot answers.
 - `loopzero-agents`: `startSandboxBrowserObserver` reports a container that ends while starting at once, with what it wrote. It used to wait for its full timeout and say the screen did not answer.
 - `loopzero`: a tab opened before a deploy opens the next page on the new build, where it showed the error screen until a manual reload. (#217)

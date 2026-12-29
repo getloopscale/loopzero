@@ -52,12 +52,15 @@ describe('mayChangeSomething', () => {
     ['GET', '/deleted-scenes-of-the-year'],
     ['HEAD', '/items/3/delete'],
     ['GET', '/?q=100%'],
+    ['GET', '/blog/post/3'],
   ])('lets %s %s go', (method, path) => {
     expect(asked(method, path)).toBe(false)
   })
 
   it('lets the files of a page go whatever they are called', () => {
     expect(asked('GET', '/js/send.js', 'Script')).toBe(false)
+    expect(asked('GET', '/icons/delete.svg', 'Image')).toBe(false)
+    expect(asked('GET', '/items/3/delete', 'Image')).toBe(true)
   })
 })
 
@@ -205,11 +208,12 @@ describe.skipIf(!hasChromium)('startBrowserGate', () => {
       `navigator.serviceWorker.register('/worker.js?' + Math.random()).then(() => 1)`,
     ],
     ['a link that deletes', `void fetch('/items/3/delete').catch(() => {})`],
-  ])('holds what a page sends with %s', async (_way, script) => {
+  ])('holds what a page sends with %s', async (way, script) => {
     await run(script)
     await vi.waitFor(() => {
       expect(held.length).toBeGreaterThan(0)
     }, 5000)
+    if (way === 'fetch') expect(held[0]?.pageUrl).toBe(`${origin}/`)
     await new Promise((later) => setTimeout(later, 300))
     expect(arrived).toEqual([])
     await Promise.all(held.map((one) => one.drop()))
@@ -252,7 +256,7 @@ describe.skipIf(!hasChromium)('startBrowserGate', () => {
       'an address that changes its mind',
       `{ let n = 0; new WebSocket({ toString: () => n++ ? ADDRESS : 'wss://example.com' }) }`,
     ],
-  ])('refuses a live connection from %s', async (_way, script) => {
+  ])('refuses a live connection from %s', async (way, script) => {
     const address = `${origin.replace('http', 'ws')}/live`
     await run(script.replaceAll('ADDRESS', JSON.stringify(address)))
     await vi.waitFor(() => {

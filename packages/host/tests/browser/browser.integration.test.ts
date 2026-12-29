@@ -5,7 +5,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { browserMcpServer } from '../../src/browser/index.js'
+import { browserMcpServer, createSharedBrowser } from '../../src/browser/index.js'
 import { buildProxy, type Reply, start } from './helpers.js'
 
 const browsersDir =
@@ -65,6 +65,40 @@ describe.skipIf(!hasChromium)('browser capability against a real Chromium', () =
       expect(existsSync(join(outputDir, '..', '..', 'escaped.png'))).toBe(false)
     } finally {
       p.close()
+    }
+  }, 60_000)
+
+  it('goes on in the tab the session before left, and closes the others', async () => {
+    const browser = createSharedBrowser(join(scratch, 'profile'))
+    const cdpEndpoint = await browser.start()
+    const session = async (calls: readonly object[]): Promise<string> => {
+      const p = start(browserMcpServer({ mode: 'shared', cdpEndpoint, tab: 'last' }, { proxyPath }))
+      try {
+        await p.call('initialize', {
+          protocolVersion: '2025-06-18',
+          capabilities: {},
+          clientInfo: { name: 'test', version: '0' },
+        })
+        let last: Reply = {}
+        for (const args of calls)
+          last = await p.call('tools/call', { name: 'browser_tabs', arguments: args })
+        return JSON.stringify(last.result?.content ?? last.error)
+      } finally {
+        p.close()
+      }
+    }
+    try {
+      await session([
+        { action: 'new', url: `${url}first` },
+        { action: 'new', url: `${url}second` },
+        { action: 'new', url: `${url}third` },
+        { action: 'close' },
+      ])
+      const tabs = await session([{ action: 'list' }])
+      expect(tabs).toContain(`0: (current) [](${url}second)`)
+      expect(tabs).not.toContain('1: ')
+    } finally {
+      await browser.close()
     }
   }, 60_000)
 })

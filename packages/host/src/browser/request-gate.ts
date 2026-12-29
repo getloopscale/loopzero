@@ -71,11 +71,14 @@ export interface BrowserGate {
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 const ACTIONS = new Set(
-  'delete remove destroy erase publish post send submit buy purchase order checkout pay payment donate subscribe unsubscribe confirm approve accept transfer cancel deactivate revoke'.split(
+  'delete remove destroy erase publish send submit buy purchase pay donate subscribe unsubscribe confirm approve accept transfer cancel deactivate revoke'.split(
     ' ',
   ),
 )
 const STATIC_TYPES = new Set(['Stylesheet', 'Script', 'Font', 'Media', 'Manifest', 'TextTrack'])
+
+/** An icon is often named after what its button does. */
+const PICTURE = /\.(?:avif|gif|ico|jpe?g|png|svg|webp)$/i
 
 /**
  * Whether a request may do more than read: any method that is not `GET`, `HEAD` or `OPTIONS`, and a
@@ -85,6 +88,7 @@ export function mayChangeSomething({ method, url, resourceType }: BrowserRequest
   if (!SAFE_METHODS.has(method.toUpperCase())) return true
   if (method.toUpperCase() !== 'GET' || STATIC_TYPES.has(resourceType)) return false
   const { pathname, search } = new URL(url)
+  if (resourceType === 'Image' && PICTURE.test(pathname)) return false
   let address = pathname + search
   try {
     address = decodeURIComponent(address)
@@ -207,6 +211,8 @@ class RequestGate {
   }
 
   async start(): Promise<void> {
+    // Without it, the address of a page stays the one it had when it opened.
+    await this.browser.send('Target.setDiscoverTargets', { discover: true })
     await this.watchTargetsOf(undefined)
   }
 

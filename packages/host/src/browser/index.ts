@@ -79,6 +79,11 @@ export interface SharedBrowserOptions extends BrowserMcpServerBase {
   readonly cdpEndpoint: string
   /** Headers to send with the CDP connection, such as an authenticated relay's `Authorization` (`connect().headers`). */
   readonly cdpHeaders?: Readonly<Record<string, string>>
+  /**
+   * `own` (default): a new tab for each session. `last`: go on in the tab that was opened last and close
+   * the others, for a browser with one session at a time, whose agent comes back to where it was.
+   */
+  readonly tab?: 'own' | 'last'
 }
 
 export type BrowserMcpServerOptions = IsolatedBrowserOptions | SharedBrowserOptions
@@ -173,6 +178,8 @@ export function browserMcpServer(
   const serverArgs =
     options.mode === 'shared' ? ['--cdp-endpoint', options.cdpEndpoint] : isolatedArgs(options)
   if (options.mode === 'isolated') proxyArgs.push('--playwright-config', ISOLATED_PLAYWRIGHT_CONFIG)
+  if (options.mode === 'shared' && options.tab === 'last')
+    proxyArgs.push('--last-tab-of', options.cdpEndpoint)
   const cdpHeaders = options.mode === 'shared' ? options.cdpHeaders : undefined
   return {
     type: 'stdio',
