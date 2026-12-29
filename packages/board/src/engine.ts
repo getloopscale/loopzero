@@ -150,15 +150,18 @@ export function createBoardEngine<Key extends string>(
     card: Card,
     signal: AbortSignal | undefined,
   ): Promise<CardResult | undefined> => {
-    const agent = await runner.agent({
+    const work = {
       card,
       instructions: runner.instructions,
       tools: board.phase(card.phase).tools ?? [],
       sessionId: `board-${card.id}-${String(card.attempt)}`,
       signal,
-    })
+    }
+    const agent = await runner.agent(work)
+    const options =
+      typeof runner.options === 'function' ? await runner.options(work) : runner.options
     const goal = promptOf(runner.goal, card)
-    const turns = new GoalRunner(cancellable(agent)).run(goal, { ...runner.options, signal })
+    const turns = new GoalRunner(cancellable(agent)).run(goal, { ...options, signal })
     let reason = ''
     let next = await turns.next()
     while (!next.done) {

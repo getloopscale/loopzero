@@ -143,6 +143,30 @@ describe('working on a card', () => {
     expect(seen[0]?.prompts[0]).toContain('On iOS')
   })
 
+  it('asks for the options of the work when it starts', async () => {
+    let maxTurns = 1
+    const board = defineBoard({
+      phases: [
+        {
+          key: 'build',
+          runner: {
+            ...runner(answering(['not yet', 'all done'])),
+            options: ({ card }) =>
+              Promise.resolve({ ...judgeOptions, maxTurns, subgoals: [card.title] }),
+          },
+        },
+      ],
+    })
+    const engine = createBoardEngine({ board, store: createInMemoryBoardStore() })
+    const { card } = await engine.addCard({ title: 'x', phase: 'build' })
+
+    await engine.start(card.id)
+    expect((await settled(engine, card.id))?.state).toBe('stopped')
+    maxTurns = 2
+    await engine.start(card.id)
+    expect((await settled(engine, card.id))?.state).toBe('done')
+  })
+
   it('sends a blocked card where the phase says, and keeps one that failed for a person', async () => {
     const blocked = delivery(answering(['I am stuck']))
     const first = await blocked.addCard({ title: 'x', phase: 'build' })

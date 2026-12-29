@@ -5,6 +5,7 @@ export {
   defineBoard,
   type Outcome,
   type Phase,
+  type PhaseOptions,
   type PhaseRunner,
   type PhaseWork,
 } from './board.js'

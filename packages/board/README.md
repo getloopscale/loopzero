@@ -47,7 +47,8 @@ export const engine = createBoardEngine({ board, store: createPostgresBoardStore
 
 The agent of a phase is asked again until a judge model finds the `goal` reached, finds it impossible, or a
 limit in `options` runs out. `outcomes` says where the card goes then: `completed`, `blocked`, `failed` or
-`budget_limited`. Without an entry it stays for a person, and `card.results` says how the work ended.
+`budget_limited`. `options` can be a function of the work, asked each time it starts, for a judge model or a limit
+that changes while the app runs. Without an entry it stays for a person, and `card.results` says how the work ended.
 
 Phases that send a card back to each other would go on, and cost, for as long as they disagree. After
 `maxAutomaticMoves` (10) in a row the card stops until a person moves it.

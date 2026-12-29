@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-board`: the `options` of a phase's runner can be a function of the work.
 - `loopzero-board`: `engine.resume()` goes on with the work a restart interrupted, and a card carries `details` of the app.
 - `loopzero-agent-store`: versions carry `details` of the app, `store.remove` forgets an agent, and `models: 'any'` accepts every model.
 - `loopzero-agent-store`, `loopzero-board`, `loopzero-connect`, `loopzero-team`: a `/sqlite` entry with a store in one file, for an app on one server.

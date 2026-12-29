@@ -18,14 +18,18 @@ export interface PhaseWork<Tool = unknown> {
   readonly signal?: AbortSignal
 }
 
+export type PhaseOptions = Omit<GoalOptions, 'signal'>
+
 export interface PhaseRunner<Tool = unknown> {
   /** Make the agent, with the instructions and the tools of the phase. An SDK `Agent` is one. */
   readonly agent: (work: PhaseWork<Tool>) => GoalLoopAgent | Promise<GoalLoopAgent>
   readonly instructions: string
   /** What has to be true for the work to be done. A judge model compares each answer with it. */
   readonly goal: string
-  /** Turns, tokens and the judge's model. */
-  readonly options?: Omit<GoalOptions, 'signal'>
+  /** Turns, tokens and the judge's model. A function is asked each time the work starts. */
+  readonly options?:
+    | PhaseOptions
+    | ((work: PhaseWork<Tool>) => PhaseOptions | Promise<PhaseOptions>)
 }
 
 export interface Phase<Key extends string = string, Tool = unknown> {
