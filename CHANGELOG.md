@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-connect`: `mcpProvider` connects an account at a remote MCP server from its address alone, and `githubAppForm` with `createGitHubApp` creates the GitHub App of an installation with one click.
 - `loopzero-host/browser`: `startBrowserGate` holds what the pages of a browser send until your code lets it go, whoever drives the browser.
 - `loopzero-host/browser`: `browserMcpServer` in shared mode takes `tab: 'last'`, for an agent that comes back to the tab it left.
 - `loopzero-agents/sandbox-backends`: `cdp.lifelineHeaders` ends the sandbox browser with the process that holds its requests, and `prepareSandboxBrowserImage` fetches the image ahead of the first start.
@@ -44,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-connect`: connecting an account works when the app's session cookie is `SameSite=Strict`.
 - `loopzero-agents`: a turn of an agent with approvals ends once its conversation is written, so a process that stops right after it no longer loses the turn.
 - `create-loopzero`: a conversation of `--preset=bot` no longer shows the owner's message twice, or the raw data of a tool, while the bot answers.
 - `loopzero-agents`: `startSandboxBrowserObserver` reports a container that ends while starting at once, with what it wrote. It used to wait for its full timeout and say the screen did not answer.

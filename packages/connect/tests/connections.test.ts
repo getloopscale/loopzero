@@ -112,6 +112,27 @@ describe('connecting an account', () => {
     expect((await visit('/connect/mail/callback?code=code-ana', 'ana')).status).toBe(400)
   })
 
+  it('takes the user back from the provider when the session cookie is SameSite=Strict', async () => {
+    const { connections, stub, visit } = setup()
+    // A browser leaves a strict cookie out of a visit that another site started.
+    const handle = createConnectHandler(connections, {
+      userId: (request) => (request.headers.get('sec-fetch-site') === 'same-origin' ? 'ana' : null),
+    })
+    const from = async (site: string, link: string) =>
+      await handle(new Request(link, { headers: { 'sec-fetch-site': site } }))
+    const { location } = await visit('/connect/mail/start', 'ana')
+    const link = `${stub.consent(location, 'ana')}&note=%22%3Cb%3E`
+
+    const page = await from('cross-site', link)
+    expect(page.status).toBe(200)
+    expect(page.headers.get('content-type')).toContain('text/html')
+    const next = /url=([^"]+)"/.exec(await page.text())?.[1]?.replaceAll('&amp;', '&') ?? ''
+    expect(new URL(next, link).href).toBe(link)
+
+    expect((await from('same-origin', link)).headers.get('location')).toBe(`${app}/?connected=mail`)
+    expect((await from('none', link)).status).toBe(401)
+  })
+
   it('returns to this app and to nowhere else', async () => {
     const { visit, stub } = setup()
     for (const target of [

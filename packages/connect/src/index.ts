@@ -8,7 +8,9 @@ export {
   defineConnections,
 } from './connections.js'
 export { ConnectionProviderError, ConnectionRequiredError } from './errors.js'
+export { createGitHubApp, githubAppForm, type GitHubAppOptions } from './github-app.js'
 export { type ConnectHandlerOptions, createConnectHandler } from './handler.js'
+export { mcpProvider } from './mcp.js'
 export { oauthProvider, type OAuthProviderOptions } from './oauth.js'
 export type {
   ConnectionCredentials,
@@ -17,6 +19,7 @@ export type {
   ConnectionServer,
   ConnectionStart,
 } from './provider.js'
+export type { McpClient, McpProviderOptions } from './sign-in.js'
 export {
   type ConnectionAttempt,
   type ConnectionStore,

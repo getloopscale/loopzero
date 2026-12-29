@@ -21,6 +21,35 @@ const redirect = (location: string): Response =>
     headers: { location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
   })
 
+const nobody = () => refuse(401, 'UNAUTHORIZED', 'Sign in to connect an account.')
+
+/** Another site sent the browser here. */
+const isArriving = ({ method, headers }: Request): boolean =>
+  method === 'GET' && headers.get('sec-fetch-site') === 'cross-site'
+
+/**
+ * A page of this app that opens the same address. The browser arrives from the provider's site without a
+ * `SameSite=Strict` session cookie, and sends it on this second visit, which starts here.
+ */
+function openFromHere({ pathname, search }: URL): Response {
+  const target = `${pathname}${search}`.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  const html = `<!doctype html><title>Connecting</title><meta http-equiv="refresh" content="0;url=${target}">`
+  const headers = {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-security-policy': "default-src 'none'",
+    'referrer-policy': 'no-referrer',
+  }
+  return new Response(html, { headers })
+}
+
+/** The provider and the step in an address of the handler, or `undefined` for another address. */
+function routeOf(pathname: string, basePath: string) {
+  const path = pathname.startsWith(`${basePath}/`) ? pathname.slice(basePath.length) : ''
+  const [, provider = '', step] = /^\/([^/]+)\/(start|callback)$/.exec(path) ?? []
+  return provider === '' ? undefined : { provider, step }
+}
+
 /** An address of this app, whole, so that it cannot be read as another host. */
 function inside(origin: string, returnTo: string): string {
   const url = URL.canParse(returnTo, origin) ? new URL(returnTo, origin) : undefined
@@ -48,20 +77,19 @@ export function createConnectHandler(
   return async (request) => {
     const url = new URL(request.url)
     const origin = options.origin ? new URL(options.origin).origin : url.origin
-    const path = url.pathname.startsWith(`${basePath}/`) ? url.pathname.slice(basePath.length) : ''
-    const route = /^\/([^/]+)\/(start|callback)$/.exec(path)
-    const provider = route?.[1] ?? ''
+    const route = routeOf(url.pathname, basePath)
     const userId = await options.userId(request)
-    if (userId === null || userId === '') {
-      return refuse(401, 'UNAUTHORIZED', 'Sign in to connect an account.')
+    if (!userId) {
+      return route && isArriving(request) ? openFromHere(url) : nobody()
     }
-    const known = (await connections.list(userId)).some((one) => one.provider === provider)
-    if (request.method !== 'GET' || route === null || !known) {
+    const known = (await connections.list(userId)).some((one) => one.provider === route?.provider)
+    if (request.method !== 'GET' || route === undefined || !known) {
       return refuse(404, 'NOT_FOUND', 'No such provider or route.')
     }
+    const { provider, step } = route
     const redirectUri = `${origin}${basePath}/${provider}/callback`
 
-    if (route[2] === 'start') {
+    if (step === 'start') {
       const returnTo = inside(origin, url.searchParams.get('returnTo') ?? '/')
       try {
         return redirect(await connections.start({ userId, provider, redirectUri, returnTo }))

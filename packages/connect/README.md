@@ -31,6 +31,30 @@ export const connections = defineConnections({
 })
 ```
 
+For a remote MCP server that says where to sign in, its address is enough. `mcpProvider` reads the server's
+sign-in and registers your app there:
+
+```ts
+linear: mcpProvider({ url: 'https://mcp.linear.app/mcp', clientName: 'My app' }),
+```
+
+GitHub and Google do not register apps by themselves (seen on 2026-12-29). Without `client`, connecting one
+of them comes back with `connect_error=client_required`:
+
+```ts
+gmail: mcpProvider({
+  url: 'https://gmailmcp.googleapis.com/mcp/v1',
+  clientName: 'My app',
+  client: { id: process.env.GOOGLE_CLIENT_ID!, secret: process.env.GOOGLE_CLIENT_SECRET! },
+  scopes: ['https://www.googleapis.com/auth/gmail.modify'],
+  authorizationParams: { access_type: 'offline', prompt: 'consent' },
+}),
+```
+
+An app that people install on their own server can have each of them create its GitHub App with one click.
+`githubAppForm` gives the form your page sends to GitHub, and `createGitHubApp(code)` exchanges what GitHub
+returns with for the `client`, and for the address where the person chooses the repositories.
+
 ## Add the routes
 
 ```ts

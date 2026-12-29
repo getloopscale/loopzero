@@ -31,7 +31,10 @@ export interface ConnectionFinish extends Omit<ConnectionStart, 'state'> {
   readonly pending: ConnectionCredentials
 }
 
-/** A service users connect an account of. {@link oauthProvider} and {@link composioToolkit} make them. */
+/**
+ * A service users connect an account of. {@link mcpProvider}, {@link oauthProvider} and
+ * {@link composioToolkit} make them.
+ */
 export interface ConnectionProvider {
   /** The page to send the user to, and what `finish` will need. */
   start(start: ConnectionStart): Promise<{ url: string; pending: ConnectionCredentials }>
@@ -45,10 +48,12 @@ export interface ConnectionProvider {
 
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]'])
 
+export const isLocal = (url: string): boolean => LOCAL.has(new URL(url).hostname)
+
 /** Credentials travel to this address, so it is HTTPS unless it is this computer. */
 export function secureUrl(value: string, field: string): string {
   const url = new URL(value)
-  if (url.protocol !== 'https:' && !LOCAL.has(url.hostname)) {
+  if (url.protocol !== 'https:' && !isLocal(value)) {
     throw new TypeError(`${field} must be an https URL, got "${value}"`)
   }
   return value
