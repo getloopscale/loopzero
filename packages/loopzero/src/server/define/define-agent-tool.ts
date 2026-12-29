@@ -67,6 +67,12 @@ export interface CustomTool {
    * to catch #119 `ctx.threadId` drift). See `tests/type/custom-tool-mirror.test-d.ts`.
    */
   handler: (input: Record<string, unknown>, ctx?: ToolHandlerContext) => string | Promise<string>
+  /**
+   * `true` when a second run with the same input does no more than the first. A turn whose process
+   * stopped while the tool ran then runs it again, where any other tool answers the model that it was
+   * interrupted (`loopzero-sdk` `CustomTool.idempotent`).
+   */
+  idempotent?: boolean
   /** M18 — optional per-target formatters for the app's UI/transcript (ignored by the SDK wire). */
   transform?: ToolTransform
 }
@@ -119,6 +125,8 @@ export interface DefineAgentToolSpec<T extends z.ZodType, R = string> {
    * type never said it, only the first live tool call did.
    */
   toModelOutput?: (result: R) => string
+  /** See {@link CustomTool.idempotent}. */
+  idempotent?: boolean
   /** M18 — per-target formatters (`display` / `transcript`) for the app, applied by {@link applyTransform}. */
   transform?: ToolTransform<R>
 }
@@ -247,6 +255,7 @@ export function defineAgentTool<T extends z.ZodType, R = string>(
       if (spec.toModelOutput) return spec.toModelOutput(result)
       return toModelString(spec.name, result)
     },
+    ...(spec.idempotent === undefined ? {} : { idempotent: spec.idempotent }),
     // M18 — carry the per-target formatters for the app (ignored by the SDK wire).
     ...(spec.transform !== undefined ? { transform: spec.transform as ToolTransform } : {}),
   }

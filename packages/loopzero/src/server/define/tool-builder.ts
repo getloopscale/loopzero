@@ -16,7 +16,12 @@
  */
 import type { z } from 'zod'
 
-import { defineAgentTool, type CustomTool, type ToolTransform } from './define-agent-tool.js'
+import {
+  defineAgentTool,
+  type CustomTool,
+  type ToolHandlerContext,
+  type ToolTransform,
+} from './define-agent-tool.js'
 
 /** A required-but-unset builder field. Branded so no ordinary value satisfies it (tRPC UnsetMarker). */
 type UnsetMarker = 'loopzero.unset' & { readonly __brand: 'loopzero.unset' }
@@ -31,10 +36,7 @@ interface IncompleteToolError {
 }
 
 /** The run context a tool handler receives (M7). */
-interface ToolCtx {
-  signal?: AbortSignal
-  context?: unknown
-}
+type ToolCtx = ToolHandlerContext
 
 /**
  * The fluent tool builder. Each method returns a NEW builder type with the relevant type parameter
@@ -65,6 +67,11 @@ export interface ToolBuilder<
   /** M18 — per-target formatters (`display` / `transcript`) for the app UI/transcript. */
   transform(t: ToolTransform<R>): ToolBuilder<TName, TInput, R, THandlerSet>
   /**
+   * Say that a second run with the same input does no more than the first, so a turn whose process
+   * stopped while the tool ran runs it again. `ctx.toolCallId` is the same in both runs.
+   */
+  idempotent(): ToolBuilder<TName, TInput, R, THandlerSet>
+  /**
    * Resolve to the `CustomTool` — the SAME value `defineAgentTool({...})` returns. COMPILE ERROR
    * when `.input()` or `.execute()` was never called.
    */
@@ -84,6 +91,7 @@ interface ToolSpecAccumulator {
   handler?: (input: unknown, ctx?: ToolCtx) => unknown
   toModelOutput?: (result: unknown) => string
   transform?: ToolTransform
+  idempotent?: boolean
 }
 
 /**
@@ -100,6 +108,7 @@ function makeToolBuilder(spec: ToolSpecAccumulator): ToolBuilder {
     toModelOutput: (fn: (result: unknown) => string) =>
       makeToolBuilder({ ...spec, toModelOutput: fn }),
     transform: (t: ToolTransform) => makeToolBuilder({ ...spec, transform: t }),
+    idempotent: () => makeToolBuilder({ ...spec, idempotent: true }),
     build: (): CustomTool => {
       // Fail-fast: the type-state guards make these unreachable from typed callers, but an untyped
       // (JS) caller could skip them — surface a clear error instead of a confusing downstream one.
@@ -118,6 +127,7 @@ function makeToolBuilder(spec: ToolSpecAccumulator): ToolBuilder {
         handler: spec.handler,
         ...(spec.toModelOutput !== undefined ? { toModelOutput: spec.toModelOutput } : {}),
         ...(spec.transform !== undefined ? { transform: spec.transform } : {}),
+        ...(spec.idempotent !== undefined ? { idempotent: spec.idempotent } : {}),
       })
     },
   }

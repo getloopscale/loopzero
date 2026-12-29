@@ -46,6 +46,11 @@ const NEW_WORK = `You are in a fresh clone of the repository, on a new branch ma
 
 The description says what changed and what you ran to check it. ${ALONE} If the task cannot be done, do not open a pull request, and say why.`
 const MORE_WORK = `You are in a fresh clone of the repository, on the branch of a pull request that is open. "git log origin/HEAD.." shows what it has. ${DO_IT}, which updates the pull request. Do not open another one, and do not rewrite its commits. ${ALONE} If the task cannot be done, do not push, and say why.`
+const CUT_SHORT = `You are in a fresh clone of the repository, on a branch where an earlier try at this task was cut short. "git log origin/HEAD.." shows what it left. Do only what is missing, run the tests that cover it, commit, and push the branch with "git push -u origin HEAD". If the branch has no pull request yet, open one with:
+
+  open-pull-request "<title>" "<description>"
+
+The description says what changed and what you ran to check it. ${ALONE}`
 
 export interface RepositoryJobsOptions {
   /** A folder that only these jobs use. Docker has to find it at the same path. */
@@ -75,6 +80,11 @@ export interface RepositoryJob {
   readonly task: string
   /** Go on with this pull request, which an earlier job opened, instead of opening one. */
   readonly pullRequest?: number
+  /**
+   * Names the job, such as the id of the tool call that asked for it. A job run again with the same id
+   * goes on from the branch the first one pushed, so work a crash cut short ends in one pull request.
+   */
+  readonly id?: string
   /** Signs the commits. */
   readonly author: { readonly name: string; readonly email: string }
   readonly agent: RepositoryAgent
@@ -85,6 +95,8 @@ export interface RepositoryJob {
   /** Defaults to 45 minutes. */
   readonly timeoutMs?: number
   readonly signal?: AbortSignal
+  /** Hears what the agent is doing, in the words it gives each step, such as a command it runs. */
+  readonly onStep?: (step: string) => void
 }
 
 export interface RepositoryJobResult {
@@ -138,18 +150,41 @@ export function createRepositoryJobs(options: RepositoryJobsOptions): Repository
       if (repository === undefined) {
         throw new RepositoryJobRefusedError(`"${job.repository}" is not a repository on GitHub.`)
       }
-      const branch = await branchOf(job, repository, options.branchPrefix)
+      const start = await startOf(job, repository, options.branchPrefix)
+      const { branch } = start
       await clear()
-      const said = await runInContainer(job, { repository, branch }, { ...options, dir, label })
+      const said = await runInContainer(job, { repository, ...start }, { ...options, dir, label })
       const pullRequest = await pullRequestFrom({ repository, branch }, await job.gitHubToken())
       return { said, ...(pullRequest === undefined ? {} : { pullRequest }) }
     },
   }
 }
 
-async function branchOf(job: RepositoryJob, repository: string, prefix: string): Promise<string> {
-  const { pullRequest } = job
-  if (pullRequest === undefined) return `${prefix}${randomBytes(4).toString('hex')}`
+/** Where a job starts from, and what it is told first. */
+interface Start {
+  readonly branch: string
+  /** The branch is on GitHub already. */
+  readonly goesOn: boolean
+  readonly briefing: string
+}
+
+async function startOf(job: RepositoryJob, repository: string, prefix: string): Promise<Start> {
+  const { pullRequest, id } = job
+  if (pullRequest === undefined) {
+    if (id === undefined) {
+      const branch = `${prefix}${randomBytes(4).toString('hex')}`
+      return { branch, goesOn: false, briefing: NEW_WORK }
+    }
+    const name = createHash('sha256').update(`${repository.toLowerCase()} ${id}`).digest('hex')
+    const branch = `${prefix}${name.slice(0, 8)}`
+    // A list of what starts with the name, and empty where a single branch would answer 404.
+    const refs = await gitHub(
+      `/repos/${repository}/git/matching-refs/heads/${branch}`,
+      await job.gitHubToken(),
+    )
+    const goesOn = z.array(z.object({ ref: z.string() })).parse(refs).length > 0
+    return { branch, goesOn, briefing: goesOn ? CUT_SHORT : NEW_WORK }
+  }
   const path = `/repos/${repository}/pulls/${String(pullRequest)}`
   const branch = branchToContinue(await gitHub(path, await job.gitHubToken()), repository, prefix)
   if (branch === undefined) {
@@ -157,7 +192,7 @@ async function branchOf(job: RepositoryJob, repository: string, prefix: string):
       `Pull request ${String(pullRequest)} is not open, or was not opened by one of these jobs.`,
     )
   }
-  return branch
+  return { branch, goesOn: true, briefing: MORE_WORK }
 }
 
 async function pullRequestFrom(
@@ -188,7 +223,7 @@ interface Place {
 
 async function runInContainer(
   job: RepositoryJob,
-  target: PullRequestTarget,
+  { repository, branch, goesOn, briefing }: Start & PullRequestTarget,
   place: Place,
 ): Promise<string> {
   const id = randomBytes(6).toString('hex')
@@ -202,7 +237,7 @@ async function runInContainer(
     }
     await writeHome(home, job.agent.files ?? {})
     await writePrograms(exit)
-    const credentials = [...job.agent.credentials, ...gitHubRules(job, target)]
+    const credentials = [...job.agent.credentials, ...gitHubRules(job, { repository, branch })]
     const hosts = new Set([...credentials.map((one) => one.host), ...(job.hosts ?? PACKAGE_HOSTS)])
     const socketPath = join(exit, 'proxy.sock')
     const proxy = await startEgressProxy({
@@ -233,8 +268,9 @@ async function runInContainer(
           JSON.stringify({
             socket: socketPath,
             port: PROXY_PORT,
-            ...target,
-            goesOn: job.pullRequest !== undefined,
+            repository,
+            branch,
+            goesOn,
             author: job.author,
             gitCredential: BASIC,
             command: job.agent.command,
@@ -244,10 +280,12 @@ async function runInContainer(
         timeoutMs: job.timeoutMs ?? DEFAULT_TIMEOUT_MS,
         // The container is the limit of what a command can do, and the proxy of what can leave it.
         onPermissionRequest: () => ({ granted: true }),
+        onUpdate: ({ sessionUpdate, title }) => {
+          if (sessionUpdate === 'tool_call' && typeof title === 'string') job.onStep?.(title)
+        },
       })
-      const how = job.pullRequest === undefined ? NEW_WORK : MORE_WORK
       const said = await agent.handler(
-        { message: `${how}\n\nThe task:\n${job.task}` },
+        { message: `${briefing}\n\nThe task:\n${job.task}` },
         job.signal && { signal: job.signal },
       )
       return typeof said === 'string' ? said : JSON.stringify(said)

@@ -36,6 +36,8 @@ require('node:readline').createInterface({ input: process.stdin }).on('line', (l
   if (method !== 'session/prompt') return
   seen.prompts.push(params.prompt.map((one) => one.text).join(''))
   fs.writeFileSync(process.env.SEEN, JSON.stringify(seen))
+  say({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'tool_call', toolCallId: '1', title: 'npm test', status: 'pending' } } })
+  if (seen.prompts[0].includes('Never end.')) return
   say({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Fixed.' } } } })
   say({ id, result: { stopReason: 'end_turn' } })
 })
@@ -80,7 +82,7 @@ const job: RepositoryJob = {
         host: 'model.example',
         header: 'authorization',
         placeholder: 'placeholder',
-        value: 'the-model-key',
+        value: () => 'the-model-key',
       },
     ],
   },
@@ -110,6 +112,39 @@ it('starts the agent with no network and no credential, and leaves nothing behin
   })
   expect(orders.branch).toMatch(/^bot\/[\da-f]{8}$/)
   expect(existsSync(dir) ? readdirSync(dir) : []).toEqual([])
+})
+
+it('goes on from the branch a job with the same id left', async () => {
+  const branches: { ref: string }[] = []
+  gitHub = (path) => (path.includes('/matching-refs/') ? branches : [])
+  const orders = async () => {
+    await jobs.run({ ...job, id: 'call-1' })
+    return JSON.parse(seen().args.at(-1) ?? '') as { branch: string; goesOn: boolean }
+  }
+
+  const first = await orders()
+  expect(first.goesOn).toBe(false)
+  branches.push({ ref: `refs/heads/${first.branch}` })
+  expect(await orders()).toMatchObject({ branch: first.branch, goesOn: true })
+  expect(seen().prompts[0]).toContain('an earlier try at this task was cut short')
+})
+
+it('says each step, and stops when told to', async () => {
+  gitHub = () => []
+  const stop = new AbortController()
+  const steps: string[] = []
+  const run = jobs.run({
+    ...job,
+    task: 'Never end.',
+    signal: stop.signal,
+    onStep: (step) => {
+      steps.push(step)
+      stop.abort(new Error('The owner stopped it.'))
+    },
+  })
+  await expect(run).rejects.toThrow('The owner stopped it.')
+  expect(steps).toEqual(['npm test'])
+  expect(readdirSync(dir)).toEqual([])
 })
 
 it('says when GitHub knows no pull request, whatever the agent says', async () => {

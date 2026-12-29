@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero`: `createACPTool` takes `onUpdate` to hear what the agent does while it works, and `tool().idempotent()` marks a tool that a turn continued after a crash may run again.
 - `loopzero`: `loopzero/server/repository-job` has a coding agent change a GitHub repository in a container with no network but a proxy, and answer with a pull request. The job can read one repository and push to one branch, and never holds a credential.
 - `loopzero-connect`: `mcpProvider` connects an account at a remote MCP server from its address alone, and `githubAppForm` with `createGitHubApp` creates the GitHub App of an installation with one click.
 - `loopzero-host/browser`: `startBrowserGate` holds what the pages of a browser send until your code lets it go, whoever drives the browser.

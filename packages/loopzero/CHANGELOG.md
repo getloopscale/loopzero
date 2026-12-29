@@ -4,7 +4,8 @@
 
 ### Minor Changes
 
-- `loopzero/server/repository-job` has a coding agent change a GitHub repository and answer with a pull request. `createRepositoryJobs` runs any agent that speaks ACP in a container with no network but a proxy, which adds your GitHub and model access to the requests the job may make: reads of one repository, a push to one new branch and a pull request from it. A later job can go on with a pull request an earlier one opened, and is refused any other. The peer range of `loopzero-sdk` starts at 0.27.0, the first version whose proxy limits a credential to the requests you permit.
+- `createACPTool` takes `onUpdate`, which hears each `session/update` of the turn as it arrives, and `tool().idempotent()` marks a tool that a turn continued after a crash may run again. A builder's handler now sees the whole context of the call in its types, `toolCallId` included.
+- `loopzero/server/repository-job` has a coding agent change a GitHub repository and answer with a pull request. `createRepositoryJobs` runs any agent that speaks ACP in a container with no network but a proxy, which adds your GitHub and model access to the requests the job may make: reads of one repository, a push to one new branch and a pull request from it. A later job can go on with a pull request an earlier one opened, and is refused any other. `onStep` says what the agent is doing, `signal` stops it, and a job run again with the same `id` goes on from the branch the first one pushed. The peer range of `loopzero-sdk` starts at 0.27.0, the first version whose proxy limits a credential to the requests you permit.
 
 ## 0.22.8
 

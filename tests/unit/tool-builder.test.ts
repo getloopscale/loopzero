@@ -79,4 +79,12 @@ describe('tool() builder — identity-shape delegation', () => {
         .build(),
     ).toThrow(/name must match/)
   })
+
+  it('says that a second run does no more than the first, only when told to', () => {
+    const plain = tool('a')
+      .input(z.object({}))
+      .execute(() => 'x')
+    expect(plain.idempotent().build().idempotent).toBe(true)
+    expect(plain.build()).not.toHaveProperty('idempotent')
+  })
 })

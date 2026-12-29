@@ -125,6 +125,11 @@ export interface AcpToolConfig {
    */
   onPermissionRequest: (params: unknown) => { granted: boolean } | Promise<{ granted: boolean }>
   /**
+   * Hears each `session/update` of the turn as it arrives, such as a `tool_call` with its `title`,
+   * so an app can show what the agent is doing. What it throws ends the call.
+   */
+  onUpdate?: (update: Readonly<Record<string, unknown>>) => void
+  /**
    * How long one request of the turn (`initialize`, `session/new`, `session/prompt`) may wait for
    * the agent's answer, in milliseconds. Defaults to {@link DEFAULT_ACP_TIMEOUT_MS}. A request
    * past it rejects the call with {@link AcpRequestTimeoutError} and the agent process is closed.
@@ -202,6 +207,7 @@ function chunkText(update: unknown): string | undefined {
 interface Turn {
   client: AcpClient
   command: string
+  onUpdate?: AcpToolConfig['onUpdate']
   timeoutMs: number
   /** The run's signal; once it aborts, no further step is sent. */
   signal?: AbortSignal
@@ -278,6 +284,7 @@ async function openSession(turn: Turn, cwd: string): Promise<AcpSession> {
   const updates: unknown[] = []
   turn.client.onNotification('session/update', (params) => {
     updates.push(params)
+    if (isRecord(params) && isRecord(params.update)) turn.onUpdate?.(params.update)
   })
   await step(turn, 'initialize', {
     protocolVersion: ACP_PROTOCOL_VERSION,
@@ -335,7 +342,12 @@ function connect(
   timeoutMs: number,
 ): { transport: AcpToolTransport; turn: Turn } {
   const transport = makeTransport(config)
-  const turn: Turn = { client: new AcpClient(transport), command: config.command, timeoutMs }
+  const turn: Turn = {
+    client: new AcpClient(transport),
+    command: config.command,
+    onUpdate: config.onUpdate,
+    timeoutMs,
+  }
   turn.client.onRequest('session/request_permission', async (params) =>
     toAcpPermissionResponse(params, await config.onPermissionRequest(params)),
   )

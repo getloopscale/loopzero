@@ -436,6 +436,10 @@ reads of that repository, a push to the one branch of the job and a pull request
 `pullRequest` in a later job goes on with one an earlier job opened. A pull request from anybody else is
 refused with a `RepositoryJobRefusedError`.
 
+`onStep` hears what the agent is doing and `signal` stops it. Give the job an `id` that stays the same when
+your process comes back from a crash: a second run with it goes on from what the first one pushed. In a tool,
+`ctx.toolCallId` is that id, and `.idempotent()` tells a continued turn it may run the tool again.
+
 ## Daemons
 
 A daemon is a task that stays up as long as the server, such as a bot holding a WebSocket to its
