@@ -18,7 +18,8 @@ it('says what a running tool does, and stops when it ends', () => {
   expect(doingIn(undefined)).toBeUndefined()
 })
 
-it('keeps the raw data of a tool off the conversation', () => {
+it('keeps the raw data of a tool, and what the model thinks, off the conversation', () => {
+  const thought = { type: 'reasoning', text: 'The owner wants news.' }
   const text = { type: 'text', text: 'Three stories today.' }
-  expect(spokenOf(reply(fetching('output-available'), text)).parts).toEqual([text])
+  expect(spokenOf(reply(thought, fetching('output-available'), text)).parts).toEqual([text])
 })
