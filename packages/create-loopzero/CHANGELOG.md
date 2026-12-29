@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.8
+
+### Patch Changes
+
+- New apps start on `loopzero-sdk` 0.27, which `loopzero` 0.23 needs.
+
 ## 0.8.7
 
 ### Patch Changes

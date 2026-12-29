@@ -394,6 +394,48 @@ export default defineDreamingCron('nightly-dream', {
 })
 ```
 
+## Repository jobs
+
+`loopzero/server/repository-job` has a coding agent change a GitHub repository and answer with a pull
+request. The agent can be any that speaks the Agent Client Protocol. It needs Docker, and an image that has
+the agent, git and Node:
+
+```typescript
+import { createRepositoryJobs } from 'loopzero/server/repository-job'
+
+const jobs = createRepositoryJobs({
+  dir: '/var/lib/mybot/jobs',
+  image: 'ghcr.io/me/coding-agent:1',
+  branchPrefix: 'mybot/',
+})
+
+const { said, pullRequest } = await jobs.run({
+  repository: 'pine/shop',
+  task: 'The shop opens at 9, and isOpen(9) answers false. Fix it, with a test.',
+  author: { name: 'Mybot', email: 'mybot@example.com' },
+  gitHubToken: () => process.env.GITHUB_TOKEN ?? '',
+  agent: {
+    command: ['lpzcode', 'acp'],
+    env: { LOOPCODE_MODEL: 'openai/gpt-5.2-mini', LOOPCODE_TRUST_ALL_DIRS: '1' },
+    files: { '.loopcode/auth.json': '{"provider":"openai","api_key":"sk-placeholder"}' },
+    credentials: [
+      {
+        host: 'api.openai.com',
+        header: 'authorization',
+        placeholder: 'sk-placeholder',
+        value: () => process.env.OPENAI_API_KEY ?? '',
+      },
+    ],
+  },
+})
+```
+
+The container has no network. A proxy outside it adds the real tokens, and only to requests the job may make:
+reads of that repository, a push to the one branch of the job and a pull request from it, and whatever the
+`credentials` of the agent allow. The npm and PyPI registries are open to it too, unless you pass `hosts`.
+`pullRequest` in a later job goes on with one an earlier job opened. A pull request from anybody else is
+refused with a `RepositoryJobRefusedError`.
+
 ## Daemons
 
 A daemon is a task that stays up as long as the server, such as a bot holding a WebSocket to its

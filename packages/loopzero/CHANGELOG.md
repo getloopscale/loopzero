@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.23.0
+
+### Minor Changes
+
+- `loopzero/server/repository-job` has a coding agent change a GitHub repository and answer with a pull request. `createRepositoryJobs` runs any agent that speaks ACP in a container with no network but a proxy, which adds your GitHub and model access to the requests the job may make: reads of one repository, a push to one new branch and a pull request from it. A later job can go on with a pull request an earlier one opened, and is refused any other. The peer range of `loopzero-sdk` starts at 0.27.0, the first version whose proxy limits a credential to the requests you permit.
+
 ## 0.22.8
 
 ### Patch Changes
@@ -1357,8 +1363,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                                                were found and every /api/agents/* route will 404.
+                                                                                                                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                                  were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

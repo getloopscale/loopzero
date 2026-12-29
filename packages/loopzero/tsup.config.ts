@@ -32,6 +32,10 @@ export default defineConfig([
       'server/plugins/index': 'src/server/plugins/index.ts',
       'server/rate-limit/index': 'src/server/rate-limit/index.ts',
       'server/realtime/index': 'src/server/realtime/index.ts',
+      'server/repository-job/index': 'src/server/repository-job/index.ts',
+      // Copied into the container of a job, by itself: neither imports anything but Node.
+      'server/repository-job/enter-container': 'src/server/repository-job/enter-container.ts',
+      'server/repository-job/open-pull-request': 'src/server/repository-job/open-pull-request.ts',
       'server/scan/index': 'src/server/scan/index.ts',
       'server/security/index': 'src/server/security/index.ts',
       'server/storage/index': 'src/server/storage/index.ts',
