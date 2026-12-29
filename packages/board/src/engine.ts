@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { type GoalLoopAgent, type GoalResult, GoalRunner } from 'loopzero-agents'
 
-import type { Board, PhaseRunner } from './board.js'
+import type { Board, Phase, PhaseRunner, PhaseWork } from './board.js'
 import type { Card, CardMove, CardResult, NewCard } from './card.js'
 import { CardNotFoundError, MoveRejectedError } from './errors.js'
 import type { BoardStore } from './store.js'
@@ -53,6 +53,8 @@ export interface BoardEngine<Key extends string = string> {
 
 /** The same for the same work, for a job's idempotency key. */
 export const workKey = ({ cardId, attempt }: CardWork): string => `${cardId}:${String(attempt)}`
+
+const hasWork = ({ runner, handler }: Phase): boolean => (runner ?? handler) !== undefined
 
 type Change = Partial<Omit<Card, 'id' | 'revision'>>
 
@@ -144,19 +146,29 @@ export function createBoardEngine<Key extends string>(
     return { ...moved(card, { requestId, to }), results }
   }
 
-  /** Work towards the goal. `undefined` when the card moved on meanwhile. */
-  const pursue = async (
-    runner: PhaseRunner,
+  /** Do the phase's work. `undefined` when the card moved on meanwhile. */
+  const perform = async (
+    { runner, handler, tools = [] }: Phase,
     card: Card,
     signal: AbortSignal | undefined,
   ): Promise<CardResult | undefined> => {
-    const work = {
-      card,
-      instructions: runner.instructions,
-      tools: board.phase(card.phase).tools ?? [],
-      sessionId: `board-${card.id}-${String(card.attempt)}`,
-      signal,
+    const sessionId = `board-${card.id}-${String(card.attempt)}`
+    const work = { card, tools, sessionId, signal }
+    if (runner !== undefined) {
+      return await pursue(runner, { ...work, instructions: runner.instructions })
     }
+    const response = await handler?.(work)
+    return {
+      phase: card.phase,
+      status: 'completed',
+      reason: 'The handler finished.',
+      ...(typeof response === 'string' ? { response } : {}),
+    }
+  }
+
+  /** Work towards the goal. */
+  const pursue = async (runner: PhaseRunner, work: PhaseWork): Promise<CardResult | undefined> => {
+    const { card, signal } = work
     const agent = await runner.agent(work)
     const options =
       typeof runner.options === 'function' ? await runner.options(work) : runner.options
@@ -186,12 +198,12 @@ export function createBoardEngine<Key extends string>(
       const card = await update(work.cardId, (found) =>
         current(found) && found.state === 'queued' ? { state: 'running' } : undefined,
       )
-      const { runner } = board.phase(card.phase)
+      const phase = board.phase(card.phase)
       // `running` is work that a restart interrupted.
-      if (!current(card) || card.state !== 'running' || runner === undefined) return
+      if (!current(card) || card.state !== 'running' || !hasWork(phase)) return
       let result: CardResult | undefined
       try {
-        result = await pursue(runner, card, signal)
+        result = await perform(phase, card, signal)
       } catch (error) {
         if (signal?.aborted) throw error
         const reason = error instanceof Error ? error.message : String(error)
@@ -240,8 +252,8 @@ export function createBoardEngine<Key extends string>(
     },
     async start(cardId) {
       const card = await update(cardId, (found) => {
-        if (board.phase(found.phase).runner === undefined) {
-          throw new TypeError(`Phase "${found.phase}" has no runner to start`)
+        if (!hasWork(board.phase(found.phase))) {
+          throw new TypeError(`Phase "${found.phase}" has no runner or handler to start`)
         }
         const busy = found.state === 'queued' || found.state === 'running'
         return busy ? undefined : { state: 'queued', attempt: found.attempt + 1 }

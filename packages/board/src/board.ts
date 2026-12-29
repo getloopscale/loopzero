@@ -34,15 +34,21 @@ export interface PhaseRunner<Tool = unknown> {
 
 export interface Phase<Key extends string = string, Tool = unknown> {
   readonly key: Key
-  /** Absent for a phase where people work. */
+  /** Absent, with no `handler` either, for a phase where people work. */
   readonly runner?: PhaseRunner<Tool>
+  /**
+   * Work done by code instead of a runner, such as telling somebody. A string it returns becomes the
+   * result's `response`, and an error it throws ends the work as `failed`. A restart can call it again for the same
+   * work, with the same `sessionId`, so whatever must happen once is keyed by that.
+   */
+  readonly handler?: (work: Omit<PhaseWork<Tool>, 'instructions'>) => unknown
   /** What the agent of this phase can use, and no other phase's. */
   readonly tools?: readonly Tool[]
   /** Where a card can go from here. Absent: nowhere. */
   readonly nextPhases?: readonly Key[]
   /** Where the card goes by itself when the work ends this way. Absent: it stays for a person. */
   readonly outcomes?: Readonly<Partial<Record<Outcome, Key>>>
-  /** Start the agent when a card enters. Otherwise `engine.start(cardId)` does. */
+  /** Start the agent or the handler when a card enters. Otherwise `engine.start(cardId)` does. */
   readonly autoStart?: boolean
 }
 
@@ -77,7 +83,14 @@ export function defineBoard<const Key extends string, Tool = unknown>({
     if (phase === undefined) throw new TypeError(`The board has no phase "${key}"`)
     return phase
   }
-  for (const { key, nextPhases = [], outcomes = {}, autoStart, runner } of byKey.values()) {
+  for (const {
+    key,
+    nextPhases = [],
+    outcomes = {},
+    autoStart,
+    runner,
+    handler,
+  } of byKey.values()) {
     nextPhases.forEach(phaseOf)
     for (const [outcome, next] of Object.entries<Key>(outcomes as Record<string, Key>)) {
       if (!nextPhases.includes(next)) {
@@ -86,7 +99,10 @@ export function defineBoard<const Key extends string, Tool = unknown>({
         )
       }
     }
-    if (autoStart && !runner) throw new TypeError(`Phase "${key}" has autoStart and no runner`)
+    if (runner && handler) throw new TypeError(`Phase "${key}" has a runner and a handler`)
+    if (autoStart && !runner && !handler) {
+      throw new TypeError(`Phase "${key}" has autoStart and no runner or handler`)
+    }
   }
   return { phases: [...byKey.values()], maxAutomaticMoves, phase: phaseOf }
 }

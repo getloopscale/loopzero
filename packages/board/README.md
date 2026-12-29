@@ -50,6 +50,16 @@ limit in `options` runs out. `outcomes` says where the card goes then: `complete
 `budget_limited`. `options` can be a function of the work, asked each time it starts, for a judge model or a limit
 that changes while the app runs. Without an entry it stays for a person, and `card.results` says how the work ended.
 
+A phase whose work needs no model has a `handler` in place of the `runner`, such as one that tells somebody the
+result:
+
+```ts
+{ key: 'report', handler: ({ card }) => sendEmail(card.results.at(-1)?.response), autoStart: true }
+```
+
+A string it returns is the result's `response`, and an error stops the card. A restart can call it again for the same
+work, with the same `sessionId`.
+
 Phases that send a card back to each other would go on, and cost, for as long as they disagree. After
 `maxAutomaticMoves` (10) in a row the card stops until a person moves it.
 

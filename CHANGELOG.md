@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-board`: a phase can do its work in code with a `handler`, where no model or judge is needed.
 - `loopzero-board`: the `options` of a phase's runner can be a function of the work.
 - `loopzero-board`: `engine.resume()` goes on with the work a restart interrupted, and a card carries `details` of the app.
 - `loopzero-agent-store`: versions carry `details` of the app, `store.remove` forgets an agent, and `models: 'any'` accepts every model.

@@ -143,6 +143,41 @@ describe('working on a card', () => {
     expect(seen[0]?.prompts[0]).toContain('On iOS')
   })
 
+  it('does the work of a phase in code, again after it failed', async () => {
+    const calls: string[] = []
+    const board = defineBoard({
+      phases: [
+        {
+          key: 'tell',
+          handler: ({ card, sessionId }) => {
+            calls.push(sessionId)
+            if (calls.length === 1) throw new Error('nobody home')
+            return `Told about ${card.title}`
+          },
+          nextPhases: ['told'],
+          outcomes: { completed: 'told' },
+          autoStart: true,
+        },
+        { key: 'told' },
+      ],
+    })
+    const engine = createBoardEngine({ board, store: createInMemoryBoardStore() })
+    const { card } = await engine.addCard({ title: 'x', phase: 'tell' })
+    const failed = await settled(engine, card.id)
+    expect(failed).toMatchObject({
+      phase: 'tell',
+      state: 'stopped',
+      results: [{ status: 'failed', reason: 'nobody home' }],
+    })
+
+    await engine.start(card.id)
+
+    const told = await settled(engine, card.id)
+    expect(told?.phase).toBe('told')
+    expect(told?.results.at(-1)).toMatchObject({ status: 'completed', response: 'Told about x' })
+    expect(calls).toEqual([`board-${card.id}-1`, `board-${card.id}-2`])
+  })
+
   it('asks for the options of the work when it starts', async () => {
     let maxTurns = 1
     const board = defineBoard({
