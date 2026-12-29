@@ -15,6 +15,7 @@ import type { BotRow, BotView } from '../../shared/bots'
 import { findReadyMade } from '../../shared/ready-made'
 import { useConversation } from '../hooks/use-conversation'
 import { api } from '../lib/api'
+import { doingIn, spokenOf } from '../lib/live'
 import { toRenderable } from '../lib/renderable'
 import { Entry } from './Entry'
 import { ScrollRegion } from './ScrollRegion'
@@ -39,7 +40,15 @@ export function Conversation({
     bot.sessionId,
     onChange,
   )
-  const writing = live.at(-1)?.role === 'assistant'
+  const reply = live.at(-1)?.role === 'assistant' ? live.at(-1) : undefined
+  const doing = doingIn(reply)
+  const spoken = live.map(spokenOf).filter((message) => message.parts.length > 0)
+  const writing = doing === undefined && spoken.at(-1)?.role === 'assistant'
+  // The server stores a turn while it runs, and `live` already shows it. Until it ends, the
+  // conversation on screen is the one from before it.
+  const stored = useRef(bot.entries.length)
+  if (live.length === 0) stored.current = bot.entries.length
+  const entries = bot.entries.slice(0, stored.current)
   const thinking = answering || (streaming && !writing) || row.state === 'working'
 
   const region = useRef<HTMLElement>(null)
@@ -99,7 +108,7 @@ export function Conversation({
   return (
     <>
       <ScrollRegion ref={region} label={`Conversation with ${profile.name}`}>
-        {bot.entries.length === 0 && live.length === 0 ? (
+        {entries.length === 0 && live.length === 0 ? (
           <div className="grid justify-items-center gap-3 py-12 text-center">
             <BotFace look={profile.face} seed={handle} size={128} />
             <p className="mt-2 font-semibold text-3xl tracking-tight">{profile.name}</p>
@@ -113,7 +122,7 @@ export function Conversation({
             ) : null}
           </div>
         ) : null}
-        {bot.entries.map((entry, index) => (
+        {entries.map((entry, index) => (
           <div key={entry.id} className="contents">
             <Entry entry={entry} profile={profile} team={team} />
             {index === bot.examples - 1 ? (
@@ -123,7 +132,7 @@ export function Conversation({
             ) : null}
           </div>
         ))}
-        {live.map((message) =>
+        {spoken.map((message) =>
           message.role === 'user' ? (
             <ChatMessage key={message.id} className="break-words" message={toRenderable(message)} />
           ) : (
@@ -158,7 +167,14 @@ export function Conversation({
                 />
               </div>
             ))}
-        {thinking ? <BotStatus name={profile.name} face={profile.face} mood="thinking" /> : null}
+        {thinking ? (
+          <BotStatus
+            name={profile.name}
+            face={profile.face}
+            mood="thinking"
+            {...(doing === undefined ? {} : { detail: doing })}
+          />
+        ) : null}
         {problem === undefined ? null : (
           <AgentErrorCard kind="network" title="The reply did not finish" detail={problem} />
         )}
