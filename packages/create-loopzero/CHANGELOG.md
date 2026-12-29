@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.6
+
+### Patch Changes
+
+- ebdb106: A conversation of `--preset=bot` shows the owner's message once while the bot answers, and says what a running tool does in place of its raw data.
+
 ## 0.8.5
 
 ### Patch Changes
