@@ -1,5 +1,15 @@
 # loopzero-connect
 
+## 0.3.0
+
+### Minor Changes
+
+- 41e3f18: `mcpProvider` connects an account at a remote MCP server from its address alone: it finds where the server's accounts sign in and registers the app there. `githubAppForm` and `createGitHubApp` let the person who installs an app create its GitHub App with one click.
+
+### Patch Changes
+
+- 41e3f18: Connecting an account works in an app whose session cookie is `SameSite=Strict`: the browser came back from the provider without the cookie, and the answer was a 401.
+
 ## 0.2.0
 
 ### Minor Changes
