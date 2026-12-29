@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-29
+
+### Changed
+
+- Text fields, text areas and selects have a softer border. The focus ring and the red border of an invalid field are the same as before.
+
 ## [0.11.0] - 2026-12-28
 
 ### Added
