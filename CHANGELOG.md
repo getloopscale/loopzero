@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `loopzero-agents`: `startSandboxBrowserObserver` can keep a browser between containers. `profileDir` holds its cookies, logins and tabs, `blockPrivateNetwork` limits it to public addresses, `chromiumSandbox` runs Chromium with its own sandbox, and `exited` tells when the container ended.
+- `loopzero-agents`: `startSandboxBrowserObserver` downloads its image, published for amd64 and arm64, and builds it only when the download fails.
 - `create-loopzero`: a bot of `--preset=bot` can use apps over MCP, with an approval before every use, a browser the owner watches and takes over, and Telegram, and can run on a model of its own. Routines keep a history of their runs and can start from a link, and a team room asks every bot at once.
 - `loopzero`: `runAgentTurn` in `loopzero/server/agent` runs one turn of a served agent without a request and returns its text, the approvals it waits for or the reason it failed.
 - `loopzero`: the server keeps the traces of served agent runs. `setTraceStore` takes `createInMemoryTraceStore`, `createSqliteTraceStore` (on `node:sqlite`) or `createPostgresTraceStore`, each with a retention by age and by span count; in development the memory store is the default. `GET /api/agents/<name>/traces` lists the runs of an agent with filters by session, status and time, `GET /api/agents/<name>/traces/<traceId>` returns one run as its spans with the question, answer and tool calls, and `POST /api/agents/<name>/traces/<traceId>/score` runs the agent's scorers on a stored run and keeps each score as feedback of that trace. The three routes answer only a caller that `feedback.canReadAll` accepts. `loopzero traces list <agent>` and `loopzero traces show <agent> <traceId>` read them from a running app. (#184)
@@ -35,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `create-loopzero`: a conversation of `--preset=bot` no longer shows the owner's message twice, or the raw data of a tool, while the bot answers.
+- `loopzero-agents`: `startSandboxBrowserObserver` reports a container that ends while starting at once, with what it wrote. It used to wait for its full timeout and say the screen did not answer.
 - `loopzero`: a tab opened before a deploy opens the next page on the new build, where it showed the error screen until a manual reload. (#217)
 - `loopzero`: `loopzero start`, the Bun entry and the Vercel build answer 404 for a missing file under `/assets/`, where they sent the document with status 200. (#218)
 - `loopzero`: on SIGTERM, `loopzero start` no longer waits 25 seconds for an event stream a browser holds. It closes the connections still open 2 seconds after the agent turns drain. (#219)

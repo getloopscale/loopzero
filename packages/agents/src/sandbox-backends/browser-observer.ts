@@ -30,6 +30,7 @@ import { defaultDockerRunner } from 'loopzero-sdk/sandbox'
 import type { DockerRunner } from 'loopzero-sdk/sandbox'
 
 import {
+  assertRunning,
   docker,
   DOCKER_TIMEOUT_MS,
   IMAGE_UID,
@@ -50,6 +51,7 @@ import {
   SANDBOX_BROWSER_IMAGE,
   SANDBOX_BROWSER_NOVNC_PORT,
   SANDBOX_BROWSER_PROFILE_PATH,
+  SANDBOX_BROWSER_PUBLISHED_IMAGE,
 } from './sandbox-browser-image.js'
 
 /** What {@link startSandboxBrowserObserver} runs and how. */
@@ -83,15 +85,20 @@ export interface SandboxBrowserObserverOptions {
    * not, the start fails. Default `false`: the container is then the only wall.
    */
   readonly chromiumSandbox?: boolean
-  /** The image to run. Default {@link SANDBOX_BROWSER_IMAGE}, built when missing. */
+  /** The image to run. Default {@link SANDBOX_BROWSER_IMAGE}, downloaded or built when missing. */
   readonly image?: string
+  /**
+   * Download {@link SANDBOX_BROWSER_PUBLISHED_IMAGE} when {@link SANDBOX_BROWSER_IMAGE} is missing,
+   * which takes a fraction of a build. A download that fails falls back to the build. Default `true`.
+   */
+  readonly pull?: boolean
   /** Build {@link SANDBOX_BROWSER_IMAGE} when it is missing. Default `true`. */
   readonly build?: boolean
   /** How long an unused observer URL is accepted, in milliseconds. Default: one minute. */
   readonly ticketTtlMs?: number
   /** How long the container may take to answer the RFB handshake and the CDP relay. Default: 60 s. */
   readonly readyTimeoutMs?: number
-  /** How long building the image may take. Default: 15 minutes. */
+  /** How long downloading or building the image may take. Default: 15 minutes each. */
   readonly buildTimeoutMs?: number
   /** Replaces the real `docker` process (tests). */
   readonly runner?: DockerRunner
@@ -157,15 +164,25 @@ function generatePassword(): string {
 async function ensureImage(
   runner: DockerRunner,
   image: string,
-  build: boolean,
-  timeoutMs: number,
+  options: SandboxBrowserObserverOptions,
 ): Promise<void> {
+  const timeoutMs = options.buildTimeoutMs ?? 900_000
   const inspected = await runner(['image', 'inspect', '--format', '{{.Id}}', image], {
     timeoutMs: DOCKER_TIMEOUT_MS,
     maxOutputBytes: OUTPUT_LIMIT,
   })
   if (inspected.code === 0 || image !== SANDBOX_BROWSER_IMAGE) return
-  if (!build)
+  if (options.pull !== false) {
+    const pulled = await runner(['pull', '--quiet', SANDBOX_BROWSER_PUBLISHED_IMAGE], {
+      timeoutMs,
+      maxOutputBytes: OUTPUT_LIMIT,
+    })
+    if (pulled.code === 0 && !pulled.timedOut) {
+      await docker(runner, ['tag', SANDBOX_BROWSER_PUBLISHED_IMAGE, image], `tag ${image}`)
+      return
+    }
+  }
+  if (options.build === false)
     throw new BrowserObserverError(
       `the observer image ${image} is missing and build is off; build it from SANDBOX_BROWSER_DOCKERFILE`,
     )
@@ -317,7 +334,12 @@ function probeRfb(port: number, timeoutMs: number): Promise<void> {
   })
 }
 
-async function waitForRfb(port: number, timeoutMs: number, now: () => number): Promise<void> {
+async function waitForRfb(
+  port: number,
+  timeoutMs: number,
+  now: () => number,
+  stillRunning: () => Promise<void>,
+): Promise<void> {
   const deadline = now() + timeoutMs
   let last: unknown
   while (now() < deadline) {
@@ -326,8 +348,9 @@ async function waitForRfb(port: number, timeoutMs: number, now: () => number): P
       return
     } catch (error) {
       last = error
-      await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
     }
+    await stillRunning()
+    await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
   }
   throw new BrowserObserverError(
     `the observer did not answer the RFB handshake within ${String(timeoutMs)} ms`,
@@ -360,6 +383,7 @@ async function waitForCdp(
   headers: Readonly<Record<string, string>>,
   timeoutMs: number,
   now: () => number,
+  stillRunning: () => Promise<void>,
 ): Promise<void> {
   const deadline = now() + timeoutMs
   let last: unknown
@@ -374,6 +398,7 @@ async function waitForCdp(
     } catch (error) {
       last = error
     }
+    await stillRunning()
     await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
   }
   throw new BrowserObserverError(
@@ -399,7 +424,7 @@ export async function startSandboxBrowserObserver(
     ...(options.ticketTtlMs === undefined ? {} : { ttlMs: options.ticketTtlMs }),
     now,
   })
-  await ensureImage(runner, image, options.build !== false, options.buildTimeoutMs ?? 900_000)
+  await ensureImage(runner, image, options)
   const { profileDir } = options
   const user = profileDir === undefined ? undefined : prepareProfile(profileDir)
   if (profileDir !== undefined) await releaseProfile(runner, profileDir)
@@ -464,9 +489,10 @@ export async function startSandboxBrowserObserver(
     const upstreamPort = await publishedPort(runner, options.name, SANDBOX_BROWSER_NOVNC_PORT)
     const cdpPort = await publishedPort(runner, options.name, SANDBOX_BROWSER_CDP_PORT)
     const readyTimeoutMs = options.readyTimeoutMs ?? 60_000
-    await waitForRfb(upstreamPort, readyTimeoutMs, now)
+    const stillRunning = (): Promise<void> => assertRunning(runner, options.name)
+    await waitForRfb(upstreamPort, readyTimeoutMs, now, stillRunning)
     cdpEndpoint = `http://127.0.0.1:${String(cdpPort)}`
-    await waitForCdp(cdpEndpoint, cdpHeaders, readyTimeoutMs, now)
+    await waitForCdp(cdpEndpoint, cdpHeaders, readyTimeoutMs, now, stillRunning)
     gateway = await startGateway(upstreamPort, tickets)
   } catch (error) {
     await remove().catch((removal: unknown) => {

@@ -14,6 +14,7 @@ import {
   createObserverTickets,
   SANDBOX_BROWSER_DOCKERFILE,
   SANDBOX_BROWSER_IMAGE,
+  SANDBOX_BROWSER_PUBLISHED_IMAGE,
   startSandboxBrowserObserver,
 } from '../../src/sandbox-backends-entry.js'
 import type { SandboxBrowserObserver } from '../../src/sandbox-backends-entry.js'
@@ -120,6 +121,10 @@ function fakeDocker(
   port: number,
   overrides: {
     readonly imagePresent?: boolean
+    /** The registry has the image. */
+    readonly published?: boolean
+    /** The container ended by itself, and this is what it wrote. */
+    readonly endedWith?: string
     readonly failExec?: boolean
     readonly failRun?: boolean
     /** What `docker ps` and `docker network ls` find on the profile. */
@@ -137,6 +142,12 @@ function fakeDocker(
           ? { stdout: '', stderr: 'No such image', code: 1, timedOut: false }
           : ok('sha256:abc\n'),
       )
+    if (args[0] === 'pull' && overrides.published !== true)
+      return Promise.resolve({ stdout: '', stderr: 'denied', code: 1, timedOut: false })
+    if (overrides.endedWith !== undefined && args[0] === 'inspect')
+      return Promise.resolve(ok('false\n'))
+    if (overrides.endedWith !== undefined && args[0] === 'logs')
+      return Promise.resolve({ ...ok(), stderr: overrides.endedWith })
     if (args[0] === 'exec' && overrides.failExec === true)
       return Promise.resolve({ stdout: '', stderr: 'no such container', code: 1, timedOut: false })
     if (args[0] === 'run') {
@@ -337,6 +348,34 @@ describe('startSandboxBrowserObserver', () => {
     await expect(
       startSandboxBrowserObserver({ name: 'observer-nobuild', runner, build: false }),
     ).rejects.toThrow(/build is off/)
+  })
+
+  it('downloads the published image in place of a build, and builds when it cannot', async () => {
+    const upstream = await fakeWebsockify()
+    cleanups.push(upstream.close)
+    const commands = async (published: boolean) => {
+      const { runner, calls } = fakeDocker(upstream.port, { imagePresent: false, published })
+      await (await startSandboxBrowserObserver({ name: 'observer-image', runner })).close()
+      return calls.map((call) => call.args)
+    }
+    const downloaded = await commands(true)
+    expect(downloaded).toContainEqual([
+      'tag',
+      SANDBOX_BROWSER_PUBLISHED_IMAGE,
+      SANDBOX_BROWSER_IMAGE,
+    ])
+    expect(downloaded.some(([command]) => command === 'build')).toBe(false)
+    expect((await commands(false)).some(([command]) => command === 'build')).toBe(true)
+  })
+
+  it('stops waiting when the container ends while starting, and says what it wrote', async () => {
+    const closed = await fakeWebsockify()
+    await closed.close()
+    const { runner, calls } = fakeDocker(closed.port, { endedWith: 'No usable sandbox!' })
+    await expect(startSandboxBrowserObserver({ name: 'observer-ended', runner })).rejects.toThrow(
+      /ended while starting: No usable sandbox!/,
+    )
+    expect(calls.map((call) => call.args)).toContainEqual(['rm', '--force', 'observer-ended'])
   })
 
   it('gives the container a network of its own and removes it after the container', async () => {

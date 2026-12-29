@@ -111,6 +111,20 @@ export async function withSeccompFile<T>(run: (path: string) => Promise<T>): Pro
   }
 }
 
+/**
+ * Refuses to go on waiting for a container that ended, with the last lines it wrote. A docker that
+ * cannot be asked says nothing about the container.
+ */
+export async function assertRunning(runner: DockerRunner, name: string): Promise<void> {
+  const ask = (args: readonly string[]) =>
+    runner(args, { timeoutMs: DOCKER_TIMEOUT_MS, maxOutputBytes: OUTPUT_LIMIT })
+  const seen = await ask(['inspect', '--format', '{{.State.Running}}', name])
+  if (seen.stdout.trim() !== 'false') return
+  const { stdout, stderr } = await ask(['logs', '--tail', '10', name])
+  const wrote = (stdout + stderr).trim().slice(-2000)
+  throw new BrowserObserverError(`the observer container ended while starting: ${wrote}`)
+}
+
 /** Resolves once docker says the container is not running; `stop` ends the looking. */
 export function watchExit(
   runner: DockerRunner,

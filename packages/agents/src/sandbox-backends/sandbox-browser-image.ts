@@ -276,8 +276,9 @@ export const SANDBOX_BROWSER_DOCKERFILE = [
   // A profile that was used opens on its own tabs.
   '  [ -n "${LOOPZERO_OBSERVER_START_URL:-}" ] || [ ! -d "$profile/Default" ] || pages=()',
   'fi',
+  // What Chromium says is kept only up to a size, for the reason it gives when it stops by itself.
   'chromium "${flags[@]}" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9223 \\',
-  '  --user-data-dir="$profile" "${pages[@]}" >/dev/null 2>&1 &',
+  '  --user-data-dir="$profile" "${pages[@]}" >/dev/null 2> >(head -c 65536 >/tmp/chromium.log; cat >/dev/null) &',
   'browser=$!',
   `trap 'python3 /usr/local/bin/loopzero-close-browser 9223 || kill -TERM "$browser" || true; wait "$browser" || true; exit 0' TERM`,
   'for _ in $(seq 600); do [ -s /run/observer/passwd ] && [ -s /run/observer/cdp-token ] && break; sleep 0.1; done',
@@ -287,7 +288,9 @@ export const SANDBOX_BROWSER_DOCKERFILE = [
   '[ "${LOOPZERO_OBSERVER_VIEW_ONLY:-1}" = 1 ] && view=(-viewonly)',
   'x11vnc -display :1 -rfbport 5900 -localhost -shared -forever -quiet -passwdfile rm:/run/observer/passwd "${view[@]}" &',
   `websockify --web /usr/share/novnc ${String(SANDBOX_BROWSER_NOVNC_PORT)} localhost:5900 &`,
-  'wait -n',
+  'wait -n || true',
+  'kill -0 "$browser" 2>/dev/null || { echo "loopzero-observer: Chromium stopped by itself:"; tail -n 5 /tmp/chromium.log; } >&2',
+  'exit 1',
   'EOF',
   'USER observer',
   `EXPOSE ${String(SANDBOX_BROWSER_NOVNC_PORT)} ${String(SANDBOX_BROWSER_CDP_PORT)}`,
@@ -295,8 +298,16 @@ export const SANDBOX_BROWSER_DOCKERFILE = [
   '',
 ].join('\n')
 
-/** The observer image's tag: the first 16 hex digits of the Dockerfile's SHA-256. */
-export const SANDBOX_BROWSER_IMAGE = `loopzero-sandbox-browser:${createHash('sha256')
+const DOCKERFILE_DIGEST = createHash('sha256')
   .update(SANDBOX_BROWSER_DOCKERFILE)
   .digest('hex')
-  .slice(0, 16)}`
+  .slice(0, 16)
+
+/** The observer image's tag: the first 16 hex digits of the Dockerfile's SHA-256. */
+export const SANDBOX_BROWSER_IMAGE = `loopzero-sandbox-browser:${DOCKERFILE_DIGEST}`
+
+/**
+ * The same image as `.github/workflows/sandbox-browser-image.yml` builds and publishes it, so a
+ * machine downloads it in place of installing Chromium.
+ */
+export const SANDBOX_BROWSER_PUBLISHED_IMAGE = `ghcr.io/getloopscale/${SANDBOX_BROWSER_IMAGE}`

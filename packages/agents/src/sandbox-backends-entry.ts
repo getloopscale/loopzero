@@ -195,6 +195,7 @@ export {
   SANDBOX_BROWSER_IMAGE,
   SANDBOX_BROWSER_LABEL,
   SANDBOX_BROWSER_NOVNC_PORT,
+  SANDBOX_BROWSER_PUBLISHED_IMAGE,
 } from './sandbox-backends/sandbox-browser-image.js'
 export type {
   IssuedObserverUrl,
