@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.24.0
+
+### Minor Changes
+
+- `answerAgentApproval` in `loopzero/server/agent` answers an approval a turn waits for without a request, for a yes given in a chat app, and returns how the turn ended. Two answers at once run the tool one time.
+
 ## 0.23.1
 
 ### Patch Changes
@@ -1370,8 +1376,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                                                    were found and every /api/agents/* route will 404.
+                                                                                                                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

@@ -22,13 +22,14 @@ export type AgentTurnResult =
   | { readonly status: 'done'; readonly text: string }
   /**
    * The agent stopped at a gated call and the approval store holds it. Answering it at
-   * `POST /api/agents/<name>/approve/<approvalId>` continues the conversation.
+   * `POST /api/agents/<name>/approve/<approvalId>`, or with `answerAgentApproval`, continues the
+   * conversation.
    */
   | { readonly status: 'waiting'; readonly text: string; readonly approvalIds: readonly string[] }
   | { readonly status: 'error'; readonly error: string }
 
 /** Only the caller sees this text, so it is the reason itself and not the masked one a page gets. */
-function reasonOf(error: unknown): string {
+export function reasonOf(error: unknown): string {
   // The SDK reports a refused model call as a plain object with a message, not as an Error.
   const message = (error as { message?: unknown } | null | undefined)?.message
   return typeof message === 'string' && message !== '' ? message : String(error)
@@ -37,7 +38,7 @@ function reasonOf(error: unknown): string {
 const CANCELLED: AgentTurnResult = { status: 'error', error: 'The turn was cancelled.' }
 
 /** Read the turn to its end: what the agent said, what it waits for and why it failed. */
-async function readTurn(stream: AsyncIterable<UIMessageChunk>): Promise<AgentTurnResult> {
+export async function readTurn(stream: AsyncIterable<UIMessageChunk>): Promise<AgentTurnResult> {
   let text = ''
   /** Approval ids by the call each one gates. A call that has a result was answered. */
   const waiting = new Map<string, string>()

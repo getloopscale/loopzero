@@ -258,6 +258,17 @@ function startAgentRunRecovery(deps: AgentRunRecoveryDeps): AgentRunRecoveryWork
   }
 }
 
+interface ServedDurableTurns {
+  readonly turns: DurableTurns
+  readonly projectRoot: string
+}
+/** On `globalThis`: the server and the app's own code each load this module. */
+const SERVED = Symbol.for('loopzero.singleton.durable-turns.served')
+const shared = globalThis as { [SERVED]?: ServedDurableTurns }
+
+/** The durable turns of the server this process runs, or `undefined` when it runs none. */
+export const servedDurableTurns = (): ServedDurableTurns | undefined => shared[SERVED]
+
 /** Durable turns as `loopzero start` runs them: the lease stores and the recovery worker. */
 export interface StartedDurableTurns {
   readonly turns: DurableTurns
@@ -275,5 +286,6 @@ export async function startDurableTurns(
   if (deps.agents.length === 0) return undefined
   const turns = await resolveDurableTurns(config, deps.projectRoot)
   if (turns === undefined) return undefined
+  shared[SERVED] = { turns, projectRoot: deps.projectRoot }
   return { turns, worker: startAgentRunRecovery({ ...deps, durableTurns: turns }) }
 }

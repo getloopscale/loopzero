@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import {
+  answerAgentApproval,
   configureApprovalRegistry,
   createDurableApprovalRegistry,
   createFileApprovalStore,
@@ -182,6 +183,65 @@ describe('runAgentTurn', () => {
     ])
     expect(turn).toEqual({ status: 'waiting', text: '', approvalIds: [pending[0]?.approvalId] })
     expect(ran).not.toHaveBeenCalled()
+  })
+
+  describe('answered by code', () => {
+    const waitingTurn = async (ran: () => string) => {
+      configureApprovalRegistry(
+        createDurableApprovalRegistry(createFileApprovalStore(join(home, 'approvals'))),
+      )
+      const publish = tool('publish')
+        .describe('Publish a post')
+        .input(z.object({ title: z.string() }))
+        .execute(ran)
+        .build()
+      const agent = base().tool(publish).approval('publish', { question: 'Publish it?' }).build()
+      const sessionId = crypto.randomUUID()
+      const ask = { agent, agentName: 'quill', sessionId, message: 'Publish hello' }
+      const turn = await runAgentTurn(ask)
+      if (turn.status !== 'waiting') throw new Error(`The turn is ${turn.status}.`)
+      return { agent, agentName: 'quill', approvalId: turn.approvalIds[0] ?? '', sessionId }
+    }
+    const call: Reply = { call: 'publish', args: { title: 'Hello' } }
+
+    it('goes on once with a yes, in the same conversation', async () => {
+      replies = [call, { text: 'It is out.' }]
+      const ran = vi.fn(() => 'published')
+      const { sessionId, ...waiting } = await waitingTurn(ran)
+
+      const both = await Promise.all([
+        answerAgentApproval({ ...waiting, approved: true }),
+        answerAgentApproval({ ...waiting, approved: true }),
+      ])
+
+      expect(both).toContainEqual({ status: 'done', text: 'It is out.' })
+      expect(both).toContainEqual({ status: 'not_pending' })
+      expect(ran).toHaveBeenCalledOnce()
+      const { messages } = readThreadHistory(sessionId, { cwd: process.cwd() })
+      expect(JSON.stringify(messages.at(-1))).toContain('It is out.')
+    })
+
+    it('goes on without the call with a no, and tells the agent why', async () => {
+      replies = [call, { text: 'I left it.' }]
+      const ran = vi.fn(() => 'published')
+      const { sessionId: _, ...waiting } = await waitingTurn(ran)
+
+      const turn = await answerAgentApproval({ ...waiting, approved: false, reason: 'Too soon.' })
+
+      expect(turn).toEqual({ status: 'done', text: 'I left it.' })
+      expect(ran).not.toHaveBeenCalled()
+      expect(JSON.stringify(requests.at(-1))).toContain('Too soon.')
+    })
+
+    it('waits again when the turn needs another yes', async () => {
+      replies = [call, call]
+      const { sessionId: _, ...waiting } = await waitingTurn(() => 'published')
+
+      const turn = await answerAgentApproval({ ...waiting, approved: true })
+
+      expect(turn.status).toBe('waiting')
+      expect(turn.status === 'waiting' && turn.approvalIds).toHaveLength(1)
+    })
   })
 
   it('holds the tool of an MCP server that asks for approval', async () => {

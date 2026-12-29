@@ -170,4 +170,5 @@ export {
 } from './run-event-store-postgres.js'
 
 // Run a served agent with no request attached: a schedule, a queue job, another agent.
+export { answerAgentApproval, type AgentApprovalAnswer } from './answer-agent-approval.js'
 export { runAgentTurn, type AgentTurnInput, type AgentTurnResult } from './run-agent-turn.js'
