@@ -10,6 +10,7 @@ export default defineConfig({
     'app-host/index': 'src/app-host/index.ts',
     'backup/index': 'src/backup/index.ts',
     'browser/index': 'src/browser/index.ts',
+    'browser-approvals/index': 'src/browser-approvals/index.ts',
     'browser-access/index': 'src/browser-access/index.ts',
     'channel-assistant/index': 'src/channel-assistant/index.ts',
     'channel-accounts/index': 'src/channel-accounts/index.ts',

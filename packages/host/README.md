@@ -569,4 +569,35 @@ const gate = await startBrowserGate(connection, {
 - When the process that holds the gate dies, Chromium sends what was waiting. Use a browser that ends with it: `startSandboxBrowserObserver` in `loopzero-agents` gives `cdp.lifelineHeaders` for that.
 - An agent that can run programs next to the browser goes around the gate.
 
+### Asking a person (`loopzero-host/browser-approvals`)
+
+`createBrowserApprovals` puts a person behind that gate. It asks only about what the agent did, keeps a
+request the page repeats from asking twice, and tells the model how each one ended:
+
+```ts
+import { createBrowserApprovals } from 'loopzero-host/browser-approvals'
+
+const approvals = createBrowserApprovals({
+  rules: { read: readRules, write: writeRules }, // { allow: string[], live: string[] }
+  record: async (request) => {
+    await notify(`Send this? ${request.what}`)
+    return { settle: (send) => keepDecision(request.id, send) }
+  },
+})
+const gate = await startBrowserGate(connection, await approvals.gateOptions())
+approvals.attach(gate)
+
+// Around each tool of the browser:
+const problem = approvals.beforeTool(args) // a reason not to run it, or undefined
+const outcomes = await approvals.afterTool() // waits for the person
+
+// From the screen:
+approvals.requests() // [{ id, what: 'POST shop.example/orders', url, pageUrl, content }]
+await approvals.answer(id, { send: true, always: false })
+```
+
+What a page sends by itself, outside a tool call, is dropped and listed in `stopped()`, and `allow(what)`
+lets it out from then on. Call `newTurn()` when the person asks for something new, so that what they
+refused before can be asked again.
+
 It needs a Chromium headless shell (`npx playwright-core install chromium-headless-shell`). This is Playwright's output-directory control plus a proxy, not an operating-system sandbox: tools such as `browser_evaluate` still run page-side JavaScript and the browser reaches the network.

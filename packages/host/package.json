@@ -50,6 +50,10 @@
       "types": "./dist/browser/index.d.ts",
       "import": "./dist/browser/index.js"
     },
+    "./browser-approvals": {
+      "types": "./dist/browser-approvals/index.d.ts",
+      "import": "./dist/browser-approvals/index.js"
+    },
     "./browser-access": {
       "types": "./dist/browser-access/index.d.ts",
       "import": "./dist/browser-access/index.js"

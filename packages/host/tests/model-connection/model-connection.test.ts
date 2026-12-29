@@ -154,7 +154,11 @@ it('lets a confined program ask the model and nothing else, without the key', as
   const [rule] = rules
   expect(rule?.host).toBe('openrouter.ai')
   expect(await rule?.value()).toBe(GOOD)
-  const ask = { method: 'POST', path: '/api/v1/chat/completions' }
+  const ask = {
+    method: 'POST',
+    path: '/api/v1/chat/completions',
+    bodyStart: Buffer.alloc(0),
+  }
   expect(rule?.permit?.(ask)).toBe(true)
   expect(rule?.permit?.({ ...ask, path: '/api/v1/keys' })).toBe(false)
   expect(rule?.permit?.({ ...ask, method: 'GET' })).toBe(false)

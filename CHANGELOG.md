@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host`: `loopzero-host/browser-approvals`. `createBrowserApprovals` puts a person behind `startBrowserGate`: what the agent makes a page send waits for a yes and goes once, and what a page sends by itself is dropped and listed.
 - `loopzero-host`: `loopzero-host/model-connection`. The owner of a self-hosted app connects its model on a screen, with a ChatGPT sign-in or a pasted key that has to answer once before it is kept, and `confinedAccess(model)` lets a program in a container ask that model without seeing the key.
 - `loopzero`: `createACPTool` takes `onUpdate` to hear what the agent does while it works, and `tool().idempotent()` marks a tool that a turn continued after a crash may run again.
 - `loopzero`: `loopzero/server/repository-job` has a coding agent change a GitHub repository in a container with no network but a proxy, and answer with a pull request. The job can read one repository and push to one branch, and never holds a credential.

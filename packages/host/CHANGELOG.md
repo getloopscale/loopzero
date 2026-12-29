@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- `loopzero-host/browser-approvals`: `createBrowserApprovals` puts a person behind `startBrowserGate`. What the agent makes a page send waits for a yes and goes once, a request the page repeats does not ask twice, what a page sends by itself is dropped and listed, and the model is told how each request ended.
+
 - `loopzero-host/model-connection`: `createModelConnection({ dir })` lets the owner of a self-hosted app connect its model on a screen, with a ChatGPT sign-in or a pasted key from OpenRouter, OpenAI or Anthropic that has to answer once before it is kept. `confinedAccess(model)` lets a program in a container ask that model through the egress proxy without seeing the key.
 
 ## 0.9.0
