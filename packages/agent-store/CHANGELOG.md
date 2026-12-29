@@ -1,5 +1,12 @@
 # loopzero-agent-store
 
+## 0.2.0
+
+### Minor Changes
+
+- 2102c4e: A stored version can carry `details`, which the app reads and a run never does, so a name or a picture goes back with the instructions. `store.remove` forgets an agent, and `models: 'any'` lets it name every model. A storage of your own needs the new `deleteAgent`.
+- 363cb5d: An app on one server keeps this in a file, with no database to run: `createSqliteAgentStorage`, `createSqliteBoardStore`, `createSqliteConnectionStore` and `createSqliteTeamStore`, each from the `/sqlite` entry of its package and on Node's own `node:sqlite`.
+
 ## 0.1.0
 
 ### Minor Changes

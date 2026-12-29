@@ -1,5 +1,11 @@
 # loopzero-team
 
+## 0.3.0
+
+### Minor Changes
+
+- 363cb5d: An app on one server keeps this in a file, with no database to run: `createSqliteAgentStorage`, `createSqliteBoardStore`, `createSqliteConnectionStore` and `createSqliteTeamStore`, each from the `/sqlite` entry of its package and on Node's own `node:sqlite`.
+
 ## 0.2.0
 
 ### Minor Changes
