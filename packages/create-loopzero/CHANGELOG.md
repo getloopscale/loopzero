@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.7
+
+### Patch Changes
+
+- c14009a: The bot preset no longer shows the model's reasoning inside the reply while it is written.
+
 ## 0.8.6
 
 ### Patch Changes

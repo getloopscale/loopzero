@@ -1,5 +1,12 @@
 # loopzero-board
 
+## 0.4.0
+
+### Minor Changes
+
+- 8d69c24: The `options` of a phase's runner can be a function, asked each time the work starts, so the judge model or a limit can change while the app runs.
+- fe719e8: A phase can do its work in code with a `handler`, where no model or judge is needed.
+
 ## 0.3.0
 
 ### Minor Changes

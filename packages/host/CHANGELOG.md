@@ -1,5 +1,11 @@
 # loopzero-host
 
+## 0.8.0
+
+### Minor Changes
+
+- c14009a: `startBrowserGate` holds what the pages of a browser send until your code lets it go, whoever drives the browser.
+
 ## 0.7.1
 
 ### Patch Changes

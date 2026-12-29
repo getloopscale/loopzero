@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.21.0
+
+### Minor Changes
+
+- c14009a: The sandbox browser can end with the process that holds its requests (`cdp.lifelineHeaders`), and `prepareSandboxBrowserImage` fetches its image ahead of the first start.
+
 ## 0.20.0
 
 ### Minor Changes
