@@ -140,5 +140,9 @@ export function createPostgresAgentStorage(options: PostgresAgentStorageOptions)
       )
       return rows.map(toVersion)
     },
+    async deleteAgent(agentId) {
+      const rows = await rowsOf(`DELETE FROM ${agents} WHERE id = $1 RETURNING id`, [agentId])
+      return rows.length > 0
+    },
   }
 }

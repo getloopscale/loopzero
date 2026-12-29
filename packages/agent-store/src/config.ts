@@ -30,6 +30,8 @@ export const agentConfigSchema = z.strictObject({
   /** Names of the base agent's tools this one has. Absent: all of them. */
   tools: z.array(z.string()).optional(),
   maxIterations: z.int().positive().optional(),
+  /** What the app keeps with the version, such as a display name or a picture. A run never reads it. */
+  details: z.record(z.string(), z.json()).optional(),
 })
 
 /** The editable part of an agent. It names tools and never defines one: code stays in the app. */

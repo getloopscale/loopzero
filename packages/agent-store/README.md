@@ -54,6 +54,8 @@ The active version is read from the storage at the start of each run, so an acti
 instance at once. A run that is waiting for an approval continues with the version active when the answer
 arrives.
 
+`store.remove('support')` forgets the agent and its versions.
+
 ## What can be edited
 
 A configuration is data. It names tools and models and cannot define any, so whoever edits an agent chooses
@@ -64,8 +66,9 @@ among what the code offers:
 | `instructions` | The text every run gets, after the `system` of the base agent, which cannot be edited |
 | `blocks` | More text, each block under its own conditions |
 | `tools` | Which of the base agent's tools this one has. Absent: all of them. Approvals stay as the code set them |
-| `model` | One of `models` |
+| `model` | One of `models`, or any with `models: 'any'` |
 | `maxIterations` | The ceiling of steps in a run |
+| `details` | What the app keeps with the version, such as a display name. A run never reads it |
 
 The base agent's guardrails, hooks and everything else apply to every stored agent. A configuration that
 names something the store does not offer is refused when it is saved, with an `AgentConfigError`.

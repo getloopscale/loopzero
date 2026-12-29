@@ -58,6 +58,17 @@ function describeStorage(name: string, open: () => AgentStorage): void {
       expect(await storage.listVersions('support')).toHaveLength(2)
     })
 
+    it('forgets an agent with its versions, and its id starts over', async () => {
+      const storage = open()
+      await storage.insertAgent(version('support', 'one'))
+      await storage.appendVersion(version('support', 'two'))
+
+      expect(await storage.deleteAgent('support')).toBe(true)
+      expect(await storage.deleteAgent('support')).toBe(false)
+      expect(await storage.listVersions('support')).toEqual([])
+      expect(await storage.insertAgent(version('support', 'new'))).toMatchObject({ version: 1 })
+    })
+
     it('gives versions saved at once a number each', async () => {
       const storage = open()
       await storage.insertAgent(version('support', 'one'))

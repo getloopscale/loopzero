@@ -156,6 +156,35 @@ describe('defineAgentStore', () => {
     expect(await store.list()).toEqual([])
   })
 
+  it('takes any model when the store says so', async () => {
+    const store = open({ models: 'any' })
+    const config = { instructions: 'x', model: 'openrouter/some/model' }
+    await store.create({ id: 'support', config })
+
+    expect(await store.resolve('support', { status: 'draft' })).toMatchObject({
+      model: 'openrouter/some/model',
+    })
+  })
+
+  it('keeps the details of a version out of the run', async () => {
+    const store = open({ base: bare })
+    const details = { name: 'Scout', face: { colour: 'coral' } }
+    await store.create({ id: 'scout', config: { instructions: 'x', details } })
+
+    expect((await store.listVersions('scout'))[0]?.config.details).toEqual(details)
+    const definition = await store.resolve('scout', { status: 'draft' })
+    expect(JSON.stringify(definition)).not.toContain('Scout')
+  })
+
+  it('removes an agent', async () => {
+    const store = open()
+    await store.create({ id: 'support', config: { instructions: 'x' } })
+    await store.remove('support')
+
+    expect(await store.list()).toEqual([])
+    await expect(store.remove('support')).rejects.toThrow(AgentNotFoundError)
+  })
+
   it('tells a person that somebody else saved first', async () => {
     const store = open()
     const config = { instructions: 'x' }

@@ -29,8 +29,11 @@ export interface AgentStoreOptions {
    * `system`, when set, is read before the stored instructions and cannot be edited away.
    */
   readonly base: AgentDefinition
-  /** The models a stored agent may name. Absent, it cannot name one and uses the base agent's. */
-  readonly models?: readonly string[]
+  /**
+   * The models a stored agent may name, or `any`, for an app whose owner pays for whatever they pick.
+   * Absent, it cannot name one and uses the base agent's.
+   */
+  readonly models?: readonly string[] | 'any'
   /** Ceiling of the composed system prompt, in characters. Default 100000. */
   readonly maxInstructionChars?: number
   /** Told when a block was cut to fit the ceiling. Default `console.warn`. */
@@ -58,7 +61,7 @@ export interface StoredAgentSourceOptions {
 /** Agents that are edited while the app runs. */
 export interface AgentStore {
   /** What a configuration may name. */
-  readonly offers: { readonly tools: readonly string[]; readonly models: readonly string[] }
+  readonly offers: { readonly tools: readonly string[]; readonly models: readonly string[] | 'any' }
   /** Save a new agent as version 1. Nothing is active until {@link AgentStore.activate}. */
   create(agent: AgentChange & { readonly id: string }): Promise<AgentVersion>
   /**
@@ -72,6 +75,8 @@ export interface AgentStore {
   listVersions(id: string): Promise<AgentVersion[]>
   /** Serve this version from the next run on. An earlier one is a rollback. */
   activate(id: string, version: number): Promise<StoredAgent>
+  /** Forget the agent and its versions. Its id is free again. */
+  remove(id: string): Promise<void>
   /** The definition to run. */
   resolve(id: string, options?: ResolveAgentOptions): Promise<AgentDefinition>
   /** What a file in `agents/` exports to serve the active version, looked up for each run. */
@@ -120,9 +125,10 @@ export function defineAgentStore(options: AgentStoreOptions): AgentStore {
         `Unknown tool ${unknown.join(', ')}. The base agent has: ${offers.tools.join(', ') || 'none'}.`,
       )
     }
-    if (config.model !== undefined && !offers.models.includes(config.model)) {
+    const { models } = offers
+    if (config.model !== undefined && models !== 'any' && !models.includes(config.model)) {
       throw new AgentConfigError(
-        `The model ${config.model} is not offered. The store offers: ${offers.models.join(', ') || 'none'}.`,
+        `The model ${config.model} is not offered. The store offers: ${models.join(', ') || 'none'}.`,
       )
     }
     compileAgentDefinition(build(config, {}))
@@ -184,6 +190,9 @@ export function defineAgentStore(options: AgentStoreOptions): AgentStore {
       if (agent !== undefined) return agent
       await get(id)
       throw new AgentNotFoundError(id, version)
+    },
+    async remove(id) {
+      if (!(await storage.deleteAgent(id))) throw new AgentNotFoundError(id)
     },
     resolve,
     agent: (id, { context } = {}) =>

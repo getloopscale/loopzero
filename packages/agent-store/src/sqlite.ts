@@ -78,6 +78,8 @@ export function createSqliteAgentStorage({ path }: SqliteAgentStorageOptions): A
     'SELECT * FROM stored_agent_versions WHERE agent_id = ? ORDER BY version DESC',
   )
 
+  const dropAgent = db.prepare('DELETE FROM stored_agents WHERE id = ?')
+
   /** The number and the version it belongs to are saved together. */
   const save = (
     { agentId, config, author, note, createdAt }: NewAgentVersion,
@@ -129,6 +131,7 @@ export function createSqliteAgentStorage({ path }: SqliteAgentStorageOptions): A
       return row === undefined ? undefined : toVersion(row)
     },
     listVersions: async (agentId) => listVersions.all(agentId).map(toVersion),
+    deleteAgent: async (agentId) => dropAgent.run(agentId).changes === 1,
   }
   /* eslint-enable @typescript-eslint/require-await */
 }

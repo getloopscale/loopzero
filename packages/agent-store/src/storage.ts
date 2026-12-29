@@ -45,6 +45,8 @@ export interface AgentStorage {
   ): Promise<AgentVersion | undefined>
   /** The latest first. */
   listVersions(agentId: string): Promise<AgentVersion[]>
+  /** Forget an agent and its versions. `false` when there is no such agent. */
+  deleteAgent(agentId: string): Promise<boolean>
 }
 
 interface Entry {
@@ -99,5 +101,6 @@ export function createInMemoryAgentStorage(): AgentStorage {
     },
     listVersions: (agentId) =>
       Promise.resolve((entries.get(agentId)?.versions ?? []).slice().reverse()),
+    deleteAgent: (agentId) => Promise.resolve(entries.delete(agentId)),
   }
 }
