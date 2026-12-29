@@ -218,6 +218,21 @@ describe('runAgentTurn', () => {
     }
   })
 
+  it('has the turn of an agent with a gate on disk when it returns', async () => {
+    const publish = tool('publish')
+      .describe('Publish a post')
+      .input(z.object({ title: z.string() }))
+      .execute(() => 'published')
+      .build()
+    const gated = base().tool(publish).approval('publish', { question: 'Publish it?' }).build()
+    const sessionId = crypto.randomUUID()
+    replies = [{ text: 'Hello.' }]
+    await runAgentTurn({ agent: gated, agentName: 'quill', sessionId, message: 'hi' })
+
+    const { messages } = readThreadHistory(sessionId, { cwd: process.cwd() })
+    expect(threadToUIMessages(messages).map((one) => one.role)).toEqual(['user', 'assistant'])
+  })
+
   it('drops the gate of the last turn when the definition no longer has it', async () => {
     const store = createFileApprovalStore(join(home, 'approvals'))
     configureApprovalRegistry(createDurableApprovalRegistry(store))

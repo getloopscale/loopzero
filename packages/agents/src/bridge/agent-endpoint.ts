@@ -415,6 +415,25 @@ async function* guardedStream(
   )
 }
 
+/**
+ * `events`, whose end waits for the run once the turn is `done`. The run writes the conversation after
+ * its last event, so without this a caller that reads it, or a process that stops, finds the turn gone.
+ */
+async function* endWithRun(
+  events: AsyncIterable<AgentStreamEvent>,
+  run: Promise<void>,
+): AsyncGenerator<AgentStreamEvent> {
+  let done = false
+  try {
+    for await (const event of events) {
+      done = event.type === 'done'
+      yield event
+    }
+  } finally {
+    if (done) await run
+  }
+}
+
 function unguardedStream(
   compiled: CompiledAgentOptions,
   apiKey: string,
@@ -492,7 +511,7 @@ function unguardedStream(
     // dispose() rejecting) is SURFACED as an `error` event into the queue — never a `void`-IIFE
     // unhandled rejection (mirrors sdk-adapter's mergeDeltaStream capture), so the client still gets
     // a well-formed error chunk + a terminated stream instead of a silent clean end.
-    void (async () => {
+    const pumped = (async () => {
       try {
         for await (const e of sdkStream) queue.push(e)
       } catch (err) {
@@ -508,7 +527,7 @@ function unguardedStream(
         queue.close()
       }
     })()
-    source = queue.drain()
+    source = endWithRun(queue.drain(), pumped)
   }
 
   // #724 — emit `checkpoint_saved` (→ `data-checkpoint`) only when the agent asked for the signal.
