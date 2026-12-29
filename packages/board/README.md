@@ -68,6 +68,9 @@ await engine.requestMove({
 })
 ```
 
+`details` keeps your own data with the card, such as `{ assignee: 'ana' }`. The agent of a phase reads it in
+`card.details`.
+
 A move to a phase that is not in `nextPhases` throws a `MoveRejectedError`, with the phases that are, and the
 card stays. The same `requestId` sent twice moves the card once. Moving a card while its agent works discards
 that work at the end of the turn. `engine.start(cardId)` starts the agent of a phase without `autoStart`, or
@@ -109,7 +112,9 @@ phase where a person looks first, as above, and give each phase only the tools i
 
 ## Work that outlives a deploy
 
-By default the work runs in this process and a restart loses it. Give it to a job instead:
+By default the work runs in this process. For an app with one process and a store that lasts, call
+`await engine.resume()` when it starts: what a restart interrupted goes on with the same `sessionId`. With
+several processes, give the work to a job instead:
 
 ```ts
 export const engine = createBoardEngine({

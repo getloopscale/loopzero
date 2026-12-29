@@ -8,7 +8,7 @@ export {
   type PhaseRunner,
   type PhaseWork,
 } from './board.js'
-export type { Card, CardMove, CardResult, CardState, NewCard } from './card.js'
+export type { Card, CardDetails, CardMove, CardResult, CardState, NewCard } from './card.js'
 export {
   type BoardEngine,
   type BoardEngineOptions,

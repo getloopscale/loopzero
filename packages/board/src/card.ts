@@ -26,6 +26,9 @@ export interface CardResult {
   readonly response?: string
 }
 
+/** What the app keeps with a card, such as who works on it. Plain JSON, which the board never reads. */
+export type CardDetails = Readonly<Record<string, unknown>>
+
 export interface Card {
   readonly id: string
   /** What the card stands for outside the board, such as an issue. One card has it. */
@@ -33,6 +36,7 @@ export interface Card {
   readonly title: string
   readonly body?: string
   readonly url?: string
+  readonly details?: CardDetails
   readonly phase: string
   readonly state: CardState
   /** Goes up each time the card enters a phase or is started, so that older work cannot change it. */
@@ -52,4 +56,5 @@ export interface NewCard {
   readonly title: string
   readonly body?: string
   readonly url?: string
+  readonly details?: CardDetails
 }

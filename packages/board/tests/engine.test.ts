@@ -192,6 +192,40 @@ describe('working on a card', () => {
     expect(await engine.getCard(card.id)).toEqual(moved)
   })
 
+  it('continues what a stopped process left, in the same conversation, and finishes it once', async () => {
+    const store = createInMemoryBoardStore()
+    const never = new Promise<{ result: string }>(() => undefined)
+    const stopped = delivery(() => ({ send: () => Promise.resolve({ wait: () => never }) }), {
+      store,
+    })
+    const half = await stopped.addCard({ title: 'half done', phase: 'build' })
+    await vi.waitFor(async () => {
+      expect((await store.getCard(half.card.id))?.state).toBe('running')
+    })
+    const idle = delivery(undefined, { store, schedule: () => undefined })
+    const queued = await idle.addCard({ title: 'queued', phase: 'build', details: { to: 'bia' } })
+    await idle.addCard({ title: 'for a person', phase: 'triage' })
+
+    const seen: { work: PhaseWork; prompts: string[] }[] = []
+    const next = delivery(answering(['all done'], seen), { store })
+    const resumed = await next.resume()
+    await next.resume()
+
+    expect(resumed.map(({ title }) => title)).toEqual(['half done', 'queued'])
+    for (const { card } of [half, queued]) {
+      const after = await settled(next, card.id)
+      expect(after).toMatchObject({ phase: 'review', attempt: 2 })
+      expect(after?.results).toHaveLength(1)
+    }
+    expect(seen).toHaveLength(2)
+    expect(new Set(seen.map(({ work }) => work.sessionId))).toEqual(
+      new Set([half, queued].map(({ card }) => `board-${card.id}-1`)),
+    )
+    expect(seen.find(({ work }) => work.card.title === 'queued')?.work.card.details).toEqual({
+      to: 'bia',
+    })
+  })
+
   it('stops cards that send each other around, until a person moves one', async () => {
     const looping = runner(answering(['all done']))
     const board = defineBoard({

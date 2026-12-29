@@ -18,7 +18,8 @@ export interface BoardEngineOptions<Key extends string = string> {
   readonly store: BoardStore
   /**
    * Have `engine.run(work)` called, now or by a job. It may be asked twice for the same `work`, so use
-   * `workKey(work)` as the job's idempotency key. Default: in this process, where a restart loses the work.
+   * `workKey(work)` as the job's idempotency key. Default: in this process, where a restart interrupts the
+   * work until {@link BoardEngine.resume}.
    */
   readonly schedule?: (work: CardWork) => void | Promise<void>
 }
@@ -41,6 +42,11 @@ export interface BoardEngine<Key extends string = string> {
   requestMove(request: MoveRequest<Key>): Promise<Card>
   /** Start the agent of the card's phase, for a phase without `autoStart` or after it stopped. */
   start(cardId: string): Promise<Card>
+  /**
+   * Schedule the work a stopped process left, queued or half done, and return those cards. Call it once
+   * when the app starts, with no other process on the same board. A job queue does this by itself.
+   */
+  resume(): Promise<Card[]>
   /** Do the work. Work that is no longer the card's, because it moved meanwhile, changes nothing. */
   run(work: CardWork, options?: { signal?: AbortSignal }): Promise<void>
 }
@@ -238,6 +244,16 @@ export function createBoardEngine<Key extends string>(
         return busy ? undefined : { state: 'queued', attempt: found.attempt + 1 }
       })
       return await scheduled(card)
+    },
+    async resume() {
+      const cards = await store.listCards()
+      const left = cards.filter(
+        ({ id, attempt, state }) =>
+          (state === 'queued' || state === 'running') &&
+          !running.has(workKey({ cardId: id, attempt })),
+      )
+      for (const { id, attempt } of left) await schedule({ cardId: id, attempt })
+      return left
     },
     run,
   }
