@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host`: `loopzero-host/model-connection`. The owner of a self-hosted app connects its model on a screen, with a ChatGPT sign-in or a pasted key that has to answer once before it is kept, and `confinedAccess(model)` lets a program in a container ask that model without seeing the key.
 - `loopzero`: `createACPTool` takes `onUpdate` to hear what the agent does while it works, and `tool().idempotent()` marks a tool that a turn continued after a crash may run again.
 - `loopzero`: `loopzero/server/repository-job` has a coding agent change a GitHub repository in a container with no network but a proxy, and answer with a pull request. The job can read one repository and push to one branch, and never holds a credential.
 - `loopzero-connect`: `mcpProvider` connects an account at a remote MCP server from its address alone, and `githubAppForm` with `createGitHubApp` creates the GitHub App of an installation with one click.
@@ -47,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`, `create-loopzero`: the peer range of `loopzero-ui` takes every 0.x version, so 0.18 installs without a warning, and a new app starts on it.
 - `lpzcode`: `loopcode acp` tells the editor about every tool it runs, with the command or the file in the title. The editor got only updates for calls it had never been told about. It runs on `loopzero-sdk` 0.27.1 and `loopzero-acp` 0.1.29.
 - `loopzero-agents`: the model sees the skills an agent is given as objects (`Skill.create`), which were left out of the list in its prompt.
 - `loopzero-agents`: the description of a skill, an output style or a custom command keeps its quotes and backslashes when its frontmatter escapes them.

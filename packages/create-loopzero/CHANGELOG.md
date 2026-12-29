@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 0.8.9
+
+### Patch Changes
+
+- The peer range of `loopzero-ui` takes every 0.x version, so 0.18 installs without a warning, and a new app starts on `loopzero-ui` 0.18.
+
 ## 0.8.8
 
 ### Patch Changes

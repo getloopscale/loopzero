@@ -1,5 +1,11 @@
 # loopzero-host
 
+## 0.10.0
+
+### Minor Changes
+
+- `loopzero-host/model-connection`: `createModelConnection({ dir })` lets the owner of a self-hosted app connect its model on a screen, with a ChatGPT sign-in or a pasted key from OpenRouter, OpenAI or Anthropic that has to answer once before it is kept. `confinedAccess(model)` lets a program in a container ask that model through the egress proxy without seeing the key.
+
 ## 0.9.0
 
 ### Minor Changes

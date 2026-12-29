@@ -27,6 +27,7 @@ export default defineConfig({
     'talk/wake-cli': 'src/talk/wake-cli-entry.ts',
     'portals/index': 'src/portals/index.ts',
     'models/index': 'src/models/index.ts',
+    'model-connection/index': 'src/model-connection/index.ts',
     'infer/index': 'src/infer/index.ts',
     'synthetic-channel/index': 'src/synthetic-channel/index.ts',
     'qa-lab/index': 'src/qa-lab/index.ts',

@@ -305,6 +305,38 @@ the app builds a turn.
 A source left out leaves its methods out. Bad params answer `INVALID_REQUEST`. The names follow
 OpenClaw's Gateway methods; `logs.tail` reads memory, not a file, so its answer has no `file`.
 
+## `createModelConnection` (`loopzero-host/model-connection`)
+
+The owner of a self-hosted app connects its model on a screen: a ChatGPT sign-in by device code, or a
+pasted key from OpenRouter, OpenAI or Anthropic. A key is kept only after a model answers with it.
+Needs `loopzero-agents` next to it.
+
+```ts
+import { createModelConnection } from 'loopzero-host/model-connection'
+
+const connection = createModelConnection({
+  dir: '.data',
+  fallbackModel: () => process.env.LLM_MODEL,
+})
+
+await connection.saveKey(pasted) // undefined, or { code: 'no_credit', message: '...' }
+await connection.startChatGptSignIn()
+await connection.view() // { model, models, chatgpt, signIn: { url, userCode }, problem }
+await connection.current() // the model to run on, or undefined until one is connected
+```
+
+`view()` never carries a key or a token. The key is written to `<dir>/model/key.json` with mode 0600
+and put in the variable the SDK reads. The ChatGPT sign-in is kept where `loopzero auth login` keeps it.
+
+`confinedAccess(model)` gives a program in a container a stand-in key and the rules for the egress
+proxy of `loopzero-sdk/sandbox`. The proxy puts the real key in, and lets only requests for an answer
+pass:
+
+```ts
+const { key, provider, rules } = connection.confinedAccess(model)
+await jobs.run({ ...job, agent: { ...agent, credentials: rules } })
+```
+
 ## `createWebPush` (`loopzero-host/web-push`)
 
 Web Push from the server to a browser that has no page of yours open. Messages are encrypted as
