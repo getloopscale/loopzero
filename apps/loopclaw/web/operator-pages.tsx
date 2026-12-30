@@ -541,14 +541,16 @@ function AutomationsPage({ token, onRefused }: PageProps) {
         {(payload) => (
           <Surface title={t('operator.automations.list')} count={payload.jobs.length}>
             {form === undefined ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                type="button"
-                onClick={() => setForm({ editing: undefined, draft: EMPTY_DRAFT })}
-              >
-                {t('operator.automations.new')}
-              </Button>
+              <span className="claw-op-actions">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={() => setForm({ editing: undefined, draft: EMPTY_DRAFT })}
+                >
+                  {t('operator.automations.new')}
+                </Button>
+              </span>
             ) : (
               <JobForm
                 draft={form.draft}

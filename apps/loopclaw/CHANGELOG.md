@@ -15,6 +15,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 - Runs on `loopzero-ui` 0.22.
 
+### Fixed
+
+- WebChat operator pages: a long value, such as a folder path on the Configuration page, breaks onto more lines. It used to run over the text beside it and off the edge on a phone.
+- The Dreaming page says what to turn on when the instance has no memory, where it used to show two "method is not supported" errors.
+- Tables in a reply keep a margin on the left of their first column.
+
 ## [0.11.1] - 2026-12-29
 
 ### Changed
