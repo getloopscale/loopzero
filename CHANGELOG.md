@@ -52,6 +52,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: a job that finished is no longer reported failed because the database refused its ack once. The worker writes the outcome again (ack, nack or hand-back) until the lease runs out. If the database stays away for longer than that, `onFailed` still gets `lease_expired`, whose docs now say that the handler may have finished. (#222)
+- `loopzero`: a follow-up job enqueued with `ctx.queue.enqueue` in a job handler is no longer lost when its insert fails. The insert is tried again for up to 30 seconds within the lease. If it still fails, the run fails with `FollowUpJobNotWrittenError` and follows the parent's `maxAttempts`, instead of being acked with a warning in the log. (#223)
 - `loopzero-host/backup`: `backup` asks `exclude` before it refuses a symbolic link, so an app can leave one out. Before, one link anywhere below a root stopped every backup.
 - `loopzero`: a file uploaded to a route or an action keeps the accents in its name. `relatório.csv` arrived as `relatÃ³rio.csv` on the Node server.
 - `loopzero`, `create-loopzero`: the peer range of `loopzero-ui` takes every 0.x version, so 0.18 installs without a warning, and a new app starts on it.

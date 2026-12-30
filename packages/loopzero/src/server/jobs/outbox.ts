@@ -1,7 +1,8 @@
 import type { JobEnqueueInput } from './job-backend.js'
 
 /**
- * Transactional outbox buffer for `ctx.queue.enqueue` (T2.5).
+ * Transactional outbox buffer for `ctx.queue.enqueue` (T2.5). A job handler dispatches its buffer
+ * through `HandlerQueue.flushOrThrow` instead of `flush`, because its job can still be retried.
  *
  * Lifecycle (wired in `http/execute.ts` by T2.5 integration step):
  *   1. Request handler invoked → create per-request outbox.

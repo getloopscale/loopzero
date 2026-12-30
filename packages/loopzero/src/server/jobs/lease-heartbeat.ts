@@ -7,6 +7,8 @@ const heartbeatLogger = createLogger({ context: { component: 'loopzero:jobs:runn
 export interface LeaseWatch {
   /** Aborts when the lease runs out, when another worker holds the job, or past `maxRunSeconds`. */
   readonly signal: AbortSignal
+  /** When the lease runs out, as last renewed. */
+  leaseEndsAt(): Date
   /** The lease now holds until `until`: move the deadline of `signal` with it. */
   rearm(until: Date): void
   /** Abort `signal`; `reason` says why when it is not the lease. */
@@ -33,6 +35,7 @@ export function watchLease(opts: {
 }): LeaseWatch {
   const { backend, lease, lockSeconds, maxRunSeconds } = opts
   const controller = new AbortController()
+  let leaseEnd = lease.lockExpiresAt
   const timers: {
     lock?: ReturnType<typeof setTimeout>
     renewal?: ReturnType<typeof setInterval>
@@ -48,6 +51,7 @@ export function watchLease(opts: {
     controller.abort(reason)
   }
   const rearm = (until: Date): void => {
+    leaseEnd = until
     clearTimeout(timers.lock)
     if (controller.signal.aborted) return
     timers.lock = setTimeout(
@@ -64,7 +68,7 @@ export function watchLease(opts: {
     }, maxRunSeconds * 1000)
     timers.renewal = renewEvery(backend, lease, lockSeconds, { rearm, abort })
   }
-  return { signal: controller.signal, rearm, abort, stop }
+  return { signal: controller.signal, leaseEndsAt: () => leaseEnd, rearm, abort, stop }
 }
 
 /** Renews the lease a third of the way through each lock; none when the backend cannot extend. */

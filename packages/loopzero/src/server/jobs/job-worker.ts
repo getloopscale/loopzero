@@ -97,8 +97,8 @@ export function createJobWorker(runner: JobRunner, options: JobWorkerOptions = {
     const settled = runner
       .run(lease, { lockSeconds, stopping: signal })
       .catch((err: unknown) => {
-        // The outcome could not be written (the database went away mid-run). The lease runs out and
-        // the backend decides the job's next attempt, as it would for a worker that died.
+        // The outcome could not be written before the lease ran out (the database stayed away). The
+        // backend decides the job's next attempt, as it would for a worker that died.
         workerLogger.error('job outcome could not be written; its lease will expire', {
           jobId: lease.jobId,
           job: lease.name,

@@ -1,6 +1,7 @@
-import type { JobBackend, JobEnqueueInput } from './job-backend.js'
+import { InvalidSettleError, type JobBackend, type JobEnqueueInput } from './job-backend.js'
 import type { QueueClient } from './job-types.js'
 import { createOutbox, type Outbox } from './outbox.js'
+import { retryUntil } from './retry-until.js'
 
 export type { EnqueueOptions, QueueClient } from './job-types.js'
 
@@ -35,6 +36,18 @@ export class TransactionalEnqueueUnsupportedError extends Error {
     )
     this.name = 'TransactionalEnqueueUnsupportedError'
     this.backend = backend
+  }
+}
+
+/** A job's handler returned, but a job it enqueued could not be written, so the run failed. */
+export class FollowUpJobNotWrittenError extends Error {
+  readonly code = 'FOLLOW_UP_JOB_NOT_WRITTEN'
+  readonly jobName: string
+  constructor(jobName: string, cause: unknown) {
+    const reason = cause instanceof Error ? cause.message : String(cause)
+    super(`Could not enqueue the follow-up job "${jobName}": ${reason}`, { cause })
+    this.name = 'FollowUpJobNotWrittenError'
+    this.jobName = jobName
   }
 }
 
@@ -142,7 +155,7 @@ export function createQueueClient(
  * Use this when the request lifecycle hooks call `outbox.flush(...)`.
  */
 export function createOutboxDispatcher(
-  backend: JobBackend,
+  backend: Pick<JobBackend, 'enqueue'>,
 ): (entry: JobEnqueueInput) => Promise<unknown> {
   return async (entry) => {
     const augmented = entry as JobEnqueueInput & {
@@ -165,6 +178,14 @@ export interface HandlerQueue {
   readonly queue: QueueClient
   /** Dispatch what the handler buffered. Call after it returned. Per-entry failures are logged. */
   flush(): Promise<void>
+  /**
+   * Dispatch what the handler buffered, trying each job again until `until`. Rejects with
+   * `FollowUpJobNotWrittenError` at the first job that could not be written; the rest are dropped,
+   * for a caller that runs the handler again. A job without an `idempotencyKey` gets one from
+   * `keyPrefix` and its position, so an insert that was committed and reported as failed is not
+   * repeated.
+   */
+  flushOrThrow(opts: { until: Date; keyPrefix: string }): Promise<void>
   /** Drop what the handler buffered. Call after it threw. */
   discard(): void
 }
@@ -194,6 +215,7 @@ export function createHandlerQueue(
           Promise.reject(new Error('ctx.queue is unavailable: no jobs.backend')),
       },
       flush: () => Promise.resolve(),
+      flushOrThrow: () => Promise.resolve(),
       discard: () => undefined,
     }
   }
@@ -201,6 +223,24 @@ export function createHandlerQueue(
   return {
     queue: createQueueClient(backend, outbox, opts),
     flush: () => outbox.flush(createOutboxDispatcher(backend)),
+    async flushOrThrow({ until, keyPrefix }) {
+      const dispatch = createOutboxDispatcher({
+        enqueue: (entry) =>
+          retryUntil(
+            until,
+            () => backend.enqueue(entry),
+            (err) => err instanceof InvalidSettleError,
+          ),
+      })
+      for (const [position, entry] of outbox.drain().entries()) {
+        const idempotencyKey = entry.idempotencyKey ?? `${keyPrefix}:${String(position)}`
+        try {
+          await dispatch({ ...entry, idempotencyKey })
+        } catch (err) {
+          throw new FollowUpJobNotWrittenError(entry.name, err)
+        }
+      }
+    },
     discard: () => {
       outbox.discard()
     },

@@ -18,6 +18,7 @@ import {
 import type { JobContext, JobDefinition, JobFailure } from './job-types.js'
 import { type LeaseWatch, watchLease } from './lease-heartbeat.js'
 import { createHandlerQueue } from './queue-client.js'
+import { retryUntil } from './retry-until.js'
 
 /**
  * Job runner — pulls leases from a backend and invokes the matching
@@ -41,17 +42,24 @@ import { createHandlerQueue } from './queue-client.js'
 
 const runnerLogger = createLogger({ context: { component: 'loopzero:jobs:runner' } })
 
+/** The longest a finished handler waits for its follow-up jobs to be written. */
+const MAX_FLUSH_MS = 30_000
+
 /**
  * Run an ack or nack, fenced by the lease. A lost lease means another worker owns the job now, so
- * its outcome is not ours to write: log it and move on. Any other failure propagates.
+ * its outcome is not ours to write: log it and move on. Any other failure is tried again until
+ * `leaseEnd` and then propagates: giving up on the first one let the lease expire, and a job that
+ * had finished was reported failed (getloopscale/loopzero#222). When a failed write had in fact
+ * been committed, the next try finds no lease and ends here as a lost one.
  */
 async function finish(
   lease: JobLease,
   outcome: 'ack' | 'nack' | 'release',
   write: () => Promise<void>,
+  leaseEnd: Date = lease.lockExpiresAt,
 ): Promise<boolean> {
   try {
-    await write()
+    await retryUntil(leaseEnd, write, (err) => err instanceof JobLeaseLostError)
     return true
   } catch (err) {
     if (!(err instanceof JobLeaseLostError)) throw err
@@ -94,9 +102,10 @@ async function handBack(
   backend: JobBackend,
   lease: JobLease,
   def: JobDefinition | undefined,
+  leaseEnd?: Date,
 ): Promise<void> {
-  await finish(lease, 'release', () => {
-    const { leaseToken } = lease
+  const { leaseToken } = lease
+  const write = (): Promise<void> => {
     if (backend.release !== undefined) return backend.release(lease.jobId, { leaseToken })
     return backend.nack(lease.jobId, {
       error: new JobWorkerStoppingError(lease.jobId).message,
@@ -104,7 +113,8 @@ async function handBack(
       leaseToken,
       maxAttempts: def?.maxAttempts,
     })
-  })
+  }
+  await finish(lease, 'release', write, leaseEnd)
 }
 
 /** Abort the run with a `JobWorkerStoppingError` once the worker stops; returns how to stop watching. */
@@ -226,10 +236,11 @@ async function settleFailure(
   def: JobDefinition,
   lease: JobLease,
   failure: unknown,
+  leaseEnd: Date,
 ): Promise<void> {
   const error = failure instanceof Error ? failure.message : String(failure)
   const nonRetryable = isNonRetryable(failure)
-  const written = await finish(lease, 'nack', () =>
+  const write = (): Promise<void> =>
     backend.nack(lease.jobId, {
       error,
       nonRetryable,
@@ -238,8 +249,8 @@ async function settleFailure(
       // The definition is the source of truth: a job enqueued through the queue client was stored
       // with the backend default of 1 (getloopscale/loopzero#1013).
       maxAttempts: def.maxAttempts,
-    }),
-  )
+    })
+  const written = await finish(lease, 'nack', write, leaseEnd)
   // The same rule the backend applies in `nack`: no retry once the definition's attempts ran out.
   if (!written || !(nonRetryable || lease.attempts >= def.maxAttempts)) return
   for (const job of jobsOf(lease)) {
@@ -276,7 +287,8 @@ export interface JobRunner {
   /**
    * Run one leased job to its outcome (ack, nack or hand-back). Leases are independent: each has
    * its own watch and renewal, so several may run at once. A lease taken once `stopping` aborted
-   * is given back unstarted. Rejects only when the outcome could not be written.
+   * is given back unstarted. Rejects only when the outcome could not be written before the lease
+   * ran out.
    */
   run(lease: JobLease, opts?: { lockSeconds?: number; stopping?: AbortSignal }): Promise<void>
 }
@@ -344,7 +356,13 @@ export function createJobRunner(
     let failed = false
     try {
       await def.handler(jobCtx)
-      await handlerQueue.flush()
+      // The parent is not acked yet, so a child that cannot be written fails it instead of being
+      // lost (getloopscale/loopzero#223). The key makes a repeated insert find the first one. It
+      // belongs to this lease: a later run may enqueue other jobs, and they must not match it.
+      await handlerQueue.flushOrThrow({
+        until: new Date(Math.min(watch.leaseEndsAt().getTime(), Date.now() + MAX_FLUSH_MS)),
+        keyPrefix: `${lease.jobId}:${lease.leaseToken ?? String(lease.attempts)}`,
+      })
     } catch (err) {
       failed = true
       failure = err
@@ -356,14 +374,15 @@ export function createJobRunner(
     // The outcome is written outside the handler's try, so a failed ack is never mistaken for a
     // failed handler and nacked.
     if (!failed) {
-      await finish(lease, 'ack', () => backend.ack(lease.jobId, { leaseToken: lease.leaseToken }))
+      const write = (): Promise<void> => backend.ack(lease.jobId, { leaseToken: lease.leaseToken })
+      await finish(lease, 'ack', write, watch.leaseEndsAt())
       return
     }
     if (watch.signal.reason instanceof JobWorkerStoppingError) {
-      await handBack(backend, lease, def)
+      await handBack(backend, lease, def, watch.leaseEndsAt())
       return
     }
-    await settleFailure(backend, def, lease, failure)
+    await settleFailure(backend, def, lease, failure, watch.leaseEndsAt())
   }
 
   const lease = async (opts?: JobLeaseRequest): Promise<JobLease[]> => {

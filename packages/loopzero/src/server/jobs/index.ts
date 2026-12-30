@@ -70,6 +70,7 @@ export {
   createQueueClient,
   createOutboxDispatcher,
   createHandlerQueue,
+  FollowUpJobNotWrittenError,
   TransactionalEnqueueUnsupportedError,
   TransactionalCancelUnsupportedError,
 } from './queue-client.js'

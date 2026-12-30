@@ -110,8 +110,9 @@ export interface JobContext<TInput = unknown> {
   readonly jobId: string
   /**
    * Enqueue follow-up jobs from this handler. Jobs buffered with `enqueue` are dispatched after the
-   * handler returns and dropped if it throws; they carry this job's trace. Use
-   * `enqueueInTransaction` to tie a job to your own database transaction.
+   * handler returns and dropped if it throws; they carry this job's trace. If one cannot be written,
+   * the run fails with `FollowUpJobNotWrittenError` and follows `maxAttempts`; the next attempt
+   * enqueues again the ones that were written. Use `enqueueInTransaction` to tie a job to your own database transaction.
    */
   readonly queue: QueueClient
   /** W3C trace_id propagated from the originating request or cron. */
@@ -184,7 +185,10 @@ export type JobFailureReason =
   | 'non_retryable'
   /** The input did not pass the job's `input` schema; the handler never ran. */
   | 'invalid_input'
-  /** The worker running the last attempt stopped without ack or nack, and its lease ran out. */
+  /**
+   * The lease of the last attempt ran out with no outcome written: its worker stopped, or could not
+   * reach the database until then. In the second case the handler may have finished.
+   */
   | 'lease_expired'
 
 /** What `onFailed` receives. */
