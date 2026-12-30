@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-30
+
 ### Changed
 
 - Runs on `loopzero-ui` 0.22.
