@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: a file uploaded to a route or an action keeps the accents in its name. `relatório.csv` arrived as `relatÃ³rio.csv` on the Node server.
 - `loopzero`, `create-loopzero`: the peer range of `loopzero-ui` takes every 0.x version, so 0.18 installs without a warning, and a new app starts on it.
 - `lpzcode`: `loopcode acp` tells the editor about every tool it runs, with the command or the file in the title. The editor got only updates for calls it had never been told about. It runs on `loopzero-sdk` 0.27.1 and `loopzero-acp` 0.1.29.
 - `loopzero-agents`: the model sees the skills an agent is given as objects (`Skill.create`), which were left out of the list in its prompt.

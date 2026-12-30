@@ -213,6 +213,8 @@ function parseMultipartBody(
 
     const bb = Busboy({
       headers: req.headers,
+      // Browsers send a file name as UTF-8, and Busboy reads it as Latin-1 unless told.
+      defParamCharset: 'utf8',
       limits: {
         fileSize: options.maxFileSize,
         files: options.maxFiles,
