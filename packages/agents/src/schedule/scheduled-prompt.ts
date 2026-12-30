@@ -5,7 +5,7 @@
 export const SILENT = '[SILENT]'
 
 /** What a run of an `untilDone` job ends its answer with, once the job has nothing left to do. */
-export const DONE = '[DONE]'
+const DONE = '[DONE]'
 
 /** What a run of an `untilDone` job is told, after its task. */
 export const UNTIL_DONE_INSTRUCTION = `This job runs again and again until an answer ends with ${DONE}. When this run finds or finishes what the task is for, write your answer and then ${DONE} on a last line of its own: without it, the same answer is sent again on the next run. When it does not, leave ${DONE} out. The token itself is never sent.`
