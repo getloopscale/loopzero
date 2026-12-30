@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents`: a scheduled job can last until its task is complete. `untilDone` on the job, which `schedule_job` also takes, lets a run end its answer with `[DONE]`: the answer is sent without the token and the job is paused. A job without it cannot be ended by a run.
 - `loopzero-agents/a2a`: `findA2AAgent`, and `createA2ATool` with `protocol: 'a2a'`, reach an agent of any product by its A2A card, in protocol 1.0 or 0.3, and wait for work that takes longer than one request. Tried with OpenClaw, Hermes Agent and LoopClaw.
 - `loopzero-host`: `loopzero-host/browser-approvals`. `createBrowserApprovals` puts a person behind `startBrowserGate`: what the agent makes a page send waits for a yes and goes once, and what a page sends by itself is dropped and listed.
 - `loopzero-host`: `loopzero-host/model-connection`. The owner of a self-hosted app connects its model on a screen, with a ChatGPT sign-in or a pasted key that has to answer once before it is kept, and `confinedAccess(model)` lets a program in a container ask that model without seeing the key.

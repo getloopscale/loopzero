@@ -48,6 +48,11 @@ export interface ScheduledJob {
   pacing?: SchedulePacing
   /** A self-paced job's next run (Unix ms), kept so the run's choice survives a restart. */
   nextRunAt?: number
+  /**
+   * The job lasts until its task is complete: a run that ends its answer with `[DONE]` has that answer
+   * delivered, and the job is then paused. Absent, a run cannot end its job.
+   */
+  untilDone?: boolean
   /** True while the owner has paused the job: it stays stored, and no timer fires it until it is resumed. */
   paused?: boolean
   createdAt: number
@@ -196,17 +201,26 @@ export function readJob(source: string, raw: unknown, label: string): ScheduledJ
   if (!isRecord(target)) return fail('has no target')
   if (!isNonEmptyString(target.platform)) fail('has no target.platform')
   if (!isNonEmptyString(target.channelId)) fail('has no target.channelId')
-  for (const key of ['name', 'timezone', 'previousOutput', 'agent'] as const) {
-    if (raw[key] !== undefined && typeof raw[key] !== 'string')
-      fail(`has a ${key} that is not a string`)
-  }
   if (typeof raw.createdAt !== 'number') fail('has no createdAt')
-  if (raw.nextRunAt !== undefined && typeof raw.nextRunAt !== 'number')
-    fail('has a nextRunAt that is not a number')
-  if (raw.paused !== undefined && typeof raw.paused !== 'boolean')
-    fail('has a paused that is not a boolean')
+  readOptionalFields(raw, fail)
   readIntervalFields(raw.cron as string, raw.pacing, fail)
   return raw as unknown as ScheduledJob
+}
+
+const OPTIONAL_FIELDS = {
+  string: ['name', 'timezone', 'previousOutput', 'agent'],
+  number: ['nextRunAt'],
+  boolean: ['paused', 'untilDone'],
+} as const
+
+function readOptionalFields(raw: Record<string, unknown>, fail: (detail: string) => never): void {
+  for (const [type, keys] of Object.entries(OPTIONAL_FIELDS)) {
+    for (const key of keys) {
+      if (raw[key] !== undefined && typeof raw[key] !== type) {
+        fail(`has a ${key} that is not a ${type}`)
+      }
+    }
+  }
 }
 
 /** Check an `@every` cron and a pacing as read from a file or a row; `fail` raises the store's error. */

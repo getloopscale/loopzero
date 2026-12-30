@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.21.4
+
+### Patch Changes
+
+- A scheduled job can last until its task is complete. `untilDone` on the job, which `schedule_job` also takes, lets a run end its answer with `[DONE]`: the answer is sent without the token and the job is paused. A job without it cannot be ended by a run.
+
 ## 0.21.3
 
 ### Patch Changes

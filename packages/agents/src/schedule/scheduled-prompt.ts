@@ -4,6 +4,18 @@
 /** The answer that sends nothing, when it is the whole answer. */
 export const SILENT = '[SILENT]'
 
+/** What a run of an `untilDone` job ends its answer with, once the job has nothing left to do. */
+export const DONE = '[DONE]'
+
+/** What a run of an `untilDone` job is told, after its task. */
+export const UNTIL_DONE_INSTRUCTION = `This job runs again and again until an answer ends with ${DONE}. When this run finds or finishes what the task is for, write your answer and then ${DONE} on a last line of its own: without it, the same answer is sent again on the next run. When it does not, leave ${DONE} out. The token itself is never sent.`
+
+/** Split the answer of an `untilDone` job into the text to deliver and whether the job is over. */
+export function readDone(answer: string): { text: string; done: boolean } {
+  const text = answer.split(DONE).join('').trim()
+  return { text, done: answer.includes(DONE) }
+}
+
 /** How much of the previous run's answer the next prompt carries: its last 4000 characters. */
 export const PREVIOUS_OUTPUT_LIMIT = 4000
 

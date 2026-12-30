@@ -71,6 +71,12 @@ const COMMON = {
     .min(1)
     .optional()
     .describe('An IANA timezone such as Europe/Lisbon, for a cron. Defaults to UTC.'),
+  untilDone: z
+    .boolean()
+    .optional()
+    .describe(
+      'For a repeating job that waits for one thing, such as an item back in stock: true ends the job by itself after the run that finds it. Leave it out for a job that goes on until it is cancelled.',
+    ),
 }
 
 function buildScheduleInput(channelText: string) {
@@ -210,6 +216,7 @@ export function createScheduleTools(options: CreateScheduleToolsOptions): Custom
           createdAt: Date.now(),
           ...(input.name === undefined ? {} : { name: input.name }),
           ...(input.timezone === undefined ? {} : { timezone: input.timezone }),
+          ...(input.untilDone === true ? { untilDone: true } : {}),
         })
         return JSON.stringify({ ok: true, id, nextRunAt })
       } catch (error) {

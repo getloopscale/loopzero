@@ -15,7 +15,9 @@ import type { JobStore, ScheduledJob, ScheduleTarget } from './job-store.js'
 import {
   buildScheduledPrompt,
   PREVIOUS_OUTPUT_LIMIT,
+  readDone,
   readScheduledAnswer,
+  UNTIL_DONE_INSTRUCTION,
 } from './scheduled-prompt.js'
 import { registerInterval, registerOnce, type TimerState } from './scheduler-timers.js'
 
@@ -233,7 +235,15 @@ async function runOnce(s: SchedulerState, id: string, signal: AbortSignal): Prom
     text = read.text
     s.choices.set(id, read.choice)
   }
+  let done = false
+  if (job.untilDone === true) ({ text, done } = readDone(text))
   if (!(await remember(s.store, s.transients, id, text))) return 'cancelled'
+  // Before the delivery, so an answer that could not be sent is reported once and not on every tick.
+  if (done) {
+    await pause(s, id).catch((error: unknown) => {
+      reportFailure(s.write, job, error)
+    })
+  }
   const answer = readScheduledAnswer(text)
   if (answer.kind === 'silent') return 'suppressed'
   return (await sendOrReport(s.deliver, s.write, job, answer.text)) ? 'delivered' : 'undelivered'
@@ -496,16 +506,17 @@ async function promptOf(
     if (task === undefined || task === '') return undefined
     return {
       job: transient.job,
-      prompt: withPacing(transient.job, buildScheduledPrompt(task, transient.previousOutput)),
+      prompt: withEnding(transient.job, buildScheduledPrompt(task, transient.previousOutput)),
     }
   }
   const job = store.get(id)
   if (job === undefined) return undefined
-  return { job, prompt: withPacing(job, buildScheduledPrompt(job.prompt, job.previousOutput)) }
+  return { job, prompt: withEnding(job, buildScheduledPrompt(job.prompt, job.previousOutput)) }
 }
 
-/** A self-paced job's prompt also says how to pick the next delay. */
-function withPacing(job: ScheduledJob, prompt: string): string {
+/** What the job adds after its task: how a self-paced one picks its next delay, how an `untilDone` one ends. */
+function withEnding(job: ScheduledJob, base: string): string {
+  const prompt = job.untilDone === true ? `${base}\n\n${UNTIL_DONE_INSTRUCTION}` : base
   const everyMs = job.pacing === undefined ? undefined : readEveryInterval(job.cron)
   if (job.pacing === undefined || everyMs === undefined) return prompt
   return `${prompt}\n\n${pacingInstruction(job.pacing, everyMs)}`
