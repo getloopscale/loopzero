@@ -1,3 +1,4 @@
+/* eslint-disable security/detect-non-literal-fs-filename -- every path here is a root the app named, or an entry read from one */
 import { randomBytes } from 'node:crypto'
 import { existsSync, realpathSync } from 'node:fs'
 import { lstat, mkdir, readdir } from 'node:fs/promises'
@@ -85,12 +86,12 @@ export async function listFiles(
   const files: string[] = []
   for (const name of (await readdir(dir)).sort((x, y) => x.localeCompare(y))) {
     const relative = prefix === '' ? name : `${prefix}/${name}`
+    if (skip(relative)) continue
     const path = join(dir, name)
     const entry = await lstat(path)
     if (entry.isSymbolicLink()) {
       throw new BackupError(`${path} is a symbolic link; a backup follows none`, { path })
     }
-    if (skip(relative)) continue
     if (entry.isDirectory()) files.push(...(await listFiles(path, skip, relative)))
     else if (entry.isFile()) files.push(relative)
   }

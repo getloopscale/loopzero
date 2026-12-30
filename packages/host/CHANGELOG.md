@@ -1,5 +1,11 @@
 # loopzero-host
 
+## 0.10.1
+
+### Patch Changes
+
+- `backup` asks `exclude` before it refuses a symbolic link, so an app can leave one out. Before, one link anywhere below a root stopped every backup.
+
 ## 0.10.0
 
 ### Minor Changes

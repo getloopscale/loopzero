@@ -50,3 +50,18 @@ it('rejects a root that is itself a symbolic link', async () => {
   expect((error as BackupError).path).toBe(a)
   expect(existsSync(out)).toBe(false)
 })
+
+it('leaves out a symbolic link the app excludes, and the folder one is in', async () => {
+  const base = await scratch()
+  const a = join(base, 'a')
+  await put(a, 'kept.txt', 'kept')
+  await put(a, 'cache/page', 'page')
+  await symlink(join(base, 'secret.txt'), join(a, 'link'))
+  await symlink(join(base, 'secret.txt'), join(a, 'cache/link'))
+  const { files } = await backup({
+    roots: { a },
+    out: join(base, 'out'),
+    exclude: (_root, path) => path === 'link' || path === 'cache',
+  })
+  expect(files.map((file) => file.path)).toEqual(['a/kept.txt'])
+})
