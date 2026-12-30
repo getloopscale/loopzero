@@ -1,5 +1,11 @@
 # loopzero-host
 
+## 0.10.2
+
+### Patch Changes
+
+- e58fc9a: `loopzero-host` declares `loopzero-sdk` 0.27.0 as the bottom of its peer range, the first release with the `CredentialRequest` type and the `permit` rule the host uses. The build failed with the 0.15.0 it declared before. (#225)
+
 ## 0.10.1
 
 ### Patch Changes
