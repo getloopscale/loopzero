@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.24.2
+
+### Patch Changes
+
+- 230bd0a: A dropped database statement no longer changes what is recorded about a background job. The worker writes a job's outcome again until its lease runs out, so a job that finished is not reported failed. A follow-up job that cannot be written now fails its parent with `FollowUpJobNotWrittenError`, which follows `maxAttempts`, instead of being lost. (#222, #223)
+
 ## 0.24.1
 
 ### Patch Changes
@@ -1382,8 +1388,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                                                        were found and every /api/agents/* route will 404.
+                                                                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                                          were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
