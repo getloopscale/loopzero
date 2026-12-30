@@ -480,7 +480,7 @@ function TopBar({
           <span className="claw-now">
             <Dot tone="success" live />
             {t('status.online')}
-            {modelName(overview.model)}
+            <span>{modelName(overview.model)}</span>
           </span>
         )}
         <LanguageSwitch />

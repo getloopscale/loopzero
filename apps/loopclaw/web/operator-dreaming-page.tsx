@@ -46,6 +46,29 @@ const TONE: Record<DreamRun['status'], Tone> = { ok: 'success', degraded: 'warni
  */
 export function DreamingPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
+  // An instance without memory serves none of the dreaming methods.
+  const served = useOperatorRead(useCallback(() => callOperator<{ methods: string[] }>(token, 'commands.list'), [token]))
+  return (
+    <main className="claw-page">
+      <PageHeader title={t('operator.dreaming.title')} lede={t('operator.dreaming.lede')} />
+      <Loaded result={served.result} onRefused={onRefused} offKey="operator.dreaming.off">
+        {({ methods }) =>
+          methods.includes('dreaming.status') ? (
+            <Dreaming token={token} onRefused={onRefused} />
+          ) : (
+            <Surface label={t('operator.dreaming.state')}>
+              <Quiet>{t('operator.dreaming.off')}</Quiet>
+            </Surface>
+          )
+        }
+      </Loaded>
+    </main>
+  )
+}
+
+/** The blocks of the page, on an instance that dreams. */
+function Dreaming({ token, onRefused }: PageProps) {
+  const { t } = useI18n()
   const status = useOperatorRead(useCallback(() => callOperator<DreamingRead>(token, 'dreaming.status'), [token]), LIVE_MS)
   const diary = useOperatorRead(useCallback(() => callOperator<DiaryRead>(token, 'doctor.memory.dreamDiary', { limit: 10 }), [token]))
   const [notice, setNotice] = useState<string>()
@@ -78,8 +101,7 @@ export function DreamingPage({ token, onRefused }: PageProps) {
     settle(result, t(enabled ? 'operator.dreaming.enabledNow' : 'operator.dreaming.disabledNow'))
   }
   return (
-    <main className="claw-page">
-      <PageHeader title={t('operator.dreaming.title')} lede={t('operator.dreaming.lede')} />
+    <>
       <Notice text={notice} />
       <Loaded result={status.result} onRefused={onRefused} offKey="operator.dreaming.off">
         {(payload) => (
@@ -169,6 +191,6 @@ export function DreamingPage({ token, onRefused }: PageProps) {
           </Surface>
         )}
       </Loaded>
-    </main>
+    </>
   )
 }
