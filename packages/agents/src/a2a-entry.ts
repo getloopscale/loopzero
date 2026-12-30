@@ -11,6 +11,8 @@
  */
 export { A2ATimeoutError, createA2ATool } from './a2a/a2a-client.js'
 export type { A2AAuth, A2AToolConfig } from './a2a/a2a-client.js'
+export { A2ACardNotFoundError, A2AUnauthorizedError, findA2AAgent } from './a2a/a2a-remote-agent.js'
+export type { A2ARemoteAgent, FindA2AAgentOptions } from './a2a/a2a-remote-agent.js'
 export { createA2AJsonRpcHandler } from './a2a/a2a-json-rpc-handler.js'
 export type { A2AJsonRpcHandlerOptions } from './a2a/a2a-json-rpc-handler.js'
 export { buildAgentCard, agentCardPath, wellKnownCardPath } from './a2a/agent-card.js'

@@ -305,6 +305,18 @@ const path = agentCardPath('my-agent') // /.well-known/my-agent/agent-card.json
 
 ## Serving A2A from your own server
 
+`findA2AAgent` reaches an agent of any product, such as OpenClaw, Hermes Agent or LoopClaw, from its address. The credential goes only to that address, whatever the card says.
+
+```ts
+import { findA2AAgent } from 'loopzero-agents/a2a'
+
+const agent = await findA2AAgent({ address: 'http://localhost:18789', auth: { bearer: token } })
+await agent.checkAccess() // rejects with A2AUnauthorizedError, and starts no work
+const answer = await agent.ask('What is on my calendar today?', AbortSignal.timeout(600_000))
+```
+
+As a tool of your own agent: `createA2ATool({ protocol: 'a2a', url, auth, name, description, timeoutMs })`.
+
 `createA2AServer` answers A2A protocol 1.0, and 0.3 for clients that send no version header, over Web `Request` and `Response`. The protocol is the official `@a2a-js/sdk` request handler; you give it a card and an executor. `createTurnStreamExecutor` is the executor LoopZero uses for its own agents: it runs a turn that answers as a UI message stream and maps it to the task, including `input-required` for a turn that paused for an approval.
 
 ```ts

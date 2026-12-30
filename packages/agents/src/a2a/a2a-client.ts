@@ -31,7 +31,7 @@ export interface A2AAuth {
 }
 
 export interface A2AToolConfig {
-  /** Remote agent endpoint URL (POST target). */
+  /** Remote agent endpoint URL (POST target). With `protocol: 'a2a'`, any address of the agent. */
   url: string
   /** Tool name the model calls. */
   name: string
@@ -47,8 +47,11 @@ export interface A2AToolConfig {
    * `'jsonrpc'` posts A2A's JSON-RPC `message/send` (the binding `createA2AJsonRpcHandler` serves)
    * and reads its `Message` or `Task` result. Omitted, the tool posts LoopZero's `{ message }` body
    * and reads the event stream a LoopZero agent route answers, exactly as before.
+   *
+   * `'a2a'` finds the agent by its card and speaks protocol 1.0 or 0.3, whichever the card names. It
+   * waits for a task that stays working, so give `timeoutMs`. See `findA2AAgent`.
    */
-  protocol?: 'jsonrpc'
+  protocol?: 'jsonrpc' | 'a2a'
   /**
    * Give up on the peer after this many milliseconds, composed with the caller's signal: the call
    * rejects with {@link A2ATimeoutError} and the request is aborted. Omitted, only the caller's
@@ -270,6 +273,7 @@ export function createA2ATool(config: A2AToolConfig): CustomTool {
     {
       // The input schema requires `message: string`; narrow defensively (never base-to-string).
       const message = typeof input.message === 'string' ? input.message : ''
+      if (config.protocol === 'a2a') return askByCard(message, signal)
       // Headers merge the way `HttpTransport` merges them (`agent-request-headers.ts`): the stream
       // and action defaults, then the static headers, then auth, a later name replacing an earlier
       // one in any letter case, so a static `x-loopzero-action` never reaches the route as `1, 0`.
@@ -301,6 +305,24 @@ export function createA2ATool(config: A2AToolConfig): CustomTool {
         throw failure(name, `${res.status} ${res.statusText}`)
       }
       return jsonRpc ? readJsonRpcResult(name, res, signal) : readReply(name, res, signal)
+    }
+  }
+
+  async function askByCard(message: string, signal?: AbortSignal): Promise<string> {
+    // Loaded on the first call: most agents never ask another one.
+    const { findA2AAgent } = await import('./a2a-remote-agent.js')
+    try {
+      const agent = await findA2AAgent({
+        address: config.url,
+        auth,
+        headers: config.headers,
+        fetchImpl: config.fetchImpl as typeof fetch | undefined,
+        signal,
+      })
+      return await agent.ask(message, signal)
+    } catch (err) {
+      signal?.throwIfAborted()
+      throw failure(name, err instanceof Error ? err.message : String(err), { cause: err })
     }
   }
 }
