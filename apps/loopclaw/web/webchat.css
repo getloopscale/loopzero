@@ -1166,6 +1166,10 @@ label.claw-op-inline {
   font-size: 13px;
 }
 
+label.claw-op-inline > button {
+  align-self: center;
+}
+
 /* A form in a row or a cell takes the room and the line of what it sits in. */
 :is(td, .claw-row) .claw-op-inline {
   padding: 0;
@@ -1193,8 +1197,13 @@ label.claw-op-inline {
   padding: 12px 16px;
 }
 
-.claw-stats + .claw-op-actions {
+.claw-stats + .claw-op-actions,
+.claw-op-actions + .claw-rows {
   border-top: 1px solid var(--border);
+}
+
+.claw-surface > .claw-group {
+  padding: 8px 16px 4px;
 }
 
 .claw-surface > :is(.claw-op-alert, .claw-op-notice) {
