@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/browser`: `readBrowserPage` reads the address, the text and the table rows out of what a browser tool answered, so that code can count and add up what a page behind a sign-in shows.
 - `loopzero-agents`: a scheduled job can last until its task is complete. `untilDone` on the job, which `schedule_job` also takes, lets a run end its answer with `[DONE]`: the answer is sent without the token and the job is paused. A job without it cannot be ended by a run.
 - `loopzero-agents/a2a`: `findA2AAgent`, and `createA2ATool` with `protocol: 'a2a'`, reach an agent of any product by its A2A card, in protocol 1.0 or 0.3, and wait for work that takes longer than one request. Tried with OpenClaw, Hermes Agent and LoopClaw.
 - `loopzero-host`: `loopzero-host/browser-approvals`. `createBrowserApprovals` puts a person behind `startBrowserGate`: what the agent makes a page send waits for a yes and goes once, and what a page sends by itself is dropped and listed.

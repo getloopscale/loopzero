@@ -16,6 +16,8 @@ export type {
 } from './browser-input.js'
 export { listBrowserTabs } from './cdp-session.js'
 export type { BrowserTab } from './cdp-session.js'
+export { readBrowserPage } from './page-snapshot.js'
+export type { BrowserPage } from './page-snapshot.js'
 export { mayChangeSomething, startBrowserGate } from './request-gate.js'
 export type {
   BlockedLiveConnection,

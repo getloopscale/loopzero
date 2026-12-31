@@ -546,6 +546,10 @@ for await (const { data, metadata } of cast) show(data, metadata) // JPEG bytes
 
 From another handler, `await cast.input({ type: 'mouse', action: 'down', x, y })` replays an event in the tab. `x` and `y` are in the space of `metadata.deviceWidth` by `metadata.deviceHeight`, not of the picture, which may be scaled down. Without `control` the viewer can only watch. Chromium sends a picture when the page changes, and waits for yours to be used before it sends more. `listBrowserTabs(connection)` gives the `targetId` of each tab. Authenticate whoever you send the pictures to: they see what the agent sees.
 
+### Reading a table without a model
+
+`readBrowserPage(answer)` takes the text a browser tool answered and gives `{ url, text, rows }`, where `rows` holds the cells of every table row. Hand it to code that counts or adds up: a model that copies rows by hand loses some.
+
 ### Holding what a page sends
 
 `startBrowserGate(connection, options)` keeps the requests that may change something on a server in the browser until your code lets them go. It works below the page, so an agent that clicks a button, submits a form or runs its own JavaScript meets the same gate:
