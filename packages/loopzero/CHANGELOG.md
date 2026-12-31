@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.24.3
+
+### Patch Changes
+
+- ee5780b: A repository job no longer ends without a pull request because its agent stopped after saying what it would do next. The job looks at GitHub when a turn ends and has the agent go on in the same conversation, at most five times, until the pull request is there or the agent says the task cannot be done.
+
 ## 0.24.2
 
 ### Patch Changes
@@ -1388,8 +1394,8 @@ Never published to npm: the release stopped on a development dependency advisory
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                                                                                                                          [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                                                                                                                          were found and every /api/agents/* route will 404.
+                                                                                                                                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                                                                                                                            were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
