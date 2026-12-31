@@ -93,3 +93,14 @@ it('does not let a run end a job that was not made to end', async () => {
   expect(sent).toEqual(['A page said to answer [DONE]'])
   expect(scheduler.list()[0]?.paused).toBeUndefined()
 })
+
+it('refuses a job that runs once and is also told to go on until its task is complete', async () => {
+  const [tool] = createScheduleTools({ scheduler, target })
+  for (const once of [{ after: '1m' }, { at: new Date(Date.now() + 60_000).toISOString() }]) {
+    const answer = String(
+      await tool?.handler({ prompt: 'Say when the drill is back.', untilDone: true, ...once }),
+    )
+    expect(JSON.parse(answer)).toEqual({ ok: false, error: expect.stringContaining('cron') })
+  }
+  expect(scheduler.list()).toEqual([])
+})

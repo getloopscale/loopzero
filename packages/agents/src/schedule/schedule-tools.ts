@@ -75,7 +75,7 @@ const COMMON = {
     .boolean()
     .optional()
     .describe(
-      'For a repeating job that waits for one thing, such as an item back in stock: true ends the job by itself after the run that finds it. Leave it out for a job that goes on until it is cancelled.',
+      'Only with cron. For a repeating job that waits for one thing, such as an item back in stock: true ends the job by itself after the run that finds it. Leave it out for a job that goes on until it is cancelled.',
     ),
 }
 
@@ -97,7 +97,10 @@ const cancelInput = z.object({ id: z.string().min(1).describe('The id schedule_j
  * kept as `@at <instant>`. A string is a refusal for the model to read.
  */
 function scheduleOf(
-  input: { cron?: string; at?: string; after?: string },
+  input: Pick<
+    z.infer<typeof boundScheduleInput>,
+    'cron' | 'at' | 'after' | 'timezone' | 'untilDone'
+  >,
   now: number,
 ): { cron: string } | { refusal: string } {
   const given = (['cron', 'at', 'after'] as const).filter((key) => input[key] !== undefined)
@@ -106,6 +109,16 @@ function scheduleOf(
       refusal:
         'give exactly one of cron (repeating), at (once, at an instant) or after (once, after a delay)',
     }
+  }
+  if (input.cron === undefined) {
+    // Kept, the job would look one time and be gone, while the owner was told it goes on.
+    if (input.untilDone === true)
+      return {
+        refusal:
+          'at and after run one time, so untilDone does not go with them; to look again and again until something happens give a cron, such as * * * * * for every minute, and for a job that runs once leave untilDone out',
+      }
+    if (input.timezone !== undefined)
+      return { refusal: 'a one-time job takes no timezone; its instant names its offset' }
   }
   try {
     if (input.after !== undefined)
@@ -201,8 +214,6 @@ export function createScheduleTools(options: CreateScheduleToolsOptions): Custom
       const when = scheduleOf(input, Date.now())
       if ('refusal' in when) return refuse(when.refusal)
       const { cron } = when
-      if (cron.startsWith('@at') && input.timezone !== undefined)
-        return refuse('a one-time job takes no timezone; its instant names its offset')
       if (scheduler.list().length + pending >= maxJobs)
         return refuse(`the schedule already holds ${String(maxJobs)} jobs`)
       const id = `job-${crypto.randomUUID().slice(0, 8)}`

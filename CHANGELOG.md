@@ -53,6 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-agents`: `schedule_job` refuses `untilDone` together with `at` or `after`. Such a job looked one time and was gone, while the agent had told its owner that it would keep watching.
 - `loopzero-host`: `createBrowserApprovals` no longer asks the owner about the measurements Cloudflare adds to a page (`/cdn-cgi/rum`). They are dropped and listed, like the others a page sends by itself.
 - `loopzero-host`: the `loopzero-sdk` peer floor moves from 0.15.0 to 0.27.0, the first release with the `CredentialRequest` type and the `permit` rule the host uses. The build failed at the old floor. (#225)
 - `loopzero`: a job that finished is no longer reported failed because the database refused its ack once. The worker writes the outcome again (ack, nack or hand-back) until the lease runs out. If the database stays away for longer than that, `onFailed` still gets `lease_expired`, whose docs now say that the handler may have finished. (#222)
