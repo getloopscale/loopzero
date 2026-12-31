@@ -1,5 +1,11 @@
 # loopzero-host
 
+## 0.11.0
+
+### Minor Changes
+
+- `readBrowserPage` in `loopzero-host/browser` reads the address, the text and the table rows out of what a browser tool answered.
+
 ## 0.10.3
 
 ### Patch Changes
