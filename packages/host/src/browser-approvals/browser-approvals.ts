@@ -110,6 +110,13 @@ const whatOf = ({ method, url }: BrowserRequest): string => {
   return `${method} ${host}${pathname}`
 }
 
+/**
+ * What a page measures about itself: anything `navigator.sendBeacon` sends, whose answer no page can
+ * read, and the script Cloudflare adds to the sites behind it, whose path no site can use.
+ */
+const isMeasurement = ({ resourceType, url }: BrowserRequest): boolean =>
+  resourceType === 'Ping' || new URL(url).pathname === '/cdn-cgi/rum'
+
 function readable({ body, hasBody, headers }: BrowserRequest): string {
   if (body === undefined) {
     return hasBody ? 'It carries something the browser does not show, such as a file.' : ''
@@ -284,8 +291,7 @@ class BrowserDesk implements BrowserApprovals {
   #onRequest(request: HeldBrowserRequest): void {
     const what = whatOf(request)
     const key = `${request.method} ${request.url} ${request.body ?? ''}`
-    // What `navigator.sendBeacon` sends: a page measures itself with it and cannot read an answer.
-    const byItself = request.resourceType === 'Ping' || Date.now() >= this.#actingUntil
+    const byItself = isMeasurement(request) || Date.now() >= this.#actingUntil
     const twin = [...this.#waiting.values()].some((one) => one.key === key)
     if (!byItself && !twin && !this.#refused.has(key)) {
       this.#ask(request, what, key)

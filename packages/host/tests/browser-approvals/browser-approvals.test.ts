@@ -186,6 +186,13 @@ it('drops the measurements a page sends about itself, without asking the owner',
   expect(dropped).toEqual(['POST /stats'])
 })
 
+it('drops the measurements Cloudflare adds to a page, however they are sent', () => {
+  approvals.beforeTool({})
+  expect(page('POST', '/cdn-cgi/rum', '{"eventType":1}', 'XHR')).toBe('held')
+  expect(waiting()).toEqual([])
+  expect(dropped).toEqual(['POST /cdn-cgi/rum'])
+})
+
 it('records the request without its body, and sends nothing that was answered elsewhere', async () => {
   const recorded: unknown[] = []
   await open({

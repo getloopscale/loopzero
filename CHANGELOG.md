@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-host`: `createBrowserApprovals` no longer asks the owner about the measurements Cloudflare adds to a page (`/cdn-cgi/rum`). They are dropped and listed, like the others a page sends by itself.
 - `loopzero-host`: the `loopzero-sdk` peer floor moves from 0.15.0 to 0.27.0, the first release with the `CredentialRequest` type and the `permit` rule the host uses. The build failed at the old floor. (#225)
 - `loopzero`: a job that finished is no longer reported failed because the database refused its ack once. The worker writes the outcome again (ack, nack or hand-back) until the lease runs out. If the database stays away for longer than that, `onFailed` still gets `lease_expired`, whose docs now say that the handler may have finished. (#222)
 - `loopzero`: a follow-up job enqueued with `ctx.queue.enqueue` in a job handler is no longer lost when its insert fails. The insert is tried again for up to 30 seconds within the lease. If it still fails, the run fails with `FollowUpJobNotWrittenError` and follows the parent's `maxAttempts`, instead of being acked with a warning in the log. (#223)
