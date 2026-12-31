@@ -52,6 +52,15 @@ const CUT_SHORT = `You are in a fresh clone of the repository, on a branch where
 
 The description says what changed and what you ran to check it. ${ALONE}`
 
+/** A model can end its turn right after it says what it will do next. */
+const MOST_REMINDERS = 5
+const GIVES_UP = 'CANNOT:'
+const goOn = (
+  missing: string,
+) => `You ended your turn, and GitHub shows ${missing}. Your changes are still in this folder. Go on from where you are and finish: what is left of the task, the tests, the commit, the push and the pull request. Do it now instead of saying that you will.
+
+If it cannot be done, or there is nothing to change, answer with "${GIVES_UP}" and the reason.`
+
 export interface RepositoryJobsOptions {
   /** A folder that only these jobs use. Docker has to find it at the same path. */
   readonly dir: string
@@ -92,7 +101,7 @@ export interface RepositoryJob {
   readonly gitHubToken: () => string | Promise<string>
   /** Other hosts the job may reach on port 443. Defaults to {@link PACKAGE_HOSTS}. */
   readonly hosts?: readonly string[]
-  /** Defaults to 45 minutes. */
+  /** How long one turn of the agent may take. After that long, no other turn starts. Defaults to 45 minutes. */
   readonly timeoutMs?: number
   readonly signal?: AbortSignal
   /** Hears what the agent is doing, in the words it gives each step, such as a command it runs. */
@@ -166,6 +175,8 @@ interface Start {
   /** The branch is on GitHub already. */
   readonly goesOn: boolean
   readonly briefing: string
+  /** The commit the pull request to go on with was at. */
+  readonly from?: string
 }
 
 async function startOf(job: RepositoryJob, repository: string, prefix: string): Promise<Start> {
@@ -186,13 +197,32 @@ async function startOf(job: RepositoryJob, repository: string, prefix: string): 
     return { branch, goesOn, briefing: goesOn ? CUT_SHORT : NEW_WORK }
   }
   const path = `/repos/${repository}/pulls/${String(pullRequest)}`
-  const branch = branchToContinue(await gitHub(path, await job.gitHubToken()), repository, prefix)
+  const pull = await gitHub(path, await job.gitHubToken())
+  const branch = branchToContinue(pull, repository, prefix)
   if (branch === undefined) {
     throw new RepositoryJobRefusedError(
       `Pull request ${String(pullRequest)} is not open, or was not opened by one of these jobs.`,
     )
   }
-  return { branch, goesOn: true, briefing: MORE_WORK }
+  return { branch, goesOn: true, briefing: MORE_WORK, from: headOf(pull) }
+}
+
+const headOf = (pull: unknown): string | undefined =>
+  z.object({ head: z.object({ sha: z.string() }) }).safeParse(pull).data?.head.sha
+
+/** What GitHub does not show yet of a job, in words for the agent. */
+async function missingOf(
+  job: RepositoryJob,
+  target: PullRequestTarget & Pick<Start, 'from'>,
+): Promise<string | undefined> {
+  const token = await job.gitHubToken()
+  if (job.pullRequest === undefined) {
+    const opened = await pullRequestFrom(target, token)
+    return opened === undefined ? 'no pull request from your branch' : undefined
+  }
+  const path = `/repos/${target.repository}/pulls/${String(job.pullRequest)}`
+  const now = headOf(await gitHub(path, token))
+  return now === target.from ? 'nothing new on the branch of the pull request' : undefined
 }
 
 async function pullRequestFrom(
@@ -221,9 +251,26 @@ interface Place {
   readonly label: string
 }
 
+/** Tells the agent to go on for as long as something is missing, it does not give up, and time is left. */
+async function untilDone(
+  first: string,
+  tell: (message: string) => Promise<string>,
+  missing: () => Promise<string | undefined>,
+  last: number,
+): Promise<string> {
+  let said = await tell(first)
+  for (let reminders = 0; reminders < MOST_REMINDERS && Date.now() < last; reminders += 1) {
+    if (said.trimStart().startsWith(GIVES_UP)) return said
+    const left = await missing()
+    if (left === undefined) return said
+    said = await tell(goOn(left))
+  }
+  return said
+}
+
 async function runInContainer(
   job: RepositoryJob,
-  { repository, branch, goesOn, briefing }: Start & PullRequestTarget,
+  { repository, branch, goesOn, briefing, from }: Start & PullRequestTarget,
   place: Place,
 ): Promise<string> {
   const id = randomBytes(6).toString('hex')
@@ -245,6 +292,8 @@ async function runInContainer(
       credentials,
       socketPath,
     })
+    const timeoutMs = job.timeoutMs ?? DEFAULT_TIMEOUT_MS
+    const last = Date.now() + timeoutMs
     try {
       const authorities = join(exit, 'ca.pem')
       await writeFile(authorities, [...rootCertificates, proxy.caCertPem ?? ''].join('\n'))
@@ -277,18 +326,29 @@ async function runInContainer(
           }),
         ],
         cwd: work,
-        timeoutMs: job.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+        timeoutMs,
+        persistSession: true,
         // The container is the limit of what a command can do, and the proxy of what can leave it.
         onPermissionRequest: () => ({ granted: true }),
         onUpdate: ({ sessionUpdate, title }) => {
           if (sessionUpdate === 'tool_call' && typeof title === 'string') job.onStep?.(title)
         },
       })
-      const said = await agent.handler(
-        { message: `${briefing}\n\nThe task:\n${job.task}` },
-        job.signal && { signal: job.signal },
-      )
-      return typeof said === 'string' ? said : JSON.stringify(said)
+      const tell = async (message: string): Promise<string> => {
+        const said = await agent.handler({ message }, job.signal && { signal: job.signal })
+        return typeof said === 'string' ? said : JSON.stringify(said)
+      }
+      try {
+        const first = `${briefing}\n\nThe task:\n${job.task}`
+        return await untilDone(
+          first,
+          tell,
+          () => missingOf(job, { repository, branch, from }),
+          last,
+        )
+      } finally {
+        await agent.close()
+      }
     } finally {
       await proxy.close()
     }

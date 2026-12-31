@@ -38,7 +38,7 @@ require('node:readline').createInterface({ input: process.stdin }).on('line', (l
   fs.writeFileSync(process.env.SEEN, JSON.stringify(seen))
   say({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'tool_call', toolCallId: '1', title: 'npm test', status: 'pending' } } })
   if (seen.prompts[0].includes('Never end.')) return
-  say({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Fixed.' } } } })
+  say({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: seen.prompts[0].includes('Cannot.') && seen.prompts.length > 1 ? 'CANNOT: it has no hours.' : 'Fixed.' } } } })
   say({ id, result: { stopReason: 'end_turn' } })
 })
 `
@@ -147,15 +147,48 @@ it('says each step, and stops when told to', async () => {
   expect(readdirSync(dir)).toEqual([])
 })
 
+it('has an agent that stopped early go on in the same conversation, until there is a pull request', async () => {
+  // Opened in the third turn.
+  gitHub = () => (seen().prompts.length < 3 ? [] : [{ html_url: 'the one' }])
+
+  expect(await jobs.run(job)).toEqual({ said: 'Fixed.', pullRequest: 'the one' })
+
+  const { prompts } = seen()
+  expect(prompts).toHaveLength(3)
+  expect(prompts[1]).toMatch(/no pull request/)
+  expect(prompts[1]).not.toContain('fresh clone')
+})
+
 it('says when GitHub knows no pull request, whatever the agent says', async () => {
   gitHub = () => []
   expect(await jobs.run(job)).toEqual({ said: 'Fixed.' })
+  expect(seen().prompts).toHaveLength(6)
+})
+
+it('stops asking an agent that says the task cannot be done', async () => {
+  gitHub = () => []
+  expect(await jobs.run({ ...job, task: 'Cannot.' })).toEqual({ said: 'CANNOT: it has no hours.' })
+  expect(seen().prompts).toHaveLength(2)
+})
+
+it('has an agent that pushed nothing to an open pull request go on', async () => {
+  const headOf = (sha: string) => ({ ref: 'bot/1a2b3c4d', sha, repo: { full_name: 'pine/shop' } })
+  const pushed = () => existsSync(seenPath) && seen().prompts.length > 1
+  gitHub = (path) =>
+    path.endsWith('/pulls/7')
+      ? { state: 'open', head: headOf(pushed() ? 'new' : 'old') }
+      : [{ html_url: 'the same one' }]
+  expect((await jobs.run({ ...job, pullRequest: 7 })).pullRequest).toBe('the same one')
+  expect(seen().prompts).toHaveLength(2)
+  expect(seen().prompts[1]).toMatch(/nothing new/)
 })
 
 it('goes on with the pull request of an earlier job, on its branch', async () => {
   const head = { ref: 'bot/1a2b3c4d', repo: { full_name: 'pine/shop' } }
   gitHub = (path) =>
-    path.endsWith('/pulls/7') ? { state: 'open', head } : [{ html_url: 'the same one' }]
+    path.endsWith('/pulls/7')
+      ? { state: 'open', head: { ...head, sha: existsSync(seenPath) ? 'new' : 'old' } }
+      : [{ html_url: 'the same one' }]
 
   expect((await jobs.run({ ...job, pullRequest: 7 })).pullRequest).toBe('the same one')
 

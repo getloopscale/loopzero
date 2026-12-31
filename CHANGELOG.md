@@ -53,6 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: a job of `loopzero/server/repository-job` goes on when its agent stops before there is a pull request. In our trial with one small model, 6 of 8 jobs stopped after saying what they would do next, and all 8 ended in a pull request with this change. `timeoutMs` counts for each turn.
 - `loopzero-agents`: `schedule_job` refuses `untilDone` together with `at` or `after`. Such a job looked one time and was gone, while the agent had told its owner that it would keep watching.
 - `loopzero-host`: `createBrowserApprovals` no longer asks the owner about the measurements Cloudflare adds to a page (`/cdn-cgi/rum`). They are dropped and listed, like the others a page sends by itself.
 - `loopzero-host`: the `loopzero-sdk` peer floor moves from 0.15.0 to 0.27.0, the first release with the `CredentialRequest` type and the `permit` rule the host uses. The build failed at the old floor. (#225)
