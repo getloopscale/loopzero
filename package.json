@@ -113,7 +113,7 @@
       "es-toolkit@<1.53.1": "^1.53.1",
       "@opentelemetry/api": "1.9.1",
       "loopzero": "workspace:*",
-      "ws": "8.23.1",
+      "ws": "8.23.4",
       "zod": "^4.6.6",
       "eslint-plugin-sonarjs>minimatch": "^10.2.3",
       "react-router@>=7.12.0 <7.18.2": "^7.18.2 || >=8.5.1",
