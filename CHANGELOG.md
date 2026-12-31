@@ -98,7 +98,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
-- `loopclaw`: `ws` moves from 8.23.1 to 8.23.4. A malformed WebSocket frame could stop the process (GHSA-w7p6-25gg-jppr).
 - `loopzero-agents`: a sandboxed browser's container runs on a Docker network of its own. On the default network, one could open the ports of another.
 - `loopzero`: the `[loopzero] provider=...` line printed a base URL override as it was, so a proxy's user and password or a key in its query reached the logs. It prints the origin and path now. (#193)
 - `loopzero`: the session of an A2A context is derived from the caller and the context id, and the agent's run and thread routes accepted it, so a caller who knew both could read another caller's context. Those routes now refuse session ids starting with `a2a-`. (#185)

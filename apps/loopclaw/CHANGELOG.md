@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-31
+
+### Security
+
+- `ws` moves from 8.23.1 to 8.23.4. A malformed WebSocket frame could stop the process (GHSA-w7p6-25gg-jppr).
+
 ## [0.11.2] - 2026-12-30
 
 ### Changed
