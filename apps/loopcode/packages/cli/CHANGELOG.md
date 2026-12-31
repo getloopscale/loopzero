@@ -1,5 +1,15 @@
 # loopcode-cli
 
+## 0.1.68
+
+### Patch Changes
+
+- Updated dependencies [e7f6586]
+  - loopzero-agents@0.21.5
+  - loopcode-agent@0.1.68
+  - loopcode-shared@0.1.68
+  - loopcode-tui@0.1.68
+
 ## 0.1.67
 
 ### Patch Changes

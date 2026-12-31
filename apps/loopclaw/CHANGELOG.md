@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.4] - 2026-12-31
+
+### Fixed
+
+- A watch asked for in the chat no longer ends after one look. `loopzero-agents` 0.21.5 refuses a job that runs once and is also told to go on until something happens, so the agent makes a repeating one.
+
 ## [0.11.3] - 2026-12-31
 
 ### Security

@@ -1,5 +1,11 @@
 # loopzero-agents
 
+## 0.21.5
+
+### Patch Changes
+
+- e7f6586: `schedule_job` refuses `untilDone` together with `at` or `after`. Such a job looked one time and was gone, while the agent had told its owner that it would keep watching.
+
 ## 0.21.4
 
 ### Patch Changes
